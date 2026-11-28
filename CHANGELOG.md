@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.3 — poprawki z drugiego audytu
+
+- Kliknięcie w trakcie animacji nie może już nacisnąć wyszarzonego przycisku; „+/−” nic nie wysyła do wyłączonego albo niedostępnego termostatu.
+- Ochrona: tytuł i podpis banera wynikają z jednego stanu (bez „Alarm!” nad „nie ma alarmów”); niedostępna centrala liczy się jako brak odczytu („Niepełne dane”).
+- Ogrzewanie: podsumowanie kuli i jej nastrój reagują na główny termostat, nie na każdą głowicę („Pokoje proszą o ciepło”); niedostępna encja kotła pokazuje „Brak odczytu” zamiast „Czuwa”.
+- F1: „1 dzień” w odliczaniu.
+- Clicks during the enter animation can no longer hit disabled buttons; +/− never sends to an off or unavailable thermostat. Security banner title and subtitle come from one state; an unavailable alarm panel counts as no reading. Orb summary follows the main thermostat; an unavailable boiler shows "No reading".
+
 ## 0.12.2 — poprawki z audytu
 
 - Ochrona: uruchomiony alarm centrali ma pierwszeństwo w głównym banerze; przy czujnikach bez odczytu baner pokazuje „Niepełne dane” (pomarańczowy), a nie „Wszystko w porządku”.
