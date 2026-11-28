@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.2 — poprawki z audytu
+
+- Ochrona: uruchomiony alarm centrali ma pierwszeństwo w głównym banerze; przy czujnikach bez odczytu baner pokazuje „Niepełne dane” (pomarańczowy), a nie „Wszystko w porządku”.
+- Termostaty: każdy ma własne odliczanie wysyłki — szybka zmiana dwóch termostatów nie gubi już pierwszej nastawy.
+- Dom: „grzeje” tylko wtedy, gdy grzeje termostat z kafelka; gdy ciepła chcą inne pokoje (głowice), napis „pokoje proszą o ciepło”.
+- Ogrzewanie: wiersz „Pokoje proszą o ciepło”, informacja, z czego wynika stan kotła (bez encji `boiler`), nowa opcja `heating_page.pump` (encja pompy obiegowej).
+- Kafelki są klikalne od razu po wejściu na zakładkę, także w trakcie animacji wyłaniania.
+- Security: a triggered alarm panel now wins in the main banner; offline sensors show "Incomplete data". Thermostats: quick changes on two thermostats no longer drop the first one. Home: "heating" only when the main thermostat heats, otherwise "rooms calling for heat". Tiles are clickable during the enter animation.
+
 ## 0.12.1 — poprawka menu zakładek
 
 - Naprawione „zawieszanie się” menu: bez kiosk-mode, po pierwszej zmianie zakładki karta przewijała się pod pasek Home Assistanta i nie dało się kliknąć kolejnej zakładki. Teraz karta zatrzymuje się pod paskiem HA.
