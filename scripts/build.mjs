@@ -9,11 +9,15 @@ if (!version) throw new Error('No version in the src header');
 if (!fs.readFileSync('CHANGELOG.md', 'utf8').includes(`## ${version}`)) throw new Error(`CHANGELOG.md has no entry for ${version}`);
 execFileSync(process.execPath, ['--check', 'src/aura-domu.js'], {stdio: 'inherit'});
 fs.mkdirSync('dist', {recursive: true});
-fs.writeFileSync('dist/aura-domu.js', src);
+// --dev: build roboczy do własnego HA — w konsoli „v0.x.y-dev.RRRRMMDDGGMM”, żeby było wiadomo, co jest wgrane
+// (bez --dev plik dist jest identyczny ze src, tak jak sprawdza CI przed wydaniem)
+const dev = process.argv.includes('--dev');
+const stamp = new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+fs.writeFileSync('dist/aura-domu.js', dev ? src.replace(`%c v${version} '`, `%c v${version}-dev.${stamp} '`) : src);
 // demo: adres pliku karty z numerem wersji, żeby GitHub Pages nie podawał starej kopii z pamięci podręcznej
 const demo = 'demo/index.html';
 if (fs.existsSync(demo)) {
   const html = fs.readFileSync(demo, 'utf8'), next = html.replace(/'\.\.\/dist\/aura-domu\.js(\?v=[^']*)?'/, `'../dist/aura-domu.js?v=${version}'`);
   if (next !== html) fs.writeFileSync(demo, next);
 }
-console.log(`dist/aura-domu.js · v${version} · ${src.length} B`);
+console.log(`dist/aura-domu.js · v${version}${dev ? `-dev.${stamp}` : ''} · ${src.length} B`);

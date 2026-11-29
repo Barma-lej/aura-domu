@@ -45,7 +45,7 @@ button svg{flex:none}
 .brand-mark{width:27px;height:27px;border:1px solid var(--symbol);border-radius:50%;position:relative;transform:rotate(-33deg)}
 .brand-mark::before{content:'';position:absolute;inset:6px -3px;border:1px solid var(--symbol);border-radius:50%;transform:rotate(-12deg)}
 .brand-mark::after{content:'';position:absolute;left:19px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--hot);border:2px solid var(--base)}
-.nav{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--low);box-shadow:var(--sunken-sm)}.nav-ico{display:none}.nav-more{display:none}.aura[data-nav=bottom]{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.aura[data-nav=bottom] .nav{position:fixed;z-index:30;left:max(10px,calc(50% - 290px));right:max(10px,calc(50% - 290px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--base) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--raised),0 0 0 1px var(--edge);overflow:visible;-webkit-mask-image:none;mask-image:none;transition:border-radius .25s}.aura[data-nav=bottom] .nav button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:54px;padding:7px 2px 6px;border-radius:19px;font-size:10px;line-height:1.1;white-space:nowrap}.aura[data-nav=bottom] .nav-txt{max-width:100%;overflow:hidden;text-overflow:ellipsis}.aura[data-nav=bottom] .nav-ico{display:block;line-height:0}.aura[data-nav=bottom] .nav-ico svg{width:21px;height:21px}.aura[data-nav=bottom] .nav [data-slot=more]{display:none}.aura[data-nav=bottom] .nav-more{display:grid}.aura[data-nav=bottom] .nav.open{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px;border-radius:28px;padding:10px 6px 6px}.aura[data-nav=bottom] .nav.open [data-slot=more]:not([hidden]){display:grid}.aura[data-nav=bottom] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=bottom] .top{flex-wrap:nowrap;min-height:58px}
+.nav{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--low);box-shadow:var(--sunken-sm)}.nav-ico{display:none}.nav-more{display:none}.aura:not([data-nav=bottom]) .nav .nav-more{display:none}.aura[data-nav=bottom]{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.aura[data-nav=bottom] .nav{position:fixed;z-index:30;left:max(10px,calc(50% - 290px));right:max(10px,calc(50% - 290px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--base) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--raised),0 0 0 1px var(--edge);overflow:visible;-webkit-mask-image:none;mask-image:none;transition:border-radius .25s}.aura[data-nav=bottom] .nav button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:54px;padding:7px 2px 6px;border-radius:19px;font-size:10px;line-height:1.1;white-space:nowrap}.aura[data-nav=bottom] .nav-txt{max-width:100%;overflow:hidden;text-overflow:ellipsis}.aura[data-nav=bottom] .nav-ico{display:block;line-height:0}.aura[data-nav=bottom] .nav-ico svg{width:21px;height:21px}.aura[data-nav=bottom] .nav [data-slot=more]{display:none}.aura[data-nav=bottom] .nav-more{display:grid}.aura[data-nav=bottom] .nav.open{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px;border-radius:28px;padding:10px 6px 6px;max-height:calc(100vh - var(--header-height,0px) - 28px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}.aura[data-nav=bottom] .nav.open [data-slot=more]:not([hidden]){display:grid}.aura[data-nav=bottom] .nav [aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);border-color:transparent;color:var(--accent)}.aura[data-nav=bottom] .top{flex-wrap:nowrap;min-height:58px}
 .nav button{padding:8px 17px;border-radius:999px;color:var(--muted);min-height:38px;border:1px solid transparent;transition:color .2s,background .2s,box-shadow .2s}
 .nav button:hover{color:var(--ink)}
 .nav [aria-current=page]{color:var(--ink);background:var(--convex);border-color:var(--edge);box-shadow:var(--raised-xs)}
@@ -1014,6 +1014,7 @@ class AuraDomu extends HTMLElement {
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
+    this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
       if (ev.target.matches('.cover-pos')) void this.call(`${ev.target.dataset.id}:set_cover_position`,'cover','set_cover_position',{entity_id:ev.target.dataset.id,position:Number(ev.target.value)},'Roleta nie przyjęła polecenia.');
@@ -1642,7 +1643,7 @@ class AuraDomu extends HTMLElement {
     {
       const navEl = this.$('.nav'), bottom = this.navMode() === 'bottom';
       const visible = ['home',...Object.keys(tabNames).filter(k=>this.tabVisible(k)),'settings'];
-      const want = (Array.isArray(this.config?.nav_bottom) ? this.config.nav_bottom : ['home','rooms','climate','security']).filter(k=>visible.includes(k));
+      const want = [...new Set(Array.isArray(this.config?.nav_bottom) ? this.config.nav_bottom : ['home','rooms','climate','security'])].filter(k=>visible.includes(k));
       const main = [...want,...visible.filter(k=>!want.includes(k))].slice(0,4);
       navEl.querySelectorAll('[data-go]').forEach(b=>{ b.dataset.slot = main.includes(b.dataset.go) ? 'main' : 'more'; });
       if (!bottom) this.navOpen = false;
@@ -1652,7 +1653,7 @@ class AuraDomu extends HTMLElement {
       more.toggleAttribute('aria-current',inMore && !this.navOpen);
       if (inMore && !this.navOpen) more.setAttribute('aria-current','page');
       more.setAttribute('aria-expanded',String(Boolean(this.navOpen)));
-      more.querySelector('.nav-txt').textContent = this.navOpen ? T('Zwiń') : inMore ? T(tabNames[tab] || 'Więcej') : T('Więcej');
+      more.querySelector('.nav-txt').textContent = this.navOpen ? T('Zwiń') : inMore ? T({...tabNames,home:'Dom',settings:'Ustawienia'}[tab] || 'Więcej') : T('Więcej');
     }
     const activeTab = this.$(`.nav [data-go=${tab}]`);
     if (activeTab !== this.revealedTab) {
@@ -2484,10 +2485,13 @@ class AuraDomu extends HTMLElement {
     const C = this.config?.air_quality;
     if (C === false) return [];
     const S = this._hass?.states || {}, R = this._hass?.entities || {};
+    // indeksy pojedynczych zanieczyszczeń (GIOŚ: osobne encje „indeks PM10”, „indeks O₃”…) pomijamy — liczy się indeks ogólny stacji
+    const pollutantIndex = id => /(pm10|pm2_?5|pm1|no2|nitrogen|o3|ozone|so2|sulphur|sulfur|co|carbon|c6h6|benzene)_index/.test(id);
     const keyOf = row => {
       const dc = row.attrs.device_class, id = row.id.split('.')[1];
+      if (pollutantIndex(id)) return null;
       if (dc && AQ_KEYS.some(([k])=>k === dc)) return dc;
-      if (/(^|_)(aqi|caqi|index)$/.test(id) || Array.isArray(row.attrs.options) && row.attrs.options.includes('very_good')) return 'aqi';
+      if (/(^|_)(aqi|caqi|air_quality_index|index)$/.test(id) || Array.isArray(row.attrs.options) && row.attrs.options.includes('very_good')) return 'aqi';
       const m = id.match(/(pm2_?5|pm10|pm1|no2|o3|so2|co)$/);
       return m ? {pm2_5:'pm25',pm25:'pm25',pm10:'pm10',pm1:'pm1',no2:'nitrogen_dioxide',o3:'ozone',so2:'sulphur_dioxide',co:'carbon_monoxide'}[m[1]] : null;
     };
@@ -2496,9 +2500,12 @@ class AuraDomu extends HTMLElement {
     if (own.length) rows = own.map(i=>({...i,row:this.row(i.entity)})).filter(x=>x.row);
     else {
       const all = Object.keys(S).filter(id=>id.startsWith('sensor.') && AQ_PLATFORMS.test(R[id]?.platform || '') && !R[id]?.hidden_by && !R[id]?.disabled_by && !R[id]?.entity_category).map(id=>({entity:id,row:this.row(id)})).filter(x=>x.row);
-      // jedna stacja: integracja z największą liczbą czujników (GIOŚ i Airly naraz dawałyby podwójne PM2.5)
-      const by = new Map(); all.forEach(x=>{ const pf = R[x.entity]?.platform; if (!by.has(pf)) by.set(pf,[]); by.get(pf).push(x); });
-      rows = [...by.values()].sort((a,b)=>b.length - a.length)[0] || [];
+      // jedna stacja (urządzenie HA), a nie cała integracja: dwie lokalizacje Airly to dwie stacje; wygrywa ta z największą
+      // liczbą działających czujników powietrza, więc niedostępna integracja nie zasłania działającej
+      const by = new Map();
+      all.forEach(x=>{ const e = R[x.entity], st = e?.device_id || `${e?.platform}:${e?.config_entry_id || ''}`; if (!by.has(st)) by.set(st,[]); by.get(st).push(x); });
+      const score = list => list.filter(x=>available(x.row) && keyOf(x.row)).length;
+      rows = [...by.values()].filter(list=>score(list) > 0).sort((a,b)=>score(b) - score(a))[0] || [];
     }
     const seen = new Set(), out = [];
     for (const x of rows) {
@@ -2811,6 +2818,7 @@ class AuraDomu extends HTMLElement {
 
   /* ---------- nawigacja ---------- */
   fromHash(initial = false) {
+    if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
     const hash = decodeURIComponent(location.hash.replace(/^#/,''));
     const [head,sub] = hash.split('/');
     let page = pageOfHash[head] ?? (initial ? 'home' : null);
@@ -2849,9 +2857,12 @@ class AuraDomu extends HTMLElement {
   }
 
   click(ev) {
-    if (this.navOpen && !ev.target.closest?.('.nav')) { this.navOpen = false; this.queue(); }
+    if (this.navOpen && !ev.target.closest?.('.nav')) { ev.preventDefault(); ev.stopPropagation(); this.navOpen = false; this.queue(); return; }
     const button = ev.target.closest('button') || this.hitDuringEnter(ev);
-    if (button && (button.dataset.go || button.dataset.room)) this.navOpen = false;
+    if (button && (button.dataset.go || button.dataset.room)) {
+      if (this.navOpen && button.dataset.slot === 'more') requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true}));
+      this.navOpen = false;
+    }
     if (!button) {
       const card = ev.target.closest('[data-card]');
       if (card) this.openGroup(card.dataset.card);
