@@ -7,6 +7,8 @@
 - **Jakość powietrza** na zakładce Pogoda: ocena w skali indeksu GIOŚ (od bardzo dobrej do bardzo złej) i paski PM2.5, PM10, NO₂, O₃, SO₂; karta sama rozpoznaje GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap i inne (bez czujników oczyszczaczy w domu), albo `air_quality: {entities: [...]}`. Na ekranie Dom w linii pogody: „jakość powietrza: dobra”.
 - **Air quality** on the Weather tab (GIOŚ index scale, PM/NO₂/O₃/SO₂ bars), auto-detected from outdoor air-quality integrations or set with `air_quality`.
 - Boczne menu nie przeskakuje przy zmianie zakładki. / Side menu no longer jumps when switching tabs.
+- **Dolne menu** na telefon: 4 zakładki (domyślnie Dom, Pokoje, Klimat, Ochrona; własne w `nav_bottom`) i przycisk „Więcej”, który rozwija siatkę ze wszystkimi zakładkami; wybór w Ustawienia → Menu: Dolne albo `nav: bottom`.
+- **Bottom tab bar** for phones: four tabs plus *More* that expands into a grid of all tabs; Settings → Menu: Bottom or `nav: bottom` (`nav_bottom` picks the four).
 
 ## 0.16.1 — poprawki z audytu 0.16
 
