@@ -4,6 +4,9 @@
 
 - **Boczne menu**: wąski pasek po lewej z ikonami i podpisami zakładek (tablet poziomo, komputer); wybór w **Ustawienia → Ten ekran → Menu: Górne / Boczne**, zapamiętany na urządzeniu, albo `nav: side` w konfiguracji. Na wąskim ekranie (telefon) zostaje górny pasek.
 - **Side menu**: a narrow icon rail on the left (landscape tablets, desktop), chosen per device in Settings or with `nav: side`; phones keep the top bar.
+- **Jakość powietrza** na zakładce Pogoda: ocena w skali indeksu GIOŚ (od bardzo dobrej do bardzo złej) i paski PM2.5, PM10, NO₂, O₃, SO₂; karta sama rozpoznaje GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap i inne (bez czujników oczyszczaczy w domu), albo `air_quality: {entities: [...]}`. Na ekranie Dom w linii pogody: „jakość powietrza: dobra”.
+- **Air quality** on the Weather tab (GIOŚ index scale, PM/NO₂/O₃/SO₂ bars), auto-detected from outdoor air-quality integrations or set with `air_quality`.
+- Boczne menu nie przeskakuje przy zmianie zakładki. / Side menu no longer jumps when switching tabs.
 
 ## 0.16.1 — poprawki z audytu 0.16
 
