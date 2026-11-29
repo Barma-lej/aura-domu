@@ -1,5 +1,10 @@
 # Changelog
 
+## Następna wersja (w przygotowaniu, jeszcze niewydana)
+
+- **Boczne menu**: wąski pasek po lewej z ikonami i podpisami zakładek (tablet poziomo, komputer); wybór w **Ustawienia → Ten ekran → Menu: Górne / Boczne**, zapamiętany na urządzeniu, albo `nav: side` w konfiguracji. Na wąskim ekranie (telefon) zostaje górny pasek.
+- **Side menu**: a narrow icon rail on the left (landscape tablets, desktop), chosen per device in Settings or with `nav: side`; phones keep the top bar.
+
 ## 0.16.1 — poprawki z audytu 0.16
 
 - Ochrona: otwarcie bramy i drzwi garażowych dopiero po drugim stuknięciu (jak zamek); potwierdzenie kasuje się przy zmianie zakładki; kafelek Ochrona na ekranie Dom pokazuje też otwartą bramę i zamek albo bramę bez odczytu.
