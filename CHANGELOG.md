@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.4 — język, animacja i menu
+
+- Opcjonalne `labels` tłumaczy własne etykiety pokoi, urządzeń i ogrzewania po zmianie języka karty.
+- Odświeżenie encji podczas animacji wejścia nie uruchamia jej ponownie. Szybka zmiana zakładki kończy poprzednią animację.
+- Pasek zakładek zachowuje ręczne przewinięcie przy aktualizacji danych.
+- Optional `labels` localises custom room, device and heating labels. Live state updates no longer restart the entrance animation or move the tab bar.
+
 ## 0.12.3 — poprawki z drugiego audytu
 
 - Kliknięcie w trakcie animacji nie może już nacisnąć wyszarzonego przycisku; „+/−” nic nie wysyła do wyłączonego albo niedostępnego termostatu.
