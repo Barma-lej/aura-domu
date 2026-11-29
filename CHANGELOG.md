@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0 — zakładka Rolety i panel klimatyzacji
+
+- **Rolety**: osobna zakładka z rysowanymi oknami (roleta opuszczona do prawdziwej pozycji), suwakiem pozycji i ▲ ■ ▼, pogrupowana po pokojach i piętrach; Otwórz wszystkie / 50% / Zamknij wszystkie (bez bram i drzwi garażowych).
+- **Kafelek Rolety** na ekranie Dom; przy 5–6 kafelkach układ 3 w rzędzie. Nowa opcja `overview` wybiera kafelki i ich kolejność.
+- **Klimatyzacja**: panel z trybami, nawiewem, kierunkiem góra–dół i lewo–prawo, presetami i włącznikiem — przyciski tylko dla tego, co urządzenie podaje w HA (długie listy jako ‹ wybór ›).
+- Blinds tab with drawn windows, position slider and group actions; Blinds card on Home and the `overview` option; air-conditioner panel built from the entity's own modes, fan, swing, presets.
+
 ## 0.15.0 — rolety, zamki, domownicy, piętra
 
 - **Rolety i bramy** (`covers` w pokoju): pozycja i ▲ ■ ▼ według możliwości encji; zakładka Pokoje z „Rolety · 49%” i przyciskami Otwórz / Zamknij wszystkie; chip na ekranie Dom.

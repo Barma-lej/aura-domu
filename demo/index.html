@@ -96,7 +96,7 @@ const clim = (id, name, cur, target, action, extra = {}) => put(id, extra.state 
 clim('climate.salon', L('Termostat', 'Thermostat'), 21.6, 22, 'heating', {presets: ['none', 'eco']});
 clim('climate.kuchnia_glowica', L('Głowica', 'Radiator valve'), 22.1, 22, 'idle', {valve: 0});
 clim('climate.dziecko_glowica', L('Głowica', 'Radiator valve'), 21.2, 21.5, 'heating', {valve: 45});
-clim('climate.sypialnia_klima', L('Klimatyzacja', 'Air conditioner'), 20.1, 21, 'off', {state: 'off', modes: ['cool', 'heat', 'dry', 'off']});
+put('climate.sypialnia_klima', 'cool', {friendly_name: L('Klimatyzacja', 'Air conditioner'), current_temperature: 22.4, temperature: 21, hvac_action: 'cooling', hvac_modes: ['off', 'heat_cool', 'cool', 'heat', 'dry', 'fan_only'], min_temp: 16, max_temp: 31, target_temp_step: 1, fan_modes: ['auto', 'low', 'medium', 'high'], fan_mode: 'auto', swing_modes: ['on', 'off'], swing_mode: 'on', swing_horizontal_modes: ['off', 'full_swing', 'left', 'center', 'right'], swing_horizontal_mode: 'center', preset_modes: ['comfort', 'eco', 'boost', 'sleep'], preset_mode: 'comfort', supported_features: 953});
 
 // --- pralnia ---
 put('sensor.pralka_status', L('Pranie', 'Washing'), {friendly_name: L('Pralka', 'Washer')});
@@ -222,10 +222,14 @@ hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', i
       if (service === 'turn_off') c[id] = {state: 'off'};
       if (service === 'toggle') c[id] = {state: cur.state === 'on' ? 'off' : 'on'};
       if (service === 'set_temperature') c[id] = {attributes: {temperature: data.temperature}};
+      if (service === 'set_hvac_mode') c[id] = {state: data.hvac_mode, attributes: {hvac_action: data.hvac_mode === 'off' ? 'off' : data.hvac_mode === 'cool' ? 'cooling' : data.hvac_mode === 'heat' ? 'heating' : 'idle'}};
+      if (domain === 'climate' && service === 'turn_off') c[id] = {state: 'off', attributes: {hvac_action: 'off'}};
+      if (domain === 'climate' && service === 'turn_on') c[id] = {state: 'cool', attributes: {hvac_action: 'cooling'}};
+      for (const k of ['fan_mode', 'swing_mode', 'swing_horizontal_mode']) if (service === `set_${k}`) c[id] = {attributes: {[k]: data[k]}};
       if (service === 'set_preset_mode') c[id] = {attributes: {preset_mode: data.preset_mode}};
       if (service === 'select_option') c[id] = {state: data.option};
       if (domain === 'scene') c[id] = {state: iso(Date.now())};
-      if (domain === 'cover') c[id] = service === 'open_cover' ? {state: 'open', attributes: {current_position: 100}} : service === 'close_cover' ? {state: 'closed', attributes: {current_position: 0}} : {};
+      if (domain === 'cover') c[id] = service === 'open_cover' ? {state: 'open', attributes: {current_position: 100}} : service === 'close_cover' ? {state: 'closed', attributes: {current_position: 0}} : service === 'set_cover_position' ? {state: data.position > 0 ? 'open' : 'closed', attributes: {current_position: data.position}} : {};
       if (domain === 'lock') c[id] = {state: service === 'unlock' ? 'unlocked' : 'locked'};
       if (domain === 'vacuum') c[id] = {state: {start: 'cleaning', pause: 'paused', return_to_base: 'returning'}[service] || cur.state};
       if (domain === 'media_player' && service === 'media_play_pause') c[id] = {state: cur.state === 'playing' ? 'paused' : 'playing'};
