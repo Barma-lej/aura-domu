@@ -1014,6 +1014,11 @@ class AuraDomu extends HTMLElement {
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
+    this.root.addEventListener('focusout', ev => {
+      if (!this.navOpen) return;
+      const nav = this.$('.nav');
+      if (nav?.contains(ev.target) && !nav.contains(ev.relatedTarget)) { this.navOpen = false; this.queue(); }
+    });
     this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
@@ -2485,13 +2490,14 @@ class AuraDomu extends HTMLElement {
     const C = this.config?.air_quality;
     if (C === false) return [];
     const S = this._hass?.states || {}, R = this._hass?.entities || {};
-    // indeksy pojedynczych zanieczyszczeń (GIOŚ: osobne encje „indeks PM10”, „indeks O₃”…) pomijamy — liczy się indeks ogólny stacji
-    const pollutantIndex = id => /(pm10|pm2_?5|pm1|no2|nitrogen|o3|ozone|so2|sulphur|sulfur|co|carbon|c6h6|benzene)_index/.test(id);
+    // indeks: encja z wartościami very_good…very_bad albo z „aqi / index / indeks” w nazwie. Liczy się tylko indeks OGÓLNY stacji;
+    // indeksy pojedynczych zanieczyszczeń (GIOŚ: osobne encje NO₂, SO₂, O₃, PM…) pomijamy, bo „bardzo dobry” ozon nie znaczy dobrego powietrza
+    const POLLUTANT = /pm_?10|pm_?2_?5|pm_?1(?!\d)|no2|nitrogen|azot|o3|ozon|so2|sulph|sulfur|siark|(^|[_\s])co([_\s]|$)|carbon|wegl|c6h6|benzen|dust|pyl/;
+    const isIndex = (row,id) => Array.isArray(row.attrs.options) && row.attrs.options.includes('very_good') || /(^|_)(aqi|caqi|index|indeks|iaqi)(_|$)/.test(id);
     const keyOf = row => {
       const dc = row.attrs.device_class, id = row.id.split('.')[1];
-      if (pollutantIndex(id)) return null;
-      if (dc && AQ_KEYS.some(([k])=>k === dc)) return dc;
-      if (/(^|_)(aqi|caqi|air_quality_index|index)$/.test(id) || Array.isArray(row.attrs.options) && row.attrs.options.includes('very_good')) return 'aqi';
+      if (dc && dc !== 'aqi' && AQ_KEYS.some(([k])=>k === dc)) return dc;
+      if (dc === 'aqi' || isIndex(row,id)) return POLLUTANT.test(fold(`${id} ${row.attrs.friendly_name || ''}`)) ? null : 'aqi';
       const m = id.match(/(pm2_?5|pm10|pm1|no2|o3|so2|co)$/);
       return m ? {pm2_5:'pm25',pm25:'pm25',pm10:'pm10',pm1:'pm1',no2:'nitrogen_dioxide',o3:'ozone',so2:'sulphur_dioxide',co:'carbon_monoxide'}[m[1]] : null;
     };
@@ -2507,6 +2513,8 @@ class AuraDomu extends HTMLElement {
       const score = list => list.filter(x=>available(x.row) && keyOf(x.row)).length;
       rows = [...by.values()].filter(list=>score(list) > 0).sort((a,b)=>score(b) - score(a))[0] || [];
     }
+    const overall = x => /(air_quality_index|(^|_)c?aqi$|indeks_jakosci)/.test(fold(x.row.id.split('.')[1])) ? 0 : 1;
+    rows = [...rows].sort((a,b)=>overall(a) - overall(b));
     const seen = new Set(), out = [];
     for (const x of rows) {
       const key = x.type || keyOf(x.row);
