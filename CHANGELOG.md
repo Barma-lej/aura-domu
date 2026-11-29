@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 — kalendarz bez niedostępnych encji
+
+- Tryb automatyczny zakładki Kalendarz pomija kalendarze niedostępne w HA (dla nich HA zwraca błąd, więc pojawiał się fałszywy „brak odczytu”). Kalendarze wpisane w `calendar.entities` dalej zgłaszają brak odczytu.
+- Zero-config Calendar skips unavailable calendar entities instead of reporting them as "no reading".
+
 ## 0.13.0 — kalendarz i AGD
 
 - **Kalendarz**: nowa zakładka z wydarzeniami z kalendarzy HA na 14 dni (`calendar: {entities, days}`), wydarzenia całodniowe i kilkudniowe, kolor kalendarza, znacznik „teraz”, stan „brak odczytu”; najbliższe dzisiejsze wydarzenie na ekranie Dom. Dni i godziny w strefie czasowej HA.
