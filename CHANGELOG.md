@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.1 — poprawki z audytu 0.16
+
+- Ochrona: otwarcie bramy i drzwi garażowych dopiero po drugim stuknięciu (jak zamek); potwierdzenie kasuje się przy zmianie zakładki; kafelek Ochrona na ekranie Dom pokazuje też otwartą bramę i zamek albo bramę bez odczytu.
+- Rolety: „Otwórz / Zamknij wszystkie” wysyła polecenie tylko do rolet, które je obsługują; niedostępna roleta jest wyszarzona, a „otwarta” bez procentu rysowana jako pozycja nieznana.
+- Klimatyzacja: włącznik używa `turn_on` / `turn_off` tylko wtedy, gdy encja je obsługuje; w przeciwnym razie przełącza tryb na „off” i z powrotem na ostatni tryb pracy.
+- Kalendarz: zmiana `days` od razu pobiera wydarzenia od nowa.
+- Demo ładuje plik karty z numerem wersji (bez starej kopii z pamięci przeglądarki).
+- Gate/garage open needs a second tap; Home security card counts open gates and offline entrances; group blind commands respect supported features; unavailable/unknown-position blinds drawn honestly; AC power follows turn_on/turn_off support; calendar refetches when `days` changes; demo loads a versioned card file.
+
 ## 0.16.0 — zakładka Rolety i panel klimatyzacji
 
 - **Rolety**: osobna zakładka z rysowanymi oknami (roleta opuszczona do prawdziwej pozycji), suwakiem pozycji i ▲ ■ ▼, pogrupowana po pokojach i piętrach; Otwórz wszystkie / 50% / Zamknij wszystkie (bez bram i drzwi garażowych).
