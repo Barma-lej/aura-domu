@@ -1,14 +1,22 @@
 # Changelog
 
-## Następna wersja (w przygotowaniu, jeszcze niewydana)
+## 0.17.0 — menu boczne i dolne, jakość powietrza
 
-- **Boczne menu**: wąski pasek po lewej z ikonami i podpisami zakładek (tablet poziomo, komputer); wybór w **Ustawienia → Ten ekran → Menu: Górne / Boczne**, zapamiętany na urządzeniu, albo `nav: side` w konfiguracji. Na wąskim ekranie (telefon) zostaje górny pasek.
-- **Side menu**: a narrow icon rail on the left (landscape tablets, desktop), chosen per device in Settings or with `nav: side`; phones keep the top bar.
-- **Jakość powietrza** na zakładce Pogoda: ocena w skali indeksu GIOŚ (od bardzo dobrej do bardzo złej) i paski PM2.5, PM10, NO₂, O₃, SO₂; karta sama rozpoznaje GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap i inne (bez czujników oczyszczaczy w domu), albo `air_quality: {entities: [...]}`. Na ekranie Dom w linii pogody: „jakość powietrza: dobra”.
-- **Air quality** on the Weather tab (GIOŚ index scale, PM/NO₂/O₃/SO₂ bars), auto-detected from outdoor air-quality integrations or set with `air_quality`.
-- Boczne menu nie przeskakuje przy zmianie zakładki. / Side menu no longer jumps when switching tabs.
-- **Dolne menu** na telefon: 4 zakładki (domyślnie Dom, Pokoje, Klimat, Ochrona; własne w `nav_bottom`) i przycisk „Więcej”, który rozwija siatkę ze wszystkimi zakładkami; wybór w Ustawienia → Menu: Dolne albo `nav: bottom`.
-- **Bottom tab bar** for phones: four tabs plus *More* that expands into a grid of all tabs; Settings → Menu: Bottom or `nav: bottom` (`nav_bottom` picks the four).
+**Nowości**
+- **Boczne menu** (tablet poziomo, komputer): wąski pasek po lewej z ikonami i podpisami zakładek, aktywna zakładka w „dołku”; mieści 12 zakładek od 720 px wysokości i nie przeskakuje przy zmianie zakładki. Na wąskim ekranie wraca górny pasek.
+- **Dolne menu** (telefon): pływający pasek z 4 zakładkami (domyślnie Dom, Pokoje, Klimat, Ochrona, własne w `nav_bottom`) i przyciskiem **Więcej**, który rozwija siatkę ze wszystkimi zakładkami. Zakładka spoza czwórki pokazuje się w miejscu „Więcej”.
+- Wybór menu na każdym urządzeniu: **Ustawienia → Ten ekran → Menu: Górne / Boczne / Dolne** (zapamiętany jak motyw) albo `nav: top | side | bottom` dla całego pulpitu.
+- **Jakość powietrza** na zakładce Pogoda: ocena w skali indeksu GIOŚ (od bardzo dobrej do bardzo złej) i paski PM2.5, PM10, NO₂, O₃, SO₂. Karta sama rozpoznaje stacje z integracji GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, Syngeos, LookO2, WAQI, AirVisual, OpenWeatherMap i innych; pomija czujniki oczyszczaczy w domu. Na ekranie Dom w linii pogody: „jakość powietrza: dobra”. Ręcznie: `air_quality: {entities: [...]}`, wyłączenie: `air_quality: false`.
+
+**Poprawki (z audytu)**
+- Jakość powietrza: dane zawsze z jednej stacji (dwie lokalizacje Airly się nie mieszają), wybór stacji z działającymi czujnikami, ogólny indeks GIOŚ ma pierwszeństwo przed indeksami pojedynczych zanieczyszczeń.
+- Ochrona: przycisk Wstecz / Dalej kasuje rozpoczęte potwierdzenie otwarcia bramy albo zamka.
+- Dolne menu: stuknięcie obok otwartej siatki tylko ją zamyka (nie uruchamia przycisku pod spodem); Escape zamyka siatkę, fokus wraca na pasek; siatka mieści się na niskich ekranach.
+
+**What's new (EN)**
+- **Side menu** for landscape tablets and desktop, **bottom tab bar** with *More* for phones; choose per device in Settings → Menu or with `nav: top | side | bottom` (`nav_bottom` picks the four bottom tabs).
+- **Air quality** on the Weather tab using the GIOŚ index scale, auto-detected from outdoor air-quality integrations (GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…) or set with `air_quality`.
+- Fixes: one station at a time and the overall GIOŚ index wins; Back/Forward resets gate and lock confirmations; tapping outside the open *More* grid only closes it; Escape and keyboard focus handling.
 
 ## 0.16.1 — poprawki z audytu 0.16
 
