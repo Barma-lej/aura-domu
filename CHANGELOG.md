@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 — rolety, zamki, domownicy, piętra
+
+- **Rolety i bramy** (`covers` w pokoju): pozycja i ▲ ■ ▼ według możliwości encji; zakładka Pokoje z „Rolety · 49%” i przyciskami Otwórz / Zamknij wszystkie; chip na ekranie Dom.
+- **Zamki** (`security_page.locks`, także bramy i drzwi garażowe): zamknięcie jednym stuknięciem, otwarcie dopiero po drugim; „Odryglowane: …” na kafelku Ochrona i w banerze.
+- **Domownicy** (`people`, domyślnie wszystkie `person.*`): chip „W domu 3/4” na ekranie Dom i sekcja na zakładce Ochrona (zdjęcie z profilu HA albo inicjał, strefa).
+- **Piętra**: zakładka Pokoje grupuje pokoje według pięter HA (albo `floor:` w pokoju) z liczbą świateł i zakresem temperatur.
+- Tryb automatyczny dobiera rolety do pokoi, a zamki, bramy i drzwi garażowe do Ochrony.
+- Blinds and gates with position controls, locks with two-tap unlock, household presence, and rooms grouped by HA floors — all picked up automatically in zero-config mode.
+
 ## 0.14.0 — spoczynek animacji i rysunek toru F1
 
 - **Spoczynek animacji**: po 2 minutach bez dotyku animacje w pętli (kula, pogoda, kocioł, F1…) zatrzymują się — tablet na ścianie nie liczy klatek całą dobę. Dotyk, dzwonek, alarm albo inne zdarzenie budzi je od razu; ukryta karta nic nie animuje; systemowe „ogranicz ruch” jest respektowane. Opcja `idle_animations` (sekundy, `0`, `false`) i wybór na urządzeniu w **Ustawienia → Animacje**. Animacje wejścia na zakładkę zostają.

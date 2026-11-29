@@ -29,7 +29,7 @@ Clock, greeting and a **home mood orb**: its colour follows room temperatures, i
 | ![](docs/screenshots/home.webp) | ![](docs/screenshots/home-dark.webp) | ![](docs/screenshots/mobile.webp) |
 
 ### Rooms
-Room tiles with temperature and light count (the bulb switches the whole room). Inside a room: **Lights** (with brightness slider), **Climate**, **Media**, **Sensors** and **Devices** — washer, dryer, 3D printer, litter box, pet feeder, air purifier… plus a room switcher at the bottom.
+Room tiles with temperature and light count (the bulb switches the whole room). Inside a room: **Lights** (with brightness slider), **Climate**, **Media**, **Sensors** and **Devices** — washer, dryer, 3D printer, litter box, pet feeder, air purifier… plus a room switcher at the bottom. Rooms are grouped by **floor** (Ground floor, First floor…) with the lights on and the temperature range, and the Rooms tab shows all **blinds** with Open all / Close all. A room also has **Blinds and gates** with ▲ ■ ▼.
 
 | Rooms | Room | Room on a phone |
 |---|---|---|
@@ -79,7 +79,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.14.0`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.15.0`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -100,7 +100,7 @@ views:
 | What | From |
 |---|---|
 | **Rooms** | Each area: lights (and switches with "light / lamp / LED" in the name), fans, thermostats, media players, **cameras** (with a live snapshot), window and door sensors, leak, motion and CO sensors, air purifiers; room temperature and humidity from a room sensor. Diagnostic and hidden entities are skipped.; robot vacuums, and washers, dryers and dishwashers that report a status sensor. |
-| **Security** | Windows, leaks, CO, motion, cameras and alarm from all areas, plus the batteries of those sensors. |
+| **Security** | Windows, leaks, CO, motion, cameras and alarm from all areas, plus the batteries of those sensors.; locks, gates and garage doors; household members (`person`). |
 | **Heating** | Heating thermostats (air conditioners excluded), one circuit per room, floor heating separately; the main thermostat is recognised by integration (Nest, Ecobee, Tado…). |
 | **Weather, Calendar, Bins, F1** | When you have a weather entity, a calendar, Waste Collection Schedule (or your own `bins.schedule`) or F1 Sensor. |
 
@@ -164,6 +164,7 @@ rooms:
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
+| `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
 | `language` | `en` or `pl`. Default: the language of your HA profile (Polish → `pl`, anything else → `en`). A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
@@ -176,6 +177,8 @@ rooms:
 | `lights` | `{entity, name, type}` — `type: fan` is shown but not counted as a light. |
 | `climate` | `{entity, name, note}` — thermostats and air conditioners. |
 | `media` | `{entity, name, volume_entity, speaker}` — play / pause and volume. |
+| `covers` | `{entity, name}` — blinds, shutters, curtains: position and ▲ ■ ▼ as the cover supports them. |
+| `floor` | Floor name for grouping on the Rooms tab (zero-config: taken from the HA area's floor). |
 | `cameras` | `{entity, name}` — camera snapshot (refreshed every 30 s); tap for the live view. Also in `security_page.cameras` as `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |
 | `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` takes the `vacuum.*` entity and shows Clean / Pause / Dock as the robot supports them); any other entity fields (`remaining`, `progress`, `filter`…) are shown as rows; `switches`, `problems` and buttons (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |

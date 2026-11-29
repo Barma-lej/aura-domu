@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.14.0
+// Aura domu — karta Home Assistanta · v0.15.0
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.14.0 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.15.0 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -508,7 +508,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes pipe{to{background-position:0 -200%}}
 .heat-foot{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:17px;margin-top:17px}
 .heat-foot .tile{min-height:130px;justify-content:flex-start}
-.preset.arm{outline:2px dashed var(--accent);outline-offset:2px}
+.preset.arm{outline:2px dashed var(--accent);outline-offset:2px}.person-ava{overflow:hidden;font-weight:600;font-size:14px;color:var(--accent)}.person-ava img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.entity[data-away=true] .person-ava{opacity:.55;filter:grayscale(1)}.rooms-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}.floor-sum{font-size:12px;color:var(--muted);font-weight:450}
 @media(max-width:950px){.heat-grid,.heat-foot{grid-template-columns:1fr}}
 @media(max-width:600px){.heat-rooms{grid-template-columns:1fr}}
 
@@ -562,6 +562,9 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  blinds:'M4 4.5h16 M5.5 4.5v15h13v-15 M5.5 8.5h13 M5.5 12.5h13 M5.5 16.5h13 M12 19.5v2',
+  lock:'M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5.5 11h13v9.5h-13z M12 14.5v2.5',
+  person:'M12 11.5a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6z M4.5 20.5a7.5 7.5 0 0 1 15 0',
   calendar:'M4 6.5h16v13.5H4z M4 10.5h16 M8.5 4v4.5m7-4.5v4.5 M8 14h2m3 0h2m-7 3h2',
   vacuum:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M7.5 9.5h9 M12 14.5h.01 M12 4v2.5',
   home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6', rooms:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -647,7 +650,7 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
-  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
+  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
   'Pierwszy trening już blisko':'First practice is close','Pierwszy trening za {x}':'First practice in {x}','Lider {n} +{p} pkt':'Leader {n} +{p} pts','Brak danych':'No data','czekam na stan toru':'waiting for track status','lider':'leader',
@@ -707,7 +710,7 @@ const loc = () => LANG === 'en' ? 'en-GB' : 'pl-PL';
 const setLang = lang => { if (lang === LANG) return; LANG = lang; number = new Intl.NumberFormat(loc(),{maximumFractionDigits:1}); };
 const labels = {light:'Światła',switch:'Przełączniki',climate:'Termostaty i klima',sensor:'Czujniki',binary_sensor:'Czujniki dwustanowe',weather:'Pogoda',media_player:'Multimedia',cover:'Rolety i bramy',fan:'Wentylatory',vacuum:'Odkurzacze',camera:'Kamery',lock:'Zamki',alarm_control_panel:'Alarmy',automation:'Automatyzacje',script:'Skrypty',scene:'Sceny',person:'Osoby',device_tracker:'Lokalizacja',update:'Aktualizacje',button:'Przyciski',event:'Zdarzenia',input_boolean:'Przełączniki pomocnicze',number:'Pola liczbowe',select:'Listy wyboru',humidifier:'Nawilżacze',water_heater:'Podgrzewacze wody',calendar:'Kalendarze',timer:'Minutniki',sun:'Słońce',counter:'Liczniki'};
 const glyphFor = {light:'light',switch:'power',climate:'thermo',sensor:'sensor',binary_sensor:'sensor',weather:'weather',fan:'fan',lock:'door',cover:'door',camera:'shield',alarm_control_panel:'shield',automation:'bolt',event:'bell',input_boolean:'power',humidifier:'water',water_heater:'water',update:'arrow',button:'power',sun:'sun',scene:'spark'};
-const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',error:'Błąd',recording:'Nagrywa',streaming:'Na żywo'};
+const stateLabels = {unavailable:'Niedostępne',unknown:'Nieznany stan',on:'Wł.',off:'Wył.',heat:'Grzanie',cool:'Chłodzenie',heat_cool:'Grzanie i chłodzenie',auto:'Auto',idle:'Bezczynne',heating:'Grzeje',cooling:'Chłodzi',dry:'Osuszanie',fan_only:'Nawiew',open:'Otwarte',closed:'Zamknięte',locked:'Zamknięty',unlocked:'Odblokowany',disarmed:'Rozbrojony',armed_home:'Uzbrojony w domu',armed_away:'Uzbrojony poza domem',armed_night:'Tryb nocny',triggered:'Alarm',playing:'Odtwarzanie',paused:'Wstrzymane',home:'W domu',not_home:'Poza domem',cloudy:'Pochmurno',partlycloudy:'Częściowe zachmurzenie',rainy:'Deszcz',pouring:'Ulewa',sunny:'Słonecznie','clear-night':'Pogodna noc',snowy:'Śnieg',fog:'Mgła',windy:'Wietrznie',docked:'W stacji',cleaning:'Sprząta',returning:'Wraca',active:'Aktywne',finished:'Zakończone',standby:'Czuwanie',online:'Online',offline:'Offline',excellent:'Doskonała',good:'Dobra',moderate:'Umiarkowana',fair:'Umiarkowana',poor:'Słaba',very_poor:'Bardzo słaba',finish:'Zakończony',failed:'Błąd',running:'Pracuje',printing:'Drukuje',prepare:'Przygotowanie',pause:'Pauza',ready:'Gotowe',error:'Błąd',opening:'Otwiera się',closing:'Zamyka się',locking:'Zamykanie',unlocking:'Otwieranie',jammed:'Zacięty',recording:'Nagrywa',streaming:'Na żywo'};
 const alarmShort = {disarmed:'Rozbrojony',armed_home:'W domu',armed_away:'Poza domem',armed_night:'Noc',armed_vacation:'Urlop',armed_custom_bypass:'Uzbrojony',arming:'Uzbrajanie',pending:'Oczekuje',triggered:'Alarm!'};
 const groups = {lights:{label:'Światła',glyph:'light'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
@@ -972,7 +975,7 @@ class AuraDomu extends HTMLElement {
         <section class="section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
-      <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1><p class="intro" id="rooms-intro"></p><div class="rooms" id="all-rooms"></div></section>
+      <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1><p class="intro" id="rooms-intro"></p><div id="rooms-head"></div><div id="all-rooms"></div></section>
       <section id="room" class="inner" hidden><div class="room-banner"></div><div id="room-body"></div><nav class="room-strip" aria-label="${T('Przełącz pokój')}"></nav></section>
       <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1><p class="intro" id="climate-intro"></p><div id="climate-body"></div></section>
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
@@ -1055,7 +1058,7 @@ class AuraDomu extends HTMLElement {
     const hass = this._hass || {};
     const registry = hass.entities || {};
     const devices = hass.devices || {};
-    const areas = new Map(Object.values(hass.areas || {}).filter(a=>a.area_id).map(a=>[a.area_id,{id:a.area_id,name:a.name || a.area_id,rows:[]}]));
+    const areas = new Map(Object.values(hass.areas || {}).filter(a=>a.area_id).map(a=>[a.area_id,{id:a.area_id,name:a.name || a.area_id,floor:a.floor_id || null,rows:[]}]));
     const unassigned = {id:'__unassigned',name:T('Bez pokoju'),rows:[]};
     const byId = new Map();
     const rows = Object.values(hass.states || {}).map(entity => {
@@ -1084,7 +1087,7 @@ class AuraDomu extends HTMLElement {
         const ids = new Set();
         const add = id => { if (typeof id === 'string' && /^[a-z_]+\.[^#\s]+$/.test(id)) ids.add(id); };
         for (const item of listOf(cfg.lights)) { add(item.entity); if (item.type !== 'fan') this.lightIds.add(item.entity); }
-        for (const key of ['climate','media','sensors','cameras']) for (const item of listOf(cfg[key])) add(item.entity);
+        for (const key of ['climate','media','sensors','cameras','covers']) for (const item of listOf(cfg[key])) add(item.entity);
         for (const device of cfg.devices || []) for (const [key,value] of Object.entries(device)) {
           if (key === 'switches') listOf(value).forEach(item=>add(item.entity));
           else if (key === 'problems') listOf(value).forEach(item=>add(item.entity));
@@ -1126,9 +1129,10 @@ class AuraDomu extends HTMLElement {
     const rooms = [];
     const isAC = row => (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m));
     const list = [...areas.values()].sort((a,b)=>collator.compare(a.name,b.name));
-    const temps = [], hums = [], cams = [];
+    const temps = [], hums = [], cams = [], locks = [];
+    const floors = this._hass?.floors || {};
     for (const area of list) {
-      const cfg = {id:area.id,name:area.name,lights:[],climate:[],media:[],sensors:[],cameras:[]};
+      const cfg = {id:area.id,name:area.name,...(area.floor && floors[area.floor]?.name ? {floor:floors[area.floor].name} : {}),lights:[],climate:[],media:[],sensors:[],cameras:[],covers:[]};
       for (const row of area.rows.filter(usable).sort((a,b)=>collator.compare(a.name,b.name))) {
         const item = {entity:row.id,name:short(row,area.name)};
         const dc = row.attrs.device_class;
@@ -1143,6 +1147,8 @@ class AuraDomu extends HTMLElement {
         }
         else if (row.domain === 'media_player') cfg.media.push(item);
         else if (row.domain === 'vacuum') (cfg.devices ||= []).push({type:'vacuum',name:item.name,entity:row.id});
+        else if (row.domain === 'cover') { if (['garage','gate','door'].includes(dc)) locks.push({entity:row.id,name:`${item.name} · ${area.name}`}); else cfg.covers.push(item); }
+        else if (row.domain === 'lock') locks.push({entity:row.id,name:`${item.name} · ${area.name}`});
         else if (row.domain === 'camera') { cfg.cameras.push(item); cams.push({entity:row.id,name:item.name === area.name ? area.name : `${item.name} · ${area.name}`}); }
         else if (row.domain === 'binary_sensor' && SEC[dc]) {
           cfg.sensors.push({...item,type:SEC[dc]});
@@ -1176,8 +1182,8 @@ class AuraDomu extends HTMLElement {
       const h = hums.find(row=>t && devOf(row) === devOf(t)) || hums[0];
       if (h) cfg.humidity = h.id;
       temps.length = 0; hums.length = 0;
-      for (const key of ['lights','climate','media','sensors','cameras']) if (!cfg[key].length) delete cfg[key];
-      if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.devices || cfg.temperature) rooms.push(cfg);
+      for (const key of ['lights','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
+      if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
     }
     // baterie czujników ochrony (te encje bywają diagnostyczne, więc bez filtra kategorii)
     for (const row of byId.values()) {
@@ -1185,8 +1191,8 @@ class AuraDomu extends HTMLElement {
       if (row.domain === 'sensor' && row.attrs.device_class === 'battery' && e?.device_id && secDevices.has(e.device_id) && !e.hidden && !e.disabled_by) sec.batteries.push({entity:row.id,name:row.name});
     }
     const alarm = [...byId.values()].find(row=>row.domain === 'alarm_control_panel' && usable(row));
-    const anySec = sec.windows.length || sec.leaks.length || sec.co.length || sec.motion.length || cams.length || alarm;
-    const security = anySec ? Object.fromEntries(Object.entries({...sec,cameras:cams,alarm:alarm?.id}).filter(([,v])=>Array.isArray(v) ? v.length : v)) : null;
+    const anySec = sec.windows.length || sec.leaks.length || sec.co.length || sec.motion.length || cams.length || locks.length || alarm;
+    const security = anySec ? Object.fromEntries(Object.entries({...sec,cameras:cams,locks,alarm:alarm?.id}).filter(([,v])=>Array.isArray(v) ? v.length : v)) : null;
     let heating = null;
     if (heat.length) {
       const floor = h => /podlog|floor|ufh/.test(fold(`${h.row.name} ${h.row.id}`));
@@ -1278,6 +1284,7 @@ class AuraDomu extends HTMLElement {
   }
 
   stateText(row) {
+    if (row?.domain === 'cover' && available(row) && row.attrs.current_position != null && row.state !== 'closed') return `${stl(row.state)} · ${Math.round(Number(row.attrs.current_position))}%`;
     if (!row) return T('Brak encji');
     if ((row.domain === 'event' || row.domain === 'scene' || row.attrs.device_class === 'timestamp') && available(row) && !Number.isNaN(Date.parse(row.state))) return `${row.attrs.device_class === 'timestamp' && Date.parse(row.state) > Date.now() ? T('O') : T('Ostatnio')} ${this.time(Date.parse(row.state))}`;
     if (row.domain === 'binary_sensor' && row.state === 'on') {
@@ -1375,6 +1382,10 @@ class AuraDomu extends HTMLElement {
     const f1c = this.f1Chip();
     if (f1c) chips.push(['flag',f1c]);
     const calNext = this.tabVisible('calendar') ? (this.calEventsSorted() || []).find(e=>!e.allDay && this.dayDiff(e.k) === 0) : null;
+    const people = this.peopleRows();
+    if (people.length) chips.push(['person',T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length})]);
+    const cs = this.coverSummary();
+    if (cs) chips.push(['blinds',cs.text]);
     if (calNext) chips.push(['calendar',`${calNext.t <= Date.now() ? T('Teraz') : this.time(calNext.t)} · ${calNext.summary || ''}`]);
     const binNext = this.tabVisible('bins') ? this.binCollections()[0] : null;
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
@@ -1405,13 +1416,15 @@ class AuraDomu extends HTMLElement {
     const guard = this.row(this.securityConfig()?.guard);
     const guardName = guard && available(guard) ? this.displayText(this.securityConfig()?.guard_options?.[guard.state]?.name || guard.state) : '';
     const securityValue = urgent.length ? 'Alarm!' : guardName || (alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
-    const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${missingNote}`;
+    const unlocked = listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(r=>r?.domain === 'lock' && ['unlocked','open','jammed'].includes(r.state));
+    const lockNote = unlocked.length && !urgent.length ? `<small class="warn">${T('Odryglowane')}: ${escapeHTML(unlocked.map(nameOf).join(', '))}</small>` : '';
+    const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${lockNote}${missingNote}`;
 
     return [
       this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       this.card('climate',heating,this.climateBody(climateRow),'',false),
       this.card('energy',available(energy),energyBody,'',true),
-      this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0,securityBody,drawing('shield'),true),
+      this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || unlocked.length > 0,securityBody,drawing('shield'),true),
     ].join('');
   }
 
@@ -1427,9 +1440,9 @@ class AuraDomu extends HTMLElement {
     if (!this.nameMap) {
       this.nameMap = new Map();
       const put = list => listOf(list).forEach(item=>{ if (item.name && !this.nameMap.has(item.entity)) this.nameMap.set(item.entity,item.name); });
-      for (const room of this.getModel().roomsCfg) for (const key of ['lights','climate','media','sensors','cameras']) put(room[key]);
+      for (const room of this.getModel().roomsCfg) for (const key of ['lights','climate','media','sensors','cameras','covers']) put(room[key]);
       const sec = this.securityConfig() || {};
-      for (const key of ['windows','motion','leaks','co','batteries']) put(sec[key]);
+      for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
     return this.displayText(this.nameMap.get(row.id) || row.name);
@@ -1492,6 +1505,22 @@ class AuraDomu extends HTMLElement {
       status.push(st ? `${name}: ${this.stateText(st)}` : name);
     }
     return {lights,on,text:status.join(' · ') || (room.cfg ? T('Brak urządzeń') : plN(room.rows.length,'encja','encje','encji'))};
+  }
+
+  // piętra: z obszarów HA (Ustawienia → Obszary → piętra) albo `floor:` w konfiguracji pokoju
+  floorGroups(rooms) {
+    const named = rooms.filter(r=>r.id !== '__unassigned');
+    const groups = new Map();
+    for (const room of named) { const f = room.cfg?.floor ? String(room.cfg.floor) : ''; if (!groups.has(f)) groups.set(f,[]); groups.get(f).push(room); }
+    if (groups.size < 2) return `<div class="rooms">${this.roomTiles(rooms)}</div>`;
+    const levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
+    const order = [...groups.keys()].sort((a,b)=>(a === '') - (b === '') || (levels[a] ?? 99) - (levels[b] ?? 99));
+    return order.map(f=>{
+      const list = groups.get(f), lights = list.flatMap(r=>this.roomLights(r)), on = lights.filter(r=>r.state === 'on').length;
+      const temps = list.map(r=>this.roomTemp(r)).filter(Number.isFinite);
+      const sum = [lights.length && (on ? T('{n} wł.',{n:on}) : T('Zgaszone')),temps.length && (Math.min(...temps) === Math.max(...temps) ? format(temps[0],this.tempUnit()) : `${format(Math.min(...temps))}–${format(Math.max(...temps),this.tempUnit())}`)].filter(Boolean).join(' · ');
+      return this.block(f ? this.displayText(f) : T('Pozostałe'),'home',`<div class="rooms">${this.roomTiles(list)}</div>`,sum ? `<span class="floor-sum">${escapeHTML(sum)}</span>` : '');
+    }).join('');
   }
 
   roomTiles(rooms) {
@@ -1593,7 +1622,9 @@ class AuraDomu extends HTMLElement {
     if (page === 'rooms') {
       const lightsOn = rows.filter(row=>this.isLight(row) && row.state === 'on').length;
       this.$('#rooms-intro').textContent = `${plN(named.length,'pomieszczenie','pomieszczenia','pomieszczeń')} · ${lightsOn ? T('{n} wł. świateł',{n:lightsOn}) : T('wszystkie światła zgaszone')}`;
-      this.setHTML('#all-rooms',this.roomTiles(rooms));
+      const cs = this.coverSummary();
+      this.setHTML('#rooms-head',cs ? `<div class="rooms-head"><span class="state-chip">${icon('blinds')}${escapeHTML(cs.text)}</span><button class="mini" data-act="covers" data-cmd="open_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▲ ${T('Otwórz wszystkie')}</button><button class="mini" data-act="covers" data-cmd="close_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▼ ${T('Zamknij wszystkie')}</button></div>` : '');
+      this.setHTML('#all-rooms',this.floorGroups(rooms));
     }
     if (page === 'room') this.renderRoom(rooms);
     if (page === 'settings') this.renderSettings(named,rows);
@@ -1684,6 +1715,57 @@ class AuraDomu extends HTMLElement {
     const off = !available(row) || row.state === 'off';
     return `<button class="tile cam" data-act="details" data-id="${escapeHTML(row.id)}" data-alert="${alert}">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}<span class="cam-label">${icon('shield')}${name}<small>${escapeHTML(note || (row.state === 'idle' ? '' : this.stateText(row)))}</small></span></button>`;
   }
+  // roleta / brama: ▲ ■ ▼ według możliwości encji (OPEN 1, CLOSE 2, STOP 8)
+  coverTile(item) {
+    const row = this.row(item.entity);
+    if (!row) return this.entityTile(null,item);
+    const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
+    const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
+    const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
+    const extra = `<span class="entity-extra">${can(1) ? b('open_cover','Otwórz','▲',!(row.state === 'open' && (pos == null || pos >= 100))) : ''}${can(8) ? b('stop_cover','Zatrzymaj','■',['opening','closing'].includes(row.state) || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</span>`;
+    const gate = ['garage','gate','door'].includes(row.attrs.device_class);
+    return this.entityTile(row,{...item,glyph:gate ? 'door' : 'blinds',toggle:false,warn:item.warn ?? (!on || gate && row.state !== 'closed')},extra);
+  }
+  // zamek: zamknięcie jednym stuknięciem, otwarcie dopiero po drugim (jak tryby ogrzewania)
+  lockTile(item) {
+    const row = this.row(item.entity);
+    if (!row) return this.entityTile(null,item);
+    if (row.domain === 'cover') return this.coverTile(item);
+    const id = escapeHTML(row.id), locked = row.state === 'locked', armed = this.lockArm === row.id;
+    const btn = !available(row) || ['locking','unlocking'].includes(row.state) ? ''
+      : locked ? `<button class="mini${armed ? ' arm' : ''}" data-act="lock" data-cmd="unlock" data-id="${id}" ${this.pending.has(`${row.id}:unlock`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}</button>`
+      : `<button class="mini" data-act="lock" data-cmd="lock" data-id="${id}" ${this.pending.has(`${row.id}:lock`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T('Zamknij'))}</button>`;
+    return this.entityTile(row,{...item,glyph:'lock',toggle:false,warn:!available(row) || ['unlocked','open','jammed'].includes(row.state)},`<span class="entity-extra">${btn}</span>`);
+  }
+  // domownicy: encje person.* (albo lista `people`), zdjęcie z profilu HA, stan: w domu / poza domem / strefa
+  peopleRows() {
+    const P = this.config?.people;
+    if (P === false) return [];
+    const S = this._hass?.states || {};
+    const ids = Array.isArray(P) ? listOf(P).map(x=>x.entity) : Object.keys(S).filter(id=>id.startsWith('person.')).sort();
+    return ids.map(id=>this.row(id)).filter(Boolean);
+  }
+  personTile(row) {
+    const pic = row.attrs.entity_picture, home = row.state === 'home', name = this.labelFor(row);
+    const ava = pic ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : escapeHTML(String(name).trim().charAt(0).toUpperCase());
+    const where = !available(row) ? T('Brak odczytu') : stateLabels[row.state] ? stl(row.state) : this.displayText(row.state);
+    return `<article class="entity" data-on="${home}" data-away="${!home}"><button class="entity-main" data-act="details" data-id="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="entity-text"><span class="entity-name">${escapeHTML(name)}</span><span class="entity-state">${escapeHTML(where)}</span></span></button></article>`;
+  }
+  // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich
+  shadeRows() {
+    const seen = new Set();
+    return this.getModel().roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>this.row(i.entity))
+      .filter(r=>r && r.domain === 'cover' && !['garage','gate','door'].includes(r.attrs.device_class) && !seen.has(r.id) && seen.add(r.id));
+  }
+  coverSummary() {
+    const list = this.shadeRows().filter(available);
+    if (!list.length) return null;
+    const pos = list.map(r=>r.attrs.current_position).filter(v=>v != null).map(Number);
+    const avg = pos.length === list.length ? Math.round(pos.reduce((a,b)=>a + b,0) / pos.length) : null;
+    const open = list.filter(r=>r.state !== 'closed').length;
+    return {list,text:`${T('Rolety')} · ${!open ? T('zamknięte') : avg === 100 && open === list.length ? T('otwarte') : avg != null ? `${avg}%` : plN(open,'otwarta','otwarte','otwartych')}`};
+  }
+
   cams(items) { const html = items.map(item=>this.cameraTile(item)).join(''); return html ? `<div class="cams">${html}</div>` : ''; }
 
   grid(items,map) { const html = items.map(map).join(''); return html ? `<div class="entity-grid">${html}</div>` : ''; }
@@ -1711,6 +1793,7 @@ class AuraDomu extends HTMLElement {
       body += this.block('Klimat','thermo',this.climateCards(listOf(cfg.climate)));
       body += this.block('Multimedia','film',this.grid(listOf(cfg.media),item=>this.mediaTile(item)));
       body += this.block('Czujniki','sensor',this.grid(listOf(cfg.sensors),item=>this.entityTile(this.row(item.entity),item)));
+      body += this.block('Rolety i bramy','blinds',this.grid(listOf(cfg.covers),item=>this.coverTile(item)));
       body += this.block('Kamery','shield',this.cams(listOf(cfg.cameras)));
       const devices = (cfg.devices || []).map(device=>this.deviceCard(device)).join('');
       body += this.block('Urządzenia','device',devices ? `<div class="cards">${devices}</div>` : '');
@@ -1877,14 +1960,15 @@ class AuraDomu extends HTMLElement {
     const open = windows.filter(({row})=>row?.state === 'on');
     const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < (cfg.battery_low ?? 20));
     const panel = this.row(cfg.alarm), triggered = panel?.state === 'triggered';
-    const offline = [...windows,...motion,...leaks,...co,...(cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [])].filter(({row})=>!available(row));
+    const offline = [...windows,...motion,...leaks,...co,...groupOf('locks'),...(cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [])].filter(({row})=>!available(row));
     const bad = triggered || alerts.length > 0;
+    const unlocked = groupOf('locks').filter(({row})=>row && (row.domain === 'lock' ? ['unlocked','open','jammed'].includes(row.state) : ['open','opening'].includes(row.state)));
     const names = list => list.map(({item,row})=>item.name ? this.displayText(item.name) : this.labelFor(row)).join(', ');
     const title = triggered ? `${T('Alarm!')} ${this.labelFor(panel)}${alerts.length ? ` · ${names(alerts)}` : ''}` : bad ? `${T('Uwaga')}: ${names(alerts)}`
-      : open.length ? `${T('Otwarte')}: ${names(open)}` : offline.length ? T('Niepełne dane') : T('Wszystko w porządku');
-    const warn = !bad && (open.length > 0 || offline.length > 0);
+      : open.length ? `${T('Otwarte')}: ${names(open)}` : unlocked.length ? `${T('Odryglowane')}: ${names(unlocked)}` : offline.length ? T('Niepełne dane') : T('Wszystko w porządku');
+    const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
     const sub = [offline.length && T('{n} bez odczytu',{n:offline.length}),lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
-      || (bad || open.length ? '' : T('Czujniki działają, nie ma alarmów'));
+      || (bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
     let body = `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
     const guard = this.row(cfg.guard);
     if (guard) {
@@ -1897,6 +1981,9 @@ class AuraDomu extends HTMLElement {
     }
     const sensorGrid = list => this.grid(list,({item,row,type})=>this.entityTile(row,{...item,type}));
     const typed = (list,type) => list.map(x=>({...x,type}));
+    const people = this.peopleRows();
+    body += this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length}))}</span>` : '');
+    body += this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
     body += this.block('Okna','door',sensorGrid(typed(windows,'window')));
     body += this.block('Wycieki i czad','water',sensorGrid([...typed(leaks,'leak'),...typed(co,'co')]));
     body += this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
@@ -2493,7 +2580,7 @@ class AuraDomu extends HTMLElement {
     const eff = this.effective(), m = this.getModel();
     const yaml = `type: custom:aura-domu\n${toYaml(eff)}`;
     const autoParts = [m.autoRooms && T('pokoje'), !this.config?.security_page && !this.config?.security && eff.security_page && T('ochrona'), !this.config?.heating_page && eff.heating_page && T('ogrzewanie')].filter(Boolean);
-    const count = eff.rooms.reduce((n,r)=>n + ['lights','climate','media','sensors','cameras'].reduce((k,key)=>k + listOf(r[key]).length,0),0);
+    const count = eff.rooms.reduce((n,r)=>n + ['lights','climate','media','sensors','cameras','covers'].reduce((k,key)=>k + listOf(r[key]).length,0),0);
     const gen = `<article class="tile wide-tile"><span class="label">${icon('spark')}${T('Gotowa konfiguracja')}</span><div class="card-body">
       <p class="note-line">${autoParts.length ? T('Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.',{parts:escapeHTML(andList(autoParts)),rooms:plN(eff.rooms.length,'pokój','pokoje','pokoi'),ents:plN(count,'encja','encje','encji')}) : T('Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.')}</p>
       <div class="device-actions"><button class="mini" data-act="gen-toggle" aria-pressed="${Boolean(this.showGen)}">${icon('arrow')}${T(this.showGen ? 'Ukryj YAML' : 'Pokaż YAML')}</button><button class="mini" data-act="gen-copy">${icon('spark')}${T('Kopiuj')}</button></div>
@@ -2597,6 +2684,9 @@ class AuraDomu extends HTMLElement {
     if (act === 'temp') this.stepTemp(id,Number(step));
     if (act === 'scene') void this.activateScene(id);
     if (act === 'press') void this.call(id,'button','press',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
+    if (act === 'cover') void this.call(`${id}:${button.dataset.cmd}`,'cover',button.dataset.cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
+    if (act === 'covers') { const ids = this.shadeRows().filter(available).map(r=>r.id); if (ids.length) void this.call('covers','cover',button.dataset.cmd,{entity_id:ids},'Rolety nie przyjęły polecenia.'); }
+    if (act === 'lock') void this.lockCmd(id,button.dataset.cmd);
     if (act === 'vacuum') void this.call(`${id}:${button.dataset.cmd}`,'vacuum',button.dataset.cmd,{entity_id:id},'Odkurzacz nie przyjął polecenia.');
     if (act === 'media') void this.call(`${id}:${button.dataset.cmd}`,'media_player',button.dataset.cmd,{entity_id:id},'Odtwarzacz nie przyjął polecenia.');
     if (act === 'select') void this.call(id,'select','select_option',{entity_id:id,option:button.dataset.option},'Nie udało się zmienić trybu.');
@@ -2609,6 +2699,18 @@ class AuraDomu extends HTMLElement {
     const {clientX:x,clientY:y} = ev;
     const hits = [...section.querySelectorAll('button:not([disabled])')].filter(b=>{ const r = b.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
     return hits.sort((a,b)=>{ const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return A.width * A.height - B.width * B.height; })[0] || null;
+  }
+
+  async lockCmd(id,cmd) {
+    if (cmd === 'unlock' && this.lockArm !== id) {
+      this.lockArm = id;
+      clearTimeout(this.lockArmTimer);
+      this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000);
+      return this.queue();
+    }
+    this.lockArm = null;
+    clearTimeout(this.lockArmTimer);
+    await this.call(`${id}:${cmd}`,'lock',cmd,{entity_id:id},'Zamek nie przyjął polecenia.');
   }
 
   openGroup(group) { this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security'}[group] || 'home'); }
@@ -2740,7 +2842,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.14.0 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.15.0 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

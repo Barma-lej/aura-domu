@@ -65,6 +65,17 @@ const cal = {
 put('media_player.salon_tv', 'playing', {friendly_name: L('Telewizor', 'TV'), media_title: L('Formuła 1 · kwalifikacje', 'Formula 1 · qualifying'), supported_features: 152463});
 put('media_player.kuchnia_glosnik', 'paused', {friendly_name: L('Głośnik', 'Speaker'), media_title: L('Poranne radio', 'Morning radio'), supported_features: 152463});
 
+// --- rolety, brama, zamek, domownicy ---
+put('cover.salon_roleta', 'open', {friendly_name: L('Roleta', 'Blind'), current_position: 60, supported_features: 15});
+put('cover.salon_taras', 'open', {friendly_name: L('Roleta tarasowa', 'Patio blind'), current_position: 100, supported_features: 15});
+put('cover.sypialnia_roleta', 'closed', {friendly_name: L('Roleta', 'Blind'), current_position: 0, supported_features: 15});
+put('cover.dziecko_roleta', 'open', {friendly_name: L('Roleta', 'Blind'), current_position: 35, supported_features: 15});
+put('cover.brama', 'closed', {friendly_name: L('Brama wjazdowa', 'Driveway gate'), device_class: 'gate', supported_features: 11});
+put('lock.drzwi_wejsciowe', 'locked', {friendly_name: L('Drzwi wejściowe', 'Front door')});
+put('person.ania', 'home', {friendly_name: L('Ania', 'Anna')});
+put('person.tomek', 'home', {friendly_name: L('Tomek', 'Tom')});
+put('person.zosia', 'home', {friendly_name: L('Zosia', 'Sophie')});
+put('person.babcia', L('Praca', 'Work'), {friendly_name: L('Babcia', 'Grandma')});
 put('camera.wejscie', 'idle', {friendly_name: L('Wejście', 'Entrance'), entity_picture: 'cam-entrance.svg'});
 put('camera.salon', 'idle', {friendly_name: L('Kamera salon', 'Living room camera'), entity_picture: 'cam-living.svg'});
 
@@ -147,26 +158,26 @@ const config = {
   type: 'custom:aura-domu', demo: true, language: q.get('lang') || 'auto', title: 'Aura domu', weather_entity: 'weather.home', climate_entity: 'climate.salon', power_entity: 'sensor.dom_moc',
   scenes: [{entity: 'scene.wieczor', name: L('Wieczór', 'Evening')}, {entity: 'scene.film', name: L('Film', 'Movie')}, {entity: 'scene.dobranoc', name: L('Dobranoc', 'Good night')}, {entity: 'scene.wyjscie', name: L('Wyjście', 'Away')}],
   rooms: [
-    {id: 'salon', name: L('Salon', 'Living room'), subtitle: L('Ciepłe światło. Dobry odpoczynek.', 'Warm light. Good rest.'), temperature: 'sensor.salon_temperatura', humidity: 'sensor.salon_wilgotnosc',
+    {id: 'salon', floor: L('Parter', 'Ground floor'), name: L('Salon', 'Living room'), subtitle: L('Ciepłe światło. Dobry odpoczynek.', 'Warm light. Good rest.'), temperature: 'sensor.salon_temperatura', humidity: 'sensor.salon_wilgotnosc',
       lights: [{entity: 'light.salon_sufit', name: L('Sufit', 'Ceiling')}, {entity: 'switch.salon_lampa', name: L('Lampa podłogowa', 'Floor lamp')}, {entity: 'switch.salon_tv_swiatlo', name: L('Światło TV', 'TV light')}],
-      climate: [{entity: 'climate.salon', name: L('Termostat', 'Thermostat')}], media: [{entity: 'media_player.salon_tv', name: L('Telewizor', 'TV')}], cameras: [{entity: 'camera.salon', name: L('Kamera', 'Camera')}],
+      climate: [{entity: 'climate.salon', name: L('Termostat', 'Thermostat')}], media: [{entity: 'media_player.salon_tv', name: L('Telewizor', 'TV')}], covers: [{entity: 'cover.salon_roleta', name: L('Roleta', 'Blind')}, {entity: 'cover.salon_taras', name: L('Roleta tarasowa', 'Patio blind')}], cameras: [{entity: 'camera.salon', name: L('Kamera', 'Camera')}],
       sensors: [{entity: 'sensor.salon_pm25', name: L('Pyły PM2.5', 'PM2.5'), type: 'pm'}, {entity: 'binary_sensor.salon_okno', name: L('Okno', 'Window'), type: 'window'}],
       devices: [{type: 'purifier', name: L('Oczyszczacz', 'Air purifier'), entity: 'fan.oczyszczacz', pm25: 'sensor.salon_pm25', filter: 'sensor.oczyszczacz_filtr'}, {type: 'vacuum', name: L('Robot sprzątający', 'Robot vacuum'), entity: 'vacuum.robot'}]},
-    {id: 'kuchnia', name: L('Kuchnia', 'Kitchen'), subtitle: L('Serce domu.', 'Heart of the home.'), temperature: 'sensor.kuchnia_temperatura', humidity: 'sensor.kuchnia_wilgotnosc',
+    {id: 'kuchnia', floor: L('Parter', 'Ground floor'), name: L('Kuchnia', 'Kitchen'), subtitle: L('Serce domu.', 'Heart of the home.'), temperature: 'sensor.kuchnia_temperatura', humidity: 'sensor.kuchnia_wilgotnosc',
       lights: [{entity: 'switch.kuchnia_glowne', name: L('Światło główne', 'Main light')}, {entity: 'light.kuchnia_led', name: L('LED blat', 'Worktop LED')}, {entity: 'switch.kuchnia_okap', name: L('Okap', 'Cooker hood')}],
       climate: [{entity: 'climate.kuchnia_glowica', name: L('Głowica', 'Radiator valve')}], media: [{entity: 'media_player.kuchnia_glosnik', name: L('Głośnik', 'Speaker')}],
       sensors: [{entity: 'binary_sensor.kuchnia_okno', name: L('Okno', 'Window'), type: 'window'}, {entity: 'binary_sensor.kuchnia_zalanie', name: L('Wyciek pod zlewem', 'Leak under the sink'), type: 'leak'}],
       devices: [{type: 'dishwasher', name: L('Zmywarka', 'Dishwasher'), status: 'sensor.zmywarka_status', remaining: 'sensor.zmywarka_pozostalo', progress: 'sensor.zmywarka_postep'}]},
-    {id: 'sypialnia', name: L('Sypialnia', 'Bedroom'), subtitle: L('Cisza i spokój.', 'Peace and quiet.'), temperature: 'climate.sypialnia_klima',
+    {id: 'sypialnia', floor: L('Piętro', 'First floor'), name: L('Sypialnia', 'Bedroom'), subtitle: L('Cisza i spokój.', 'Peace and quiet.'), temperature: 'climate.sypialnia_klima',
       lights: [{entity: 'switch.sypialnia_glowne', name: L('Światło', 'Light')}, {entity: 'light.sypialnia_nocna', name: L('Lampka nocna', 'Bedside lamp')}],
-      climate: [{entity: 'climate.sypialnia_klima', name: L('Klimatyzacja', 'Air conditioner')}]},
-    {id: 'dziecko', name: L('Pokój dziecka', "Kids' room"), subtitle: L('Przestrzeń do zabawy.', 'Room to play.'), temperature: 'sensor.dziecko_temperatura', humidity: 'sensor.dziecko_wilgotnosc',
+      climate: [{entity: 'climate.sypialnia_klima', name: L('Klimatyzacja', 'Air conditioner')}], covers: [{entity: 'cover.sypialnia_roleta', name: L('Roleta', 'Blind')}]},
+    {id: 'dziecko', floor: L('Piętro', 'First floor'), name: L('Pokój dziecka', "Kids' room"), subtitle: L('Przestrzeń do zabawy.', 'Room to play.'), temperature: 'sensor.dziecko_temperatura', humidity: 'sensor.dziecko_wilgotnosc',
       lights: [{entity: 'light.dziecko_led', name: 'LED'}, {entity: 'switch.dziecko_glowne', name: L('Światło główne', 'Main light')}],
-      climate: [{entity: 'climate.dziecko_glowica', name: L('Głowica', 'Radiator valve')}], sensors: [{entity: 'binary_sensor.dziecko_okno', name: L('Okno', 'Window'), type: 'window'}]},
-    {id: 'lazienka', name: L('Łazienka', 'Bathroom'), subtitle: L('Świeże powietrze.', 'Fresh air.'), temperature: 'sensor.lazienka_temperatura', humidity: 'sensor.lazienka_wilgotnosc',
+      climate: [{entity: 'climate.dziecko_glowica', name: L('Głowica', 'Radiator valve')}], covers: [{entity: 'cover.dziecko_roleta', name: L('Roleta', 'Blind')}], sensors: [{entity: 'binary_sensor.dziecko_okno', name: L('Okno', 'Window'), type: 'window'}]},
+    {id: 'lazienka', floor: L('Piętro', 'First floor'), name: L('Łazienka', 'Bathroom'), subtitle: L('Świeże powietrze.', 'Fresh air.'), temperature: 'sensor.lazienka_temperatura', humidity: 'sensor.lazienka_wilgotnosc',
       lights: [{entity: 'switch.lazienka_glowne', name: L('Światło', 'Light')}, {entity: 'switch.lazienka_wentylator', name: L('Wentylator', 'Extractor fan'), type: 'fan'}],
       sensors: [{entity: 'binary_sensor.lazienka_ruch', name: L('Obecność', 'Presence'), type: 'motion'}, {entity: 'binary_sensor.lazienka_zalanie', name: L('Wyciek · prysznic', 'Leak · shower'), type: 'leak'}]},
-    {id: 'pralnia', name: L('Pralnia', 'Laundry'), subtitle: L('Pranie pod kontrolą.', 'Laundry under control.'),
+    {id: 'pralnia', floor: L('Parter', 'Ground floor'), name: L('Pralnia', 'Laundry'), subtitle: L('Pranie pod kontrolą.', 'Laundry under control.'),
       sensors: [{entity: 'binary_sensor.pralnia_zalanie', name: L('Wyciek · pralka', 'Leak · washer'), type: 'leak'}],
       devices: [{type: 'washer', name: L('Pralka', 'Washer'), status: 'sensor.pralka_status', remaining: 'sensor.pralka_pozostalo', temperature: 'sensor.pralka_temperatura'}, {type: 'dryer', name: L('Suszarka', 'Dryer'), status: 'sensor.suszarka_status'}]},
   ],
@@ -180,6 +191,7 @@ const config = {
     leaks: [{entity: 'binary_sensor.kuchnia_zalanie', name: L('Pod zlewem', 'Under the sink')}, {entity: 'binary_sensor.pralnia_zalanie', name: L('Pralka', 'Washer')}, {entity: 'binary_sensor.lazienka_zalanie', name: L('Prysznic', 'Shower')}],
     co: [{entity: 'binary_sensor.czujnik_czadu', name: L('Czujnik czadu', 'CO detector')}],
     motion: [{entity: 'binary_sensor.lazienka_ruch', name: L('Łazienka', 'Bathroom')}, {entity: 'binary_sensor.korytarz_ruch', name: L('Korytarz', 'Hallway')}],
+    locks: [{entity: 'lock.drzwi_wejsciowe', name: L('Drzwi wejściowe', 'Front door')}, {entity: 'cover.brama', name: L('Brama wjazdowa', 'Driveway gate')}],
     cameras: [{name: L('Wejście', 'Entrance'), entity: 'camera.wejscie', motion: 'binary_sensor.wejscie_ruch', person: 'binary_sensor.wejscie_osoba'}],
     batteries: [{entity: 'sensor.okno_kuchnia_bateria', name: L('Okno · kuchnia', 'Window · kitchen')}, {entity: 'sensor.okno_salon_bateria', name: L('Okno · salon', 'Window · living room')}, {entity: 'sensor.czujnik_czadu_bateria', name: L('Czujnik czadu', 'CO detector')}, {entity: 'sensor.zalanie_pralka_bateria', name: L('Wyciek · pralka', 'Leak · washer')}]},
   bins: {types: {czarny: L('odpady zmieszane', 'general waste'), 'brązowy': L('bio', 'food & garden'), zielony: L('recykling', 'recycling')}},
@@ -213,6 +225,8 @@ hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', i
       if (service === 'set_preset_mode') c[id] = {attributes: {preset_mode: data.preset_mode}};
       if (service === 'select_option') c[id] = {state: data.option};
       if (domain === 'scene') c[id] = {state: iso(Date.now())};
+      if (domain === 'cover') c[id] = service === 'open_cover' ? {state: 'open', attributes: {current_position: 100}} : service === 'close_cover' ? {state: 'closed', attributes: {current_position: 0}} : {};
+      if (domain === 'lock') c[id] = {state: service === 'unlock' ? 'unlocked' : 'locked'};
       if (domain === 'vacuum') c[id] = {state: {start: 'cleaning', pause: 'paused', return_to_base: 'returning'}[service] || cur.state};
       if (domain === 'media_player' && service === 'media_play_pause') c[id] = {state: cur.state === 'playing' ? 'paused' : 'playing'};
     }

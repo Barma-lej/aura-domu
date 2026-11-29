@@ -31,6 +31,9 @@ energy_page:
     - {name: Lodówka, today: sensor.lodowka_energia_dzis}
 
 security_page:
+  locks:                                    # zamki, bramy, drzwi garażowe (otwarcie zamka: drugie stuknięcie)
+    - {entity: lock.drzwi_wejsciowe, name: Drzwi wejściowe}
+    - {entity: cover.brama, name: Brama wjazdowa}
   guard: select.tryb_ochrony                # select z trybami (np. Eufy, Frigate)
   guard_options:
     Home: {name: W domu, desc: czujniki wejścia czuwają}
@@ -61,5 +64,7 @@ calendar:                                   # zakładka Kalendarz (bez tej sekcj
   entities:
     - {entity: calendar.rodzina, name: Rodzina, color: '#5b8def'}
     - calendar.praca
+
+people: [person.ania, person.tomek]         # domownicy (bez tego: wszystkie person.*; false = ukryj)
 
 hidden_tabs: []                             # np. [f1, bins] — albo przełączniki w Ustawieniach

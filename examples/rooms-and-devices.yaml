@@ -17,8 +17,12 @@ rooms:
     media:
       - {entity: media_player.salon_tv, name: Telewizor, volume_entity: media_player.salon_soundbar}
       - {entity: media_player.salon_glosnik, name: Głośnik, speaker: true}
+    floor: Parter                  # grupowanie na zakładce Pokoje (bez tego: piętro obszaru HA)
     cameras:
       - {entity: camera.salon, name: Kamera}
+    covers:
+      - {entity: cover.salon_roleta, name: Roleta}
+      - {entity: cover.salon_taras, name: Roleta tarasowa}
     sensors:                       # type: window, leak, motion, co, battery, pm, aq
       - {entity: binary_sensor.salon_okno, name: Okno, type: window}
       - {entity: sensor.salon_pm25, name: Pyły PM2.5, type: pm}
