@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Release" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
-  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square"></a>
+  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Default-41BDF5?style=flat-square"></a>
   <img alt="License" src="https://img.shields.io/github/license/krystianokris/aura-domu?style=flat-square">
 </p>
 
@@ -72,9 +72,10 @@ Theme (light, dark, system), **language** (same as Home Assistant, Polski, Engli
 ## Installation
 
 ### HACS (recommended)
-1. HACS → ⋮ menu → **Custom repositories**.
-2. URL `https://github.com/krystianokris/aura-domu`, category **Dashboard** → **Add**.
-3. Find **Aura domu** → **Download**, then hard-refresh the browser (Ctrl+Shift+R).
+1. Open **HACS** and search for **Aura domu**.
+2. Open it → **Download**, then hard-refresh the browser (Ctrl+Shift+R).
+
+HACS adds the resource for you and tells you about new versions. Added it earlier as a custom repository? You can remove that entry — Aura domu is now in the default HACS list.
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.

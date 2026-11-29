@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Wydanie" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
-  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square"></a>
+  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Default-41BDF5?style=flat-square"></a>
   <img alt="Licencja" src="https://img.shields.io/github/license/krystianokris/aura-domu?style=flat-square">
 </p>
 
@@ -72,11 +72,10 @@ Motyw (jasny, ciemny, jak w systemie), **język** (jak w Home Assistant, polski,
 ## Instalacja
 
 ### HACS (zalecane)
-1. HACS → menu ⋮ → **Repozytoria niestandardowe**.
-2. Adres `https://github.com/krystianokris/aura-domu`, kategoria **Dashboard** (Pulpit) → **Dodaj**.
-3. Znajdź **Aura domu** → **Pobierz**. Odśwież przeglądarkę (Ctrl+Shift+R).
+1. Otwórz **HACS** i wyszukaj **Aura domu**.
+2. Otwórz kartę → **Pobierz**. Odśwież przeglądarkę (Ctrl+Shift+R).
 
-HACS sam doda zasób i będzie informował o nowych wersjach.
+HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była wcześniej dodana jako repozytorium niestandardowe, ten wpis można usunąć — Aura domu jest już na domyślnej liście HACS.
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
