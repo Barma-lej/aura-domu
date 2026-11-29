@@ -134,7 +134,7 @@ const drv = (pos, code, family, team, teamId, pts) => ({position: String(pos), p
 put('sensor.f1_next_race', iso(at(2, 14)), {round: '23', race_name: 'Abu Dhabi Grand Prix', circuit_name: 'Yas Marina Circuit', circuit_locality: 'Yas Island', circuit_country: 'UAE', scheduled_laps: 58,
   first_practice_start: iso(at(0, 10, 30)), second_practice_start: iso(at(0, 14)), third_practice_start: iso(at(1, 11, 30)), qualifying_start: iso(at(1, 15)), race_start: iso(at(2, 14)),
   defending_winner: {driver_name: 'Lando Norris', constructor_name: 'McLaren', grid: '1'}, last_5_winners: [{season: '2025', driver_code: 'NOR'}, {season: '2024', driver_code: 'NOR'}, {season: '2023', driver_code: 'VER'}, {season: '2022', driver_code: 'VER'}, {season: '2021', driver_code: 'VER'}],
-  races_held_here: 17, pole_to_win_conversion_last_5: 80, dnf_rate_last_5: 12.5, friendly_name: 'F1 Next race'});
+  races_held_here: 17, circuit_outline_url: 'https://media.formula1.com/image/upload/f_auto,q_auto/common/f1/2026/track/2026trackyasmarinawhiteoutline.webp', pole_to_win_conversion_last_5: 80, dnf_rate_last_5: 12.5, friendly_name: 'F1 Next race'});
 put('binary_sensor.f1_race_week', 'on', {days_until_next_race: 2});
 put('switch.f1_no_spoiler_mode', 'off', {});
 put('sensor.f1_current_season', '24', {races: Array.from({length: 24}, (_, i) => ({round: i + 1}))});

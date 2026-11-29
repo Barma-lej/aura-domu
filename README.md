@@ -60,12 +60,12 @@ Upcoming events from your Home Assistant calendars (Google, CalDAV, local…) fo
 | ![](docs/screenshots/energy.webp) | ![](docs/screenshots/security.webp) | ![](docs/screenshots/bins.webp) |
 
 ### Formula 1
-From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weekend schedule in your time zone, last race podium, driver and constructor standings, circuit facts and race weather. During a session there is a **live mode**: track status in the flag colour, laps, positions and race control messages. No-spoiler mode is respected.
+From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weekend schedule in your time zone, last race podium, driver and constructor standings, circuit facts with a crisp line drawing of the track, and race weather. During a session there is a **live mode**: track status in the flag colour, laps, positions and race control messages. No-spoiler mode is respected.
 
 ![Formula 1](docs/screenshots/f1.webp)
 
 ### Settings
-Theme (light, dark, system), **language** (same as Home Assistant, Polski, English), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
+Theme (light, dark, system), **language** (same as Home Assistant, Polski, English), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -79,7 +79,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.13.1`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.14.0`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -163,6 +163,7 @@ rooms:
 | `calendar` | `{entities, days}` — calendars for the Calendar tab (`entity`, `name`, `color`), default: every `calendar.*` except the bin schedule; `days` 1–60 (default 14); `calendar: false` turns the tab off. |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
+| `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
 | `language` | `en` or `pl`. Default: the language of your HA profile (Polish → `pl`, anything else → `en`). A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |

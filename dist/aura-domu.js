@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.13.1
+// Aura domu — karta Home Assistanta · v0.14.0
 // https://github.com/krystianokris/aura-domu · licencja MIT
-// Instalacja: HACS (repozytorium niestandardowe, kategoria Dashboard) albo ręcznie:
+// Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.13.1 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.14.0 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -432,7 +432,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .std-row .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--hot),var(--accent))}
 .std-row .pt{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
 .track-about{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:18px;align-items:center;width:100%}
-.track-about img{width:100%;height:auto;filter:brightness(0) saturate(0) opacity(.75)}
+.track-about img{width:100%;height:auto;filter:brightness(0) saturate(0) opacity(.75)}.track-svg{width:100%;height:auto;overflow:visible;color:var(--ink)}.track-svg .ribbon{stroke:currentColor;stroke-opacity:.09;stroke-linejoin:round}.track-svg .line{stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none}.track-svg .car{fill:var(--hot);stroke:var(--base);filter:drop-shadow(0 0 4px var(--hot))}.track-wait{aspect-ratio:3/2;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm)}.aura[data-still] *:not(.enter *),.aura[data-still] *:not(.enter *)::before,.aura[data-still] *:not(.enter *)::after{animation-play-state:paused!important}
 .aura[data-theme=dark] .track-about img{filter:none;opacity:.85}
 .facts{display:grid;gap:9px}
 .facts div small{display:block;color:var(--muted);font-size:11px}
@@ -683,7 +683,7 @@ const EN = {
   'Stuknij ponownie, aby ustawić.':'Tap again to apply.','Tryb zmienia termostaty dopiero po drugim stuknięciu.':'A mode changes the thermostats only on the second tap.','koszt':'cost','Tryb ogrzewania':'Heating mode','Praca kotła dziś':'Boiler runtime today','według kotła':'from the boiler',
   'według żądań termostatu':'from thermostat demand','pokoje proszą o ciepło':'rooms calling for heat','Pokoje proszą o ciepło':'Rooms calling for heat','stan wg: {s}':'status from: {s}','Tryb systemu':'System mode','czuwa':'standby',
   // ustawienia
-  'Jasny':'Light','Ciemny':'Dark','Jak w systemie':'System','Ten ekran':'This screen','Motyw i język zapamiętuje to urządzenie. Inne ekrany mają własny wybór.':'Theme and language are remembered on this device. Other screens keep their own choice.','Język':'Language','Jak w Home Assistant':'Same as Home Assistant','Pulpit':'Dashboard',
+  'Jasny':'Light','Ciemny':'Dark','Jak w systemie':'System','Ten ekran':'This screen','Motyw, język i animacje zapamiętuje to urządzenie. Inne ekrany mają własny wybór.':'Theme, language and animations are remembered on this device. Other screens keep their own choice.','Język':'Language','Animacje':'Animations','Zawsze':'Always','Stop po {n} min bez dotyku':'Stop after {n} min without touch','Stop po {n} s bez dotyku':'Stop after {n} s without touch','Wyłączone':'Off','Jak w Home Assistant':'Same as Home Assistant','Pulpit':'Dashboard',
   'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).':'Rooms and devices are set in the card configuration (the “rooms” list).','Pulpit może zmieniać tylko administrator.':'Only an administrator can change the dashboard.','Edytuj pulpit':'Edit dashboard','Pokaż menu HA':'Show HA menu',
   'Konto':'Account','administrator':'administrator','użytkownik':'user','Połączenie':'Connection','Połączono':'Connected','Wersja HA':'HA version','Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.':'Devices, integrations, users and other dashboards are managed in Home Assistant.',
   'Otwórz ustawienia Home Assistant':'Open Home Assistant settings','widoczna w menu':'shown in the menu','ukryta':'hidden','brak danych w Home Assistant':'no data in Home Assistant','Ukryj zakładkę {n}':'Hide the {n} tab','Pokaż zakładkę {n}':'Show the {n} tab','Zakładki w menu':'Menu tabs',
@@ -901,6 +901,12 @@ class AuraDomu extends HTMLElement {
       if (nav.clientWidth !== this.navWidth) this.revealTab();
     };
     window.addEventListener('resize',this.onResize);
+    // spoczynek animacji: po chwili bez dotyku pętle animacji stają (tablet na ścianie nie liczy klatek całą dobę)
+    this.onActivity ||= () => { if (!this.idle && Date.now() - (this.lastActivity || 0) < 1500) return; this.lastActivity = Date.now(); this.wake(); };
+    this.onVisibility ||= () => document.hidden ? this.setIdle(true) : this.wake();
+    for (const type of ['pointerdown','pointermove','keydown','wheel']) window.addEventListener(type,this.onActivity,{passive:true});
+    document.addEventListener('visibilitychange',this.onVisibility);
+    this.wake();
     this.fromHash(true);
     this.tick();
     this.clockTimer = setInterval(() => { this.tick(); if (this.ui.page === 'f1') this.queue(); }, 10000);
@@ -909,6 +915,9 @@ class AuraDomu extends HTMLElement {
 
   disconnectedCallback() {
     this.unsubscribeForecast();
+    for (const type of ['pointerdown','pointermove','keydown','wheel']) window.removeEventListener(type,this.onActivity);
+    document.removeEventListener('visibilitychange',this.onVisibility);
+    clearTimeout(this.idleTimer);
     this.stopSectionEnter();
     window.removeEventListener('resize',this.onResize);
     clearInterval(this.clockTimer);
@@ -921,6 +930,23 @@ class AuraDomu extends HTMLElement {
   }
 
   invalidate() { this.model = null; }
+
+  // animacje: `idle_animations` (sekundy bez dotyku, domyślnie 120; 0 = zawsze; false = bez pętli) albo wybór urządzenia w Ustawieniach
+  animPref() { try { const v = localStorage.getItem('aura-domu:anim'); return ['on','idle','off'].includes(v) ? v : null; } catch { return null; } }
+  animMode() { const c = this.config?.idle_animations; return this.animPref() || (c === false ? 'off' : c === 0 ? 'on' : 'idle'); }
+  idleDelay() { const c = Number(this.config?.idle_animations); return Number.isFinite(c) && c > 0 ? c * 1000 : 120000; }
+  setIdle(still) {
+    this.idle = still;
+    this.root?.toggleAttribute('data-still',still);
+    this.shadowRoot?.querySelectorAll('svg').forEach(svg=>{ try { still ? svg.pauseAnimations?.() : svg.unpauseAnimations?.(); } catch {} });
+  }
+  wake() {
+    clearTimeout(this.idleTimer);
+    const mode = this.animMode();
+    if (mode === 'off' || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setIdle(true); return; }
+    if (this.idle !== false) this.setIdle(false);
+    if (mode === 'idle') this.idleTimer = setTimeout(()=>this.setIdle(true),this.idleDelay());
+  }
 
   queue() {
     if (!this.isConnected || !this.root || this.frame) return;
@@ -1580,6 +1606,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'bins') this.renderBins();
     if (page === 'f1') this.renderF1();
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
+    if (this.idle) this.shadowRoot.querySelectorAll('svg').forEach(svg=>{ try { svg.pauseAnimations?.(); } catch {} });
   }
 
   // aktywna zakładka zawsze widoczna w przewijanym pasku (także po obróceniu ekranu)
@@ -1890,6 +1917,88 @@ class AuraDomu extends HTMLElement {
 
   /* ---------- zakładka F1 (integracja F1 Sensor, jak w Home Pulse; tylko odczyt) ---------- */
   f1E() { return {...F1_DEF,...(this.config?.f1 || {})}; }
+  // obrys toru z F1 to mały obrazek (ok. 120 px): odczytujemy z niego środek toru i rysujemy gładką linią SVG;
+  // wynik zapamiętujemy w przeglądarce; gdy się nie uda (inny obrazek, brak dostępu), zostaje zwykły obrazek
+  trackArt(url,name,live) {
+    const shape = this.trackShape(url);
+    const alt = `${T('Obrys toru')} ${name || ''}`.trim();
+    if (shape === null) return '<div class="track-wait"></div>';
+    if (!shape) return `<img src="${escapeHTML(url)}" alt="${escapeHTML(alt)}" onerror="this.remove()">`;
+    const {d,w,h} = shape, sw = Math.max(w,h) / 230;
+    return `<svg class="track-svg" viewBox="${(-sw * 6).toFixed(1)} ${(-sw * 6).toFixed(1)} ${(w + sw * 12).toFixed(1)} ${(h + sw * 12).toFixed(1)}" role="img" aria-label="${escapeHTML(alt)}" fill="none">
+      <path class="ribbon" d="${d}" stroke-width="${(sw * 7).toFixed(1)}"/><path class="line" d="${d}" stroke-width="${(sw * .8).toFixed(2)}"/>
+      ${live ? `<circle class="car" r="${(sw * 3).toFixed(1)}" stroke-width="${(sw * 1.2).toFixed(1)}"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>` : ''}</svg>`;
+  }
+  trackShape(url) {
+    this.tracks ||= new Map();
+    if (this.tracks.has(url)) return this.tracks.get(url);
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(`aura-domu:track:${url}`) || 'null'); } catch {}
+    if (cached?.d) { this.tracks.set(url,cached); return cached; }
+    this.tracks.set(url,null);
+    this.traceTrack(url).then(shape=>{
+      this.tracks.set(url,shape || false);
+      if (shape) try { localStorage.setItem(`aura-domu:track:${url}`,JSON.stringify(shape)); } catch {}
+      this.queue();
+    });
+    return null;
+  }
+  async traceTrack(url) {
+    try {
+      // obrazki F1 (Cloudinary) można pobrać większe; inne adresy bierzemy bez zmian
+      const src = /\/image\/upload\/f_auto,q_auto\//.test(url) ? url.replace('/image/upload/f_auto,q_auto/','/image/upload/f_auto,q_auto,w_600/') : url;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+      await img.decode();
+      const W = img.naturalWidth, H = img.naturalHeight;
+      if (!W || !H || W * H > 4e6) return false;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(img,0,0);
+      const px = x.getImageData(0,0,W,H).data;
+      const on = (i,j) => i >= 0 && j >= 0 && i < W && j < H && px[(j * W + i) * 4 + 3] > 128 ? 1 : 0;
+      // marching squares: granice nieprzezroczystych pól jako zamknięte pętle
+      const adj = new Map(), key = p => `${p[0]},${p[1]}`, link = (p,q) => { const a = key(p), b = key(q); (adj.get(a) || adj.set(a,[]).get(a)).push(b); (adj.get(b) || adj.set(b,[]).get(b)).push(a); };
+      const cases = {1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[3,0],[2,1]],6:[[0,2]],7:[[3,0]],8:[[3,0]],9:[[0,2]],10:[[0,1],[3,2]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
+      for (let j = -1; j < H; j++) for (let i = -1; i < W; i++) {
+        const k = on(i,j) * 8 + on(i + 1,j) * 4 + on(i + 1,j + 1) * 2 + on(i,j + 1);
+        if (!cases[k]) continue;
+        const e = [[i * 2 + 2,j * 2 + 1],[i * 2 + 3,j * 2 + 2],[i * 2 + 2,j * 2 + 3],[i * 2 + 1,j * 2 + 2]];   // góra, prawo, dół, lewo (w połówkach piksela)
+        for (const [a,b] of cases[k]) link(e[a],e[b]);
+      }
+      const seen = new Set(), loops = [];
+      for (const start of adj.keys()) {
+        if (seen.has(start)) continue;
+        const loop = []; let cur = start, prev = null;
+        for (let n = 0; n < 200000 && cur; n++) { seen.add(cur); loop.push(cur.split(',').map(v=>Number(v) / 2)); const next = adj.get(cur).find(v=>v !== prev && !seen.has(v)); prev = cur; cur = next; }
+        if (loop.length > 40) loops.push(loop);
+      }
+      loops.sort((a,b)=>b.length - a.length);
+      if (!loops.length) return false;
+      // obrys F1 to wstęga z ciemną linią pośrodku (4 pętle): środek toru leży między pętlą 2 a 3
+      let pts;
+      if (loops.length >= 3 && loops[2].length > loops[0].length * .7) {
+        const a = loops[1];
+        pts = loops[2].filter((_,i)=>i % 3 === 0).map(p=>{ let best = a[0], bd = Infinity; for (let k = 0; k < a.length; k += 2) { const q = a[k], dd = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (dd < bd) { bd = dd; best = q; } } return [(p[0] + best[0]) / 2,(p[1] + best[1]) / 2]; });
+      } else pts = loops[0].filter((_,i)=>i % 3 === 0);
+      const rdp = (list,eps) => {
+        if (list.length < 3) return list;
+        const s0 = list[0], e0 = list.at(-1), dx = e0[0] - s0[0], dy = e0[1] - s0[1], len = Math.hypot(dx,dy);
+        let idx = 0, dm = 0;
+        for (let i = 1; i < list.length - 1; i++) { const q = list[i], dist = len ? Math.abs(dy * q[0] - dx * q[1] + e0[0] * s0[1] - e0[1] * s0[0]) / len : Math.hypot(q[0] - s0[0],q[1] - s0[1]); if (dist > dm) { dm = dist; idx = i; } }
+        return dm > eps ? [...rdp(list.slice(0,idx + 1),eps).slice(0,-1),...rdp(list.slice(idx),eps)] : [s0,e0];
+      };
+      let far = 0, fd = 0;
+      pts.forEach((q,i)=>{ const dd = Math.hypot(q[0] - pts[0][0],q[1] - pts[0][1]); if (dd > fd) { fd = dd; far = i; } });
+      const eps = Math.max(W,H) / 500;
+      pts = [...rdp(pts.slice(0,far + 1),eps).slice(0,-1),...rdp([...pts.slice(far),pts[0]],eps).slice(0,-1)];
+      if (pts.length < 6) return false;
+      for (let it = 0; it < 3; it++) { const out = []; pts.forEach((q,i)=>{ const r = pts[(i + 1) % pts.length]; out.push([q[0] * .75 + r[0] * .25,q[1] * .75 + r[1] * .25],[q[0] * .25 + r[0] * .75,q[1] * .25 + r[1] * .75]); }); pts = out; }
+      const xs = pts.map(q=>q[0]), ys = pts.map(q=>q[1]), minX = Math.min(...xs), minY = Math.min(...ys);
+      const d = `M${pts.map(q=>`${(q[0] - minX).toFixed(1)} ${(q[1] - minY).toFixed(1)}`).join('L')}Z`;
+      return {d,w:Math.round(Math.max(...xs) - minX),h:Math.round(Math.max(...ys) - minY)};
+    } catch { return false; }
+  }
   f1Sessions(A) {
     const now = Date.now();
     const list = F1_SES.map(([k,n,g,dur])=>A[k] ? {k,n:T(n),g,t:Date.parse(A[k]),end:Date.parse(A[k]) + dur * 60e3} : null).filter(s=>s && !Number.isNaN(s.t)).sort((a,b)=>a.t - b.t);
@@ -1984,7 +2093,7 @@ class AuraDomu extends HTMLElement {
     if (num(A.pole_to_win_conversion_last_5) != null) facts.push(`<div><small>${T('Pole position → zwycięstwo')}</small><b>${format(A.pole_to_win_conversion_last_5)}%</b> ${T('w ostatnich wyścigach tutaj')}</div>`);
     if (num(A.dnf_rate_last_5) != null) facts.push(`<div><small>${T('Nie dojeżdża do mety')}</small><b>${format(A.dnf_rate_last_5)}%</b> ${T('kierowców w ostatnich latach')}</div>`);
     const held = num(A.races_held_here);
-    const about = tile('flag','O torze',[A.circuit_locality,held ? plN(held,'wyścig','wyścigi','wyścigów') : ''].filter(Boolean).join(' · '),`<div class="track-about">${A.circuit_outline_url ? `<img src="${escapeHTML(A.circuit_outline_url)}" alt="${T('Obrys toru')} ${escapeHTML(A.circuit_name || '')}" onerror="this.remove()">` : ''}<div class="facts">${facts.join('') || muted('Brak danych o torze.')}</div></div>`,'wide');
+    const about = tile('flag','O torze',[A.circuit_locality,held ? plN(held,'wyścig','wyścigi','wyścigów') : ''].filter(Boolean).join(' · '),`<div class="track-about">${A.circuit_outline_url ? this.trackArt(A.circuit_outline_url,A.circuit_name,lv.live) : ''}<div class="facts">${facts.join('') || muted('Brak danych o torze.')}</div></div>`,'wide');
     // pogoda na wyścig
     const fw = this.row(E.weather), FW = fw?.attrs || {}, rt = num(FW.race_temperature);
     const wmo = k => { k = +k; return k === 0 ? 'bezchmurnie' : k <= 2 ? 'małe zachmurzenie' : k === 3 ? 'pochmurno' : k === 45 || k === 48 ? 'mgła' : k >= 51 && k <= 57 ? 'mżawka' : k >= 61 && k <= 67 ? 'deszcz' : k >= 71 && k <= 77 ? 'śnieg' : k >= 80 && k <= 82 ? 'przelotny deszcz' : k >= 95 ? 'burza' : ''; };
@@ -2362,8 +2471,11 @@ class AuraDomu extends HTMLElement {
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
     const pref = this.langPref();
     const lang = (key,label) => `<button class="preset" data-act="lang-mode" data-mode="${key}" aria-pressed="${pref === key}">${icon(key === 'auto' ? 'settings' : 'spark')}${label}</button>`;
-    const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Motyw i język zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
-      <p class="note-line">${T('Język')}</p><div class="modes">${lang('auto',T('Jak w Home Assistant'))}${lang('pl','Polski')}${lang('en','English')}</div>`);
+    const animNow = this.animMode();
+    const anim = (key,label,glyph) => `<button class="preset" data-act="anim-mode" data-mode="${key}" aria-pressed="${animNow === key}">${icon(glyph)}${T(label)}</button>`;
+    const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Motyw, język i animacje zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
+      <p class="note-line">${T('Język')}</p><div class="modes">${lang('auto',T('Jak w Home Assistant'))}${lang('pl','Polski')}${lang('en','English')}</div>
+      <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>`);
     const dash = tile('rooms','Pulpit',`<div class="device-rows">${row('Pokoje',String(rooms.length))}${row('Światła',String(lights))}${row('Urządzenia',String(devices))}</div>
       <p class="note-line">${T(admin ? 'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).' : 'Pulpit może zmieniać tylko administrator.')}</p>
       <div class="device-actions">${admin ? `<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km&edit=1">${icon('arrow')}${T('Edytuj pulpit')}</button>` : ''}<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km">${icon('arrow')}${T('Pokaż menu HA')}</button></div>`);
@@ -2458,6 +2570,11 @@ class AuraDomu extends HTMLElement {
     if (act === 'theme' || act === 'theme-mode') {
       this.themeMode = act === 'theme' ? (this.theme === 'dark' ? 'light' : 'dark') : button.dataset.mode;
       try { localStorage.setItem('aura-domu:theme',this.themeMode); } catch {}
+      this.queue();
+    }
+    if (act === 'anim-mode') {
+      try { localStorage.setItem('aura-domu:anim',button.dataset.mode); } catch {}
+      this.wake();
       this.queue();
     }
     if (act === 'lang-mode') {
@@ -2588,6 +2705,7 @@ class AuraDomu extends HTMLElement {
   }
 
   showEvent(event) {
+    if (event) this.wake();   // dzwonek, alarm, koniec prania budzą animacje
     this.ui.event = event;
     clearTimeout(this.eventTimer);
     this.queue();
@@ -2622,7 +2740,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.13.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.14.0 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

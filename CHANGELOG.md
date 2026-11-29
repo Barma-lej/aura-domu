@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 — spoczynek animacji i rysunek toru F1
+
+- **Spoczynek animacji**: po 2 minutach bez dotyku animacje w pętli (kula, pogoda, kocioł, F1…) zatrzymują się — tablet na ścianie nie liczy klatek całą dobę. Dotyk, dzwonek, alarm albo inne zdarzenie budzi je od razu; ukryta karta nic nie animuje; systemowe „ogranicz ruch” jest respektowane. Opcja `idle_animations` (sekundy, `0`, `false`) i wybór na urządzeniu w **Ustawienia → Animacje**. Animacje wejścia na zakładkę zostają.
+- **Tor F1**: zamiast rozciągniętego obrazka (ok. 120 px) karta odczytuje przebieg toru i rysuje go gładką linią w stylu pulpitu; w trakcie sesji na żywo po torze jeździ punkt. Gdy obrazka nie da się odczytać, zostaje dotychczasowy.
+- Idle mode for looping animations (`idle_animations`, Settings → Animations; touch or events wake them) and a crisp vector drawing of the F1 track traced from the F1 outline image.
+
 ## 0.13.1 — kalendarz bez niedostępnych encji
 
 - Tryb automatyczny zakładki Kalendarz pomija kalendarze niedostępne w HA (dla nich HA zwraca błąd, więc pojawiał się fałszywy „brak odczytu”). Kalendarze wpisane w `calendar.entities` dalej zgłaszają brak odczytu.
