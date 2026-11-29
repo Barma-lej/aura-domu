@@ -49,6 +49,9 @@ Rysowana, animowana scena: słońce, księżyc z gwiazdami, chmury, deszcz, śni
 |---|---|
 | ![](docs/screenshots/weather.webp) | ![](docs/screenshots/weather-dark.webp) |
 
+### Kalendarz
+Najbliższe wydarzenia z kalendarzy Home Assistanta (Google, CalDAV, lokalny…) na 14 dni, pogrupowane po dniach: wydarzenia całodniowe i kilkudniowe, godzina i miejsce, kolor każdego kalendarza i znacznik *teraz*. Najbliższe dzisiejsze wydarzenie widać też na ekranie Dom. Karta sama bierze wszystkie encje `calendar.*` (oprócz harmonogramu koszy) — albo wybierz je w `calendar`.
+
 ### Energia, Ochrona, Kosze
 **Energia** — moc teraz, prąd, gaz i woda, cena, zużycie urządzeń. **Ochrona** — tryb ochrony, okna, wycieki, czad, ruch, kamery i baterie czujników (słabe na czerwono). **Kosze** — odbiory z [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule): rysowane kosze w kolorach, „co wystawić”, kiedy i podpowiedź „wystaw w poniedziałek wieczorem”.
 
@@ -77,7 +80,7 @@ HACS sam doda zasób i będzie informował o nowych wersjach.
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.12.4`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.13.0`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -99,10 +102,10 @@ Samo `type: custom:aura-domu` wystarczy, żeby zobaczyć cały pulpit. Karta bud
 
 | Co | Skąd |
 |---|---|
-| **Pokoje** | Każdy obszar: światła (także przełączniki z „światło / lamp / LED” w nazwie), wentylatory, termostaty, multimedia, **kamery** (z podglądem), okna i drzwi, czujniki zalania, ruchu i czadu, oczyszczacze. Temperatura i wilgotność z czujnika pokojowego. Encje diagnostyczne i ukryte są pomijane. |
+| **Pokoje** | Każdy obszar: światła (także przełączniki z „światło / lamp / LED” w nazwie), wentylatory, termostaty, multimedia, **kamery** (z podglądem), okna i drzwi, czujniki zalania, ruchu i czadu, oczyszczacze. Temperatura i wilgotność z czujnika pokojowego. Encje diagnostyczne i ukryte są pomijane.; roboty sprzątające oraz pralki, suszarki i zmywarki z czujnikiem stanu. |
 | **Ochrona** | Okna, wycieki, czad, ruch, kamery i alarm ze wszystkich obszarów oraz baterie tych czujników. |
 | **Ogrzewanie** | Termostaty grzewcze (bez klimatyzatorów), jeden obieg na pokój, podłogówka osobno. Główny termostat rozpoznany po integracji (np. Nest, Ecobee, Tado). |
-| **Pogoda, Kosze, F1** | Gdy masz encję pogody, Waste Collection Schedule albo F1 Sensor. |
+| **Pogoda, Kalendarz, Kosze, F1** | Gdy masz encję pogody, kalendarz, Waste Collection Schedule (albo własne `bins.schedule`) albo F1 Sensor. |
 
 > Przypisz urządzenia do obszarów (**Ustawienia → Obszary**), a pokoje ułożą się same.
 
@@ -149,6 +152,7 @@ Więcej przykładów:
 | [`examples/rooms-and-devices.yaml`](examples/rooms-and-devices.yaml) | Pokoje i urządzenia: pralka, suszarka, drukarka 3D, kuweta, karmnik, oczyszczacz |
 | [`examples/tabs.yaml`](examples/tabs.yaml) | Ogrzewanie, Energia, Ochrona, Kosze, F1, ukrywanie zakładek |
 | [`examples/bins.yaml`](examples/bins.yaml) | Kosze bez integracji (kolor, pierwszy odbiór, co ile dni) |
+| [`examples/calendar.yaml`](examples/calendar.yaml) | Zakładka Kalendarz: które kalendarze, nazwy, kolory, ile dni |
 
 ## Wszystkie opcje
 
@@ -167,7 +171,8 @@ Więcej przykładów:
 | `heating_page`, `energy_page`, `security_page` | Zakładki Ogrzewanie, Energia, Ochrona — [`examples/tabs.yaml`](examples/tabs.yaml). |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule jest wykrywany sam. **Bez integracji?** Użyj `schedule`: lista koszy z `color`, `type`, `start` (pierwszy odbiór) i `every` (co ile dni) albo `weeks`, albo pojedyncze `dates` — zobacz [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Nadpisanie encji F1 Sensor, np. `{led: automation.flagi_f1}`. |
-| `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `weather`, `energy`, `security`, `bins`, `f1`. |
+| `calendar` | `{entities, days}` — kalendarze zakładki Kalendarz (`entity`, `name`, `color`), domyślnie wszystkie `calendar.*` oprócz harmonogramu koszy; `days` 1–60 (domyślnie 14); `calendar: false` wyłącza zakładkę. |
+| `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Własne zdarzenia na kuli: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `language` | `pl` albo `en`. Domyślnie język z profilu użytkownika HA (polski → `pl`, każdy inny → `en`). Wybór w **Ustawienia → Język** na danym urządzeniu ma pierwszeństwo. |
 | `labels` | Opcjonalne tłumaczenia własnych nazw i opisów, np. `labels: {en: {Salon: Living room}}`. Kluczem jest dokładny oryginalny napis. Bez wpisu karta pokazuje oryginał. |
@@ -183,7 +188,7 @@ Więcej przykładów:
 | `media` | `{entity, name, volume_entity, speaker}` — odtwórz / pauza i głośność. |
 | `cameras` | `{entity, name}` — podgląd z kamery (odświeżany co 30 s); stuknięcie otwiera obraz na żywo. Także w `security_page.cameras` jako `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |
-| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `printer`, `purifier`, `pet_feeder`, `litter_box`; dowolne pola z encjami (`remaining`, `progress`, `filter`…) pokazują się jako wiersze; `switches`, `problems` i przyciski (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` bierze encję `vacuum.*` i pokazuje Sprzątaj / Wstrzymaj / Do stacji według możliwości robota); dowolne pola z encjami (`remaining`, `progress`, `filter`…) pokazują się jako wiersze; `switches`, `problems` i przyciski (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
 
 ## Pulpit na cały ekran
 Bez paska HA i menu bocznego — jak na zrzutach. Zainstaluj [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) z HACS i dodaj na górze YAML pulpitu:

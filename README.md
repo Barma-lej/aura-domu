@@ -49,6 +49,9 @@ An animated drawn scene — sun, moon and stars, clouds, rain, snow, hail, fog, 
 |---|---|
 | ![](docs/screenshots/weather.webp) | ![](docs/screenshots/weather-dark.webp) |
 
+### Calendar
+Upcoming events from your Home Assistant calendars (Google, CalDAV, local…) for the next 14 days, grouped by day: all-day and multi-day events, time and place, a colour per calendar and a *now* marker. Today's next event also appears on the Home screen. Every `calendar.*` entity is used automatically (except the bin schedule) — or pick them with `calendar`.
+
 ### Energy, Security, Bins
 **Energy** — power now, electricity, gas and water, price, per-device usage. **Security** — alarm mode, windows, leaks, CO, motion, cameras and sensor batteries (low ones in red). **Bins** — collections from [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) with drawn bins in their colours, what goes out next and when.
 
@@ -75,7 +78,7 @@ Theme (light, dark, system), **language** (same as Home Assistant, Polski, Engli
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.12.4`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.13.0`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -95,10 +98,10 @@ views:
 
 | What | From |
 |---|---|
-| **Rooms** | Each area: lights (and switches with "light / lamp / LED" in the name), fans, thermostats, media players, **cameras** (with a live snapshot), window and door sensors, leak, motion and CO sensors, air purifiers; room temperature and humidity from a room sensor. Diagnostic and hidden entities are skipped. |
+| **Rooms** | Each area: lights (and switches with "light / lamp / LED" in the name), fans, thermostats, media players, **cameras** (with a live snapshot), window and door sensors, leak, motion and CO sensors, air purifiers; room temperature and humidity from a room sensor. Diagnostic and hidden entities are skipped.; robot vacuums, and washers, dryers and dishwashers that report a status sensor. |
 | **Security** | Windows, leaks, CO, motion, cameras and alarm from all areas, plus the batteries of those sensors. |
 | **Heating** | Heating thermostats (air conditioners excluded), one circuit per room, floor heating separately; the main thermostat is recognised by integration (Nest, Ecobee, Tado…). |
-| **Weather, Bins, F1** | When you have a weather entity, Waste Collection Schedule (or your own `bins.schedule`) or F1 Sensor. |
+| **Weather, Calendar, Bins, F1** | When you have a weather entity, a calendar, Waste Collection Schedule (or your own `bins.schedule`) or F1 Sensor. |
 
 > Assign your devices to areas (**Settings → Areas**) and the rooms build themselves.
 
@@ -137,6 +140,7 @@ rooms:
 | [`examples/rooms-and-devices.yaml`](examples/rooms-and-devices.yaml) | Rooms and devices: washer, dryer, 3D printer, litter box, feeder, purifier |
 | [`examples/tabs.yaml`](examples/tabs.yaml) | Heating, Energy, Security, Bins, F1, hidden tabs |
 | [`examples/bins.yaml`](examples/bins.yaml) | Bin collection without an integration (colour, start date, every N days) |
+| [`examples/calendar.yaml`](examples/calendar.yaml) | Calendar tab: which calendars, names, colours, how many days |
 
 ## All options
 
@@ -155,7 +159,8 @@ rooms:
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule is detected automatically. **No integration?** Use `schedule`: a list of bins with `color`, `type`, `start` (first collection) and `every` (days) or `weeks`, or one-off `dates` — see [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Override F1 Sensor entities, e.g. `{led: automation.f1_flags}`. |
-| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `weather`, `energy`, `security`, `bins`, `f1`. |
+| `calendar` | `{entities, days}` — calendars for the Calendar tab (`entity`, `name`, `color`), default: every `calendar.*` except the bin schedule; `days` 1–60 (default 14); `calendar: false` turns the tab off. |
+| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `language` | `en` or `pl`. Default: the language of your HA profile (Polish → `pl`, anything else → `en`). A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
@@ -171,7 +176,7 @@ rooms:
 | `media` | `{entity, name, volume_entity, speaker}` — play / pause and volume. |
 | `cameras` | `{entity, name}` — camera snapshot (refreshed every 30 s); tap for the live view. Also in `security_page.cameras` as `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |
-| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `printer`, `purifier`, `pet_feeder`, `litter_box`; any other entity fields (`remaining`, `progress`, `filter`…) are shown as rows; `switches`, `problems` and buttons (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` takes the `vacuum.*` entity and shows Clean / Pause / Dock as the robot supports them); any other entity fields (`remaining`, `progress`, `filter`…) are shown as rows; `switches`, `problems` and buttons (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
 
 ## Full-screen dashboard
 No HA header or sidebar, as in the screenshots: install [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) and add at the top of the dashboard YAML:

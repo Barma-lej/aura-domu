@@ -56,4 +56,10 @@ bins:                                       # Waste Collection Schedule — wykr
 f1:                                         # F1 Sensor — encje wykrywane same
   led: automation.flagi_f1_na_led           # opcjonalnie: automatyzacja pokazywana w trakcie wyścigu
 
+calendar:                                   # zakładka Kalendarz (bez tej sekcji: wszystkie calendar.*)
+  days: 14
+  entities:
+    - {entity: calendar.rodzina, name: Rodzina, color: '#5b8def'}
+    - calendar.praca
+
 hidden_tabs: []                             # np. [f1, bins] — albo przełączniki w Ustawieniach

@@ -41,6 +41,27 @@ put('switch.dziecko_glowne', 'off', {friendly_name: L('Światło główne', 'Mai
 put('switch.lazienka_glowne', 'off', {friendly_name: L('Światło', 'Light')});
 put('switch.lazienka_wentylator', 'on', {friendly_name: L('Wentylator', 'Extractor fan')});
 put('fan.oczyszczacz', 'on', {friendly_name: L('Oczyszczacz', 'Air purifier')});
+put('vacuum.robot', 'docked', {friendly_name: L('Robot sprzątający', 'Robot vacuum'), battery_level: 100, fan_speed: 'standard', supported_features: 8192 | 4 | 16 | 32 | 64});
+put('sensor.zmywarka_status', 'running', {friendly_name: L('Zmywarka', 'Dishwasher')});
+put('sensor.zmywarka_pozostalo', '38', {unit_of_measurement: 'min', friendly_name: L('Pozostało', 'Remaining')});
+put('sensor.zmywarka_postep', '55', {unit_of_measurement: '%', friendly_name: L('Postęp', 'Progress')});
+// --- kalendarze ---
+put('calendar.rodzina', 'off', {friendly_name: L('Rodzina', 'Family')});
+put('calendar.praca', 'off', {friendly_name: L('Praca', 'Work')});
+const atT = (days, h, m = 0) => { const t = new Date(); t.setDate(t.getDate() + days); t.setHours(h, m, 0, 0); return t.toISOString(); };
+const dayD = n => new Date(Date.now() + n * D).toLocaleDateString('en-CA');
+const cal = {
+  'calendar.rodzina': [
+    {summary: L('Trening piłki', 'Football practice'), start: {dateTime: atT(0, 18)}, end: {dateTime: atT(0, 19, 30)}, location: L('Hala sportowa', 'Sports hall')},
+    {summary: L('Urodziny babci', "Grandma's birthday"), start: {date: dayD(1)}, end: {date: dayD(2)}},
+    {summary: L('Dentysta', 'Dentist'), start: {dateTime: atT(2, 9, 30)}, end: {dateTime: atT(2, 10, 15)}, location: L('ul. Lipowa 4', '4 Lime Street')},
+    {summary: L('Wyjazd w góry', 'Mountain trip'), start: {date: dayD(5)}, end: {date: dayD(8)}},
+  ],
+  'calendar.praca': [
+    {summary: L('Spotkanie zespołu', 'Team meeting'), start: {dateTime: atT(1, 10)}, end: {dateTime: atT(1, 11)}},
+    {summary: L('Przegląd projektu', 'Project review'), start: {dateTime: atT(3, 14)}, end: {dateTime: atT(3, 15, 30)}},
+  ],
+};
 put('media_player.salon_tv', 'playing', {friendly_name: L('Telewizor', 'TV'), media_title: L('Formuła 1 · kwalifikacje', 'Formula 1 · qualifying'), supported_features: 152463});
 put('media_player.kuchnia_glosnik', 'paused', {friendly_name: L('Głośnik', 'Speaker'), media_title: L('Poranne radio', 'Morning radio'), supported_features: 152463});
 
@@ -130,11 +151,12 @@ const config = {
       lights: [{entity: 'light.salon_sufit', name: L('Sufit', 'Ceiling')}, {entity: 'switch.salon_lampa', name: L('Lampa podłogowa', 'Floor lamp')}, {entity: 'switch.salon_tv_swiatlo', name: L('Światło TV', 'TV light')}],
       climate: [{entity: 'climate.salon', name: L('Termostat', 'Thermostat')}], media: [{entity: 'media_player.salon_tv', name: L('Telewizor', 'TV')}], cameras: [{entity: 'camera.salon', name: L('Kamera', 'Camera')}],
       sensors: [{entity: 'sensor.salon_pm25', name: L('Pyły PM2.5', 'PM2.5'), type: 'pm'}, {entity: 'binary_sensor.salon_okno', name: L('Okno', 'Window'), type: 'window'}],
-      devices: [{type: 'purifier', name: L('Oczyszczacz', 'Air purifier'), entity: 'fan.oczyszczacz', pm25: 'sensor.salon_pm25', filter: 'sensor.oczyszczacz_filtr'}]},
+      devices: [{type: 'purifier', name: L('Oczyszczacz', 'Air purifier'), entity: 'fan.oczyszczacz', pm25: 'sensor.salon_pm25', filter: 'sensor.oczyszczacz_filtr'}, {type: 'vacuum', name: L('Robot sprzątający', 'Robot vacuum'), entity: 'vacuum.robot'}]},
     {id: 'kuchnia', name: L('Kuchnia', 'Kitchen'), subtitle: L('Serce domu.', 'Heart of the home.'), temperature: 'sensor.kuchnia_temperatura', humidity: 'sensor.kuchnia_wilgotnosc',
       lights: [{entity: 'switch.kuchnia_glowne', name: L('Światło główne', 'Main light')}, {entity: 'light.kuchnia_led', name: L('LED blat', 'Worktop LED')}, {entity: 'switch.kuchnia_okap', name: L('Okap', 'Cooker hood')}],
       climate: [{entity: 'climate.kuchnia_glowica', name: L('Głowica', 'Radiator valve')}], media: [{entity: 'media_player.kuchnia_glosnik', name: L('Głośnik', 'Speaker')}],
-      sensors: [{entity: 'binary_sensor.kuchnia_okno', name: L('Okno', 'Window'), type: 'window'}, {entity: 'binary_sensor.kuchnia_zalanie', name: L('Wyciek pod zlewem', 'Leak under the sink'), type: 'leak'}]},
+      sensors: [{entity: 'binary_sensor.kuchnia_okno', name: L('Okno', 'Window'), type: 'window'}, {entity: 'binary_sensor.kuchnia_zalanie', name: L('Wyciek pod zlewem', 'Leak under the sink'), type: 'leak'}],
+      devices: [{type: 'dishwasher', name: L('Zmywarka', 'Dishwasher'), status: 'sensor.zmywarka_status', remaining: 'sensor.zmywarka_pozostalo', progress: 'sensor.zmywarka_postep'}]},
     {id: 'sypialnia', name: L('Sypialnia', 'Bedroom'), subtitle: L('Cisza i spokój.', 'Peace and quiet.'), temperature: 'climate.sypialnia_klima',
       lights: [{entity: 'switch.sypialnia_glowne', name: L('Światło', 'Light')}, {entity: 'light.sypialnia_nocna', name: L('Lampka nocna', 'Bedside lamp')}],
       climate: [{entity: 'climate.sypialnia_klima', name: L('Klimatyzacja', 'Air conditioner')}]},
@@ -163,7 +185,7 @@ const config = {
   bins: {types: {czarny: L('odpady zmieszane', 'general waste'), 'brązowy': L('bio', 'food & garden'), zielony: L('recykling', 'recycling')}},
 };
 
-return {S, config, hourly, daily};
+return {S, config, hourly, daily, cal};
 }
 
 const el = document.createElement('aura-domu');
@@ -178,7 +200,7 @@ hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', i
     const pts = Array.from({length: 60}, (_, i) => ({lu: (now - (60 - i) * 3 * 60e3) / 1000, s: String(Math.round(700 + 450 * Math.sin(i / 7) + (i % 9 === 0 ? 900 : 0) + i * 6))}));
     return {[msg.entity_ids[0]]: pts};
   },
-  callApi: async () => [],
+  callApi: async (method, path) => { const id = String(path).match(/^calendars\/([^?]+)/)?.[1]; return id ? (data.cal[id] || []) : []; },
   connection: {subscribeMessage: async (cb, msg) => { setTimeout(() => cb({forecast: msg.forecast_type === 'hourly' ? data.hourly : data.daily}), 30); return () => {}; }},
   callService: async (domain, service, data = {}) => {
     const c = {};
@@ -191,6 +213,7 @@ hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', i
       if (service === 'set_preset_mode') c[id] = {attributes: {preset_mode: data.preset_mode}};
       if (service === 'select_option') c[id] = {state: data.option};
       if (domain === 'scene') c[id] = {state: iso(Date.now())};
+      if (domain === 'vacuum') c[id] = {state: {start: 'cleaning', pause: 'paused', return_to_base: 'returning'}[service] || cur.state};
       if (domain === 'media_player' && service === 'media_play_pause') c[id] = {state: cur.state === 'playing' ? 'paused' : 'playing'};
     }
     update(c);

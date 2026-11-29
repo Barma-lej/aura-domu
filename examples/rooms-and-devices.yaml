@@ -40,6 +40,15 @@ rooms:
         remaining: sensor.suszarka_pozostaly_czas
         water_full: binary_sensor.suszarka_zbiornik     # binary_sensor → „Pełny” / „OK”
         filter: binary_sensor.suszarka_filtr
+      - type: dishwasher
+        name: Zmywarka
+        status: sensor.zmywarka_stan
+        remaining: sensor.zmywarka_pozostaly_czas
+        progress: sensor.zmywarka_postep
+      - type: vacuum                                  # robot sprzątający: stan, bateria, przyciski wg możliwości
+        name: Robot sprzątający
+        entity: vacuum.robot
+        # battery: sensor.robot_bateria                # gdy bateria jest osobną encją
 
   - id: warsztat
     name: Warsztat

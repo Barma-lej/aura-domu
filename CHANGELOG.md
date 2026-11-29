@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0 — kalendarz i AGD
+
+- **Kalendarz**: nowa zakładka z wydarzeniami z kalendarzy HA na 14 dni (`calendar: {entities, days}`), wydarzenia całodniowe i kilkudniowe, kolor kalendarza, znacznik „teraz”, stan „brak odczytu”; najbliższe dzisiejsze wydarzenie na ekranie Dom. Dni i godziny w strefie czasowej HA.
+- **Robot sprzątający** (`type: vacuum`): stan, bateria, moc ssania, przyciski Sprzątaj / Wstrzymaj / Do stacji według możliwości encji.
+- **Zmywarka** (`type: dishwasher`) ze stanem, czasem do końca i postępem; zdarzenie „Zmywanie zakończone”.
+- Tryb automatyczny wykrywa w obszarach roboty sprzątające oraz pralki, suszarki i zmywarki z czujnikiem stanu.
+- Termostat sprawdza swój stan tuż przed wysłaniem nastawy; pompa pokazuje „—”, gdy kocioł nie ma odczytu.
+- `labels` z 0.12.4 obejmuje też nazwy kalendarzy i nowych urządzeń.
+- Calendar tab (HA calendars, all-day and multi-day events, HA time zone, no-reading state), robot vacuum with buttons matching the entity's features, dishwasher, appliance auto-detection in zero-config mode.
+
 ## 0.12.4 — język, animacja i menu
 
 - Opcjonalne `labels` tłumaczy własne etykiety pokoi, urządzeń i ogrzewania po zmianie języka karty.
