@@ -61,3 +61,15 @@ test('pliki języków: zmienne {…} zgodne z oryginałem, plik karty bez znaczn
   assert.doesNotMatch(inject('const I18N = {/*I18N*/};', {}), /\/\*I18N\*\//);
   assert.throws(() => inject('nic', {}));
 });
+
+test('wybór języka z listy: zapis na tym ekranie, „jak w HA” czyści wybór, nieznany kod nie jest zapisywany', () => {
+  const {c, storage} = card('pl');
+  c.queue = () => {};
+  c.setLangPref('ro');
+  assert.equal(storage.get('aura-domu:lang'), 'ro');
+  assert.equal(c.lang, 'ro');
+  c.setLangPref('xx');
+  assert.equal(storage.has('aura-domu:lang'), false);
+  c.setLangPref('auto');
+  assert.equal(c.lang, 'pl');
+});

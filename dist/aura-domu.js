@@ -1063,6 +1063,11 @@ class AuraDomu extends HTMLElement {
   // język: wybór tego urządzenia (Ustawienia, localStorage), potem `language: en|pl` z konfiguracji,
   // a domyślnie język profilu użytkownika HA (polski → pl, każdy inny → en)
   langPref() { try { const v = localStorage.getItem('aura-domu:lang'); return langCodes().includes(v) ? v : 'auto'; } catch { return 'auto'; } }
+  setLangPref(mode) {
+    try { if (mode === 'auto' || !langCodes().includes(mode)) localStorage.removeItem('aura-domu:lang'); else localStorage.setItem('aura-domu:lang',mode); } catch {}
+    this.applyLang();
+    this.queue();
+  }
   applyLang() {
     const pref = this.langPref();
     const want = pref !== 'auto' ? pref : String(this.config?.language || 'auto').toLowerCase();
@@ -1212,6 +1217,7 @@ class AuraDomu extends HTMLElement {
     this.$('.aura-dialog').addEventListener('close', () => { this.editing = null; delete this.signatures['.aura-dialog']; });
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.ed-name')) { const v = ev.target.value.trim(); this.editEntity(ev.target.dataset.id,o=>{ if (v) o.name = v; else delete o.name; }); return; }
+      if (ev.target.matches('.lang-pick')) { this.setLangPref(ev.target.value); return; }
       if (ev.target.matches('.ed-room')) { const v = ev.target.value; this.editEntity(ev.target.dataset.id,o=>{ if (v) o.room = v; else delete o.room; }); return; }
       if (this.editMode && this.ui.page === 'room') return;
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
@@ -3577,13 +3583,14 @@ class AuraDomu extends HTMLElement {
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
     const pref = this.langPref();
-    const lang = (key,label) => `<button class="preset" data-act="lang-mode" data-mode="${key}" aria-pressed="${pref === key}">${icon(key === 'auto' ? 'settings' : 'spark')}${label}</button>`;
+    // jedna lista zamiast przycisku na każdy język: kolejne języki nie zabierają miejsca
+    const langOpt = (key,label) => `<option value="${key}"${pref === key ? ' selected' : ''}>${escapeHTML(label)}</option>`;
     const navNow = this.navMode();
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
     const anim = (key,label,glyph) => `<button class="preset" data-act="anim-mode" data-mode="${key}" aria-pressed="${animNow === key}">${icon(glyph)}${T(label)}</button>`;
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Motyw, język, menu i animacje zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
-      <p class="note-line">${T('Język')}</p><div class="modes">${lang('auto',T('Jak w Home Assistant'))}${langCodes().map(k=>lang(k,escapeHTML(langName(k)))).join('')}</div>
+      <p class="note-line">${T('Język')}</p><select class="ed-input lang-pick" aria-label="${escapeHTML(T('Język'))}">${langOpt('auto',T('Jak w Home Assistant'))}${langCodes().map(k=>langOpt(k,langName(k))).join('')}</select>
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
       <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
@@ -3972,11 +3979,6 @@ class AuraDomu extends HTMLElement {
     if (act === 'anim-mode') {
       try { localStorage.setItem('aura-domu:anim',button.dataset.mode); } catch {}
       this.wake();
-      this.queue();
-    }
-    if (act === 'lang-mode') {
-      try { if (button.dataset.mode === 'auto') localStorage.removeItem('aura-domu:lang'); else localStorage.setItem('aura-domu:lang',button.dataset.mode); } catch {}
-      this.applyLang();
       this.queue();
     }
     if (act === 'ha-nav') this.haNav(button.dataset.to);
