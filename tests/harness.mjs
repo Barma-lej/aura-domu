@@ -6,7 +6,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const source = fs.readFileSync(path.join(root, 'src', 'aura-domu.js'), 'utf8');
+import {inject} from '../scripts/i18n.mjs';
+// tak jak plik dist: kod karty z wklejonymi językami z i18n/*.json
+const source = inject(fs.readFileSync(path.join(root, 'src', 'aura-domu.js'), 'utf8'));
 
 export function loadCard() {
   const store = new Map();
@@ -29,7 +31,7 @@ export function loadCard() {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox, {filename:'aura-domu.js'});
-  return {AuraDomu: defined['aura-domu'], storage: store, location: sandbox.location};
+  return {AuraDomu: defined['aura-domu'], storage: store, location: sandbox.location, run: code => vm.runInContext(code, sandbox)};
 }
 
 // karta z danym `hass` i konfiguracją, bez renderowania
