@@ -735,7 +735,8 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
-  'Przepływ energii':'Energy flow','ładuje':'charging','Kopia nie zawiera poprawnych ustawień.':'The backup has no valid settings.','Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.':'The backup is empty. Tap “Restore” again to remove {n}.',
+  'Przepływ energii':'Energy flow','Przywróć domyślne':'Restore defaults','Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.':'If the screen looks wrong and Settings can’t be reached, add #reset to the end of the dashboard address.',
+  'Stuknij ponownie, aby przywrócić domyślny motyw, język, menu, animacje i zakładki na tym urządzeniu.':'Tap again to restore the default theme, language, menu, animations and tabs on this device.','Przywrócono domyślne ustawienia tego ekranu.':'This screen’s settings are back to defaults.','ładuje':'charging','Kopia nie zawiera poprawnych ustawień.':'The backup has no valid settings.','Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.':'The backup is empty. Tap “Restore” again to remove {n}.',
   'Wczytano {n}, pominięto błędne: {m}.':'Restored {n}, skipped invalid: {m}.','Cofnij wczytanie':'Undo restore','Przywrócono ustawienia sprzed wczytania kopii.':'Settings from before the restore are back.',
   'ustawienie':'setting','ustawienia':'settings','ustawień':'settings','Kopia ustawień jest za duża.':'The settings backup is too large.','podłączony':'plugged in','Stuknij ponownie — obejmie też: {x}':'Tap again — this also includes: {x}','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
   'pobór z sieci':'importing','oddawanie do sieci':'exporting','Pobrano dziś':'Imported today','Oddano dziś':'Exported today','Instalacje':'Arrays','Moc':'Power',
@@ -998,7 +999,7 @@ class AuraDomu extends HTMLElement {
     this.onPop = () => this.fromHash();
     this.darkQuery = matchMedia('(prefers-color-scheme: dark)');
     this.themeMode = 'auto';
-    try { this.themeMode = localStorage.getItem('aura-domu:theme') || 'auto'; } catch {}
+    try { const t = localStorage.getItem('aura-domu:theme'); this.themeMode = ['light','dark','auto'].includes(t) ? t : 'auto'; } catch {}
     this.onScheme = () => { if (this.themeMode === 'auto') this.queue(); };
   }
 
@@ -3572,7 +3573,9 @@ class AuraDomu extends HTMLElement {
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Motyw, język, menu i animacje zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
       <p class="note-line">${T('Język')}</p><div class="modes">${lang('auto',T('Jak w Home Assistant'))}${lang('pl','Polski')}${lang('en','English')}</div>
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
-      <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>`);
+      <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
+      <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
+      <p class="note-line">${T('Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.')}</p>`);
     const dash = tile('rooms','Pulpit',`<div class="device-rows">${row('Pokoje',String(rooms.length))}${row('Światła',String(lights))}${row('Urządzenia',String(devices))}</div>
       <p class="note-line">${T(admin ? 'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).' : 'Pulpit może zmieniać tylko administrator.')}</p>
       <div class="device-actions">${admin ? `<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km&edit=1">${icon('arrow')}${T('Edytuj pulpit')}</button>` : ''}<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km">${icon('arrow')}${T('Pokaż menu HA')}</button></div>`);
@@ -3858,10 +3861,28 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- nawigacja ---------- */
+  // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
+  resetScreen() {
+    for (const k of ['theme','lang','nav','anim','tabs']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    this.themeMode = 'auto';
+    this.navOpen = false;
+    this.applyLang();
+    this.wake();
+    this.invalidate(); this.queue();
+    this.toast(T('Przywrócono domyślne ustawienia tego ekranu.'));
+  }
+
   fromHash(initial = false) {
     if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
     let hash = '';
     try { hash = decodeURIComponent(location.hash.replace(/^#/,'')); } catch { hash = ''; }
+    // awaryjny reset z adresu (…/pulpit#reset): działa nawet wtedy, gdy Ustawień nie widać
+    if (hash === 'reset' || hash === 'aura-reset') {
+      this.resetScreen();
+      try { history.replaceState(history.state,'',`${location.pathname}${location.search}`); } catch {}
+      hash = '';
+      initial = true;
+    }
     const [head,sub] = hash.split('/');
     let page = pageOfHash[head] ?? (initial ? 'home' : null);
     if (page == null) return;
@@ -3935,6 +3956,7 @@ class AuraDomu extends HTMLElement {
       this.revealedTab = null;
       this.queue();
     }
+    if (act === 'screen-reset') { if (this.armTap('screen-reset')) this.resetScreen(); else this.toast(T('Stuknij ponownie, aby przywrócić domyślny motyw, język, menu, animacje i zakładki na tym urządzeniu.')); }
     if (act === 'anim-mode') {
       try { localStorage.setItem('aura-domu:anim',button.dataset.mode); } catch {}
       this.wake();

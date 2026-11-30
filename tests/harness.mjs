@@ -29,7 +29,7 @@ export function loadCard() {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox, {filename:'aura-domu.js'});
-  return {AuraDomu: defined['aura-domu'], storage: store};
+  return {AuraDomu: defined['aura-domu'], storage: store, location: sandbox.location};
 }
 
 // karta z danym `hass` i konfiguracją, bez renderowania
