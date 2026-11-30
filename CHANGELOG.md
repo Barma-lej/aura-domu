@@ -29,7 +29,7 @@
 - Każdy pulpit ma osobny zapis. Bez połączenia z HA ustawienia zostają w przeglądarce i trafiają do HA przy następnym połączeniu.
 - **Kopia ustawień / Wczytaj kopię** przenosi ustawienia na inne konto, np. tabletu na ścianie.
 - Karta nadal niczego nie zmienia w konfiguracji pulpitu ani w Home Assistant. Motyw, język, menu i animacje zostają osobne dla każdego urządzenia.
-- Zapis nakłada tylko zmienione pozycje na najnowszą wersję z HA, więc zmiana zrobiona w tym czasie na innym urządzeniu nie ginie. Wiadomość z HA, która przyjdzie w trakcie zapisu, nie cofa nowych ustawień. Po błędzie zapis wraca przy następnej zmianie albo po ponownym połączeniu. Gdy dwa urządzenia zapiszą naraz (HA nie ma zapisu warunkowego), karta wykrywa nadpisanie po numerze wersji i zapisuje swoje zmiany jeszcze raz, więc obie zostają. Błąd odczytu z HA przerywa zapis. Kopia w przeglądarce jest osobna dla każdego konta HA, a niezapisane zmiany przeżywają przeładowanie strony. Import i dane z HA są sprawdzane: złe pola i identyfikatory odrzucane, limit 512 KB. Wczytanie kopii najpierw sprawdza jej strukturę (zła kopia niczego nie zmienia), pusta kopia wymaga drugiego stuknięcia, a „Cofnij wczytanie” przywraca poprzedni stan. Zmiany w trakcie zapisu zostają oznaczone jako oczekujące, także gdy strona zamknie się w połowie zapisu.
+- Zapis nakłada tylko zmienione pozycje na najnowszą wersję z HA, więc zmiana zrobiona w tym czasie na innym urządzeniu nie ginie. Wiadomość z HA, która przyjdzie w trakcie zapisu, nie cofa nowych ustawień. Po błędzie zapis wraca przy następnej zmianie albo po ponownym połączeniu. Zmiany są zapisywane pole po polu, więc nazwa zmieniona na telefonie i ukrycie tego samego urządzenia na tablecie nie kolidują ze sobą. Przy dwóch decyzjach o tym samym polu obowiązuje stała zasada (wersja zapisana później wygrywa, najwyżej dwie ponowne próby), więc zapisy zawsze się kończą. Gdy dwa urządzenia zapiszą naraz (HA nie ma zapisu warunkowego), karta wykrywa nadpisanie po numerze wersji i zapisuje swoje zmiany jeszcze raz, więc obie zostają. Błąd odczytu z HA przerywa zapis. Kopia w przeglądarce jest osobna dla każdego konta HA, a niezapisane zmiany przeżywają przeładowanie strony. Import i dane z HA są sprawdzane: złe pola i identyfikatory odrzucane, limit 512 KB. Wczytanie kopii najpierw sprawdza jej strukturę (zła kopia niczego nie zmienia), pusta kopia wymaga drugiego stuknięcia, a „Cofnij wczytanie” przywraca poprzedni stan. Zmiany w trakcie zapisu zostają oznaczone jako oczekujące, także gdy strona zamknie się w połowie zapisu.
 
 **Urządzenia w Aura (Entity Manager)**
 - W widoku pokoju jest nowy przycisk **Dostosuj**. W tym trybie stuknięcie w urządzenie nie przełącza go, tylko otwiera okno z ustawieniami w Aura:
@@ -74,7 +74,8 @@
 - Obrazki kamer i zdjęcia osób są pokazywane tylko z adresów HA albo http(s). Inne adresy (np. `javascript:`, `data:`) dają „Brak podglądu”.
 - Pogoda na telefonie (do 480 px): wiersze prognozy na kolejne dni mieszczą się w ekranie.
 - Prognoza pogody wraca po ponownym połączeniu z Home Assistant, a nieudana subskrypcja jest ponawiana.
-- Usunięta karta nie zostawia nasłuchów na oknie przeglądarki.
+- Usunięta karta nie zostawia nasłuchów na oknie przeglądarki ani nasłuchu zmiany motywu systemu.
+- Pogoda: długie wartości w kafelkach (np. kierunek wiatru) zawijają się zamiast ucinać.
 - Błędnie zakodowany adres (np. `#%`) otwiera ekran Dom zamiast błędu.
 
 **Wydajność**

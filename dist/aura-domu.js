@@ -352,6 +352,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .wx-stats .tile{min-height:150px;justify-content:flex-start}
 .wx-stats .card-body{justify-content:flex-start}
+.wx-stats .device-rows b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .compass{width:52px;height:52px;position:absolute;right:16px;top:44px;color:var(--symbol)}
 .compass .needle{fill:var(--hot);stroke:none;transform-origin:26px 26px;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
 .hours{overflow-x:auto;padding:2px 3px 14px;scrollbar-width:thin}
@@ -852,6 +853,8 @@ const roomRange = (state,attrs) => {
 };
 // adres obrazka z HA (entity_picture): tylko ścieżka względna HA albo http(s); inne schematy (javascript:, data:…) — bez obrazka
 const safePic = url => { const u = String(url || '').trim(); return /^\/(?!\/)/.test(u) || /^https?:\/\//i.test(u) ? u : ''; };
+// sekcje, których wpisy są obiektami: zmiany śledzone pole po polu (nazwa i ukrycie z dwóch urządzeń nie kolidują)
+const FIELD_SECTIONS = ['entities','rooms'];
 const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
@@ -993,7 +996,7 @@ class AuraDomu extends HTMLElement {
     this.darkQuery = matchMedia('(prefers-color-scheme: dark)');
     this.themeMode = 'auto';
     try { this.themeMode = localStorage.getItem('aura-domu:theme') || 'auto'; } catch {}
-    this.darkQuery.addEventListener?.('change',() => { if (this.themeMode === 'auto') this.queue(); });
+    this.onScheme = () => { if (this.themeMode === 'auto') this.queue(); };
   }
 
   setConfig(config) {
@@ -1080,6 +1083,7 @@ class AuraDomu extends HTMLElement {
       clearTimeout(this.topTimer); this.topTimer = setTimeout(()=>this.observeTop(),250);
     };
     window.addEventListener('resize',this.onResize);
+    this.darkQuery.addEventListener?.('change',this.onScheme);
     this.onPointerEnd ||= () => { this.dragging = false; };
     for (const type of ['pointerup','pointercancel']) window.addEventListener(type,this.onPointerEnd);
     // spoczynek animacji: po chwili bez dotyku pętle animacji stają (tablet na ścianie nie liczy klatek całą dobę)
@@ -1104,6 +1108,7 @@ class AuraDomu extends HTMLElement {
     clearTimeout(this.idleTimer);
     this.stopSectionEnter();
     window.removeEventListener('resize',this.onResize);
+    this.darkQuery.removeEventListener?.('change',this.onScheme);
     for (const type of ['pointerup','pointercancel']) window.removeEventListener(type,this.onPointerEnd);
     clearInterval(this.clockTimer);
     clearTimeout(this.eventTimer);
@@ -3653,9 +3658,16 @@ class AuraDomu extends HTMLElement {
   }
   deviceId() { return this.device ||= Math.random().toString(36).slice(2,10); }
   // czy wersja ustawień zawiera nasze zmiany (sekcja + klucz → wartość; undefined = usunięte)
-  hasChanges(value,dirty) {
-    for (const [k,v] of dirty || []) { const [sec,id] = k.split('\u0000'); if (JSON.stringify(value?.[sec]?.[id]) !== JSON.stringify(v)) return false; }
-    return true;
+  hasChanges(value,dirty) { return !this.lostChanges(value,dirty).length; }
+  // zmiany (sekcja/id/pole), których brak w danej wersji ustawień
+  lostChanges(value,dirty) {
+    const lost = [];
+    for (const [k,v] of dirty || []) {
+      const [sec,id,f] = k.split('\u0000');
+      const cur = f ? value?.[sec]?.[id]?.[f] : value?.[sec]?.[id];
+      if (JSON.stringify(cur) !== JSON.stringify(v)) lost.push([k,v]);
+    }
+    return lost;
   }
   scheduleVerify() { clearTimeout(this.prefsVerifyTimer); this.prefsVerifyTimer = setTimeout(()=>void this.verifyWrite(),300); }
   // sprawdzenie po możliwym nadpisaniu: aktualny stan z HA; brak naszych zmian = nakładamy je i zapisujemy jeszcze raz
@@ -3667,15 +3679,30 @@ class AuraDomu extends HTMLElement {
     try { cur = (await this._hass.callWS({type:'frontend/get_user_data',key:this.prefsKey()}))?.value; } catch { return; }
     if (this.prefsLastWrite !== last) return;
     this.prefsLastWrite = null;
-    if (this.hasChanges(cur,last.dirty)) return;
-    for (const [k,v] of last.dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
+    const lost = this.lostChanges(cur,last.dirty);
+    if (!lost.length) return;
+    // wersja zapisana po naszej (wyższy numer) widziała nasz zapis: jej wartości to decyzja innego urządzenia — przyjmujemy;
+    // ponawiamy tylko nadpisanie z tej samej podstawy (ten sam numer, inny autor), najwyżej 2 razy z rzędu
+    if (Number(cur?._rev) !== last.rev || (last.attempt || 0) >= 2) { this.gotPrefs('user',cur); return; }
+    this.prefsAttempt = (last.attempt || 0) + 1;
+    for (const [k,v] of lost) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
     const store = this.ensureStore();
     store.user = this.applyDirty(normPrefs(cur),this.prefsDirty);
     this.prefsCache = null; this.mirrorPrefs();
     if (!this.prefsTimer) this.prefsTimer = setTimeout(()=>void this.savePrefs(),300);
     this.invalidate(); this.queue();
   }
-  applyDirty(value,dirty) { for (const [k,v] of dirty) { const [sec,id] = k.split('\u0000'); if (!PREF_SECTIONS.includes(sec)) continue; if (v === undefined) delete value[sec][id]; else value[sec][id] = v; } return normPrefs(value); }
+  applyDirty(value,dirty) {
+    for (const [k,v] of dirty) {
+      const [sec,id,f] = k.split('\u0000');
+      if (!PREF_SECTIONS.includes(sec)) continue;
+      if (!f) { if (v === undefined) delete value[sec][id]; else value[sec][id] = v; continue; }
+      const o = isObj(value[sec][id]) ? {...value[sec][id]} : {};
+      if (v === undefined) delete o[f]; else o[f] = v;
+      if (Object.keys(o).length) value[sec][id] = o; else delete value[sec][id];
+    }
+    return normPrefs(value);
+  }
   startPrefs() {
     this.ensureStore();
     const conn = this._hass?.connection, key = this.prefsKey(), who = this.localKey();
@@ -3721,8 +3748,13 @@ class AuraDomu extends HTMLElement {
     // urządzenia zrobione w międzyczasie nie giną; wczytanie kopii zastępuje całość
     this.prefsDirty ||= new Map();
     if (replace) this.prefsReplace = true;
-    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec]),...Object.keys(store.user[sec])]))
-      if (JSON.stringify(before[sec][k]) !== JSON.stringify(store.user[sec][k])) this.prefsDirty.set(`${sec}\u0000${k}`,store.user[sec][k]);
+    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec]),...Object.keys(store.user[sec])])) {
+      const a = before[sec][k], b = store.user[sec][k];
+      if (JSON.stringify(a) === JSON.stringify(b)) continue;
+      if (FIELD_SECTIONS.includes(sec) && (isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
+        for (const f of new Set([...Object.keys(a || {}),...Object.keys(b || {})])) if (JSON.stringify(a?.[f]) !== JSON.stringify(b?.[f])) this.prefsDirty.set(`${sec}\u0000${k}\u0000${f}`,b?.[f]);
+      } else this.prefsDirty.set(`${sec}\u0000${k}\u0000`,b);
+    }
     this.prefsCache = null;
     this.mirrorPrefs();
     clearTimeout(this.prefsTimer);
@@ -3748,7 +3780,8 @@ class AuraDomu extends HTMLElement {
       const rev = (Number(remote?._rev) || 0) + 1;
       value = {...value,_rev:rev,_by:this.deviceId()};
       await this._hass.callWS({type:'frontend/set_user_data',key,value});
-      this.prefsLastWrite = {rev,dirty,at:Date.now()};
+      this.prefsLastWrite = {rev,dirty,at:Date.now(),attempt:this.prefsAttempt || 0};
+      this.prefsAttempt = 0;
       this.prefsFailed = false;
       this.prefsInflight = new Map();
       // ostatnia wersja z HA, która przyszła w trakcie zapisu: jeśli to wersja o naszym numerze od innego urządzenia,
