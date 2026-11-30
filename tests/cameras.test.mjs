@@ -34,5 +34,5 @@ test('`camera_streams: all` pokazuje wszystkie strumienie jak dotąd', () => {
 
 test('YAML: kamery wpisane ręcznie zostają bez zmian', () => {
   const card = cardWith(cameras(), {rooms:[{id:'hall', name:'Wejście', cameras:['camera.doorbell_low_resolution_channel','camera.doorbell_medium_resolution_channel']}]});
-  assert.deepEqual(plain(card.getModel().roomsCfg[0].cameras), ['camera.doorbell_low_resolution_channel','camera.doorbell_medium_resolution_channel']);
+  assert.deepEqual(plain(card.getModel().roomsCfg[0].cameras.map(c=>c.entity)), ['camera.doorbell_low_resolution_channel','camera.doorbell_medium_resolution_channel']);
 });

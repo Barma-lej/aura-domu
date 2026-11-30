@@ -759,6 +759,9 @@ const mergePrefs = (base,own) => {
   }
   return out;
 };
+const ROOM_LISTS = ['lights','climate','media','sensors','cameras','covers'];
+// lista pokoju dla encji przeniesionej albo dodanej ręcznie (Entity Manager)
+const ROOM_KEY = {light:'lights',switch:'lights',fan:'lights',input_boolean:'lights',climate:'climate',media_player:'media',camera:'cameras',cover:'covers'};
 const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
@@ -1158,15 +1161,21 @@ class AuraDomu extends HTMLElement {
     const unassigned = {id:'__unassigned',name:T('Bez pokoju'),rows:[]};
     const byId = new Map();
     const vehicles = this.vehicleDevices(registry,devices);
+    const E = this.prefs().entities;
+    this.camGroups = new Map();
     const rows = Object.values(hass.states || {}).map(entity => {
       const id = entity.entity_id;
       const domain = id.split('.')[0];
       const entry = registry[id];
-      const room = areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
+      const own = isObj(E[id]) ? E[id] : null;
+      const room = (own?.room != null && areas.get(String(own.room))) || areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
       const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
       const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
-      if (entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
+      if (own?.vehicle === true || own?.vehicle !== false && entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
+      if (own?.hidden) row.hidden = true;
+      if (typeof own?.name === 'string' && own.name) row.alias = own.name;
+      if (typeof own?.kind === 'string') row.kind = own.kind;
       room.rows.push(row);
       byId.set(id,row);
       return row;
@@ -1176,7 +1185,7 @@ class AuraDomu extends HTMLElement {
     this.auto = this.buildAuto(areas,registry,byId);
     const own = Array.isArray(this.config?.rooms);
     const roomsCfg = own ? this.config.rooms : this.auto.rooms;
-    const configured = roomsCfg.length ? roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden) : null;
+    const configured = roomsCfg.length ? this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId) : null;
     let rooms;
     if (configured) {
       this.lightIds = new Set();
@@ -1251,12 +1260,52 @@ class AuraDomu extends HTMLElement {
       if (!groups.has(key)) groups.set(key,[]);
       groups.get(key).push(row);
     }
-    return [...groups.values()].map(list=>{
-      const best = [...list].sort((a,b)=>rank(fold(a.name)) - rank(fold(b.name)) || (a.id < b.id ? -1 : 1))[0];
-      if (list.length === 1) return {row:best,name:best.name};
+    const pref = this.prefs().cameras;
+    return [...groups.entries()].map(([key,list])=>{
+      const best = list.find(r=>r.id === pref[key]) || [...list].sort((a,b)=>rank(fold(a.name)) - rank(fold(b.name)) || (a.id < b.id ? -1 : 1))[0];
+      if (list.length === 1) return {row:best,name:best.name,key,options:[best.id]};
       const clean = String(best.name).replace(new RegExp(STREAM.source,'gi'),' ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
-      return {row:best,name:clean || best.name};
+      (this.camGroups ||= new Map()).set(best.id,{key,options:list.map(r=>r.id)});
+      return {row:best,name:clean || best.name,key,options:list.map(r=>r.id)};
     });
+  }
+
+  // ustawienia użytkownika na liście pozycji: ukryte znikają, nazwa i kategoria nadpisują konfigurację
+  applyItems(list,key,E) {
+    return listOf(list).filter(i=>{ const o = E[i.entity]; return !(isObj(o) && (o.hidden || key === 'lights' && o.kind === 'other')); }).map(i=>{
+      const o = E[i.entity];
+      if (!isObj(o)) return i;
+      const n = {...i};
+      if (typeof o.name === 'string' && o.name) n.name = o.name;
+      if ((key === 'covers' || key === 'locks') && COVER_KINDS.includes(o.kind)) n.type = o.kind;
+      if (key === 'lights' && o.kind === 'fan') n.type = 'fan';
+      if (key === 'lights' && o.kind === 'light') delete n.type;
+      return n;
+    });
+  }
+  // pokoje: ukrycia, nazwy, kategorie, wybrany czujnik temperatury / wilgotności, przeniesienie albo dodanie encji
+  applyRoomPrefs(rooms,byId) {
+    const P = this.prefs(), E = P.entities, live = id => byId.has(String(id).split('#')[0]);
+    const out = rooms.map(r=>{
+      const c = {...r};
+      for (const key of ROOM_LISTS) if (c[key]) c[key] = this.applyItems(c[key],key,E);
+      if (Array.isArray(c.devices)) c.devices = c.devices.filter(d=>!(isObj(E[d.entity || d.status]) && E[d.entity || d.status].hidden));
+      const rp = isObj(P.rooms[String(r.id)]) ? P.rooms[String(r.id)] : {};
+      for (const k of ['temperature','humidity']) if (typeof rp[k] === 'string' && live(rp[k])) c[k] = rp[k];
+      return c;
+    });
+    const moved = Object.entries(E).filter(([id,o])=>isObj(o) && o.room != null && !o.hidden && byId.has(id) && out.some(r=>String(r.id) === String(o.room)));
+    if (!moved.length) return out;
+    const ids = new Set(moved.map(([id])=>id));
+    for (const c of out) for (const key of ROOM_LISTS) if (c[key]) c[key] = listOf(c[key]).filter(i=>!ids.has(i.entity));
+    for (const [id,o] of moved) {
+      const c = out.find(r=>String(r.id) === String(o.room)), key = ROOM_KEY[byId.get(id).domain] || 'sensors';
+      const item = {entity:id,...(typeof o.name === 'string' && o.name ? {name:o.name} : {})};
+      if (key === 'covers' && COVER_KINDS.includes(o.kind)) item.type = o.kind;
+      if (key === 'lights' && o.kind === 'fan') item.type = 'fan';
+      c[key] = [...listOf(c[key]),item];
+    }
+    return out;
   }
 
   // rodzaj covera: najpierw `type` z konfiguracji, potem device_class, a bez klasy nazwa i obsługa pozycji
@@ -1277,7 +1326,8 @@ class AuraDomu extends HTMLElement {
 
   /* ---------- tryb automatyczny: konfiguracja zbudowana z obszarów HA ---------- */
   buildAuto(areas,registry,byId) {
-    const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
+    const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !row.hidden && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
+    const candidates = {};
     const short = (row,area) => {
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
@@ -1310,6 +1360,8 @@ class AuraDomu extends HTMLElement {
       for (const row of area.rows.filter(usable).sort((a,b)=>collator.compare(a.name,b.name))) {
         const item = {entity:row.id,name:short(row,area.name)};
         const dc = row.attrs.device_class;
+        // kategoria wybrana w Ustawieniach: światło, wentylator albo „inne” (nie liczy się jako światło)
+        if (toggleDomains.has(row.domain) && ['light','fan','other'].includes(row.kind)) { if (row.kind !== 'other') cfg.lights.push(row.kind === 'fan' ? {...item,type:'fan'} : item); continue; }
         if (row.domain === 'light') cfg.lights.push(item);
         else if (row.domain === 'fan' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
@@ -1322,7 +1374,7 @@ class AuraDomu extends HTMLElement {
         else if (row.domain === 'media_player') cfg.media.push(item);
         else if (row.domain === 'vacuum') (cfg.devices ||= []).push({type:'vacuum',name:item.name,entity:row.id});
         else if (row.domain === 'cover') {
-          const kind = this.coverKind(row);
+          const kind = this.coverKind(row,{type:row.kind});
           if (kind === 'gate' || kind === 'door') locks.push({entity:row.id,name:`${item.name} · ${area.name}`,...(dc === 'garage' || dc === kind ? {} : {type:kind})});
           else cfg.covers.push(kind === 'shade' ? item : {...item,type:kind});
         }
@@ -1358,12 +1410,13 @@ class AuraDomu extends HTMLElement {
       // temperatura pokoju: ranking czujników (czujnik pokojowy z wilgotnością > mały czujnik > elektronika), wybór nie zależy
       // od chwilowej dostępności — niedostępny czujnik daje „—”, a nie przeskok na inny; bez czujnika: termostat pokoju
       const devOf = row => registry[row.id]?.device_id;
-      const t = ranked(area.rows,'temperature')[0];
+      const temps = ranked(area.rows,'temperature'), t = temps[0];
       if (t) cfg.temperature = t.id;
       else { const c = cfg.climate.map(x=>byId.get(x.entity)).find(row=>row?.attrs.current_temperature != null); if (c) cfg.temperature = c.id; }
       const hums = ranked(area.rows,'humidity');
       const h = hums.find(row=>t && devOf(t) && devOf(row) === devOf(t)) || hums[0];
       if (h) cfg.humidity = h.id;
+      candidates[area.id] = {temperature:temps.slice(0,12).map(r=>r.id),humidity:hums.slice(0,12).map(r=>r.id)};
       for (const key of ['lights','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
       if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
     }
@@ -1396,7 +1449,7 @@ class AuraDomu extends HTMLElement {
       });
       heating = {source:pick.row.id,source_name:short(pick.row,pick.area.name),rooms:hRooms};
     }
-    return {rooms,security_page:security,heating_page:heating};
+    return {rooms,security_page:security,heating_page:heating,candidates};
   }
 
   // konfiguracja, która faktycznie działa: własna albo dobrana automatycznie
@@ -1414,8 +1467,10 @@ class AuraDomu extends HTMLElement {
   row(id) { return id ? this.getModel().byId.get(id) : undefined; }
 
   isLight(row) {
-    if (this.config?.exclude_lights?.includes(row.id)) return false;
+    if (this.config?.exclude_lights?.includes(row.id) || row.hidden) return false;
     if (this.lightIds) return this.lightIds.has(row.id);
+    if (row.kind === 'light' || row.kind === 'fan') return row.kind === 'light';
+    if (row.kind === 'other') return false;
     if (row.domain === 'light') return true;
     if (row.domain !== 'switch') return false;
     if (Array.isArray(this.config?.light_switches)) return this.config.light_switches.includes(row.id);
@@ -1461,7 +1516,7 @@ class AuraDomu extends HTMLElement {
     if (want?.domain === 'climate') return want;
     const src = this.row(this.heatCfg()?.source);
     if (src?.domain === 'climate' && !src.vehicle) return src;
-    const list = this.getModel().rows.filter(r=>r.domain === 'climate' && !r.vehicle && available(r));
+    const list = this.getModel().rows.filter(r=>r.domain === 'climate' && !r.vehicle && !r.hidden && available(r));
     return list.find(r=>!(r.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m))) || list[0];
   }
 
@@ -1491,11 +1546,20 @@ class AuraDomu extends HTMLElement {
     return /gbp|£|eur|€/i.test(row.attrs.unit_of_measurement || '') ? value * 100 : value;
   }
 
-  securityConfig() { return this.config?.security_page || this.config?.security || (this.getModel() && this.auto?.security_page) || null; }
+  securityConfig() {
+    return this.memo('security',()=>{
+      const c = this.config?.security_page || this.config?.security || this.auto?.security_page;
+      if (!c) return null;
+      const E = this.prefs().entities, out = {...c};
+      for (const key of ['windows','motion','leaks','co','batteries','locks','cameras']) if (c[key]) out[key] = this.applyItems(c[key],key,E);
+      if (out.alarm && isObj(E[out.alarm]) && E[out.alarm].hidden) delete out.alarm;
+      return out;
+    });
+  }
 
   securityRows(rows) {
     const cfg = this.securityConfig();
-    if (!cfg) return rows.filter(row=>!row.vehicle && (['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class)));
+    if (!cfg) return rows.filter(row=>!row.vehicle && !row.hidden && (['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class)));
     const ids = new Set([cfg.alarm,...['windows','motion','leaks','co'].flatMap(key=>listOf(cfg[key]).map(item=>item.entity))].filter(Boolean));
     return [...ids].map(id=>this.row(id)).filter(Boolean);
   }
@@ -1673,7 +1737,7 @@ class AuraDomu extends HTMLElement {
       for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
-    return this.displayText(this.nameMap.get(row.id) || row.name);
+    return this.displayText(row.alias || this.nameMap.get(row.id) || row.name);
   }
 
   card(group,active,body,artwork,clickable) {
@@ -2006,7 +2070,7 @@ class AuraDomu extends HTMLElement {
     if (P === false) return [];
     const S = this._hass?.states || {};
     const ids = Array.isArray(P) ? listOf(P).map(x=>x.entity) : Object.keys(S).filter(id=>id.startsWith('person.')).sort();
-    return ids.map(id=>this.row(id)).filter(Boolean);
+    return ids.map(id=>this.row(id)).filter(r=>r && !r.hidden);
   }
   personTile(row) {
     const pic = row.attrs.entity_picture, home = row.state === 'home', name = this.labelFor(row);
@@ -2020,7 +2084,7 @@ class AuraDomu extends HTMLElement {
   shadeRows() {
     const seen = new Set(), m = this.getModel();
     return m.roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>({i,r:this.row(i.entity)}))
-      .filter(({i,r})=>r && r.domain === 'cover' && (i.type ? i.type === 'shade' : m.autoRooms ? this.coverKind(r) === 'shade' : !['garage','gate','door'].includes(r.attrs.device_class)) && !seen.has(r.id) && seen.add(r.id))
+      .filter(({i,r})=>r && r.domain === 'cover' && (i.type ? i.type === 'shade' : m.autoRooms ? this.coverKind(r,{type:r.kind}) === 'shade' : !['garage','gate','door'].includes(r.attrs.device_class)) && !seen.has(r.id) && seen.add(r.id))
       .map(({r})=>r);
   }
   // rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak i ▲ ■ ▼
@@ -3055,14 +3119,16 @@ class AuraDomu extends HTMLElement {
       store.user = normPrefs(value);
       this.mirrorPrefs();
     } else store.system = normPrefs(value);
+    this.prefsCache = null;
     this.invalidate(); this.queue();
   }
-  prefs() { const s = this.ensureStore(); return mergePrefs(s.system,s.user); }
+  prefs() { const s = this.ensureStore(); return this.prefsCache ||= mergePrefs(s.system,s.user); }
   // zmiana ustawień użytkownika: od razu w karcie i w przeglądarce, do HA z krótkim opóźnieniem (seria kliknięć = jeden zapis)
   setPrefs(change) {
     const store = this.ensureStore();
     const next = normPrefs(JSON.parse(JSON.stringify(store.user)));
     store.user = normPrefs(change(next) || next);
+    this.prefsCache = null;
     this.mirrorPrefs();
     clearTimeout(this.prefsTimer);
     this.prefsTimer = setTimeout(()=>void this.savePrefs(),600);
