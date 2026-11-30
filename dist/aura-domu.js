@@ -43,7 +43,7 @@ button svg{flex:none}
 .top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
 /* górne menu przyklejone pod nagłówkiem HA; po przewinięciu robi się niższe, z przezroczystym tłem i cieniem */
 .top-sentinel{height:1px;margin-bottom:-1px}
-.aura[data-nav=top] .top{position:sticky;top:var(--header-height,0px);z-index:25;transition:min-height .25s,padding .25s,background .25s,box-shadow .25s}
+.aura[data-nav=top] .top{position:sticky;top:var(--aura-top,var(--header-height,0px));z-index:25;transition:min-height .25s,padding .25s,background .25s,box-shadow .25s}
 .aura[data-nav=top][data-stuck] .top{min-height:54px;margin-left:-14px;margin-right:-14px;padding:6px 14px;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--base) 86%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 24px -18px rgba(0,0,0,.45),0 1px 0 var(--edge)}
 .aura[data-nav=top][data-stuck] .nav button{min-height:34px;padding:6px 15px}
 @media(max-width:600px){.aura[data-nav=top][data-stuck] .top > :not(.nav){display:none}.aura[data-nav=top][data-stuck] .top{min-height:0;padding:6px 10px}}
@@ -1077,6 +1077,7 @@ class AuraDomu extends HTMLElement {
     this.onResize ||= () => {
       const nav = this.$('.nav');
       if (nav.clientWidth !== this.navWidth) this.revealTab();
+      clearTimeout(this.topTimer); this.topTimer = setTimeout(()=>this.observeTop(),250);
     };
     window.addEventListener('resize',this.onResize);
     this.onPointerEnd ||= () => { this.dragging = false; };
@@ -1203,11 +1204,25 @@ class AuraDomu extends HTMLElement {
   }
   // „przyklejone” górne menu: znacznik nad nagłówkiem znika z widoku = menu jest przyklejone (działa bez względu na to,
   // który element HA przewija stronę, bo IntersectionObserver patrzy na widoczny obszar)
+  // rzeczywista wysokość paska HA nad kartą: --header-height mówi, ile pasek MA, ale kiosk-mode go ukrywa, nie zmieniając
+  // zmiennej. Sprawdzamy, co faktycznie jest w połowie tej wysokości: pasek HA czy już nasza karta (albo tło widoku).
+  headerOffset() {
+    const head = Math.round(parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0);
+    if (!head) return 0;
+    let el = document.elementFromPoint(Math.round(innerWidth / 2),Math.round(head / 2));
+    for (let i = 0; el?.shadowRoot && i < 30; i++) { const inner = el.shadowRoot.elementFromPoint(Math.round(innerWidth / 2),Math.round(head / 2)); if (!inner || inner === el) break; el = inner; }
+    // pasek HA to element poza naszą kartą i poza obszarem widoku (hui-view); jeśli trafiamy w kartę albo w widok — paska nie ma
+    const inCard = el === this || this.shadowRoot.contains(el);
+    const tag = String(el?.tagName || '').toLowerCase();
+    const isView = /^(hui-(masonry|sections|panel|sidebar)-view|hui-view|hui-view-container|hui-card|aura-domu)$/.test(tag);
+    return inCard || isView ? 0 : head;
+  }
   observeTop() {
     this.topObserver?.disconnect();
     const mark = this.$('.top-sentinel');
     if (!mark || typeof IntersectionObserver !== 'function') return;
-    const head = Math.round(parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0);
+    const head = this.headerOffset();
+    this.root.style.setProperty('--aura-top',`${head}px`);
     this.topObserver = new IntersectionObserver(([e])=>{ this.root?.toggleAttribute('data-stuck',!e.isIntersecting && e.boundingClientRect.top < head + 1); },{rootMargin:`-${head}px 0px 0px 0px`,threshold:0});
     this.topObserver.observe(mark);
   }
@@ -3826,7 +3841,7 @@ class AuraDomu extends HTMLElement {
   // po zmianie zakładki pokaż początek karty, ale nie wsuwaj go pod pasek Home Assistanta
   // (bez kiosk-mode pasek HA ma 56 px i zasłaniał menu karty, więc nie dało się wybrać kolejnej zakładki)
   scrollToCard() {
-    const head = parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0;
+    const head = this.headerOffset();
     if (this.getBoundingClientRect().top >= head) return;
     this.root.style.scrollMarginTop = `${head}px`;
     this.root.scrollIntoView({block:'start',behavior:'instant'});
