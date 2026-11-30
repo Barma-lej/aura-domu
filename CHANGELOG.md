@@ -11,7 +11,8 @@
   - wygrywa czujnik pokojowy mierzący też wilgotność, potem mały czujnik;
   - elektronika (NAS, router, UPS, amplituner, TV, ładowarka, drukarka) i integracje systemowe odpadają;
   - słowa w **nazwie pokoju** („Ground floor…”, „Cinema”) nie wykluczają już czujników;
-  - chwilowo niedostępny czujnik pokazuje „—”, zamiast przełączać pokój na inny;
+  - chwilowo niedostępny czujnik pokazuje „—”, zamiast przełączać pokój na inny, a czujnik, który zaczyna pokazywać wartość spoza pokoju (np. 70 °C), od razu ustępuje zapasowemu;
+  - brak wartości temperatury (`null`, pusty tekst) to „—”, a nie 0 °C;
   - wilgotność pochodzi z tego samego urządzenia co temperatura.
   - czujniki odkurzaczy, kosiarek, multimediów i ładowarek aut (np. temperatury uchwytu i płytki Tesla Wall Connector) nigdy nie są temperaturą pokoju; model urządzenia (np. „Hue outdoor motion sensor” w garażu) nie wyklucza czujnika.
 - **Mapa odkurzacza nie jest kamerą:** Dreame / Mova / Roborock (`camera.…_map`) nie trafiają już do kamer pokoju ani do Ochrony.
@@ -50,7 +51,7 @@
   - **Sieć**: pobór albo oddawanie teraz, pobrano i oddano dziś;
   - **Fotowoltaika**: moc i produkcja dziś, kilka instalacji razem;
   - **Magazyn energii**: poziom naładowania (kilka magazynów ważonych pojemnością), moc z kierunkiem ładowanie / rozładowanie, energia dziś.
-- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Gdy jedno z kilku źródeł danego rodzaju nie ma czujnika mocy albo statystyki dziennej, suma to „—”, a nie niepełna liczba. Ręczny czujnik zastępuje tylko źródło o tym samym numerze. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
+- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Gdy jedno z kilku źródeł danego rodzaju nie ma czujnika mocy albo statystyki dziennej, suma to „—”, a nie niepełna liczba. Zużycie domu dziś jest liczone tylko wtedy, gdy każde istniejące źródło (także ręczna fotowoltaika) ma dzienną statystykę. Ręczny czujnik zastępuje tylko źródło o tym samym numerze. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
 - „Dziś” pochodzi ze statystyk HA od północy, a nie z odejmowania stanów licznika.
 - Ręczne przypisania w `energy_page`: `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power` (także listy).
 - Zakładka Energia pojawia się sama, gdy panel Energia w HA jest skonfigurowany. Ekran Dom pokazuje moc domu z panelu Energia, gdy brak `power_entity`, i dopisek „PV 2,4 kW · magazyn 72%”.
@@ -66,7 +67,13 @@
   - gałąź dom → auto na diagramie;
   - na ekranie Dom dopisek „auto 64% · ładuje”.
 
-  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka. Na diagramie auto, które w tej chwili pokazuje prawie tę samą moc co ładowarka (±15%), liczy się raz jako ta sama sesja. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
+  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka: gdy w domu są naraz auta i ładowarki z czujnikami mocy, suma na diagramie to „—”. Dokładną sumę daje ręczna lista `energy_page.ev`, w której każda pozycja to jedno źródło (np. moc z ładowarki). Ta lista w konfiguracji pulpitu ma pierwszeństwo przed ustawieniami konta. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
+
+**Inne poprawki**
+- Pogoda na telefonie (do 480 px): wiersze prognozy na kolejne dni mieszczą się w ekranie.
+- Prognoza pogody wraca po ponownym połączeniu z Home Assistant, a nieudana subskrypcja jest ponawiana.
+- Usunięta karta nie zostawia nasłuchów na oknie przeglądarki.
+- Błędnie zakodowany adres (np. `#%`) otwiera ekran Dom zamiast błędu.
 
 **Wydajność**
 - Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.

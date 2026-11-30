@@ -103,7 +103,7 @@ test('YAML: markiza, okno dachowe i brama rozpoznana po nazwie nie biorą udzia�
   assert.equal(c.coverCertain(c.row('cover.relay'), {entity:'cover.relay'}), false);
 });
 
-test('EV: Tesla + ładowarka (ta sama sesja 7 kW) i drugie auto 3 kW = 10 kW; bez łączenia na zgadywanie', () => {
+test('EV (audyt 3, P2-01): auta i ładowarka bez wskazania sesji = „—”; ręczna lista daje dokładną sumę', () => {
   const pw = (id, v, unit, device, platform) => ({id, name:id, state:String(v), attrs:{device_class:'power', unit_of_measurement:unit}, device, platform});
   const bat = (id, device, platform) => ({id, name:id, state:'50', attrs:{device_class:'battery', unit_of_measurement:'%'}, device, platform});
   const hass = makeHass({devices:[{id:'t'}, {id:'v'}, {id:'wb'}], entities:[
@@ -116,7 +116,11 @@ test('EV: Tesla + ładowarka (ta sama sesja 7 kW) i drugie auto 3 kW = 10 kW; be
   c.energyPrefs = {energy_sources:[{type:'grid', stat_energy_from:'a', stat_rate:'sensor.grid', cost_adjustment_day:0}]};
   c.invalidate();
   assert.equal(c.evList().length, 3);
-  assert.equal(c.energyNow().ev, 10100);
+  assert.equal(c.energyNow().ev, null);
+  // ręcznie: jedna sesja z ładowarki (Tesla na Wallboxie) + drugie auto ze swojego czujnika = 7,1 + 3 kW
+  const m = cardWith(hass, {energy_page:{ev:[{name:'Tesla', soc:'sensor.t_battery', power:'sensor.wb_power'}, {name:'Skoda', soc:'sensor.v_battery', power:'sensor.v_charging_power'}]}});
+  m.energyPrefs = c.energyPrefs; m.invalidate();
+  assert.equal(m.energyNow().ev, 10100);
 });
 
 test('energia dziś: magazyn bez statystyki oddawania przy drugim z nią = „—”, nie wynik jednego magazynu', () => {

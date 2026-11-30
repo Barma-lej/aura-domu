@@ -378,6 +378,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes twinkle{50%{opacity:.2}}
 @keyframes smoke{0%{stroke-dashoffset:1;opacity:.65;transform:translateY(0)}100%{stroke-dashoffset:0;opacity:0;transform:translateY(-16px)}}
 @media(max-width:950px){.weather-hero{grid-template-columns:1fr}.wx-copy{padding:24px 24px 0}.wx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(70px,1fr) 26px 50px 36px minmax(80px,2fr) 36px}.day .label-col{display:none}}
+/* telefon (do 480 px): węższe kolumny prognozy dni, żeby wiersz mieścił się w ekranie */
+@media(max-width:480px){.day{grid-template-columns:minmax(52px,1fr) 22px 40px 30px minmax(44px,1.6fr) 30px;gap:8px;padding:10px 12px}.day .rain,.day .muted{font-size:11px}.day svg{width:19px;height:19px}}
 
 /* ---------- zakładka F1 ---------- */
 .f1-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:33px;min-height:300px;background:var(--concave);box-shadow:inset 8px 10px 23px var(--inset),inset -8px -9px 22px var(--lift);display:grid;grid-template-columns:minmax(260px,.95fr) 1.3fr;align-items:center}
@@ -806,7 +808,7 @@ const PREF_CLEAN = {
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
   energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power'].includes(id) ? (refList(v) ? v : undefined)
-    : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || refList(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
+    : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
 };
 const normPrefs = value => {
@@ -835,6 +837,13 @@ const KIND_LABEL = {shade:'Roleta / zasłona',awning:'Markiza',window:'Okno',gat
 // moc w W (W, kW, MW), energia w kWh (Wh, kWh, MWh); null, gdy jednostka nie pasuje albo brak wartości
 const POWER_UNIT = {w:1,kw:1e3,mw:1e6}, ENERGY_UNIT = {wh:1e-3,kwh:1,mwh:1e3};
 const fmtW = w => w == null ? '—' : Math.abs(w) >= 1000 ? format(w / 1000,'kW') : format(Math.round(w),'W');
+// wartość czujnika w zakresie pokoju (temperatura −30…45 °C, wilgotność 0…100 %); brak liczby = bez oceny (stabilnie)
+const roomRange = (state,attrs) => {
+  const raw = Number(state);
+  if (state === '' || state == null || !Number.isFinite(raw)) return 'none';
+  const v = attrs?.device_class === 'temperature' && /F/.test(String(attrs?.unit_of_measurement || '')) ? (raw - 32) * 5 / 9 : raw;
+  return (attrs?.device_class === 'temperature' ? v > -30 && v < 45 : v >= 0 && v <= 100) ? 'ok' : 'out';
+};
 const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
@@ -1017,6 +1026,7 @@ class AuraDomu extends HTMLElement {
       const a = row.attrs || {};
       for (const k of ['device_class','supported_features','unit_of_measurement','state_class']) if (a[k] !== attrs[k]) return false;
       if (String(a.hvac_modes || '') !== String(attrs.hvac_modes || '')) return false;
+      if ((a.device_class === 'temperature' || a.device_class === 'humidity') && row.domain === 'sensor' && roomRange(row.state,a) !== roomRange(s.state,attrs)) return false;
       row.state = s.state;
       row.attrs = attrs;
     }
@@ -1061,6 +1071,8 @@ class AuraDomu extends HTMLElement {
       if (nav.clientWidth !== this.navWidth) this.revealTab();
     };
     window.addEventListener('resize',this.onResize);
+    this.onPointerEnd ||= () => { this.dragging = false; };
+    for (const type of ['pointerup','pointercancel']) window.addEventListener(type,this.onPointerEnd);
     // spoczynek animacji: po chwili bez dotyku pętle animacji stają (tablet na ścianie nie liczy klatek całą dobę)
     this.onActivity ||= () => { if (!this.idle && Date.now() - (this.lastActivity || 0) < 1500) return; this.lastActivity = Date.now(); this.wake(); };
     this.onVisibility ||= () => document.hidden ? this.setIdle(true) : this.wake();
@@ -1081,6 +1093,7 @@ class AuraDomu extends HTMLElement {
     clearTimeout(this.idleTimer);
     this.stopSectionEnter();
     window.removeEventListener('resize',this.onResize);
+    for (const type of ['pointerup','pointercancel']) window.removeEventListener(type,this.onPointerEnd);
     clearInterval(this.clockTimer);
     clearTimeout(this.eventTimer);
     clearTimeout(this.toastTimer);
@@ -1173,7 +1186,6 @@ class AuraDomu extends HTMLElement {
       if (ev.target.matches('.cover-pos')) void this.call(`${ev.target.dataset.id}:set_cover_position`,'cover','set_cover_position',{entity_id:ev.target.dataset.id,position:Number(ev.target.value)},'Roleta nie przyjęła polecenia.');
     });
     this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true; });
-    if (!this.pointerBound) { this.pointerBound = true; for (const type of ['pointerup','pointercancel']) window.addEventListener(type,() => { this.dragging = false; }); }
     this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});
     this.root.addEventListener('pointerout',ev => {
       if (this.litTile && (!ev.relatedTarget || !this.litTile.contains(ev.relatedTarget))) this.resetTileLight();
@@ -1693,11 +1705,7 @@ class AuraDomu extends HTMLElement {
     const dev = e.device_id ? ctx.devices[e.device_id] : null;
     if (NOT_ROOM.test(fold(`${row.name} ${row.id.split('.')[1]} ${dev?.name_by_user || ''} ${dev?.name || ''}`))) return null;
     // wartość poza zakresem pokoju (sonda lodówki, piekarnik) odpada; brak wartości (niedostępny) nie zmienia wyboru
-    const raw = Number(row.state), unit = String(row.attrs.unit_of_measurement || '');
-    if (row.state !== '' && Number.isFinite(raw)) {
-      const v = kind === 'temperature' && /F/.test(unit) ? (raw - 32) * 5 / 9 : raw;
-      if (kind === 'temperature' ? v <= -30 || v >= 45 : v < 0 || v > 100) return null;
-    }
+    if (roomRange(row.state,row.attrs) === 'out') return null;
     let score = 0;
     if (e.device_id && ctx.measures[kind === 'temperature' ? 'humidity' : 'temperature'].has(e.device_id)) score += 40;
     const n = e.device_id ? ctx.devCount.get(e.device_id) || 0 : 0;
@@ -1735,6 +1743,7 @@ class AuraDomu extends HTMLElement {
     const row = this.row(id);
     if (!available(row)) return null;
     const value = key ? row.attrs[key] : row.domain === 'climate' ? row.attrs[attr] : row.state;
+    if (value == null || typeof value === 'boolean' || String(value).trim() === '') return null;
     return Number.isFinite(Number(value)) ? Number(value) : null;
   }
 
@@ -2593,9 +2602,11 @@ class AuraDomu extends HTMLElement {
   // `ev: false` wyłącza. Auto bez czujnika baterii (np. tylko lokalizacja) nie jest pokazywane.
   evList() {
     return this.memo('ev',()=>{
-      const cfg = this.config?.energy_page?.ev ?? this.prefs().energy.ev;
+      // pierwszeństwo: `energy_page.ev` w konfiguracji pulpitu (admin, dla wszystkich), potem ustawienia konta, potem automat
+      const cfg = this.config?.energy_page?.ev !== undefined ? this.config.energy_page.ev : this.prefs().energy.ev;
       if (cfg === false) return [];
-      if (Array.isArray(cfg)) return cfg.filter(isObj).map(x=>({name:x.name || '',soc:x.soc || null,power:x.power || null,range:x.range || null,charging:x.charging || null}));
+      const one = v => typeof v === 'string' && v ? v : Array.isArray(v) && typeof v[0] === 'string' ? v[0] : null;
+      if (Array.isArray(cfg)) return cfg.filter(isObj).map(x=>({name:typeof x.name === 'string' ? x.name : '',soc:one(x.soc),power:one(x.power),range:one(x.range),charging:one(x.charging)}));
       const reg = this._hass?.entities || {}, devs = this._hass?.devices || {}, m = this.getModel();
       const byDev = new Map();
       for (const e of Object.values(reg)) if (e?.device_id && m.byId.has(e.entity_id) && !m.byId.get(e.entity_id).hidden) { if (!byDev.has(e.device_id)) byDev.set(e.device_id,[]); byDev.get(e.device_id).push(m.byId.get(e.entity_id)); }
@@ -2650,22 +2661,14 @@ class AuraDomu extends HTMLElement {
     const soc = !withSoc.length || withSoc.length < batteries.length ? (batteries.length === 1 ? null : undefined)
       : withSoc.every(b=>b.capacity) ? withSoc.reduce((a,b)=>a + b.soc * b.capacity,0) / withSoc.reduce((a,b)=>a + b.capacity,0)
       : withSoc.length === 1 ? withSoc[0].soc : undefined;
-    // ładowanie aut: suma ładowarek + aut, ale auto, które w tej chwili pokazuje prawie tę samą moc co ładowarka
-    // (±15%, oba powyżej 50 W), to ta sama sesja i liczy się raz. Nie łączymy auta z ładowarką na zgadywanie.
+    // ładowanie aut na diagramie: suma tylko wtedy, gdy nie ma ryzyka podwójnego liczenia — same ładowarki, same auta
+    // albo ręczna lista `energy_page.ev` (każda pozycja to jedno źródło). Auta i ładowarki z czujnikiem mocy naraz, bez
+    // wskazania, co czym jest ładowane = suma nieznana („—”); kafle pokazują każde urządzenie osobno
     const evs = this.evList().map(ev=>this.evState(ev)), withPower = evs.filter(e=>e.power !== undefined);
     let ev;
     if (withPower.length) {
-      if (withPower.some(e=>e.power == null)) ev = null;
-      else {
-        const cars = withPower.filter(e=>!e.charger);
-        ev = 0;
-        for (const ch of withPower.filter(e=>e.charger)) {
-          ev += ch.power;
-          const i = cars.findIndex(c=>ch.power > 50 && c.power > 50 && Math.abs(c.power - ch.power) <= .15 * Math.max(c.power,ch.power));
-          if (i >= 0) cars.splice(i,1);
-        }
-        ev += cars.reduce((a,c)=>a + c.power,0);
-      }
+      const mixed = withPower.some(e=>e.charger) && withPower.some(e=>!e.charger);
+      ev = mixed || withPower.some(e=>e.power == null) ? null : withPower.reduce((a,e)=>a + e.power,0);
     }
     return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
   }
@@ -2694,7 +2697,9 @@ class AuraDomu extends HTMLElement {
     const gridIn = sum(src.grid.map(g=>g.import?.length ? g.import : null)), gridOut = sum(src.grid.filter(g=>g.export?.length).map(g=>g.export));
     const solar = sum(src.solar.map(x=>x.stat || null)), charge = sum(src.battery.map(b=>b.charge || null)), discharge = sum(src.battery.map(b=>b.discharge || null));
     let home = src.home?.stat ? sum([src.home.stat]) : undefined;
-    if (home === undefined && gridIn != null && gridOut !== null && solar !== null && charge !== null && discharge !== null) home = gridIn - (gridOut || 0) + (solar || 0) + (discharge || 0) - (charge || 0);
+    // dom liczymy tylko, gdy każde istniejące źródło ma dzienną statystykę (PV bez statystyki ≠ PV z zerem)
+    const known = (n,v) => !n || v != null;
+    if (home === undefined && gridIn != null && gridOut !== null && known(src.solar.length,solar) && known(src.battery.length,charge) && known(src.battery.length,discharge)) home = gridIn - (gridOut || 0) + (solar || 0) + (discharge || 0) - (charge || 0);
     return {gridIn,gridOut,solar,charge,discharge,home:home ?? null};
   }
   // diagram przepływu: węzły tylko dla posiadanych źródeł, kropki płyną w kierunku energii, szybciej przy większej mocy.
@@ -3302,13 +3307,17 @@ class AuraDomu extends HTMLElement {
   }
   subscribeForecast(w) {
     const conn = this._hass?.connection;
-    if (!w || !conn?.subscribeMessage || this.fcFor === w.id) return;
+    // subskrypcja należy do pary encja + połączenie: po ponownym połączeniu z HA (nowy obiekt) zakładamy ją od nowa;
+    // nieudana próba wraca najwcześniej po 30 s
+    if (!w || !conn?.subscribeMessage || this.fcFor === w.id && this.fcConn === conn) return;
+    if (this.fcFailed === `${w.id}` && this.fcConn === conn && Date.now() - this.fcFailedAt < 30e3) return;
     this.unsubscribeForecast();
-    this.fcFor = w.id;
+    this.fcFor = w.id; this.fcConn = conn;
     this.forecast = {};
     const sf = Number(w.attrs.supported_features) || 0;
     this.fcUnsubs = [sf & 2 && 'hourly',sf & 1 && 'daily'].filter(Boolean).map(type=>
-      Promise.resolve(conn.subscribeMessage(ev=>{ this.forecast[type] = ev?.forecast || []; this.queue(); },{type:'weather/subscribe_forecast',entity_id:w.id,forecast_type:type})).catch(()=>null));
+      Promise.resolve(conn.subscribeMessage(ev=>{ this.forecast[type] = ev?.forecast || []; this.queue(); },{type:'weather/subscribe_forecast',entity_id:w.id,forecast_type:type}))
+        .catch(()=>{ if (this.fcConn === conn) { this.fcFor = null; this.fcFailed = w.id; this.fcFailedAt = Date.now(); } return null; }));
   }
   unsubscribeForecast() {
     (this.fcUnsubs || []).forEach(p=>p.then(u=>{ if (typeof u === 'function') u(); }).catch(()=>{}));
@@ -3764,7 +3773,8 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   fromHash(initial = false) {
     if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
-    const hash = decodeURIComponent(location.hash.replace(/^#/,''));
+    let hash = '';
+    try { hash = decodeURIComponent(location.hash.replace(/^#/,'')); } catch { hash = ''; }
     const [head,sub] = hash.split('/');
     let page = pageOfHash[head] ?? (initial ? 'home' : null);
     if (page == null) return;

@@ -69,7 +69,7 @@ test('P2-6 ręczny czujnik jednego magazynu nie usuwa drugiego', () => {
   assert.equal(c.energyNow().battery, 500);
 });
 
-test('P2-5 auto i ładowarka mierzą to samo ładowanie: na diagramie 7 kW, nie 14 kW', () => {
+test('P2-5 auto i ładowarka z czujnikami mocy naraz, bez wskazania sesji: suma nieznana („—”), nie 14 kW', () => {
   const hass = makeHass({devices:[{id:'car', name:'Model Y'}, {id:'car2', name:'ID.4'}, {id:'wb', name:'Wallbox'}], entities:[
     {id:'device_tracker.y', state:'home', device:'car', platform:'teslemetry'},
     {id:'sensor.y_battery', name:'Y Battery', state:'60', attrs:{device_class:'battery', unit_of_measurement:'%'}, device:'car', platform:'teslemetry'},
@@ -82,7 +82,8 @@ test('P2-5 auto i ładowarka mierzą to samo ładowanie: na diagramie 7 kW, nie 
   const c = cardWith(hass);
   c.energyPrefs = {energy_sources:[{type:'grid', stat_energy_from:'a', stat_rate:'sensor.grid', cost_adjustment_day:0}]};
   c.invalidate();
-  assert.equal(c.energyNow().ev, 7000);
+  assert.equal(c.energyNow().ev, null);
+  assert.equal(c.evList().length, 3);
 });
 
 test('P2-7 wtyczka podłączona to nie ładowanie; „disconnected” to nie „connected”', () => {
