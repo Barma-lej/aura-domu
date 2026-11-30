@@ -20,7 +20,13 @@
 
   Inne kamery tego samego urządzenia, np. kamera paczkowa dzwonka, zostają osobno. `camera_streams: all` przywraca wszystkie strumienie, a kamery wpisane ręcznie w `rooms` się nie zmieniają.
 
+**Wydajność**
+- Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.
+- Poza ekranem Dom karta nie liczy kafelków Dom. Kosze i kalendarz nie przeszukują wszystkich encji przy każdym odświeżeniu.
+- Pomiar w demo (komputer, 3000 encji, odświeżenie po jednej zmianie stanu): ekran Dom **16,2 → 3,6 ms**, inne zakładki ok. 2 ms. To ważne dla tabletów na ścianie i dużych instalacji.
+
 **What's new (EN)**
+- Faster updates on large installations: a state change no longer rebuilds the whole model (3,000 entities: Home screen 16.2 → 3.6 ms per update on desktop).
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
 - Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
 - Room temperature and humidity come from a ranked sensor choice: room sensors over electronics, room names no longer exclude sensors, and a briefly unavailable sensor shows “—” instead of switching. The Home climate card uses `climate_entity`, then the heating source, never the first A/C or a car.

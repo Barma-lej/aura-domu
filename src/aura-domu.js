@@ -890,8 +890,31 @@ class AuraDomu extends HTMLElement {
     this._hass = hass;
     this.applyLang();
     if (old?.states && old.states !== hass.states && old.connected !== false && hass.connected !== false && this.isConnected) this.observeEvents(old.states, hass.states || {});
-    if (old?.states !== hass.states || old?.areas !== hass.areas || old?.devices !== hass.devices || old?.entities !== hass.entities || old?.user?.id !== hass.user?.id) this.invalidate();
+    // rejestry, obszary, użytkownik: pełna przebudowa; same stany: aktualizacja wierszy w miejscu (bez przeliczania pokoi)
+    if (old?.areas !== hass.areas || old?.devices !== hass.devices || old?.entities !== hass.entities || old?.floors !== hass.floors || old?.user?.id !== hass.user?.id) this.invalidate();
+    else if (old?.states !== hass.states && !this.refreshStates(old?.states || {},hass.states || {})) this.invalidate();
     this.queue();
+  }
+
+  // zmiana samych stanów: podmieniamy stan i atrybuty w istniejących wierszach. Pełna przebudowa, gdy encja doszła
+  // albo zniknęła, zmieniła nazwę (kolejność) albo dostępność (od niej zależą wybory automatu, np. termostat pokoju).
+  refreshStates(prev,next) {
+    const m = this.model;
+    if (!m) return false;
+    let n = 0;
+    for (const id in next) {
+      n++;
+      const s = next[id];
+      if (s === prev[id]) continue;
+      const row = m.byId.get(id);
+      if (!row || !s) return false;
+      const attrs = s.attributes || {};
+      if (attrs.friendly_name && attrs.friendly_name !== row.name) return false;
+      if (available(row) !== available(s)) return false;
+      row.state = s.state;
+      row.attrs = attrs;
+    }
+    return n === m.byId.size;
   }
 
   getCardSize() { return 8; }
@@ -960,6 +983,9 @@ class AuraDomu extends HTMLElement {
   }
 
   invalidate() { this.model = null; }
+  // wynik zależny od listy encji i konfiguracji: liczony raz na model (model przebudowuje się przy zmianie encji, rejestru,
+  // konfiguracji albo dostępności), a nie przy każdym odświeżeniu
+  memo(key,fn) { const c = this.getModel().cache; if (!c.has(key)) c.set(key,fn()); return c.get(key); }
 
   // animacje: `idle_animations` (sekundy bez dotyku, domyślnie 120; 0 = zawsze; false = bez pętli) albo wybór urządzenia w Ustawieniach
   navMode() {
@@ -1150,7 +1176,7 @@ class AuraDomu extends HTMLElement {
       rooms = [...areas.values()].sort((a,b)=>collator.compare(a.name,b.name));
       if (unassigned.rows.length) rooms.push(unassigned);
     }
-    this.model = {rows,rooms,byId,configured:Boolean(configured),roomsCfg:configured || [],autoRooms:!own};
+    this.model = {rows,rooms,byId,configured:Boolean(configured),roomsCfg:configured || [],autoRooms:!own,cache:new Map()};
     return this.model;
   }
 
@@ -1810,7 +1836,9 @@ class AuraDomu extends HTMLElement {
       this.setHTML('.activity',this.events.slice(0,6).map((event,i)=>`<button data-index="${i}"><span class="led"></span><span class="entry">${escapeHTML(event.title)}</span><time>${escapeHTML(this.time(event.at))}</time></button>`).join(''));
       this.renderStage();
     } else {
-      this.overview(rows,named); // odświeża snapshot i historię mocy
+      // poza ekranem Dom wystarczy dopisać pomiar mocy do historii wykresu (karty Dom liczą się po powrocie)
+      const energy = this.powerRow(rows);
+      if (available(energy)) this.trackPower(energy);
     }
     if (page === 'rooms') {
       const lightsOn = rows.filter(row=>this.isLight(row) && row.state === 'on').length;
@@ -2465,7 +2493,8 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Kosze (Waste Collection Schedule, jak w Home Pulse) ---------- */
-  binSource() {
+  binSource() { return this.memo('binSource',()=>this.findBinSource()); }
+  findBinSource() {
     const B = this.config?.bins || {}, S = this._hass?.states || {}, R = this._hass?.entities || {};
     const wcs = id => R[id]?.platform === 'waste_collection_schedule' || /waste_collection_schedule/.test(id);
     const calendar = B.calendar || Object.keys(S).find(id=>id.startsWith('calendar.') && wcs(id)) || '';
@@ -2488,7 +2517,12 @@ class AuraDomu extends HTMLElement {
     const named = item.name ? String(item.name) : null;
     return {key:`manual-${i}`,adj:known ? kind.adj : named || kind.adj,name:named || kind.name,col:hex || kind.col,type:item.type != null ? String(item.type) : kind.type};
   }
-  dayKey(d) { return new Date(d).toLocaleDateString('en-CA',{timeZone:this._hass?.config?.time_zone}); }
+  // data RRRR-MM-DD w strefie HA; jeden formatter zamiast nowego przy każdym wywołaniu
+  dayKey(d) {
+    const tz = this._hass?.config?.time_zone;
+    if (!this.dayFmt || this.dayFmtTz !== tz) { try { this.dayFmt = new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}); } catch { this.dayFmt = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'}); } this.dayFmtTz = tz; }
+    return this.dayFmt.format(new Date(d));
+  }
   dayDiff(k) { const n = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m - 1,d) / 864e5; }; return n(k) - n(this.dayKey(Date.now())); }
   async loadBinCalendar() {
     const src = this.binSource();
@@ -2557,7 +2591,8 @@ class AuraDomu extends HTMLElement {
 
   /* ---------- zakładka Kalendarz (kalendarze HA: Google, CalDAV, lokalny…) ---------- */
   // `calendar: {entities: [...], days: 14}` albo bez konfiguracji: wszystkie encje calendar.* poza harmonogramem koszy; `calendar: false` wyłącza
-  calIds() {
+  calIds() { return this.memo('calIds',()=>this.findCalIds()); }
+  findCalIds() {
     const C = this.config?.calendar;
     if (C === false) return [];
     const S = this._hass?.states || {}, R = this._hass?.entities || {};
