@@ -241,6 +241,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);border-radius:14px;padding:11px 16px;width:max-content;max-width:90vw;animation:rise .3s ease both}
 .demo-dialog{max-width:min(440px,calc(100vw - 30px));border:1px solid var(--edge);border-radius:22px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:20px}
 .demo-dialog::backdrop{background:#16192470}
+.flow-wrap{margin:0 0 14px;padding:10px 8px 4px;border-radius:24px;background:var(--concave);box-shadow:var(--sunken-sm)}
+.flow-svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
+.flow-svg .ln{stroke:currentColor;stroke-opacity:.18;stroke-width:2.2;fill:none;stroke-linecap:round}
+.flow-svg .ln.off{stroke-dasharray:2 6}
+.flow-svg .nd{fill:var(--base);stroke:var(--edge);stroke-width:1.2}
+.flow-svg .ic{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.flow-svg .lb{font-size:12.5px;font-weight:500;fill:currentColor;text-anchor:middle}
+.flow-svg .sub{font-size:10.5px;font-weight:400;fill:var(--muted);text-anchor:middle}
 .aura-dialog{border:1px solid var(--edge);border-radius:22px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:20px;width:min(470px,calc(100vw - 30px));max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box}
 .aura-dialog::backdrop{background:#16192470}
 .aura-dialog h2{margin:0 0 3px;font-size:19px;font-weight:500}
@@ -1105,7 +1113,7 @@ class AuraDomu extends HTMLElement {
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
-      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-body"></div></section>
+      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
@@ -2559,6 +2567,52 @@ class AuraDomu extends HTMLElement {
     if (home === undefined && gridIn != null && gridOut !== null && solar !== null && charge !== null && discharge !== null) home = gridIn - (gridOut || 0) + (solar || 0) + (discharge || 0) - (charge || 0);
     return {gridIn,gridOut,solar,charge,discharge,home:home ?? null};
   }
+  // diagram przepływu: węzły tylko dla posiadanych źródeł, kropki płyną w kierunku energii, szybciej przy większej mocy.
+  // Struktura (węzły, kierunki, tempo w progach) jest stała między odświeżeniami — liczby wpisujemy osobno, żeby animacja
+  // nie startowała od nowa przy każdej zmianie stanu. Zwraca {html, labels}.
+  energyDiagram(now) {
+    if (!now || this.config?.energy_flow === false) return null;
+    const src = now.src;
+    if (!src.solar.length && !src.battery.length) return null;
+    const C = {grid:'var(--accent)',solar:'var(--warn)',battery:'var(--good)',home:'var(--hot)'};
+    const pos = {grid:[52,118],home:[288,118],solar:[170,34],battery:[170,202]}, hub = [170,118];
+    const seg = {grid:`M74 118H162`,home:`M178 118H266`,solar:`M170 56V110`,battery:`M170 180V126`};
+    const tempo = w => Math.round(Math.max(.8,Math.min(5,6 - Math.log10(Math.max(1,Math.abs(w))) * 1.2)) * 4) / 4;
+    // kierunek względem ścieżki: +1 = jak narysowana (do środka / do domu), −1 = odwrotnie, 0 = brak przepływu, null = brak odczytu
+    const flows = {home:now.home};
+    if (src.grid.length) flows.grid = now.grid;
+    if (src.solar.length) flows.solar = now.solar;
+    if (src.battery.length) flows.battery = now.battery;
+    const line = key => {
+      const w = flows[key], dir = w == null ? null : Math.abs(w) < 5 ? 0 : w > 0 ? 1 : -1;
+      if (!dir) return `<path class="ln${dir === null ? ' off' : ''}" d="${seg[key]}"/>`;
+      const d = tempo(w), pts = dir > 0 ? '0;1' : '1;0';
+      const dots = [0,1,2].map(i=>`<circle r="3.3" fill="${C[key]}"><animateMotion dur="${d}s" begin="${(-i * d / 3).toFixed(2)}s" repeatCount="indefinite" keyPoints="${pts}" keyTimes="0;1" calcMode="linear" path="${seg[key]}"/></circle>`).join('');
+      return `<path class="ln" d="${seg[key]}" style="stroke:${C[key]};stroke-opacity:.35"/>${dots}`;
+    };
+    const glyph = {grid:'power',home:'home',solar:'sun',battery:'battery'};
+    const node = key => { const [x,y] = pos[key]; return `<circle class="nd" cx="${x}" cy="${y}" r="21"/><g transform="translate(${x - 10.8} ${y - 10.8}) scale(.9)" style="color:${C[key]}"><path class="ic" d="${glyphs[glyph[key]]}"/></g>`; };
+    const keys = Object.keys(flows);
+    const labelAt = {grid:[52,156],home:[288,156],solar:[226,30],battery:[226,198]};
+    const html = `<svg class="flow-svg" viewBox="0 0 340 236" role="img" aria-label="">${keys.map(line).join('')}<circle cx="${hub[0]}" cy="${hub[1]}" r="4" fill="currentColor" fill-opacity=".3"/>${keys.map(node).join('')}
+      ${keys.map(k=>{ const [x,y] = labelAt[k]; return `<text class="lb" x="${x}" y="${y}" data-k="${k}"></text><text class="sub" x="${x}" y="${y + 14}" data-k="${k}-s"></text>`; }).join('')}</svg>`;
+    const name = {grid:'Sieć',home:'Dom',solar:'Fotowoltaika',battery:'Magazyn energii'};
+    const sub = {grid:now.grid == null || Math.abs(now.grid) < 5 ? T('Sieć') : T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci'),home:T('Dom'),solar:T('Fotowoltaika'),
+      battery:now.soc != null ? `${format(now.soc)}% · ${T(now.battery == null || Math.abs(now.battery) < 5 ? 'Magazyn energii' : now.battery > 0 ? 'rozładowanie' : 'ładowanie')}` : T('Magazyn energii')};
+    const labels = {};
+    for (const k of keys) { labels[k] = fmtW(flows[k] == null ? null : Math.abs(flows[k])); labels[`${k}-s`] = sub[k]; }
+    labels.aria = keys.map(k=>`${T(name[k])} ${labels[k]}${labels[`${k}-s`] !== T(name[k]) ? ` (${labels[`${k}-s`]})` : ''}`).join(', ');
+    return {html,labels};
+  }
+  // wpisanie liczb do narysowanego diagramu
+  fillDiagram(labels) {
+    const svg = this.$('#energy-flow svg');
+    if (!svg || !labels) return;
+    for (const el of svg.querySelectorAll('[data-k]')) if (el.textContent !== labels[el.dataset.k]) el.textContent = labels[el.dataset.k] ?? '';
+    svg.setAttribute('aria-label',labels.aria);
+    if (this.idle) try { svg.pauseAnimations(); } catch {}
+  }
+
   // kafle przepływu energii: tylko dla źródeł, które dom ma; „—”, gdy brak odczytu
   energyFlowTiles(tile) {
     const now = this.energyNow();
@@ -2609,8 +2663,12 @@ class AuraDomu extends HTMLElement {
     const src = this.energySources();
     const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy));
     const flow = flowWanted ? this.energyFlowTiles(tile) : '';
+    const diagram = flowWanted ? this.energyDiagram(this.energyNow()) : null;
     const body = this.block('Przepływ energii','bolt',flow ? `<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
+    // diagram w osobnym miejscu: odświeżenie kafli nie restartuje animacji, a liczby wpisujemy w istniejący rysunek
+    this.$('#energy-flow').hidden = !diagram;
+    if (diagram) { this.setHTML('#energy-flow',diagram.html); this.fillDiagram(diagram.labels); }
   }
 
   /* ---------- zakładka Ochrona ---------- */

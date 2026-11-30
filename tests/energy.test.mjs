@@ -102,3 +102,49 @@ test('kafle przepływu tylko dla posiadanych źródeł', () => {
   assert.match(html, /\[Dom\]/);
   assert.doesNotMatch(html, /Fotowoltaika|Magazyn/);
 });
+
+// Etap 8: diagram przepływu
+const pvBattery = (grid, pv, batt) => card([pw('sensor.grid', grid), pw('sensor.pv', pv), pw('sensor.batt', batt), pct('sensor.soc', 72)], [
+  {type:'grid', stat_energy_from:'s.gi', stat_rate:'sensor.grid', cost_adjustment_day:0},
+  {type:'solar', stat_energy_from:'s.pv', stat_rate:'sensor.pv'},
+  {type:'battery', stat_energy_from:'s.bd', stat_energy_to:'s.bc', stat_rate:'sensor.batt', stat_soc:'sensor.soc'},
+]);
+
+test('diagram: tylko z fotowoltaiką albo magazynem; sama sieć = bez diagramu', () => {
+  const gridOnly = card([pw('sensor.grid', 500)], [{type:'grid', stat_energy_from:'s.gi', stat_rate:'sensor.grid', cost_adjustment_day:0}]);
+  assert.equal(gridOnly.energyDiagram(gridOnly.energyNow()), null);
+  const c = pvBattery(-510, 2400, -650);
+  assert.ok(c.energyDiagram(c.energyNow()));
+  assert.equal(cardWith(makeHass({}), {energy_flow:false}).energyDiagram(c.energyNow()), null);
+});
+
+test('diagram: kierunek kropek z danych (oddawanie do sieci i ładowanie magazynu pod prąd ścieżki)', () => {
+  const c = pvBattery(-510, 2400, -650);
+  const {html, labels} = c.energyDiagram(c.energyNow());
+  const motion = path => html.match(new RegExp(`keyPoints="([^"]+)"[^>]*path="${path}"`))?.[1];
+  assert.equal(motion('M74 118H162'), '1;0');
+  assert.equal(motion('M170 56V110'), '0;1');
+  assert.equal(motion('M170 180V126'), '1;0');
+  assert.equal(motion('M178 118H266'), '0;1');
+  assert.equal(labels.grid, '510 W');
+  assert.equal(labels['battery-s'], '72% · ładowanie');
+  assert.match(labels.aria, /Fotowoltaika 2,4 kW/);
+});
+
+test('diagram: brak odczytu = linia przerywana bez kropek, nie zero', () => {
+  const c = card([pw('sensor.grid', 300), {id:'sensor.pv', state:'unavailable', attrs:{device_class:'power', unit_of_measurement:'W'}}], [
+    {type:'grid', stat_energy_from:'s.gi', stat_rate:'sensor.grid', cost_adjustment_day:0},
+    {type:'solar', stat_energy_from:'s.pv', stat_rate:'sensor.pv'},
+  ]);
+  const {html, labels} = c.energyDiagram(c.energyNow());
+  assert.match(html, /class="ln off" d="M170 56V110"/);
+  assert.doesNotMatch(html, /path="M170 56V110"/);
+  assert.equal(labels.solar, '—');
+});
+
+test('diagram: drobna zmiana mocy nie zmienia struktury SVG (animacja nie startuje od nowa)', () => {
+  const a = pvBattery(-510, 2400, -650), b = pvBattery(-520, 2410, -655);
+  assert.equal(a.energyDiagram(a.energyNow()).html, b.energyDiagram(b.energyNow()).html);
+  const c = pvBattery(600, 2400, -650);
+  assert.notEqual(a.energyDiagram(a.energyNow()).html, c.energyDiagram(c.energyNow()).html);
+});
