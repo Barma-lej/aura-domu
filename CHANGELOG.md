@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.1 — poprawka: wyłączone animacje ukrywały zakładki
+
+**Poprawka**
+- Przy animacjach ustawionych na **Wyłączone** pulpit pokazywał tylko ekran Dom, a pozostałe zakładki były niewidoczne. Animacja wejścia zakładki zatrzymywała się na pierwszej, przezroczystej klatce. To samo działo się po 2 minutach bezczynności i przy systemowym „ogranicz ruch”, a dotyczyło też komunikatów i tekstu zdarzeń. Teraz w tym trybie te animacje są wyłączane, a nie wstrzymywane. Dziękuję za zgłoszenie (#2).
+
+**Fix (EN)**
+- With animations set to **Off**, only the Home view was visible: every other view's entry fade-in was frozen on its first, transparent frame. The same happened after the idle pause and with the system “reduce motion” setting, and also affected toasts and event text. These one-shot entry animations are now skipped instead of paused. Thanks for the report (#2).
+
 ## 0.17.0 — menu boczne i dolne, jakość powietrza
 
 **Nowości**
