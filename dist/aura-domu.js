@@ -586,6 +586,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  car:'M5 14.5l1.6-4.3A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.2L19 14.5 M4 14.5h16v3.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M7.5 15.8h.01 M16.5 15.8h.01',
   battery:'M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M20 10.5v3 M6.5 11v2 M9.5 11v2',
   more:'M6.6 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M13.4 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M20.2 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z',
   blinds:'M4 4.5h16 M5.5 4.5v15h13v-15 M5.5 8.5h13 M5.5 12.5h13 M5.5 16.5h13 M12 19.5v2',
@@ -722,7 +723,7 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
-  'Przepływ energii':'Energy flow','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
+  'Przepływ energii':'Energy flow','ładuje':'charging','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
   'pobór z sieci':'importing','oddawanie do sieci':'exporting','Pobrano dziś':'Imported today','Oddano dziś':'Exported today','Instalacje':'Arrays','Moc':'Power',
   'rozładowanie':'discharging','ładowanie':'charging','Naładowano dziś':'Charged today','Oddano z magazynu dziś':'Discharged today','PV':'Solar','magazyn':'battery','Pobór domu':'Home use',
   'Dostosuj':'Customise','Zakończ':'Done','Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.':'Tap a device to hide it or change its name, category or room. Changes only apply in Aura domu.',
@@ -813,6 +814,7 @@ const CAR_MAKERS = /^(tesla|bmw|mini|mercedes|volvo|kia|hyundai|renault|dacia|sk
 const SYSTEM_PLATFORMS = /^(systemmonitor|synology_dsm|unifi|unifiprotect|glances|nut|apcupsd|proxmoxve|hassio|unraid|opnsense|pfsense|fritz|fritzbox_callmonitor|asuswrt|netgear|tplink_omada|qnap|ipmi|snmp|octoprint|prusalink|bambu_lab|roborock|ecovacs|androidtv|androidtv_remote|webostv|samsungtv|braviatv|denonavr|sonos|plex|nvidia|hddtemp|rpi_power|raspberry_pi|cpuspeed|mobile_app)$/;
 const NOT_ROOM = /battery|bateri|cpu|mcu|gpu|(^|[\s_.])soc([\s_.]|$)|process|nozzle|dysz|bed temp|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|(^|[\s_.])wod[ay]|boiler|bojler|kociol|outdoor|outside|zewn|exterior|external|floor|podlog|radiator|grzejnik|pipe|(^|[\s_.])rur|(^|[\s_.])flow|return|powrot|zasilani|inlet|outlet|_in_|_out_|setpoint|target|zadan|forecast|prognoz|(^|[\s_.])ema([\s_.]|$)|slope|internal|device temp|(^|[\s_.])chip|board|(^|[\s_.])nas([\s_.]|$)|router|(^|[\s_.])ups([\s_.]|$)|inverter|falownik|charger|ladowar|printer|drukar|(^|[\s_.])ams([\s_.]|$)|(^|[\s_.])plug|socket|gniazd|relay|przekaz|(^|[\s_.])fan([\s_.]|$)|wentyl|(^|[\s_.])tv([\s_.]|$)|telewiz|konsol|console|amplitun|amplifier|receiver/;
 // rodzaje coverów: tylko „shade” (roleta, zasłona, żaluzja, okiennica) trafia do zakładki Rolety i „otwórz wszystkie”
+const CHARGER_PLATFORMS = /^(easee|wallbox|myenergi|ohme|goecharger|go_e|tesla_wall_connector|openevse|ocpp|zaptec|pod_point|alfen_wallbox|keba|evse_wifi|peblar|blue_current|nrgkick|smappee|chargepoint|webasto)$/;
 const COVER_KINDS = ['shade','awning','window','gate','door','damper','other'];
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
@@ -1208,6 +1210,7 @@ class AuraDomu extends HTMLElement {
     const unassigned = {id:'__unassigned',name:T('Bez pokoju'),rows:[]};
     const byId = new Map();
     const vehicles = this.vehicleDevices(registry,devices);
+    this.vehicleDevs = vehicles;
     const E = this.prefs().entities;
     this.camGroups = new Map();
     const rows = Object.values(hass.states || {}).map(entity => {
@@ -1789,7 +1792,8 @@ class AuraDomu extends HTMLElement {
     const flow = this.energyNow();
     const flowHome = !energy && flow?.home != null ? flow.home : null;
     const power = available(energy) ? format(energy.state,energy.attrs.unit_of_measurement || 'W') : flowHome != null ? fmtW(flowHome) : '';
-    const flowNote = flow ? [flow.solar != null && flow.src.solar.length && `${T('PV')} ${fmtW(flow.solar)}`,flow.soc != null && `${T('magazyn')} ${format(flow.soc)}%`].filter(Boolean).join(' · ') : '';
+    const car = (flow?.evs || this.evList().map(ev=>this.evState(ev))).find(e=>e.soc != null);
+    const flowNote = [flow?.solar != null && flow.src.solar.length && `${T('PV')} ${fmtW(flow.solar)}`,flow?.soc != null && `${T('magazyn')} ${format(flow.soc)}%`,car && `${T('auto')} ${format(car.soc)}%${car.charging ? ` · ${T('ładuje')}` : ''}`].filter(Boolean).join(' · ');
     const security = this.securityRows(rows);
     const urgent = security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered');
     const alarm = security.find(row=>row.domain === 'alarm_control_panel' && available(row));
@@ -2006,7 +2010,7 @@ class AuraDomu extends HTMLElement {
       case 'bins': return Boolean(this.binSource());
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'security': return Boolean(this.securityConfig());
-      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources());
+      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources() || this.evList().length);
       default: return true;
     }
   }
@@ -2523,6 +2527,48 @@ class AuraDomu extends HTMLElement {
     const w = this.watts(p.rate);
     return w == null ? null : p.inv ? -w : w;
   }
+  // samochody elektryczne: `energy_page.ev` (lista {name, soc, power, range, charging}), ustawienia Aura (energy.ev),
+  // a domyślnie rozpoznane auta (czujnik baterii %, moc ładowania, zasięg, stan ładowania) i ładowarki znanych integracji.
+  // `ev: false` wyłącza. Auto bez czujnika baterii (np. tylko lokalizacja) nie jest pokazywane.
+  evList() {
+    return this.memo('ev',()=>{
+      const cfg = this.config?.energy_page?.ev ?? this.prefs().energy.ev;
+      if (cfg === false) return [];
+      if (Array.isArray(cfg)) return cfg.filter(isObj).map(x=>({name:x.name || '',soc:x.soc || null,power:x.power || null,range:x.range || null,charging:x.charging || null}));
+      const reg = this._hass?.entities || {}, devs = this._hass?.devices || {}, m = this.getModel();
+      const byDev = new Map();
+      for (const e of Object.values(reg)) if (e?.device_id && m.byId.has(e.entity_id) && !m.byId.get(e.entity_id).hidden) { if (!byDev.has(e.device_id)) byDev.set(e.device_id,[]); byDev.get(e.device_id).push(m.byId.get(e.entity_id)); }
+      const key = r => fold(`${r.id.split('.')[1]} ${reg[r.id]?.translation_key || ''} ${r.name}`);
+      const pick = (rows,test,prefer) => { const all = rows.filter(test); return all.find(r=>prefer.test(key(r))) || all[0] || null; };
+      const cars = [...(this.vehicleDevs || [])].map(dev=>{
+        const rows = byDev.get(dev) || [];
+        const soc = pick(rows,r=>r.domain === 'sensor' && r.attrs.device_class === 'battery' && r.attrs.unit_of_measurement === '%' && !/12v|aux|key|kluczyk|tpms|tire|opon/.test(key(r)),/battery_level|state_of_charge|(^|_)soc|charge_level|bateria|battery/);
+        if (!soc) return null;
+        const power = pick(rows,r=>r.domain === 'sensor' && r.attrs.device_class === 'power',/charg|ladow/);
+        const range = pick(rows,r=>r.domain === 'sensor' && r.attrs.device_class === 'distance' && /range|zasieg/.test(key(r)),/range|zasieg/);
+        const charging = pick(rows,r=>r.domain === 'binary_sensor' && ['battery_charging','plug'].includes(r.attrs.device_class) || r.domain === 'sensor' && /charging_state|charge_state|charging_status|charger_state|stan_ladowania/.test(key(r)),/charging|ladow/);
+        const d = devs[dev] || {};
+        return {name:d.name_by_user || d.name || soc.name,soc:soc.id,power:power?.id || null,range:range?.id || null,charging:charging?.id || null};
+      }).filter(Boolean);
+      // ładowarka bez auta w HA albo jedno auto + jedna ładowarka: moc ładowania z ładowarki
+      const chargers = [...byDev.entries()].filter(([dev,rows])=>!this.vehicleDevs?.has(dev) && rows.some(r=>CHARGER_PLATFORMS.test(reg[r.id]?.platform || '')))
+        .map(([dev,rows])=>({dev,power:pick(rows,r=>r.domain === 'sensor' && r.attrs.device_class === 'power',/charg|ladow|power|moc/)})).filter(c=>c.power);
+      if (cars.length === 1 && chargers.length === 1 && !cars[0].power) return [{...cars[0],power:chargers[0].power.id}];
+      return [...cars,...chargers.map(c=>({name:devs[c.dev]?.name_by_user || devs[c.dev]?.name || this.labelFor(c.power),soc:null,power:c.power.id,range:null,charging:null,charger:true}))];
+    });
+  }
+  // stan auta: bateria %, moc ładowania (W), zasięg, ładuje / podłączony / nie ładuje (tylko gdy wiadomo)
+  evState(ev) {
+    const soc = this.row(ev.soc), range = this.row(ev.range), ch = this.row(ev.charging);
+    const power = ev.power ? this.watts(ev.power) : undefined;
+    const st = fold(ch?.state || '');
+    const charging = ch?.domain === 'binary_sensor' && ch.attrs.device_class === 'battery_charging' ? (available(ch) ? ch.state === 'on' : null)
+      : ch && available(ch) ? /^(charging|on|laduje|ladowanie)$/.test(st) : power != null ? power > 50 : null;
+    const plugged = ch?.attrs.device_class === 'plug' ? ch.state === 'on' : /connected|plugged|stopped|complete|nopower|podlaczon/.test(st) || null;
+    return {name:ev.name,charger:Boolean(ev.charger),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,power,
+      range:available(range) && Number.isFinite(Number(range.state)) ? format(range.state,range.attrs.unit_of_measurement || '') : null,charging,plugged};
+  }
+
   // moc teraz: undefined = źródło nie ma czujnika mocy, null = jest, ale brak odczytu. Bez zgadywania: dom liczony tylko,
   // gdy znane są wszystkie składniki (sieć, każda fotowoltaika, każdy magazyn)
   energyNow() {
@@ -2539,7 +2585,9 @@ class AuraDomu extends HTMLElement {
     const soc = !withSoc.length || withSoc.length < batteries.length ? (batteries.length === 1 ? null : undefined)
       : withSoc.every(b=>b.capacity) ? withSoc.reduce((a,b)=>a + b.soc * b.capacity,0) / withSoc.reduce((a,b)=>a + b.capacity,0)
       : withSoc.length === 1 ? withSoc[0].soc : undefined;
-    return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,src};
+    const evs = this.evList().map(ev=>this.evState(ev)), evp = evs.filter(e=>e.power !== undefined);
+    const ev = evp.length ? (evp.some(e=>e.power == null) ? null : evp.reduce((a,e)=>a + e.power,0)) : undefined;
+    return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
   }
   // energia dziś: zmiana statystyk HA od północy (recorder/statistic_during_period), odświeżana co 5 min
   async loadEnergyDay() {
@@ -2573,16 +2621,18 @@ class AuraDomu extends HTMLElement {
   energyDiagram(now) {
     if (!now || this.config?.energy_flow === false) return null;
     const src = now.src;
-    if (!src.solar.length && !src.battery.length) return null;
-    const C = {grid:'var(--accent)',solar:'var(--warn)',battery:'var(--good)',home:'var(--hot)'};
-    const pos = {grid:[52,118],home:[288,118],solar:[170,34],battery:[170,202]}, hub = [170,118];
-    const seg = {grid:`M74 118H162`,home:`M178 118H266`,solar:`M170 56V110`,battery:`M170 180V126`};
+    const hasEv = now.ev !== undefined;
+    if (!src.solar.length && !src.battery.length && !hasEv) return null;
+    const C = {grid:'var(--accent)',solar:'var(--warn)',battery:'var(--good)',home:'var(--hot)',ev:'var(--accent)'};
+    const pos = {grid:[52,118],home:[288,118],solar:[170,34],battery:[170,202],ev:[288,206]}, hub = [170,118];
+    const seg = {grid:`M74 118H162`,home:`M178 118H266`,solar:`M170 56V110`,battery:`M170 180V126`,ev:`M288 140V184`};
     const tempo = w => Math.round(Math.max(.8,Math.min(5,6 - Math.log10(Math.max(1,Math.abs(w))) * 1.2)) * 4) / 4;
     // kierunek względem ścieżki: +1 = jak narysowana (do środka / do domu), −1 = odwrotnie, 0 = brak przepływu, null = brak odczytu
     const flows = {home:now.home};
     if (src.grid.length) flows.grid = now.grid;
     if (src.solar.length) flows.solar = now.solar;
     if (src.battery.length) flows.battery = now.battery;
+    if (hasEv) flows.ev = now.ev;
     const line = key => {
       const w = flows[key], dir = w == null ? null : Math.abs(w) < 5 ? 0 : w > 0 ? 1 : -1;
       if (!dir) return `<path class="ln${dir === null ? ' off' : ''}" d="${seg[key]}"/>`;
@@ -2590,15 +2640,16 @@ class AuraDomu extends HTMLElement {
       const dots = [0,1,2].map(i=>`<circle r="3.3" fill="${C[key]}"><animateMotion dur="${d}s" begin="${(-i * d / 3).toFixed(2)}s" repeatCount="indefinite" keyPoints="${pts}" keyTimes="0;1" calcMode="linear" path="${seg[key]}"/></circle>`).join('');
       return `<path class="ln" d="${seg[key]}" style="stroke:${C[key]};stroke-opacity:.35"/>${dots}`;
     };
-    const glyph = {grid:'power',home:'home',solar:'sun',battery:'battery'};
+    const glyph = {grid:'power',home:'home',solar:'sun',battery:'battery',ev:'car'};
     const node = key => { const [x,y] = pos[key]; return `<circle class="nd" cx="${x}" cy="${y}" r="21"/><g transform="translate(${x - 10.8} ${y - 10.8}) scale(.9)" style="color:${C[key]}"><path class="ic" d="${glyphs[glyph[key]]}"/></g>`; };
     const keys = Object.keys(flows);
-    const labelAt = {grid:[52,156],home:[288,156],solar:[226,30],battery:[226,198]};
-    const html = `<svg class="flow-svg" viewBox="0 0 340 236" role="img" aria-label="">${keys.map(line).join('')}<circle cx="${hub[0]}" cy="${hub[1]}" r="4" fill="currentColor" fill-opacity=".3"/>${keys.map(node).join('')}
+    const labelAt = {grid:[52,156],home:hasEv ? [288,74] : [288,156],solar:[226,30],battery:[226,198],ev:[288,244]};
+    const html = `<svg class="flow-svg" viewBox="0 0 340 ${hasEv ? 266 : 236}" role="img" aria-label="">${keys.map(line).join('')}<circle cx="${hub[0]}" cy="${hub[1]}" r="4" fill="currentColor" fill-opacity=".3"/>${keys.map(node).join('')}
       ${keys.map(k=>{ const [x,y] = labelAt[k]; return `<text class="lb" x="${x}" y="${y}" data-k="${k}"></text><text class="sub" x="${x}" y="${y + 14}" data-k="${k}-s"></text>`; }).join('')}</svg>`;
-    const name = {grid:'Sieć',home:'Dom',solar:'Fotowoltaika',battery:'Magazyn energii'};
+    const name = {grid:'Sieć',home:'Dom',solar:'Fotowoltaika',battery:'Magazyn energii',ev:'Samochód'};
     const sub = {grid:now.grid == null || Math.abs(now.grid) < 5 ? T('Sieć') : T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci'),home:T('Dom'),solar:T('Fotowoltaika'),
-      battery:now.soc != null ? `${format(now.soc)}% · ${T(now.battery == null || Math.abs(now.battery) < 5 ? 'Magazyn energii' : now.battery > 0 ? 'rozładowanie' : 'ładowanie')}` : T('Magazyn energii')};
+      battery:now.soc != null ? `${format(now.soc)}% · ${T(now.battery == null || Math.abs(now.battery) < 5 ? 'Magazyn energii' : now.battery > 0 ? 'rozładowanie' : 'ładowanie')}` : T('Magazyn energii'),
+      ev:(()=>{ const e = (now.evs || []).find(x=>x.soc != null); return e ? `${format(e.soc)}% · ${T(e.charging ? 'ładuje' : 'Samochód')}` : T('Samochód'); })()};
     const labels = {};
     for (const k of keys) { labels[k] = fmtW(flows[k] == null ? null : Math.abs(flows[k])); labels[`${k}-s`] = sub[k]; }
     labels.aria = keys.map(k=>`${T(name[k])} ${labels[k]}${labels[`${k}-s`] !== T(name[k]) ? ` (${labels[`${k}-s`]})` : ''}`).join(', ');
@@ -2616,7 +2667,7 @@ class AuraDomu extends HTMLElement {
   // kafle przepływu energii: tylko dla źródeł, które dom ma; „—”, gdy brak odczytu
   energyFlowTiles(tile) {
     const now = this.energyNow();
-    if (!now) return '';
+    if (!now) return this.evTiles(tile,this.evList().map(ev=>this.evState(ev)));
     const src = now.src, day = this.energyToday() || {}, kwh = v => v == null ? '—' : format(v,'kWh');
     const out = [];
     const hasHome = now.home != null || day.home != null;
@@ -2632,7 +2683,15 @@ class AuraDomu extends HTMLElement {
         day.charge !== undefined && ['Naładowano dziś',kwh(day.charge)],day.discharge !== undefined && ['Oddano z magazynu dziś',kwh(day.discharge)],
         ...(now.batteries.length > 1 ? now.batteries.map((b,i)=>[b.name || T('Magazyn {n}',{n:i + 1}),`${b.soc == null ? '—' : `${format(b.soc)}%`}${b.power != null && b.power !== undefined ? ` · ${fmtW(b.power)}` : ''}`]) : [])],dir === 'ładowanie'));
     }
+    out.push(this.evTiles(tile,now.evs));
     return out.join('');
+  }
+  evTiles(tile,evs) {
+    return (evs || []).map(e=>{
+      const status = e.charging ? `${T('ładuje')}${e.power != null && e.power !== undefined ? ` · ${fmtW(e.power)}` : ''}` : e.charging === false ? T(e.plugged ? 'podłączony, nie ładuje' : 'nie ładuje') : '';
+      return tile('car',e.name || T(e.charger ? 'Ładowarka' : 'Samochód'),e.soc != null ? `${format(e.soc)}%` : e.charger ? fmtW(e.power) : '—',[
+        status && ['Stan',status],e.range && ['Zasięg',e.range]],Boolean(e.charging));
+    }).join('');
   }
 
   renderEnergy(rows) {
@@ -2661,7 +2720,7 @@ class AuraDomu extends HTMLElement {
     void this.loadEnergyPrefs();
     // przepływ z panelu Energia: gdy dom ma fotowoltaikę, magazyn albo czujniki mocy w panelu, albo gdy nie ma własnej `energy_page`
     const src = this.energySources();
-    const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy));
+    const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy)) || this.evList().length > 0;
     const flow = flowWanted ? this.energyFlowTiles(tile) : '';
     const diagram = flowWanted ? this.energyDiagram(this.energyNow()) : null;
     const body = this.block('Przepływ energii','bolt',flow ? `<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');

@@ -57,6 +57,12 @@
   - brak odczytu to linia przerywana bez ruchu.
 
   Liczby odświeżają się bez restartu animacji. Animacja zatrzymuje się razem z resztą karty po bezczynności. Wyłączenie: `energy_flow: false`.
+- **Samochód elektryczny** (gdy jest w HA):
+  - kafel z poziomem baterii, zasięgiem i stanem („ładuje · 7,2 kW”, „podłączony, nie ładuje”);
+  - gałąź dom → auto na diagramie;
+  - na ekranie Dom dopisek „auto 64% · ładuje”.
+
+  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Jedno auto z jedną ładowarką bierze moc z ładowarki. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
 
 **Wydajność**
 - Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.
@@ -64,7 +70,7 @@
 - Pomiar w demo (komputer, 3000 encji, odświeżenie po jednej zmianie stanu): ekran Dom **16,2 → 3,6 ms**, inne zakładki ok. 2 ms. To ważne dla tabletów na ścianie i dużych instalacji.
 
 **What's new (EN)**
-- **Energy flow from the Home Assistant Energy dashboard:** home, grid (import/export), solar and home batteries (state of charge weighted by capacity, charging/discharging) now and today, for any inverter brand; tiles only for what you have, “—” instead of a fake zero, no guessed directions. Manual `energy_page` keys `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power`. An animated flow diagram shows the real direction and size of each flow (`energy_flow: false` turns it off).
+- **Energy flow from the Home Assistant Energy dashboard:** home, grid (import/export), solar and home batteries (state of charge weighted by capacity, charging/discharging) now and today, for any inverter brand; tiles only for what you have, “—” instead of a fake zero, no guessed directions. Manual `energy_page` keys `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power`. An animated flow diagram shows the real direction and size of each flow (`energy_flow: false` turns it off). Electric cars and chargers (Easee, Wallbox, zappi, Ohme, go-e, Wall Connector, OCPP…) get a tile with battery, range and charging state, plus a home → car branch; manual `energy_page.ev`, off with `ev: false`.
 - **Devices in Aura:** a *Customise* button in each room opens per-device settings (name, category, room, not-a-car, camera stream, hide, reset) and lets you pick the room's temperature and humidity sensor; *Settings → Devices in Aura* has search and Changed / Hidden / To check filters. Settings are saved on your Home Assistant user account (synced across your devices) with backup and restore; nothing is changed in Home Assistant.
 - Faster updates on large installations: a state change no longer rebuilds the whole model (3,000 entities: Home screen 16.2 → 3.6 ms per update on desktop).
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
