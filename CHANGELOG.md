@@ -5,7 +5,7 @@
 **Poprawki: rozpoznawanie urządzeń**
 - **Samochody** (Tesla, BMW, Volvo, Kia, Skoda i inne) są rozpoznawane po lokalizacji, liczniku przebiegu i integracji. Ich okna, klapki, zamki, klimatyzacja i czujniki nie trafiają już do pokoi, rolet, ochrony ani temperatury domu. Tesla Powerwall i inne urządzenia producentów aut, które nie są autem, zostają.
 - **Rolety a bramy:** zakładka Rolety i przyciski „Otwórz / Zamknij wszystkie” obejmują tylko osłony (roleta, zasłona, żaluzja, okiennica). Brama bez typu urządzenia rozpoznana po nazwie trafia do „Zamki i bramy” z podwójnym stuknięciem. Markizy i okna dachowe zostają w pokoju, ale bez „otwórz wszystkie”. Cover bez typu, nazwy i pozycji nie jest już traktowany jak roleta.
-- Cover bez typu urządzenia i bez rozpoznanej nazwy (także nazwy i modelu urządzenia, np. IKEA FYRTUR) nie jest już zgadywany jako roleta, bo brama też bywa sterowana pozycją. Zostaje w pokoju jako „inne” i jest na liście „Do sprawdzenia”. Gdy na liście z własnych `rooms` jest taki niepewny cover, „Otwórz / Zamknij wszystkie” wymaga drugiego stuknięcia i podaje jego nazwę.
+- Cover bez typu urządzenia i bez rozpoznanej nazwy (także nazwy i modelu urządzenia, np. IKEA FYRTUR) nie jest już zgadywany jako roleta, bo brama też bywa sterowana pozycją. Zostaje w pokoju jako „inne” i jest na liście „Do sprawdzenia”. Zakładka Rolety i „Otwórz / Zamknij wszystkie” obejmują tylko rolety, także przy własnych `rooms`: markizy, okna dachowe i bramy (także rozpoznane po nazwie) nigdy. Nieznany cover z własnej listy `rooms` zostaje, ale „wszystkie” wymaga wtedy drugiego stuknięcia i podaje jego nazwę. `type: shade` przy pozycji rozstrzyga.
 - Własna lista `rooms` działa jak dotąd. Nowa opcja `type` przy coverze (`shade`, `awning`, `window`, `gate`, `door`, `damper`, `other`) pozwala poprawić rozpoznanie.
 - **Temperatura pokoju:** karta wybiera czujnik z rankingu, a nie pierwszy z alfabetu:
   - wygrywa czujnik pokojowy mierzący też wilgotność, potem mały czujnik;
@@ -28,7 +28,7 @@
 - Każdy pulpit ma osobny zapis. Bez połączenia z HA ustawienia zostają w przeglądarce i trafiają do HA przy następnym połączeniu.
 - **Kopia ustawień / Wczytaj kopię** przenosi ustawienia na inne konto, np. tabletu na ścianie.
 - Karta nadal niczego nie zmienia w konfiguracji pulpitu ani w Home Assistant. Motyw, język, menu i animacje zostają osobne dla każdego urządzenia.
-- Zapis nakłada tylko zmienione pozycje na najnowszą wersję z HA, więc zmiana zrobiona w tym czasie na innym urządzeniu nie ginie. Wiadomość z HA, która przyjdzie w trakcie zapisu, nie cofa nowych ustawień. Po błędzie zapis wraca przy następnej zmianie albo po ponownym połączeniu.
+- Zapis nakłada tylko zmienione pozycje na najnowszą wersję z HA, więc zmiana zrobiona w tym czasie na innym urządzeniu nie ginie. Wiadomość z HA, która przyjdzie w trakcie zapisu, nie cofa nowych ustawień. Po błędzie zapis wraca przy następnej zmianie albo po ponownym połączeniu. Gdy dwa urządzenia zapiszą naraz (HA nie ma zapisu warunkowego), karta wykrywa nadpisanie po numerze wersji i zapisuje swoje zmiany jeszcze raz, więc obie zostają. Błąd odczytu z HA przerywa zapis. Kopia w przeglądarce jest osobna dla każdego konta HA, a niezapisane zmiany przeżywają przeładowanie strony. Import i dane z HA są sprawdzane: złe pola i identyfikatory odrzucane, limit 512 KB.
 
 **Urządzenia w Aura (Entity Manager)**
 - W widoku pokoju jest nowy przycisk **Dostosuj**. W tym trybie stuknięcie w urządzenie nie przełącza go, tylko otwiera okno z ustawieniami w Aura:
@@ -50,7 +50,7 @@
   - **Sieć**: pobór albo oddawanie teraz, pobrano i oddano dziś;
   - **Fotowoltaika**: moc i produkcja dziś, kilka instalacji razem;
   - **Magazyn energii**: poziom naładowania (kilka magazynów ważonych pojemnością), moc z kierunkiem ładowanie / rozładowanie, energia dziś.
-- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Gdy jedno z kilku źródeł danego rodzaju nie ma czujnika mocy, suma to „—”, a nie niepełna liczba. Ręczny czujnik zastępuje tylko źródło o tym samym numerze. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
+- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Gdy jedno z kilku źródeł danego rodzaju nie ma czujnika mocy albo statystyki dziennej, suma to „—”, a nie niepełna liczba. Ręczny czujnik zastępuje tylko źródło o tym samym numerze. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
 - „Dziś” pochodzi ze statystyk HA od północy, a nie z odejmowania stanów licznika.
 - Ręczne przypisania w `energy_page`: `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power` (także listy).
 - Zakładka Energia pojawia się sama, gdy panel Energia w HA jest skonfigurowany. Ekran Dom pokazuje moc domu z panelu Energia, gdy brak `power_entity`, i dopisek „PV 2,4 kW · magazyn 72%”.
@@ -66,7 +66,7 @@
   - gałąź dom → auto na diagramie;
   - na ekranie Dom dopisek „auto 64% · ładuje”.
 
-  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Jedno auto z jedną ładowarką bierze moc z ładowarki. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
+  Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka. Na diagramie auto, które w tej chwili pokazuje prawie tę samą moc co ładowarka (±15%), liczy się raz jako ta sama sesja. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
 
 **Wydajność**
 - Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.

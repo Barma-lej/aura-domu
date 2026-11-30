@@ -48,7 +48,7 @@ test('seria zmian to jeden zapis do HA, od razu kopia w przeglądarce', async ()
   card.setPrefs(p=>{ p.entities['light.a'] = {hidden:true}; });
   card.setPrefs(p=>{ p.entities['light.b'] = {name:'B'}; });
   assert.equal(writes.length, 0);
-  assert.match(storage.get('aura-domu.aura-domu:prefs'), /light\.b/);
+  assert.match(storage.get('aura-domu.aura-domu:u1:prefs'), /light\.b/);
   await tick(700);
   assert.equal(writes.length, 1);
   assert.equal(writes[0].type, 'frontend/set_user_data');
@@ -65,7 +65,7 @@ test('starsza wersja z HA nie nadpisuje zmiany, która czeka na zapis', async ()
 
 test('pierwsze połączenie: ustawienia z przeglądarki trafiają na konto HA', async () => {
   const a = setup();
-  a.storage.set('aura-domu.aura-domu:prefs', JSON.stringify({v:1, entities:{'light.x':{hidden:true}}}));
+  a.storage.set('aura-domu.aura-domu:u1:prefs', JSON.stringify({v:1, entities:{'light.x':{hidden:true}}}));
   a.card.store = null;
   a.card.ensureStore();
   a.push('frontend/subscribe_user_data', null);
@@ -80,7 +80,7 @@ test('błąd zapisu: ustawienia zostają w przeglądarce, użytkownik dostaje ko
   await tick(700);
   assert.equal(card.store.status, 'local');
   assert.equal(toasts.length, 1);
-  assert.match(storage.get('aura-domu.aura-domu:prefs'), /light\.a/);
+  assert.match(storage.get('aura-domu.aura-domu:u1:prefs'), /light\.a/);
 });
 
 test('wczytanie kopii: zła treść odrzucona, dobra zapisana z nieznanymi polami', async () => {

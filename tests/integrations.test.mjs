@@ -63,5 +63,5 @@ test('Teslemetry: okna i klapka auta nie są roletami ani bramą; auto i Wall Co
   const c = cardWith(home());
   assert.deepEqual(plain(c.shadeRows().map(r=>r.id)), []);
   assert.ok(!JSON.stringify(c.auto).includes('model_3'));
-  assert.deepEqual(plain(c.evList().map(e=>[e.name, e.soc, e.power])), [['Model 3', 'sensor.model_3_battery_level', 'sensor.tesla_wall_connector_power']]);
+  assert.deepEqual(plain(c.evList().map(e=>[e.name, e.soc, e.power])), [['Model 3', 'sensor.model_3_battery_level', null], ['Tesla Wall Connector', null, 'sensor.tesla_wall_connector_power']]);
 });

@@ -57,12 +57,12 @@ test('auto: cover bez klasy i bez nazwy to „inne” (także z pozycją — bra
   assert.equal(card.coverKind(row('cover.x6','Roleta',{device_class:'garage'})), 'gate');
 });
 
-test('YAML: własna lista rooms działa jak dotąd, a `type` ją nadpisuje', () => {
+test('YAML: do Rolet i „wszystkie” tylko rolety — brama rozpoznana po nazwie nie, `type: shade` tak', () => {
   const hass = makeHass({areas:[{id:'g',name:'Garaż'}], entities:[
     {id:'cover.garage_door', name:'Garage door', state:'closed', attrs:{supported_features:3}, area:'g'},
     {id:'cover.gate2', name:'Gate 2', state:'closed', attrs:{supported_features:3}, area:'g'},
     {id:'cover.real_gate', name:'Gate', state:'closed', attrs:{device_class:'gate', supported_features:3}, area:'g'},
   ]});
-  const card = cardWith(hass, {rooms:[{id:'g', name:'Garaż', covers:['cover.garage_door', {entity:'cover.gate2', type:'gate'}, 'cover.real_gate']}]});
-  assert.deepEqual(plain(card.shadeRows().map(r=>r.id)), ['cover.garage_door']);
+  const card = cardWith(hass, {rooms:[{id:'g', name:'Garaż', covers:['cover.garage_door', {entity:'cover.gate2', type:'shade'}, 'cover.real_gate']}]});
+  assert.deepEqual(plain(card.shadeRows().map(r=>r.id)), ['cover.gate2']);
 });

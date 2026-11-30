@@ -30,7 +30,7 @@ test('Tesla: bateria (nie 12 V), moc ładowania, zasięg i stan; telefon nie jes
   assert.deepEqual(plain(st), {name:'Model Y', charger:false, soc:64, power:7200, range:'310 km', charging:true, plugged:true});
 });
 
-test('auto bez czujnika mocy + jedna ładowarka (Easee): moc ładowania z ładowarki', () => {
+test('auto bez czujnika mocy + ładowarka (Easee): osobne kafle, bez zgadywania, że ładowarka ładuje to auto', () => {
   const hass = makeHass({
     devices:[{id:'car', name:'ID.4', manufacturer:'Volkswagen'}, {id:'wb', name:'Easee Home'}],
     entities:[
@@ -40,8 +40,8 @@ test('auto bez czujnika mocy + jedna ładowarka (Easee): moc ładowania z ładow
     ],
   });
   const c = cardWith(hass);
-  assert.deepEqual(plain(c.evList().map(e=>[e.name, e.power])), [['ID.4', 'sensor.easee_power']]);
-  assert.equal(c.evState(c.evList()[0]).charging, true);
+  assert.deepEqual(plain(c.evList().map(e=>[e.name, e.power])), [['ID.4', null], ['Easee Home', 'sensor.easee_power']]);
+  assert.equal(c.evState(c.evList()[1]).charging, true);
 });
 
 test('sama ładowarka bez auta w HA: kafel ładowarki z mocą', () => {

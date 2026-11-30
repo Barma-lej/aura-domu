@@ -8,6 +8,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 function withPrefs(hass, prefs, config = {}) {
   const card = cardWith(hass, config);
   card.store = {user:{v:1, entities:{}, rooms:{}, cameras:{}, energy:{}, ...prefs}, system:{v:1, entities:{}, rooms:{}, cameras:{}, energy:{}}, status:'local'};
+  card.storeFor = card.localKey();
   card.prefsCache = null;
   card.invalidate();
   return card;
