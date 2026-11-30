@@ -696,6 +696,11 @@ const EN = {
   'pokoje':'rooms','ochrona':'security','ogrzewanie':'heating','pokój':'room','pokoi':'rooms','Gotowa konfiguracja':'Ready-made configuration',
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
+  'Ustawienia Aura domu':'Aura domu settings','Zapis':'Saved in','Twoje konto HA · wszystkie Twoje urządzenia':'Your HA account · all your devices','Tylko ta przeglądarka':'This browser only','Twoje zmiany':'Your changes','Domyślne dla domu':'Home defaults',
+  'Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.':'Hidden, renamed and manually chosen devices are saved on your Home Assistant account and apply on all your devices. A backup copy moves them to another account, such as a wall tablet. The card never changes anything in Home Assistant.',
+  'Kopia ustawień':'Back up settings','Wczytaj kopię':'Restore backup','Wklej kopię ustawień':'Paste the settings backup','Wczytaj':'Restore','Skopiowano kopię ustawień do schowka':'Settings backup copied to the clipboard',
+  'To nie jest kopia ustawień Aura domu.':'This is not an Aura domu settings backup.','Ustawienia wczytane.':'Settings restored.','Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.':'Could not save settings to Home Assistant. They are kept in this browser.',
+  'Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.':'The browser blocks the clipboard. Select the text below and copy it manually.',
   'Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.':'The browser blocks the clipboard. Select the YAML below and copy it manually.',
   // komunikaty i zdarzenia
   'Urządzenie nie przyjęło polecenia.':'The device rejected the command.','Odtwarzacz nie przyjął polecenia.':'The player rejected the command.','Nie udało się zmienić trybu.':'Could not change the mode.','Home Assistant nie przyjął polecenia.':'Home Assistant rejected the command.',
@@ -735,6 +740,26 @@ const securityClasses = new Set(['door','window','opening','garage_door','lock',
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
+// ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
+// {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
+const PREF_SECTIONS = ['entities','rooms','cameras','energy'];
+const isObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const normPrefs = value => {
+  const out = isObj(value) ? {...value} : {};
+  out.v = Number(out.v) > 1 ? Number(out.v) : 1;
+  for (const k of PREF_SECTIONS) out[k] = isObj(out[k]) ? {...out[k]} : {};
+  return out;
+};
+// domyślne dla domu (dane systemowe, zapis tylko admin) + własne użytkownika; przy tym samym kluczu wygrywa użytkownik
+const mergePrefs = (base,own) => {
+  const a = normPrefs(base), b = normPrefs(own), out = normPrefs({...a,...b});
+  for (const s of PREF_SECTIONS) {
+    out[s] = {...a[s]};
+    for (const [id,v] of Object.entries(b[s])) out[s][id] = isObj(v) && isObj(a[s][id]) ? {...a[s][id],...v} : v;
+  }
+  return out;
+};
+const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
 const CAR_MAKERS = /^(tesla|bmw|mini|mercedes|volvo|kia|hyundai|renault|dacia|skoda|volkswagen|vw|audi|seat|cupra|porsche|polestar|ford|toyota|lexus|nissan|peugeot|citroen|opel|fiat|jeep|mg|byd|rivian|lucid|subaru|mazda|honda|jaguar|land rover|genesis|zeekr|xpeng|nio)\b/;
@@ -888,6 +913,7 @@ class AuraDomu extends HTMLElement {
     if (!hass) return;
     const old = this._hass;
     this._hass = hass;
+    if (hass.connection !== old?.connection) this.startPrefs();
     this.applyLang();
     if (old?.states && old.states !== hass.states && old.connected !== false && hass.connected !== false && this.isConnected) this.observeEvents(old.states, hass.states || {});
     // rejestry, obszary, użytkownik: pełna przebudowa; same stany: aktualizacja wierszy w miejscu (bez przeliczania pokoi)
@@ -947,6 +973,7 @@ class AuraDomu extends HTMLElement {
       document.head.append(link);
     }
     if (!this.root) this.mount();
+    this.startPrefs();
     window.addEventListener('popstate',this.onPop);
     window.addEventListener('hashchange',this.onPop);
     this.onResize ||= () => {
@@ -967,6 +994,7 @@ class AuraDomu extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.stopPrefs();
     this.unsubscribeForecast();
     for (const type of ['pointerdown','pointermove','keydown','wheel']) window.removeEventListener(type,this.onActivity);
     document.removeEventListener('visibilitychange',this.onVisibility);
@@ -2975,16 +3003,92 @@ class AuraDomu extends HTMLElement {
       <div class="device-actions"><button class="mini" data-act="gen-toggle" aria-pressed="${Boolean(this.showGen)}">${icon('arrow')}${T(this.showGen ? 'Ukryj YAML' : 'Pokaż YAML')}</button><button class="mini" data-act="gen-copy">${icon('spark')}${T('Kopiuj')}</button></div>
       ${this.showGen ? `<pre class="gen-yaml">${escapeHTML(yaml)}</pre>` : ''}</div></article>`;
     this.genYaml = yaml;
-    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${tabs}${gen}</div>`);
+    const store = this.ensureStore(), own = prefsCount(store.user), home = prefsCount(store.system);
+    const exportText = JSON.stringify(store.user,null,2);
+    this.prefsExport = exportText;
+    const aura = `<article class="tile wide-tile"><span class="label">${icon('settings')}${T('Ustawienia Aura domu')}</span><div class="card-body">
+      <div class="device-rows">${row('Zapis',T(store.status === 'synced' ? 'Twoje konto HA · wszystkie Twoje urządzenia' : 'Tylko ta przeglądarka'))}${row('Twoje zmiany',String(own))}${home ? row('Domyślne dla domu',String(home)) : ''}</div>
+      <p class="note-line">${T('Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.')}</p>
+      <div class="device-actions"><button class="mini" data-act="prefs-export" aria-pressed="${this.prefsPanel === 'export'}">${icon('arrow')}${T('Kopia ustawień')}</button><button class="mini" data-act="prefs-import" aria-pressed="${this.prefsPanel === 'import'}">${icon('arrow')}${T('Wczytaj kopię')}</button></div>
+      ${this.prefsPanel === 'export' ? `<pre class="gen-yaml">${escapeHTML(exportText)}</pre>` : ''}
+      ${this.prefsPanel === 'import' ? `<textarea class="prefs-in gen-yaml" rows="6" spellcheck="false" aria-label="${escapeHTML(T('Wklej kopię ustawień'))}" placeholder="{ &quot;v&quot;: 1, … }"></textarea><div class="device-actions"><button class="mini" data-act="prefs-apply">${icon('spark')}${T('Wczytaj')}</button></div>` : ''}
+    </div></article>`;
+    // tekst wpisany w pole importu przeżywa odświeżenie ekranu
+    const typed = this.$('.prefs-in')?.value;
+    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${tabs}${aura}${gen}</div>`);
+    if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
   }
 
-  async copyText(text) {
-    try { await navigator.clipboard.writeText(text); this.toast(T('Skopiowano YAML do schowka')); }
+  async copyText(text,done = 'Skopiowano YAML do schowka',fallback = () => { this.showGen = true; }) {
+    try { await navigator.clipboard.writeText(text); this.toast(T(done)); }
     catch {
-      // http bez HTTPS: schowek bywa zablokowany, wtedy pokazujemy YAML do zaznaczenia
-      this.showGen = true; this.queue();
-      this.toast(T('Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.'));
+      // http bez HTTPS: schowek bywa zablokowany, wtedy pokazujemy tekst do zaznaczenia
+      fallback(); this.queue();
+      this.toast(T('Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.'));
     }
+  }
+
+  /* ---------- ustawienia Aura: konto HA (wszystkie urządzenia użytkownika) + kopia w przeglądarce ---------- */
+  // klucz osobny dla każdego pulpitu, żeby dwa pulpity z kartą nie mieszały ustawień
+  prefsKey() { return `aura-domu.${String(location.pathname.split('/')[1] || 'lovelace').replace(/[^\w-]/g,'') || 'lovelace'}`; }
+  localPrefs() { try { return normPrefs(JSON.parse(localStorage.getItem(`${this.prefsKey()}:prefs`) || 'null')); } catch { return normPrefs(null); } }
+  mirrorPrefs() { try { localStorage.setItem(`${this.prefsKey()}:prefs`,JSON.stringify(this.store.user)); } catch {} }
+  ensureStore() { return this.store ||= {user:this.localPrefs(),system:normPrefs(null),status:'local'}; }
+  startPrefs() {
+    this.ensureStore();
+    const conn = this._hass?.connection, key = this.prefsKey();
+    if (!conn?.subscribeMessage || !this.isConnected || this.prefsConn === conn && this.prefsFor === key) return;
+    this.stopPrefs();
+    this.prefsConn = conn; this.prefsFor = key;
+    const sub = (scope,type) => Promise.resolve(conn.subscribeMessage(msg=>this.gotPrefs(scope,msg?.value),{type,key}))
+      .then(unsub=>{ if (this.prefsConn === conn) this.prefsUnsubs.push(unsub); else unsub(); });
+    sub('user','frontend/subscribe_user_data').then(()=>{ this.store.status = 'synced'; this.queue(); }).catch(()=>{ this.store.status = 'local'; this.queue(); });
+    sub('system','frontend/subscribe_system_data').catch(()=>{});
+  }
+  stopPrefs() { (this.prefsUnsubs || []).forEach(u=>{ try { u(); } catch {} }); this.prefsUnsubs = []; this.prefsConn = null; }
+  gotPrefs(scope,value) {
+    const store = this.ensureStore();
+    if (scope === 'user') {
+      if (this.prefsTimer) return; // własny zapis w drodze: nie nadpisujemy go starszą wersją
+      // pierwszy raz na tym koncie, a w przeglądarce są ustawienia (np. zapisane bez połączenia): wysyłamy je do HA
+      if (value == null && prefsCount(store.user)) { void this.savePrefs(); return; }
+      store.user = normPrefs(value);
+      this.mirrorPrefs();
+    } else store.system = normPrefs(value);
+    this.invalidate(); this.queue();
+  }
+  prefs() { const s = this.ensureStore(); return mergePrefs(s.system,s.user); }
+  // zmiana ustawień użytkownika: od razu w karcie i w przeglądarce, do HA z krótkim opóźnieniem (seria kliknięć = jeden zapis)
+  setPrefs(change) {
+    const store = this.ensureStore();
+    const next = normPrefs(JSON.parse(JSON.stringify(store.user)));
+    store.user = normPrefs(change(next) || next);
+    this.mirrorPrefs();
+    clearTimeout(this.prefsTimer);
+    this.prefsTimer = setTimeout(()=>void this.savePrefs(),600);
+    this.invalidate(); this.queue();
+  }
+  async savePrefs() {
+    clearTimeout(this.prefsTimer); this.prefsTimer = null;
+    const store = this.ensureStore();
+    if (!this._hass?.callWS) { store.status = 'local'; return; }
+    try {
+      await this._hass.callWS({type:'frontend/set_user_data',key:this.prefsKey(),value:store.user});
+      store.status = 'synced';
+    } catch {
+      store.status = 'local';
+      this.toast(T('Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.'));
+    }
+    this.queue();
+  }
+  importPrefs(text) {
+    let parsed;
+    try { parsed = JSON.parse(String(text || '')); } catch { parsed = null; }
+    if (!isObj(parsed) || !PREF_SECTIONS.some(k=>k in parsed)) { this.toast(T('To nie jest kopia ustawień Aura domu.')); return false; }
+    this.setPrefs(()=>normPrefs(parsed));
+    this.prefsPanel = null;
+    this.toast(T('Ustawienia wczytane.'));
+    return true;
   }
 
   // pełne przejście: kiosk-mode zostawia ukryte menu HA po nawigacji bez przeładowania,
@@ -3075,6 +3179,9 @@ class AuraDomu extends HTMLElement {
     if (act === 'heat-mode') void this.heatMode(button.dataset.mode);
     if (act === 'gen-toggle') { this.showGen = !this.showGen; this.queue(); }
     if (act === 'gen-copy') void this.copyText(this.genYaml);
+    if (act === 'prefs-export') { this.prefsPanel = this.prefsPanel === 'export' ? null : 'export'; if (this.prefsPanel) void this.copyText(this.prefsExport || '{}','Skopiowano kopię ustawień do schowka',()=>{}); this.queue(); }
+    if (act === 'prefs-import') { this.prefsPanel = this.prefsPanel === 'import' ? null : 'import'; this.queue(); }
+    if (act === 'prefs-apply') this.importPrefs(this.$('.prefs-in')?.value);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'orb') this.ui.event ? this.showEvent(null) : this.showEvent(this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'});
     if (act === 'power' && this.snapshot.power) this.showEvent({text:T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
