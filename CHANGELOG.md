@@ -12,6 +12,8 @@
   - słowa w **nazwie pokoju** („Ground floor…”, „Cinema”) nie wykluczają już czujników;
   - chwilowo niedostępny czujnik pokazuje „—”, zamiast przełączać pokój na inny;
   - wilgotność pochodzi z tego samego urządzenia co temperatura.
+  - czujniki odkurzaczy, kosiarek, multimediów i ładowarek aut (np. temperatury uchwytu i płytki Tesla Wall Connector) nigdy nie są temperaturą pokoju; model urządzenia (np. „Hue outdoor motion sensor” w garażu) nie wyklucza czujnika.
+- **Mapa odkurzacza nie jest kamerą:** Dreame / Mova / Roborock (`camera.…_map`) nie trafiają już do kamer pokoju ani do Ochrony.
 - **Kafelek „Klimat” na ekranie Dom** pokazuje `climate_entity`, a bez niego źródło ogrzewania albo pierwszy termostat grzewczy. Nie bierze już pierwszego alfabetycznie klimatyzatora ani klimatyzacji auta.
 - **Kamery:** kilka strumieni tej samej kamery to jeden kafelek z najlepszym strumieniem i czytelną nazwą:
   - UniFi Protect „High / Medium / Low resolution channel” i wersja „(insecure)”;
