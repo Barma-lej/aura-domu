@@ -1097,6 +1097,7 @@ class AuraDomu extends HTMLElement {
   disconnectedCallback() {
     this.stopPrefs();
     this.topObserver?.disconnect();
+    (this.topRecheck || []).forEach(clearTimeout); this.topRecheck = null;
     this.unsubscribeForecast();
     for (const type of ['pointerdown','pointermove','keydown','wheel']) window.removeEventListener(type,this.onActivity);
     document.removeEventListener('visibilitychange',this.onVisibility);
@@ -1207,6 +1208,12 @@ class AuraDomu extends HTMLElement {
   // rzeczywista wysokość paska HA nad kartą: --header-height mówi, ile pasek MA, ale kiosk-mode go ukrywa, nie zmieniając
   // zmiennej. Sprawdzamy, co faktycznie jest w połowie tej wysokości: pasek HA czy już nasza karta (albo tło widoku).
   headerOffset() {
+    // 1) pasek pulpitu HA (hui-root → .header): widoczny = jego dolna krawędź, ukryty (kiosk-mode: display:none) = 0
+    let host = this;
+    for (let i = 0; i < 12 && host && host.tagName !== 'HUI-ROOT'; i++) host = host.parentElement || host.getRootNode?.().host;
+    const bar = host?.tagName === 'HUI-ROOT' ? host.shadowRoot?.querySelector('.header') : null;
+    if (bar) { const r = bar.getBoundingClientRect(); return getComputedStyle(bar).display === 'none' || r.height < 1 ? 0 : Math.max(0,Math.round(r.bottom)); }
+    // 2) poza zwykłym pulpitem: co faktycznie leży w połowie wysokości z --header-height
     const head = Math.round(parseFloat(getComputedStyle(this).getPropertyValue('--header-height')) || 0);
     if (!head) return 0;
     let el = document.elementFromPoint(Math.round(innerWidth / 2),Math.round(head / 2));
@@ -1223,6 +1230,8 @@ class AuraDomu extends HTMLElement {
     if (!mark || typeof IntersectionObserver !== 'function') return;
     const head = this.headerOffset();
     this.root.style.setProperty('--aura-top',`${head}px`);
+    // kiosk-mode i podobne dodatki chowają pasek HA chwilę po wczytaniu — mierzymy jeszcze raz po 1,5 i 5 s
+    if (!this.topRecheck) { this.topRecheck = [1500,5000].map(ms=>setTimeout(()=>{ if (this.isConnected) this.observeTop(); },ms)); }
     this.topObserver = new IntersectionObserver(([e])=>{ this.root?.toggleAttribute('data-stuck',!e.isIntersecting && e.boundingClientRect.top < head + 1); },{rootMargin:`-${head}px 0px 0px 0px`,threshold:0});
     this.topObserver.observe(mark);
   }
