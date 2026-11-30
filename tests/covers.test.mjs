@@ -46,10 +46,10 @@ test('auto: klimat auta nie jest temperaturą domu', () => {
   assert.deepEqual(plain(climate), ['climate.salon']);
 });
 
-test('auto: roleta bez klasy z pozycją procentową to osłona, przekaźnik bez nazwy to „inne”', () => {
+test('auto: cover bez klasy i bez nazwy to „inne” (także z pozycją — brama też ją miewa); nazwa rozstrzyga', () => {
   const card = cardWith(makeHass({entities:[]}));
   const row = (id,name,attrs) => ({id,name,attrs,domain:'cover'});
-  assert.equal(card.coverKind(row('cover.x1','Living',{supported_features:15})), 'shade');
+  assert.equal(card.coverKind(row('cover.x1','Living',{supported_features:15})), 'other');
   assert.equal(card.coverKind(row('cover.x2','Living',{supported_features:3})), 'other');
   assert.equal(card.coverKind(row('cover.x3','Brama wjazdowa',{supported_features:15})), 'gate');
   assert.equal(card.coverKind(row('cover.x4','Żaluzja kuchnia',{supported_features:3})), 'shade');

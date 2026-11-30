@@ -6,21 +6,22 @@ import {makeHass} from './fixtures.mjs';
 const plain = x => JSON.parse(JSON.stringify(x));
 const tick = ms => new Promise(r=>setTimeout(r, ms));
 
-function setup({fail = false} = {}) {
+function setup({fail = false, slow = 0} = {}) {
   const {AuraDomu, storage} = loadCard();
   const card = new AuraDomu();
   Object.defineProperty(card, 'isConnected', {value:true});
   const subs = [], writes = [], toasts = [];
   const hass = makeHass({});
   hass.connection = {subscribeMessage(cb, msg) { subs.push({cb, msg}); return Promise.resolve(()=>{}); }};
-  hass.callWS = async msg => { if (fail) throw new Error('nope'); writes.push(plain(msg)); return null; };
+  const remote = {value:null};
+  hass.callWS = async msg => { if (fail) throw new Error('nope'); if (msg.type === 'frontend/get_user_data') return {value:remote.value}; if (slow) await tick(slow); writes.push(plain(msg)); remote.value = plain(msg.value); return null; };
   card.toast = m => toasts.push(m);
   card.queue = () => {};
   card.config = {};
   card._hass = hass;
   card.startPrefs();
   const push = (type, value) => subs.find(s=>s.msg.type === type).cb({value});
-  return {card, subs, writes, toasts, storage, push};
+  return {card, subs, writes, toasts, storage, push, remote};
 }
 
 test('subskrypcja danych użytkownika i domu, klucz osobny dla pulpitu', async () => {
@@ -90,4 +91,36 @@ test('wczytanie kopii: zła treść odrzucona, dobra zapisana z nieznanymi polam
   await tick(700);
   assert.deepEqual(writes[0].value.future, {x:1});
   assert.deepEqual(writes[0].value.entities, {'light.a':{hidden:true}});
+});
+
+// audyt P1-2: zapis nie gubi zmian z innego urządzenia ani zmian zrobionych w trakcie zapisu
+test('zmiana z innego urządzenia w międzyczasie zostaje (nakładamy tylko własne zmienione klucze)', async () => {
+  const {card, writes, remote} = setup();
+  card.setPrefs(p=>{ p.entities['light.a'] = {hidden:true}; });
+  remote.value = {v:1, entities:{'light.b':{name:'Z telefonu'}}, rooms:{}, cameras:{}, energy:{}};
+  await tick(700);
+  assert.deepEqual(writes.at(-1).value.entities, {'light.b':{name:'Z telefonu'}, 'light.a':{hidden:true}});
+  assert.deepEqual(plain(card.prefs().entities), {'light.b':{name:'Z telefonu'}, 'light.a':{hidden:true}});
+});
+
+test('starsza wiadomość z subskrypcji w trakcie zapisu nie nadpisuje nowych ustawień', async () => {
+  const {card, push} = setup({slow:150});
+  card.setPrefs(p=>{ p.entities['light.a'] = {hidden:true}; });
+  await tick(650);
+  assert.equal(card.prefsSaving, true);
+  push('frontend/subscribe_user_data', {v:1, entities:{}});
+  assert.deepEqual(plain(card.prefs().entities), {'light.a':{hidden:true}});
+  await tick(200);
+  assert.equal(card.prefsSaving, false);
+});
+
+test('nieudany zapis nie ponawia się w kółko; wraca przy następnej zmianie', async () => {
+  const s = setup({fail:true});
+  s.card.setPrefs(p=>{ p.entities['light.a'] = {hidden:true}; });
+  await tick(1500);
+  assert.equal(s.card.prefsTimer, null);
+  assert.equal(s.toasts.length, 1);
+  s.card.setPrefs(p=>{ p.entities['light.b'] = {hidden:true}; });
+  assert.ok(s.card.prefsTimer);
+  clearTimeout(s.card.prefsTimer);
 });

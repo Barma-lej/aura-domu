@@ -723,7 +723,7 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
-  'Przepływ energii':'Energy flow','ładuje':'charging','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
+  'Przepływ energii':'Energy flow','ładuje':'charging','podłączony':'plugged in','Stuknij ponownie — obejmie też: {x}':'Tap again — this also includes: {x}','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
   'pobór z sieci':'importing','oddawanie do sieci':'exporting','Pobrano dziś':'Imported today','Oddano dziś':'Exported today','Instalacje':'Arrays','Moc':'Power',
   'rozładowanie':'discharging','ładowanie':'charging','Naładowano dziś':'Charged today','Oddano z magazynu dziś':'Discharged today','PV':'Solar','magazyn':'battery','Pobór domu':'Home use',
   'Dostosuj':'Customise','Zakończ':'Done','Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.':'Tap a device to hide it or change its name, category or room. Changes only apply in Aura domu.',
@@ -984,6 +984,9 @@ class AuraDomu extends HTMLElement {
       const attrs = s.attributes || {};
       if (attrs.friendly_name && attrs.friendly_name !== row.name) return false;
       if (available(row) !== available(s)) return false;
+      const a = row.attrs || {};
+      for (const k of ['device_class','supported_features','unit_of_measurement','state_class']) if (a[k] !== attrs[k]) return false;
+      if (String(a.hvac_modes || '') !== String(attrs.hvac_modes || '')) return false;
       row.state = s.state;
       row.attrs = attrs;
     }
@@ -1471,13 +1474,20 @@ class AuraDomu extends HTMLElement {
     if (['blind','curtain','shade','shutter'].includes(dc)) return 'shade';
     if (dc === 'garage' || dc === 'gate') return 'gate';
     if (['awning','window','door','damper'].includes(dc)) return dc;
-    const n = fold(`${row.name} ${row.id.split('.')[1]}`);
-    if (/garag|gate|brama|bramy|furtk|wjazd|door|drzwi/.test(n)) return 'gate';
+    const n = this.coverHint(row);
+    if (/garag|gate|brama|bramy|furtk|wjazd|door|drzwi|tor([\s_.]|$)/.test(n)) return 'gate';
     if (/markiz|awning/.test(n)) return 'awning';
-    if (/rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic/.test(n)) return 'shade';
-    // bez klasy i bez nazwy: pozycja procentowa to prawie zawsze roleta, sam przekaźnik (otwórz/zamknij) — nie wiadomo
-    return Number(row.attrs.supported_features) & 4 ? 'shade' : 'other';
+    if (/rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|roller|plise|okiennic|fyrtur|kadrilj|praktlysing|tredansen/.test(n)) return 'shade';
+    // bez klasy i bez nazwy nie zgadujemy: brama też bywa sterowana pozycją. Takie urządzenie zostaje w pokoju jako „inne”,
+    // nie trafia do „otwórz wszystkie” i jest na liście „Do sprawdzenia”, gdzie jednym stuknięciem wybiera się kategorię
+    return 'other';
   }
+  coverHint(row) {
+    const h = this._hass || {}, dev = h.devices?.[h.entities?.[row.id]?.device_id];
+    return fold(`${row.name} ${row.id.split('.')[1]} ${dev?.name_by_user || ''} ${dev?.name || ''} ${dev?.model || ''}`);
+  }
+  // rodzaj pewny: z `type`, ustawień, device_class albo nazwy; niepewny cover z własnej listy `rooms` wymaga drugiego stuknięcia
+  coverCertain(row,item = {}) { return Boolean(COVER_KINDS.includes(item.type) || COVER_KINDS.includes(row.kind) || row.attrs.device_class || this.coverKind(row) !== 'other'); }
 
   /* ---------- tryb automatyczny: konfiguracja zbudowana z obszarów HA ---------- */
   buildAuto(areas,registry,byId) {
@@ -2120,6 +2130,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'bins') this.renderBins();
     if (page === 'f1') this.renderF1();
     if (this.editing) this.renderEditor();
+    this.shadowRoot.querySelectorAll('[data-act="covers"]').forEach(b=>b.classList.toggle('arm',this.lockArm === `covers:${b.dataset.cmd}`));
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     if (this.idle) this.shadowRoot.querySelectorAll('svg').forEach(svg=>{ try { svg.pauseAnimations?.(); } catch {} });
   }
@@ -2514,12 +2525,11 @@ class AuraDomu extends HTMLElement {
       }
       const own = {...(isObj(this.config?.energy_page) ? this.config.energy_page : {}),...this.prefs().energy};
       const ids = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x === 'string');
-      if (ids(own.grid_power).length) { if (!out.grid.length) out.grid.push({import:[],export:[]}); out.grid.forEach((g,i)=>{ g.power = i === 0 ? {rate:ids(own.grid_power)[0]} : null; }); }
-      if (ids(own.solar_power).length) { const list = ids(own.solar_power); out.solar = list.map((id,i)=>({stat:out.solar[i]?.stat || null,power:{rate:id}})); }
-      if (ids(own.battery_power).length || ids(own.battery_soc).length) {
-        const pw = ids(own.battery_power), soc = ids(own.battery_soc), n = Math.max(pw.length,soc.length);
-        out.battery = Array.from({length:n},(_,i)=>({...(out.battery[i] || {}),power:pw[i] ? {rate:pw[i]} : out.battery[i]?.power || null,soc:soc[i] || out.battery[i]?.soc || null}));
-      }
+      // n-ty ręczny czujnik zastępuje czujnik n-tego źródła z panelu; pozostałe źródła i ich statystyki zostają
+      ids(own.grid_power).forEach((id,i)=>{ out.grid[i] = {import:[],export:[],...(out.grid[i] || {}),power:{rate:id}}; });
+      ids(own.solar_power).forEach((id,i)=>{ out.solar[i] = {stat:null,...(out.solar[i] || {}),power:{rate:id}}; });
+      const bpw = ids(own.battery_power), bsoc = ids(own.battery_soc);
+      for (let i = 0; i < Math.max(bpw.length,bsoc.length); i++) out.battery[i] = {charge:null,discharge:null,capacity:null,...(out.battery[i] || {}),power:bpw[i] ? {rate:bpw[i]} : out.battery[i]?.power || null,soc:bsoc[i] || out.battery[i]?.soc || null};
       if (ids(own.home_power).length) out.home = {...(out.home || {}),power:{rate:ids(own.home_power)[0]}};
       return out.grid.length || out.solar.length || out.battery.length || out.home ? out : null;
     });
@@ -2569,10 +2579,14 @@ class AuraDomu extends HTMLElement {
   evState(ev) {
     const soc = this.row(ev.soc), range = this.row(ev.range), ch = this.row(ev.charging);
     const power = ev.power ? this.watts(ev.power) : undefined;
-    const st = fold(ch?.state || '');
-    const charging = ch?.domain === 'binary_sensor' && ch.attrs.device_class === 'battery_charging' ? (available(ch) ? ch.state === 'on' : null)
-      : ch && available(ch) ? /^(charging|on|laduje|ladowanie)$/.test(st) : power != null ? power > 50 : null;
-    const plugged = ch?.attrs.device_class === 'plug' ? ch.state === 'on' : /connected|plugged|stopped|complete|nopower|podlaczon/.test(st) || null;
+    const st = fold(ch?.state || '').replace(/[\s-]+/g,'_');
+    let charging = null, plugged = null;
+    if (ch?.domain === 'binary_sensor' && available(ch)) { if (ch.attrs.device_class === 'plug') plugged = ch.state === 'on'; else charging = ch.state === 'on'; }
+    else if (ch && available(ch)) {
+      charging = /^(charging|on|laduje|ladowanie)$/.test(st);
+      plugged = /^(charging|connected|plugged|plugged_in|stopped|complete|completed|nopower|no_power|ready|podlaczony)$/.test(st) ? true : /^(disconnected|unplugged|odlaczony)$/.test(st) ? false : null;
+    }
+    if (charging == null && power != null) charging = power > 50;
     return {name:ev.name,charger:Boolean(ev.charger),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,power,
       range:available(range) && Number.isFinite(Number(range.state)) ? format(range.state,range.attrs.unit_of_measurement || '') : null,charging,plugged};
   }
@@ -2582,18 +2596,21 @@ class AuraDomu extends HTMLElement {
   energyNow() {
     const src = this.energySources();
     if (!src) return null;
-    const total = list => { if (!list.length) return undefined; let t = 0; for (const v of list) { if (v == null) return null; t += v; } return t; };
-    const grid = total(src.grid.filter(g=>g.power).map(g=>this.powerOf(g.power)));
-    const solarAll = src.solar.map(x=>this.powerOf(x.power)), solar = total(solarAll.filter(v=>v !== undefined));
+    // suma źródeł jednego rodzaju: żadne nie ma czujnika = undefined; któreś bez czujnika albo bez odczytu = null (niepełne)
+    const total = list => { if (!list.length || list.every(v=>v === undefined)) return undefined; let t = 0; for (const v of list) { if (v == null) return null; t += v; } return t; };
+    const grid = total(src.grid.map(g=>this.powerOf(g.power)));
+    const solarAll = src.solar.map(x=>this.powerOf(x.power)), solar = total(solarAll);
     const batteries = src.battery.map(b=>{ const soc = this.row(b.soc); return {power:this.powerOf(b.power),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,capacity:b.capacity,name:soc ? this.labelFor(soc) : ''}; });
-    const battery = total(batteries.map(b=>b.power).filter(v=>v !== undefined));
+    const battery = total(batteries.map(b=>b.power));
     let home = src.home?.power ? this.powerOf(src.home.power) : undefined;
     if (home === undefined && grid != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) home = grid + (solar || 0) + (battery || 0);
     const withSoc = batteries.filter(b=>b.soc != null);
     const soc = !withSoc.length || withSoc.length < batteries.length ? (batteries.length === 1 ? null : undefined)
       : withSoc.every(b=>b.capacity) ? withSoc.reduce((a,b)=>a + b.soc * b.capacity,0) / withSoc.reduce((a,b)=>a + b.capacity,0)
       : withSoc.length === 1 ? withSoc[0].soc : undefined;
-    const evs = this.evList().map(ev=>this.evState(ev)), evp = evs.filter(e=>e.power !== undefined);
+    // auto i ładowarka mierzą to samo ładowanie: gdy są ładowarki z mocą, liczy się ich suma, inaczej suma aut
+    const evs = this.evList().map(ev=>this.evState(ev)), chargers = evs.filter(e=>e.charger && e.power !== undefined);
+    const evp = chargers.length ? chargers : evs.filter(e=>!e.charger && e.power !== undefined);
     const ev = evp.length ? (evp.some(e=>e.power == null) ? null : evp.reduce((a,e)=>a + e.power,0)) : undefined;
     return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
   }
@@ -2696,7 +2713,7 @@ class AuraDomu extends HTMLElement {
   }
   evTiles(tile,evs) {
     return (evs || []).map(e=>{
-      const status = e.charging ? `${T('ładuje')}${e.power != null && e.power !== undefined ? ` · ${fmtW(e.power)}` : ''}` : e.charging === false ? T(e.plugged ? 'podłączony, nie ładuje' : 'nie ładuje') : '';
+      const status = e.charging ? `${T('ładuje')}${e.power != null && e.power !== undefined ? ` · ${fmtW(e.power)}` : ''}` : e.plugged ? T(e.charging === false ? 'podłączony, nie ładuje' : 'podłączony') : e.charging === false ? T('nie ładuje') : '';
       return tile('car',e.name || T(e.charger ? 'Ładowarka' : 'Samochód'),e.soc != null ? `${format(e.soc)}%` : e.charger ? fmtW(e.power) : '—',[
         status && ['Stan',status],e.range && ['Zasięg',e.range]],Boolean(e.charging));
     }).join('');
@@ -3507,14 +3524,14 @@ class AuraDomu extends HTMLElement {
     this.prefsConn = conn; this.prefsFor = key;
     const sub = (scope,type) => Promise.resolve(conn.subscribeMessage(msg=>this.gotPrefs(scope,msg?.value),{type,key}))
       .then(unsub=>{ if (this.prefsConn === conn) this.prefsUnsubs.push(unsub); else unsub(); });
-    sub('user','frontend/subscribe_user_data').then(()=>{ this.store.status = 'synced'; this.queue(); }).catch(()=>{ this.store.status = 'local'; this.queue(); });
+    sub('user','frontend/subscribe_user_data').then(()=>{ this.store.status = 'synced'; if (this.prefsDirty?.size && !this.prefsTimer && !this.prefsSaving) { this.prefsFailed = false; void this.savePrefs(); } this.queue(); }).catch(()=>{ this.store.status = 'local'; this.queue(); });
     sub('system','frontend/subscribe_system_data').catch(()=>{});
   }
   stopPrefs() { (this.prefsUnsubs || []).forEach(u=>{ try { u(); } catch {} }); this.prefsUnsubs = []; this.prefsConn = null; }
   gotPrefs(scope,value) {
     const store = this.ensureStore();
     if (scope === 'user') {
-      if (this.prefsTimer) return; // własny zapis w drodze: nie nadpisujemy go starszą wersją
+      if (this.prefsTimer || this.prefsSaving) return; // własny zapis czeka albo trwa: nie nadpisujemy go starszą wersją
       // pierwszy raz na tym koncie, a w przeglądarce są ustawienia (np. zapisane bez połączenia): wysyłamy je do HA
       if (value == null && prefsCount(store.user)) { void this.savePrefs(); return; }
       store.user = normPrefs(value);
@@ -3525,10 +3542,16 @@ class AuraDomu extends HTMLElement {
   }
   prefs() { const s = this.ensureStore(); return this.prefsCache ||= mergePrefs(s.system,s.user); }
   // zmiana ustawień użytkownika: od razu w karcie i w przeglądarce, do HA z krótkim opóźnieniem (seria kliknięć = jeden zapis)
-  setPrefs(change) {
+  setPrefs(change,replace = false) {
     const store = this.ensureStore();
-    const next = normPrefs(JSON.parse(JSON.stringify(store.user)));
+    const before = store.user, next = normPrefs(JSON.parse(JSON.stringify(store.user)));
     store.user = normPrefs(change(next) || next);
+    // zmienione klucze (sekcja + encja/pokój) — przy zapisie nakładane na najnowszą wersję z HA, więc zmiany z innego
+    // urządzenia zrobione w międzyczasie nie giną; wczytanie kopii zastępuje całość
+    this.prefsDirty ||= new Map();
+    if (replace) this.prefsReplace = true;
+    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec]),...Object.keys(store.user[sec])]))
+      if (JSON.stringify(before[sec][k]) !== JSON.stringify(store.user[sec][k])) this.prefsDirty.set(`${sec}\u0000${k}`,store.user[sec][k]);
     this.prefsCache = null;
     this.mirrorPrefs();
     clearTimeout(this.prefsTimer);
@@ -3539,12 +3562,39 @@ class AuraDomu extends HTMLElement {
     clearTimeout(this.prefsTimer); this.prefsTimer = null;
     const store = this.ensureStore();
     if (!this._hass?.callWS) { store.status = 'local'; return; }
+    if (this.prefsSaving) { this.prefsTimer = setTimeout(()=>void this.savePrefs(),300); return; }
+    // zapis w toku: odpowiedzi subskrypcji są pomijane aż do potwierdzenia (wtedy przychodzi już nasza wersja)
+    this.prefsSaving = true;
+    const dirty = new Map(this.prefsDirty || []), replace = Boolean(this.prefsReplace);
+    this.prefsDirty = new Map(); this.prefsReplace = false;
+    const key = this.prefsKey();
     try {
-      await this._hass.callWS({type:'frontend/set_user_data',key:this.prefsKey(),value:store.user});
+      let value = store.user;
+      if (!replace) {
+        const remote = await this._hass.callWS({type:'frontend/get_user_data',key}).then(r=>r?.value).catch(()=>undefined);
+        if (remote != null) {
+          value = normPrefs(JSON.parse(JSON.stringify(remote)));
+          for (const [k,v] of dirty) { const [sec,id] = k.split('\u0000'); if (v === undefined) delete value[sec][id]; else value[sec][id] = v; }
+        }
+      }
+      await this._hass.callWS({type:'frontend/set_user_data',key,value});
+      this.prefsFailed = false;
+      // zmiany zrobione w trakcie zapisu zostają na wierzchu i pójdą następnym zapisem
+      const merged = normPrefs(JSON.parse(JSON.stringify(value)));
+      for (const [k,v] of this.prefsDirty) { const [sec,id] = k.split('\u0000'); if (v === undefined) delete merged[sec][id]; else merged[sec][id] = v; }
+      store.user = merged; this.prefsCache = null; this.mirrorPrefs();
       store.status = 'synced';
+      this.invalidate();
     } catch {
+      // bez automatycznego ponawiania w kółko: zapis wróci przy następnej zmianie albo po ponownym połączeniu z HA
+      for (const [k,v] of dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
+      if (replace) this.prefsReplace = true;
+      this.prefsFailed = true;
       store.status = 'local';
       this.toast(T('Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.'));
+    } finally {
+      this.prefsSaving = false;
+      if (this.prefsDirty.size && !this.prefsTimer && !this.prefsFailed) this.prefsTimer = setTimeout(()=>void this.savePrefs(),600);
     }
     this.queue();
   }
@@ -3552,7 +3602,7 @@ class AuraDomu extends HTMLElement {
     let parsed;
     try { parsed = JSON.parse(String(text || '')); } catch { parsed = null; }
     if (!isObj(parsed) || !PREF_SECTIONS.some(k=>k in parsed)) { this.toast(T('To nie jest kopia ustawień Aura domu.')); return false; }
-    this.setPrefs(()=>normPrefs(parsed));
+    this.setPrefs(()=>normPrefs(parsed),true);
     this.prefsPanel = null;
     this.toast(T('Ustawienia wczytane.'));
     return true;
@@ -3677,6 +3727,10 @@ class AuraDomu extends HTMLElement {
     if (act === 'covers') {
       const bit = {open_cover:1,close_cover:2,set_cover_position:4}[button.dataset.cmd] || 0, cmd = button.dataset.cmd;
       const list = this.shadeRows().filter(r=>{ const sf = Number(r.attrs.supported_features); return available(r) && (!bit || !Number.isFinite(sf) || (sf & bit) > 0); });
+      // na liście jest cover bez pewnego rodzaju (własne `rooms` bez `type`): drugie stuknięcie i nazwy w komunikacie
+      const items = new Map(this.getModel().roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>[i.entity,i]));
+      const unsure = list.filter(r=>!this.coverCertain(r,items.get(r.id)));
+      if (unsure.length && !this.armTap(`covers:${cmd}`)) { this.toast(T('Stuknij ponownie — obejmie też: {x}',{x:andList(unsure.map(r=>this.labelFor(r)))})); return; }
       if (list.length) void this.call('covers','cover',cmd,{entity_id:list.map(r=>r.id),...(cmd === 'set_cover_position' ? {position:Number(button.dataset.val) || 50} : {})},'Rolety nie przyjęły polecenia.');
     }
     if (act === 'lock') void this.lockCmd(id,button.dataset.cmd);

@@ -27,7 +27,7 @@ test('Tesla: bateria (nie 12 V), moc ładowania, zasięg i stan; telefon nie jes
   assert.equal(list.length, 1);
   assert.equal(list[0].soc, 'sensor.model_y_battery_level');
   const st = c.evState(list[0]);
-  assert.deepEqual(plain(st), {name:'Model Y', charger:false, soc:64, power:7200, range:'310 km', charging:true, plugged:null});
+  assert.deepEqual(plain(st), {name:'Model Y', charger:false, soc:64, power:7200, range:'310 km', charging:true, plugged:true});
 });
 
 test('auto bez czujnika mocy + jedna ładowarka (Easee): moc ładowania z ładowarki', () => {
