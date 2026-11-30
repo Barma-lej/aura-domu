@@ -1,5 +1,15 @@
 # Changelog
 
+## Następna wersja (w przygotowaniu)
+
+**Poprawki: rozpoznawanie urządzeń**
+- **Samochody** (Tesla, BMW, Volvo, Kia, Skoda i inne) są rozpoznawane po lokalizacji, liczniku przebiegu i integracji. Ich okna, klapki, zamki, klimatyzacja i czujniki nie trafiają już do pokoi, rolet, ochrony ani temperatury domu. Tesla Powerwall i inne urządzenia producentów aut, które nie są autem, zostają.
+- **Rolety a bramy:** zakładka Rolety i przyciski „Otwórz / Zamknij wszystkie” obejmują tylko osłony (roleta, zasłona, żaluzja, okiennica). Brama bez typu urządzenia rozpoznana po nazwie trafia do „Zamki i bramy” z podwójnym stuknięciem. Markizy i okna dachowe zostają w pokoju, ale bez „otwórz wszystkie”. Cover bez typu, nazwy i pozycji nie jest już traktowany jak roleta.
+- Własna lista `rooms` działa jak dotąd. Nowa opcja `type` przy coverze (`shade`, `awning`, `window`, `gate`, `door`, `damper`, `other`) pozwala poprawić rozpoznanie.
+
+**What's new (EN)**
+- Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
+
 ## 0.17.0 — menu boczne i dolne, jakość powietrza
 
 **Nowości**

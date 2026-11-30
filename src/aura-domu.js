@@ -735,6 +735,11 @@ const securityClasses = new Set(['door','window','opening','garage_door','lock',
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
+// pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
+const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
+const CAR_MAKERS = /^(tesla|bmw|mini|mercedes|volvo|kia|hyundai|renault|dacia|skoda|volkswagen|vw|audi|seat|cupra|porsche|polestar|ford|toyota|lexus|nissan|peugeot|citroen|opel|fiat|jeep|mg|byd|rivian|lucid|subaru|mazda|honda|jaguar|land rover|genesis|zeekr|xpeng|nio)\b/;
+// rodzaje coverów: tylko „shade” (roleta, zasłona, żaluzja, okiennica) trafia do zakładki Rolety i „otwórz wszystkie”
+const COVER_KINDS = ['shade','awning','window','gate','door','damper','other'];
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
 const collator = new Intl.Collator('pl',{numeric:true,sensitivity:'base'});
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
@@ -1094,6 +1099,7 @@ class AuraDomu extends HTMLElement {
     const areas = new Map(Object.values(hass.areas || {}).filter(a=>a.area_id).map(a=>[a.area_id,{id:a.area_id,name:a.name || a.area_id,floor:a.floor_id || null,rows:[]}]));
     const unassigned = {id:'__unassigned',name:T('Bez pokoju'),rows:[]};
     const byId = new Map();
+    const vehicles = this.vehicleDevices(registry,devices);
     const rows = Object.values(hass.states || {}).map(entity => {
       const id = entity.entity_id;
       const domain = id.split('.')[0];
@@ -1102,6 +1108,7 @@ class AuraDomu extends HTMLElement {
       const attrs = entity.attributes || {};
       const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
       const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      if (entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
       room.rows.push(row);
       byId.set(id,row);
       return row;
@@ -1143,9 +1150,48 @@ class AuraDomu extends HTMLElement {
     return this.model;
   }
 
+  // urządzenia HA, które są samochodami: licznik przebiegu, albo lokalizacja (device_tracker) razem z integracją
+  // samochodową, producentem aut lub zasięgiem. Sam producent nie wystarczy (Tesla Powerwall to nie auto).
+  vehicleDevices(registry,devices) {
+    const flags = new Map();
+    for (const e of Object.values(registry)) {
+      if (!e?.device_id || !e.entity_id) continue;
+      const f = flags.get(e.device_id) || {};
+      const [domain,oid] = e.entity_id.split('.');
+      const key = fold(`${oid} ${e.translation_key || ''}`);
+      if (domain === 'device_tracker') f.tracker = true;
+      if (VEHICLE_PLATFORMS.test(e.platform || '')) f.platform = true;
+      if (domain === 'sensor' && /odometer|mileage|przebieg|kilometerstand/.test(key)) f.odometer = true;
+      if (domain === 'sensor' && /(^|_)(est_|estimated_|battery_|electric_)?range(_|$)|zasieg/.test(key)) f.range = true;
+      flags.set(e.device_id,f);
+    }
+    const out = new Set();
+    for (const [id,f] of flags) {
+      const maker = CAR_MAKERS.test(fold(devices[id]?.manufacturer || ''));
+      if (f.odometer || f.tracker && (f.platform || maker || f.range)) out.add(id);
+    }
+    return out;
+  }
+
+  // rodzaj covera: najpierw `type` z konfiguracji, potem device_class, a bez klasy nazwa i obsługa pozycji
+  coverKind(row,item = {}) {
+    if (COVER_KINDS.includes(item.type)) return item.type;
+    if (row.vehicle) return 'vehicle';
+    const dc = row.attrs.device_class;
+    if (['blind','curtain','shade','shutter'].includes(dc)) return 'shade';
+    if (dc === 'garage' || dc === 'gate') return 'gate';
+    if (['awning','window','door','damper'].includes(dc)) return dc;
+    const n = fold(`${row.name} ${row.id.split('.')[1]}`);
+    if (/garag|gate|brama|bramy|furtk|wjazd|door|drzwi/.test(n)) return 'gate';
+    if (/markiz|awning/.test(n)) return 'awning';
+    if (/rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic/.test(n)) return 'shade';
+    // bez klasy i bez nazwy: pozycja procentowa to prawie zawsze roleta, sam przekaźnik (otwórz/zamknij) — nie wiadomo
+    return Number(row.attrs.supported_features) & 4 ? 'shade' : 'other';
+  }
+
   /* ---------- tryb automatyczny: konfiguracja zbudowana z obszarów HA ---------- */
   buildAuto(areas,registry,byId) {
-    const usable = row => { const e = registry[row.id]; return e && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
+    const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
     const short = (row,area) => {
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
@@ -1180,7 +1226,11 @@ class AuraDomu extends HTMLElement {
         }
         else if (row.domain === 'media_player') cfg.media.push(item);
         else if (row.domain === 'vacuum') (cfg.devices ||= []).push({type:'vacuum',name:item.name,entity:row.id});
-        else if (row.domain === 'cover') { if (['garage','gate','door'].includes(dc)) locks.push({entity:row.id,name:`${item.name} · ${area.name}`}); else cfg.covers.push(item); }
+        else if (row.domain === 'cover') {
+          const kind = this.coverKind(row);
+          if (kind === 'gate' || kind === 'door') locks.push({entity:row.id,name:`${item.name} · ${area.name}`,...(dc === 'garage' || dc === kind ? {} : {type:kind})});
+          else cfg.covers.push(kind === 'shade' ? item : {...item,type:kind});
+        }
         else if (row.domain === 'lock') locks.push({entity:row.id,name:`${item.name} · ${area.name}`});
         else if (row.domain === 'camera') { cfg.cameras.push(item); cams.push({entity:row.id,name:item.name === area.name ? area.name : `${item.name} · ${area.name}`}); }
         else if (row.domain === 'binary_sensor' && SEC[dc]) {
@@ -1274,7 +1324,7 @@ class AuraDomu extends HTMLElement {
   }
 
   isRoomTemp(row) {
-    if (row.domain !== 'sensor' || row.attrs.device_class !== 'temperature' || !available(row)) return false;
+    if (row.domain !== 'sensor' || row.attrs.device_class !== 'temperature' || !available(row) || row.vehicle) return false;
     if (this._hass?.entities?.[row.id]?.entity_category) return false;
     if (/battery|bateria|cpu|mcu|soc|process|nozzle|dysz|bed temp|stolu|floor temp|podlog|ema|slope|forecast|light|switch|plug|socket|fan|radiator|_in_|_out_|floor|ams|printer|drukark|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|woda|boiler|kociol|outdoor|zewn|outside/.test(row.search)) return false;
     const value = Number(row.state);
@@ -1311,7 +1361,7 @@ class AuraDomu extends HTMLElement {
 
   securityRows(rows) {
     const cfg = this.securityConfig();
-    if (!cfg) return rows.filter(row=>['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class));
+    if (!cfg) return rows.filter(row=>!row.vehicle && (['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class)));
     const ids = new Set([cfg.alarm,...['windows','motion','leaks','co'].flatMap(key=>listOf(cfg[key]).map(item=>item.entity))].filter(Boolean));
     return [...ids].map(id=>this.row(id)).filter(Boolean);
   }
@@ -1381,8 +1431,8 @@ class AuraDomu extends HTMLElement {
   overview(rows,rooms) {
     const lights = rows.filter(row => this.isLight(row));
     const lightsOn = lights.filter(row=>row.state === 'on');
-    const climate = rows.filter(row=>row.domain === 'climate' && available(row));
-    const climateRow = climate.find(row=>row.id === this.config?.climate_entity) || climate[0];
+    const climate = rows.filter(row=>row.domain === 'climate' && available(row) && (!row.vehicle || row.id === this.config?.climate_entity));
+    const climateRow =climate.find(row=>row.id === this.config?.climate_entity) || climate[0];
     const energy = this.powerRow(rows);
     const priceId = this.config?.price_entity || this.config?.energy_page?.el_rate;
     const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && row.attrs.unit_of_measurement && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));
@@ -1795,7 +1845,7 @@ class AuraDomu extends HTMLElement {
     const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
     const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
-    const gate = ['garage','gate','door'].includes(row.attrs.device_class), armed = this.lockArm === `${row.id}:open`;
+    const gate = item.type ? ['gate','door'].includes(item.type) : ['garage','gate','door'].includes(row.attrs.device_class), armed = this.lockArm === `${row.id}:open`;
     const openOk = !(row.state === 'open' && (pos == null || pos >= 100));
     const openBtn = !can(1) ? '' : gate
       ? `<button class="round${armed ? ' arm' : ''}" data-act="gate-open" data-id="${id}" aria-label="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" title="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" ${!on || !openOk || this.pending.has(`${row.id}:open_cover`) ? 'disabled' : ''}>▲</button>`
@@ -1829,10 +1879,13 @@ class AuraDomu extends HTMLElement {
     return `<article class="entity" data-on="${home}" data-away="${!home}"><button class="entity-main" data-act="details" data-id="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="entity-text"><span class="entity-name">${escapeHTML(name)}</span><span class="entity-state">${escapeHTML(where)}</span></span></button></article>`;
   }
   // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich
+  // `type` przy pozycji decyduje zawsze; bez niego własna lista `rooms` działa jak dotąd (wszystko poza bramami),
+  // a tryb automatyczny bierze tylko prawdziwe osłony (nie okna auta, markizy, okna dachowe ani bramy bez klasy)
   shadeRows() {
-    const seen = new Set();
-    return this.getModel().roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>this.row(i.entity))
-      .filter(r=>r && r.domain === 'cover' && !['garage','gate','door'].includes(r.attrs.device_class) && !seen.has(r.id) && seen.add(r.id));
+    const seen = new Set(), m = this.getModel();
+    return m.roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>({i,r:this.row(i.entity)}))
+      .filter(({i,r})=>r && r.domain === 'cover' && (i.type ? i.type === 'shade' : m.autoRooms ? this.coverKind(r) === 'shade' : !['garage','gate','door'].includes(r.attrs.device_class)) && !seen.has(r.id) && seen.add(r.id))
+      .map(({r})=>r);
   }
   // rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak i ▲ ■ ▼
   blindTile(item) {
