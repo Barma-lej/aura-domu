@@ -70,6 +70,7 @@
   Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka: gdy w domu są naraz auta i ładowarki z czujnikami mocy, suma na diagramie to „—”. Dokładną sumę daje ręczna lista `energy_page.ev`, w której każda pozycja to jedno źródło (np. moc z ładowarki). Ta lista w konfiguracji pulpitu ma pierwszeństwo przed ustawieniami konta. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
 
 **Inne poprawki**
+- **Wyłączone animacje nie ukrywają już zakładek** (zgłoszenie z GitHuba). Przy animacjach „Wyłączone”, w spoczynku albo przy systemowym „ogranicz ruch” zakładki poza Domem były niewidoczne, bo animacja wejścia zatrzymywała się na pierwszej, przezroczystej klatce. To samo dotyczyło komunikatów i tekstu zdarzeń. Teraz te jednorazowe animacje są w tym trybie wyłączane, a nie wstrzymywane.
 - **Górne menu zostaje widoczne przy przewijaniu:** przykleja się pod nagłówkiem HA i robi się niższe, z przezroczystym tłem. Na telefonie zostają wtedy same zakładki. Menu boczne i dolne bez zmian.
 - Obrazki kamer i zdjęcia osób są pokazywane tylko z adresów HA albo http(s). Inne adresy (np. `javascript:`, `data:`) dają „Brak podglądu”.
 - Pogoda na telefonie (do 480 px): wiersze prognozy na kolejne dni mieszczą się w ekranie.
