@@ -723,7 +723,9 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
-  'Przepływ energii':'Energy flow','ładuje':'charging','Kopia ustawień jest za duża.':'The settings backup is too large.','podłączony':'plugged in','Stuknij ponownie — obejmie też: {x}':'Tap again — this also includes: {x}','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
+  'Przepływ energii':'Energy flow','ładuje':'charging','Kopia nie zawiera poprawnych ustawień.':'The backup has no valid settings.','Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.':'The backup is empty. Tap “Restore” again to remove {n}.',
+  'Wczytano {n}, pominięto błędne: {m}.':'Restored {n}, skipped invalid: {m}.','Cofnij wczytanie':'Undo restore','Przywrócono ustawienia sprzed wczytania kopii.':'Settings from before the restore are back.',
+  'ustawienie':'setting','ustawienia':'settings','ustawień':'settings','Kopia ustawień jest za duża.':'The settings backup is too large.','podłączony':'plugged in','Stuknij ponownie — obejmie też: {x}':'Tap again — this also includes: {x}','podłączony, nie ładuje':'plugged in, not charging','nie ładuje':'not charging','Ładowarka':'Charger','Zasięg':'Range','auto':'car','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
   'pobór z sieci':'importing','oddawanie do sieci':'exporting','Pobrano dziś':'Imported today','Oddano dziś':'Exported today','Instalacje':'Arrays','Moc':'Power',
   'rozładowanie':'discharging','ładowanie':'charging','Naładowano dziś':'Charged today','Oddano z magazynu dziś':'Discharged today','PV':'Solar','magazyn':'battery','Pobór domu':'Home use',
   'Dostosuj':'Customise','Zakończ':'Done','Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.':'Tap a device to hide it or change its name, category or room. Changes only apply in Aura domu.',
@@ -1516,6 +1518,11 @@ class AuraDomu extends HTMLElement {
   }
   // rodzaj pewny: z `type`, ustawień, device_class albo nazwy; niepewny cover z własnej listy `rooms` wymaga drugiego stuknięcia
   coverCertain(row,item = {}) { return (item?.type || this.coverKind(row,{type:row.kind})) === 'shade'; }
+  // rodzaj, którego używają lista, kafelek i polecenia: `type` z konfiguracji (pokoje, ochrona), ustawienia, rozpoznanie
+  coverKindOf(row,item) {
+    const t = item?.type || this.memo('coverTypes',()=>{ const m = new Map(); const add = l=>listOf(l).forEach(i=>{ if (COVER_KINDS.includes(i.type) && !m.has(i.entity)) m.set(i.entity,i.type); }); this.getModel().roomsCfg.forEach(r=>add(r.covers)); add(this.securityConfig()?.locks); return m; }).get(row.id);
+    return COVER_KINDS.includes(t) ? t : this.coverKind(row,{type:row.kind});
+  }
 
   /* ---------- tryb automatyczny: konfiguracja zbudowana z obszarów HA ---------- */
   buildAuto(areas,registry,byId) {
@@ -2254,7 +2261,7 @@ class AuraDomu extends HTMLElement {
     const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
     const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
-    const gate = item.type ? ['gate','door'].includes(item.type) : ['garage','gate','door'].includes(row.attrs.device_class), armed = this.lockArm === `${row.id}:open`;
+    const gate = ['gate','door'].includes(this.coverKindOf(row,item)), armed = this.lockArm === `${row.id}:open`;
     const openOk = !(row.state === 'open' && (pos == null || pos >= 100));
     const openBtn = !can(1) ? '' : gate
       ? `<button class="round${armed ? ' arm' : ''}" data-act="gate-open" data-id="${id}" aria-label="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" title="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" ${!on || !openOk || this.pending.has(`${row.id}:open_cover`) ? 'disabled' : ''}>▲</button>`
@@ -3533,7 +3540,7 @@ class AuraDomu extends HTMLElement {
     const aura = `<article class="tile wide-tile"><span class="label">${icon('settings')}${T('Ustawienia Aura domu')}</span><div class="card-body">
       <div class="device-rows">${row('Zapis',T(store.status === 'synced' ? 'Twoje konto HA · wszystkie Twoje urządzenia' : 'Tylko ta przeglądarka'))}${row('Twoje zmiany',String(own))}${home ? row('Domyślne dla domu',String(home)) : ''}</div>
       <p class="note-line">${T('Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.')}</p>
-      <div class="device-actions"><button class="mini" data-act="prefs-export" aria-pressed="${this.prefsPanel === 'export'}">${icon('arrow')}${T('Kopia ustawień')}</button><button class="mini" data-act="prefs-import" aria-pressed="${this.prefsPanel === 'import'}">${icon('arrow')}${T('Wczytaj kopię')}</button></div>
+      <div class="device-actions"><button class="mini" data-act="prefs-export" aria-pressed="${this.prefsPanel === 'export'}">${icon('arrow')}${T('Kopia ustawień')}</button><button class="mini" data-act="prefs-import" aria-pressed="${this.prefsPanel === 'import'}">${icon('arrow')}${T('Wczytaj kopię')}</button>${this.prefsUndo ? `<button class="mini" data-act="prefs-undo">${icon('arrow')}${T('Cofnij wczytanie')}</button>` : ''}</div>
       ${this.prefsPanel === 'export' ? `<pre class="gen-yaml">${escapeHTML(exportText)}</pre>` : ''}
       ${this.prefsPanel === 'import' ? `<textarea class="prefs-in gen-yaml" rows="6" spellcheck="false" aria-label="${escapeHTML(T('Wklej kopię ustawień'))}" placeholder="{ &quot;v&quot;: 1, … }"></textarea><div class="device-actions"><button class="mini" data-act="prefs-apply">${icon('spark')}${T('Wczytaj')}</button></div>` : ''}
     </div></article>`;
@@ -3577,7 +3584,7 @@ class AuraDomu extends HTMLElement {
   mirrorPrefs() {
     try {
       localStorage.setItem(`${this.localKey()}:prefs`,JSON.stringify(this.store.user));
-      const d = [...(this.prefsDirty || [])].map(([k,v])=>[k,v === undefined ? null : v]);
+      const d = [...new Map([...(this.prefsInflight || []),...(this.prefsDirty || [])])].map(([k,v])=>[k,v === undefined ? null : v]);
       if (d.length) localStorage.setItem(`${this.localKey()}:dirty`,JSON.stringify(d)); else localStorage.removeItem(`${this.localKey()}:dirty`);
     } catch {}
   }
@@ -3591,6 +3598,29 @@ class AuraDomu extends HTMLElement {
     return this.store;
   }
   deviceId() { return this.device ||= Math.random().toString(36).slice(2,10); }
+  // czy wersja ustawień zawiera nasze zmiany (sekcja + klucz → wartość; undefined = usunięte)
+  hasChanges(value,dirty) {
+    for (const [k,v] of dirty || []) { const [sec,id] = k.split('\u0000'); if (JSON.stringify(value?.[sec]?.[id]) !== JSON.stringify(v)) return false; }
+    return true;
+  }
+  scheduleVerify() { clearTimeout(this.prefsVerifyTimer); this.prefsVerifyTimer = setTimeout(()=>void this.verifyWrite(),300); }
+  // sprawdzenie po możliwym nadpisaniu: aktualny stan z HA; brak naszych zmian = nakładamy je i zapisujemy jeszcze raz
+  async verifyWrite() {
+    const last = this.prefsLastWrite;
+    if (!last || !this._hass?.callWS) return;
+    if (this.prefsSaving || this.prefsTimer) { this.scheduleVerify(); return; }
+    let cur;
+    try { cur = (await this._hass.callWS({type:'frontend/get_user_data',key:this.prefsKey()}))?.value; } catch { return; }
+    if (this.prefsLastWrite !== last) return;
+    this.prefsLastWrite = null;
+    if (this.hasChanges(cur,last.dirty)) return;
+    for (const [k,v] of last.dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
+    const store = this.ensureStore();
+    store.user = this.applyDirty(normPrefs(cur),this.prefsDirty);
+    this.prefsCache = null; this.mirrorPrefs();
+    if (!this.prefsTimer) this.prefsTimer = setTimeout(()=>void this.savePrefs(),300);
+    this.invalidate(); this.queue();
+  }
   applyDirty(value,dirty) { for (const [k,v] of dirty) { const [sec,id] = k.split('\u0000'); if (!PREF_SECTIONS.includes(sec)) continue; if (v === undefined) delete value[sec][id]; else value[sec][id] = v; } return normPrefs(value); }
   startPrefs() {
     this.ensureStore();
@@ -3607,17 +3637,18 @@ class AuraDomu extends HTMLElement {
   gotPrefs(scope,value) {
     const store = this.ensureStore();
     if (scope === 'user') {
-      if (this.prefsTimer || this.prefsSaving) return; // własny zapis czeka albo trwa: nie nadpisujemy go starszą wersją
+      // własny zapis czeka albo trwa: nie nadpisujemy go teraz, ale zapamiętujemy ostatnią wersję z HA — HA rozsyła zmianę
+      // subskrybentom przed potwierdzeniem zapisu, więc nadpisanie przez drugie urządzenie może przyjść właśnie teraz
+      if (this.prefsTimer || this.prefsSaving) { this.prefsIncoming = value; return; }
       // pierwszy raz na tym koncie, a w przeglądarce są ustawienia (np. zapisane bez połączenia): wysyłamy je do HA
       if (value == null && (prefsCount(store.user) || this.prefsDirty?.size)) { void this.savePrefs(); return; }
       // HA nie ma zapisu warunkowego: dwa urządzenia mogą zapisać tę samą wersję naraz i wygrywa ostatni. Każdy zapis ma
       // numer (_rev) i autora (_by). Gdy przychodzi wersja o naszym numerze, ale od innego urządzenia, to nasz zapis został
       // nadpisany: nakładamy nasze zmiany jeszcze raz i zapisujemy (wersja +1)
+      // wersja od innego urządzenia bez naszych ostatnich zmian: może to być nadpisanie, ale też stare zdarzenie sprzed
+      // naszego zapisu — rozstrzyga odczyt stanu z HA po chwili (verifyWrite), więc tylko faktycznie przegrany zapisuje ponownie
       const last = this.prefsLastWrite;
-      if (last && isObj(value) && Number(value._rev) === last.rev && value._by !== this.deviceId() && Date.now() - last.at < 60000) {
-        this.prefsLastWrite = null;
-        for (const [k,v] of last.dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
-      }
+      if (last && isObj(value) && value._by !== this.deviceId() && !this.hasChanges(value,last.dirty)) this.scheduleVerify();
       // niezapisane zmiany (np. sprzed przeładowania strony) zostają na wierzchu i idą do HA
       store.user = this.prefsDirty?.size ? this.applyDirty(normPrefs(value),this.prefsDirty) : normPrefs(value);
       this.mirrorPrefs();
@@ -3653,9 +3684,11 @@ class AuraDomu extends HTMLElement {
     this.prefsSaving = true;
     const dirty = new Map(this.prefsDirty || []), replace = Boolean(this.prefsReplace);
     this.prefsDirty = new Map(); this.prefsReplace = false;
+    this.prefsInflight = dirty;
     const key = this.prefsKey();
     try {
       // odczyt aktualnej wersji z HA; błąd odczytu przerywa zapis (nie nadpisujemy HA całą lokalną kopią)
+      this.prefsIncoming = undefined;
       const remote = (await this._hass.callWS({type:'frontend/get_user_data',key}))?.value;
       let value = replace || remote == null ? normPrefs(JSON.parse(JSON.stringify(store.user))) : this.applyDirty(normPrefs(JSON.parse(JSON.stringify(remote))),dirty);
       const rev = (Number(remote?._rev) || 0) + 1;
@@ -3663,14 +3696,26 @@ class AuraDomu extends HTMLElement {
       await this._hass.callWS({type:'frontend/set_user_data',key,value});
       this.prefsLastWrite = {rev,dirty,at:Date.now()};
       this.prefsFailed = false;
+      this.prefsInflight = new Map();
+      // ostatnia wersja z HA, która przyszła w trakcie zapisu: jeśli to wersja o naszym numerze od innego urządzenia,
+      // nasz zapis przegrał — nakładamy nasze zmiany jeszcze raz; jeśli nowsza, bierzemy ją jako podstawę
+      const inc = this.prefsIncoming;
+      this.prefsIncoming = undefined;
+      let base = normPrefs(JSON.parse(JSON.stringify(value)));
+      if (isObj(inc) && inc._by !== this.deviceId()) {
+        // nowsza wersja innego urządzenia (zapisana po naszej) jest podstawą widoku; brak w niej naszych zmian = sprawdzenie
+        if (Number(inc._rev) > rev) base = normPrefs(inc);
+        if (!this.hasChanges(inc,dirty)) this.scheduleVerify();
+      }
       // zmiany zrobione w trakcie zapisu zostają na wierzchu i pójdą następnym zapisem
-      store.user = this.applyDirty(normPrefs(JSON.parse(JSON.stringify(value))),this.prefsDirty);
+      store.user = this.applyDirty(base,this.prefsDirty);
       this.prefsCache = null; this.mirrorPrefs();
       store.status = 'synced';
       this.invalidate();
     } catch {
       // bez automatycznego ponawiania w kółko: zapis wróci przy następnej zmianie albo po ponownym połączeniu z HA
       for (const [k,v] of dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
+      this.prefsInflight = new Map();
       if (replace) this.prefsReplace = true;
       this.prefsFailed = true;
       this.mirrorPrefs();
@@ -3682,15 +3727,32 @@ class AuraDomu extends HTMLElement {
     }
     this.queue();
   }
+  // wczytanie kopii: najpierw sprawdzenie struktury (każda sekcja musi być obiektem), potem zastąpienie całości;
+  // poprzednie ustawienia zostają w przeglądarce do cofnięcia; pusta kopia przy istniejących ustawieniach — po drugim stuknięciu
   importPrefs(text) {
     if (String(text || '').length > 512e3) { this.toast(T('Kopia ustawień jest za duża.')); return false; }
     let parsed;
     try { parsed = JSON.parse(String(text || '')); } catch { parsed = null; }
-    if (!isObj(parsed) || !PREF_SECTIONS.some(k=>k in parsed)) { this.toast(T('To nie jest kopia ustawień Aura domu.')); return false; }
-    this.setPrefs(()=>normPrefs(parsed),true);
+    if (!isObj(parsed) || !PREF_SECTIONS.some(k=>k in parsed) || PREF_SECTIONS.some(k=>k in parsed && !isObj(parsed[k]))) { this.toast(T('To nie jest kopia ustawień Aura domu.')); return false; }
+    const given = PREF_SECTIONS.reduce((n,k)=>n + Object.keys(parsed[k] || {}).length,0), next = normPrefs(parsed), kept = prefsCount(next);
+    if (given && !kept) { this.toast(T('Kopia nie zawiera poprawnych ustawień.')); return false; }
+    const now = prefsCount(this.ensureStore().user);
+    if (!kept && now && !this.armTap('prefs-empty')) { this.toast(T('Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.',{n:plN(now,'ustawienie','ustawienia','ustawień')})); return false; }
+    try { localStorage.setItem(`${this.localKey()}:backup`,JSON.stringify(this.store.user)); } catch {}
+    this.prefsUndo = true;
+    this.setPrefs(()=>next,true);
     this.prefsPanel = null;
-    this.toast(T('Ustawienia wczytane.'));
+    this.toast(given > kept ? T('Wczytano {n}, pominięto błędne: {m}.',{n:kept,m:given - kept}) : T('Ustawienia wczytane.'));
     return true;
+  }
+  undoImport() {
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem(`${this.localKey()}:backup`) || 'null'); } catch {}
+    if (!isObj(prev)) return;
+    this.setPrefs(()=>normPrefs(prev),true);
+    try { localStorage.removeItem(`${this.localKey()}:backup`); } catch {}
+    this.prefsUndo = false;
+    this.toast(T('Przywrócono ustawienia sprzed wczytania kopii.'));
   }
 
   // pełne przejście: kiosk-mode zostawia ukryte menu HA po nawigacji bez przeładowania,
@@ -3742,9 +3804,13 @@ class AuraDomu extends HTMLElement {
   click(ev) {
     if (this.navOpen && !ev.target.closest?.('.nav')) { ev.preventDefault(); ev.stopPropagation(); this.navOpen = false; this.queue(); return; }
     // tryb „Dostosuj” w pokoju: stuknięcie w urządzenie otwiera ustawienia Aura zamiast go przełączać
+    // cel ustalamy tak samo jak dalej (także przycisk trafiony w trakcie animacji wejścia), dopiero potem blokujemy
     if (this.editMode && this.ui.page === 'room') {
-      const hit = ev.target.closest?.('[data-id]');
-      if (hit && this.$('#room-body').contains(hit) && !['edit','edit-room-sensor'].includes(hit.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); this.openEditor({type:'entity',id:hit.dataset.id}); return; }
+      const btn = ev.target.closest?.('button') || this.hitDuringEnter(ev);
+      const hit = (btn?.dataset?.id ? btn : null) || ev.target.closest?.('[data-id]');
+      const body = this.$('#room-body');
+      if (hit && body.contains(hit) && !['edit','edit-room-sensor'].includes(hit.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); this.openEditor({type:'entity',id:hit.dataset.id}); return; }
+      if (btn && body.contains(btn) && !['edit','edit-room-sensor'].includes(btn.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); return; }
     }
     const button = ev.target.closest('button') || this.hitDuringEnter(ev);
     if (button && (button.dataset.go || button.dataset.room)) {
@@ -3789,6 +3855,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'prefs-export') { this.prefsPanel = this.prefsPanel === 'export' ? null : 'export'; if (this.prefsPanel) void this.copyText(this.prefsExport || '{}','Skopiowano kopię ustawień do schowka',()=>{}); this.queue(); }
     if (act === 'prefs-import') { this.prefsPanel = this.prefsPanel === 'import' ? null : 'import'; this.queue(); }
     if (act === 'prefs-apply') this.importPrefs(this.$('.prefs-in')?.value);
+    if (act === 'prefs-undo') this.undoImport();
     if (act === 'edit-mode') { this.editMode = !this.editMode; this.queue(); }
     if (act === 'edit') this.openEditor({type:'entity',id:button.dataset.id});
     if (act === 'edit-room-sensor') this.openEditor({type:'room',room:this.ui.area,kind:button.dataset.kind});
@@ -3808,7 +3875,12 @@ class AuraDomu extends HTMLElement {
     if (act === 'scene') void this.activateScene(id);
     if (act === 'press') void this.call(id,'button','press',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
     if (act === 'ac') { const data = {entity_id:id}; if (button.dataset.field) data[button.dataset.field] = button.dataset.val; void this.call(`${id}:${button.dataset.cmd}`,'climate',button.dataset.cmd,data,'Klimatyzacja nie przyjęła polecenia.'); }
-    if (act === 'cover') void this.call(`${id}:${button.dataset.cmd}`,'cover',button.dataset.cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
+    if (act === 'cover') {
+      // brama i drzwi: otwarcie zawsze po drugim stuknięciu, także gdyby polecenie przyszło inną ścieżką niż przycisk bramy
+      const row = this.row(id), cmd = button.dataset.cmd;
+      if (row && cmd === 'open_cover' && ['gate','door'].includes(this.coverKindOf(row)) && !this.armTap(`${id}:open`)) return;
+      void this.call(`${id}:${cmd}`,'cover',cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
+    }
     if (act === 'covers') {
       const bit = {open_cover:1,close_cover:2,set_cover_position:4}[button.dataset.cmd] || 0, cmd = button.dataset.cmd;
       const list = this.shadeRows().filter(r=>{ const sf = Number(r.attrs.supported_features); return available(r) && (!bit || !Number.isFinite(sf) || (sf & bit) > 0); });
@@ -3870,6 +3942,8 @@ class AuraDomu extends HTMLElement {
   }
 
   async call(key,domain,service,data,error) {
+    // tryb „Dostosuj”: żadnych poleceń do urządzeń, niezależnie od ścieżki, którą przyszło kliknięcie
+    if (this.editMode && this.ui.page === 'room') return false;
     this.pending.add(key);
     this.queue();
     try { await this._hass.callService(domain,service,data); return true; }
