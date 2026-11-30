@@ -101,6 +101,26 @@ export function roomTemps() {
   });
 }
 
+// kamery: dzwonek UniFi (3 strumienie + wersja insecure + kamera paczkowa), Reolink (Clear / Fluent / Snapshots), zwykła kamera
+export function cameras() {
+  const cam = (id, name, device, platform) => ({id, name, state:'idle', attrs:{entity_picture:`/api/camera_proxy/${id}?token=x`}, device, platform});
+  return makeHass({
+    areas: [{id:'hall', name:'Wejście'}, {id:'yard', name:'Podwórko'}],
+    devices: [{id:'g4', area:'hall', name:'Doorbell', manufacturer:'Ubiquiti'}, {id:'reo', area:'yard', name:'Front', manufacturer:'Reolink'}, {id:'tapo', area:'yard', name:'Garden', manufacturer:'TP-Link'}],
+    entities: [
+      cam('camera.doorbell_high_resolution_channel', 'Doorbell High resolution channel', 'g4', 'unifiprotect'),
+      cam('camera.doorbell_medium_resolution_channel', 'Doorbell Medium resolution channel', 'g4', 'unifiprotect'),
+      cam('camera.doorbell_low_resolution_channel', 'Doorbell Low resolution channel', 'g4', 'unifiprotect'),
+      cam('camera.doorbell_high_resolution_channel_insecure', 'Doorbell High resolution channel (insecure)', 'g4', 'unifiprotect'),
+      cam('camera.doorbell_package_camera', 'Doorbell Package camera', 'g4', 'unifiprotect'),
+      cam('camera.front_clear', 'Front Clear', 'reo', 'reolink'),
+      cam('camera.front_fluent', 'Front Fluent', 'reo', 'reolink'),
+      cam('camera.front_snapshots_clear', 'Front Snapshots Clear', 'reo', 'reolink'),
+      cam('camera.garden', 'Garden', 'tapo', 'tapo'),
+    ],
+  });
+}
+
 // instalacja o zadanej liczbie encji (do benchmarku)
 export function sized(n) {
   const areas = Array.from({length:12}, (_, i) => ({id:`a${i}`, name:`Pokój ${i}`}));

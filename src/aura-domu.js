@@ -1177,6 +1177,34 @@ class AuraDomu extends HTMLElement {
     return out;
   }
 
+  // kamery jednego urządzenia, które różnią się tylko słowem strumienia (UniFi „High / Medium / Low resolution channel”,
+  // Reolink „Clear / Fluent”, „main / sub”, „(insecure)”, „Snapshots”), to jedna kamera: zostaje najlepszy strumień.
+  // Inne kamery tego samego urządzenia (np. kamera paczkowa dzwonka, drugi obiektyw) zostają osobno.
+  // `camera_streams: all` wyłącza łączenie. Zwraca [{row, name}] — nazwa bez słów strumienia, gdy coś połączono.
+  pickCameras(rows) {
+    if (this.config?.camera_streams === 'all') return rows.map(row=>({row,name:row.name}));
+    const reg = this._hass?.entities || {};
+    const SEP = '[\\s_.()\\-]';
+    const STREAM = new RegExp(`(^|${SEP})(high|medium|low|main|mainstream|sub|substream|ext|clear|fluent|balanced|hd|sd|insecure|snapshots?|resolution|channel|stream)(?=$|${SEP})`,'g');
+    const has = (n,words) => new RegExp(`(^|${SEP})(${words})($|${SEP})`).test(n);
+    const rank = n => (has(n,'insecure') ? .5 : 0) + (has(n,'snapshots?') ? 4 : 0)
+      + (has(n,'high|main|mainstream|clear|hd') ? 0 : has(n,'medium|balanced|ext') ? 2 : has(n,'low|sub|substream|fluent|sd') ? 3 : 1);
+    const groups = new Map();
+    for (const row of rows) {
+      const n = fold(row.name), dev = reg[row.id]?.device_id;
+      const base = n.replace(STREAM,' ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
+      const key = dev && base ? `${dev}|${base}` : row.id;
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(row);
+    }
+    return [...groups.values()].map(list=>{
+      const best = [...list].sort((a,b)=>rank(fold(a.name)) - rank(fold(b.name)) || (a.id < b.id ? -1 : 1))[0];
+      if (list.length === 1) return {row:best,name:best.name};
+      const clean = String(best.name).replace(new RegExp(STREAM.source,'gi'),' ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
+      return {row:best,name:clean || best.name};
+    });
+  }
+
   // rodzaj covera: najpierw `type` z konfiguracji, potem device_class, a bez klasy nazwa i obsługa pozycji
   coverKind(row,item = {}) {
     if (COVER_KINDS.includes(item.type)) return item.type;
@@ -1224,6 +1252,7 @@ class AuraDomu extends HTMLElement {
       .sort((a,b)=>b[1] - a[1] || (a[0].id < b[0].id ? -1 : 1)).map(([row])=>row);
     for (const area of list) {
       const cfg = {id:area.id,name:area.name,...(area.floor && floors[area.floor]?.name ? {floor:floors[area.floor].name} : {}),lights:[],climate:[],media:[],sensors:[],cameras:[],covers:[]};
+      const areaCams = [];
       for (const row of area.rows.filter(usable).sort((a,b)=>collator.compare(a.name,b.name))) {
         const item = {entity:row.id,name:short(row,area.name)};
         const dc = row.attrs.device_class;
@@ -1244,13 +1273,19 @@ class AuraDomu extends HTMLElement {
           else cfg.covers.push(kind === 'shade' ? item : {...item,type:kind});
         }
         else if (row.domain === 'lock') locks.push({entity:row.id,name:`${item.name} · ${area.name}`});
-        else if (row.domain === 'camera') { cfg.cameras.push(item); cams.push({entity:row.id,name:item.name === area.name ? area.name : `${item.name} · ${area.name}`}); }
+        else if (row.domain === 'camera') areaCams.push(row);
         else if (row.domain === 'binary_sensor' && SEC[dc]) {
           cfg.sensors.push({...item,type:SEC[dc]});
           const key = {window:'windows',leak:'leaks',co:'co',motion:'motion'}[SEC[dc]];
           sec[key].push({entity:row.id,name:`${item.name} · ${area.name}`});
           const dev = registry[row.id]?.device_id; if (dev) secDevices.add(dev);
         }
+      }
+      // kamery: strumienie jednej kamery (High / Medium / Low, Clear / Fluent) jako jeden kafelek
+      for (const {row,name} of this.pickCameras(areaCams)) {
+        const label = short({...row,name},area.name);
+        cfg.cameras.push({entity:row.id,name:label});
+        cams.push({entity:row.id,name:label === area.name ? area.name : `${label} · ${area.name}`});
       }
       // AGD w obszarze: pralka, suszarka, zmywarka — urządzenie HA z czujnikiem stanu (i czasem do końca, postępem)
       const devs = devices, byDev = new Map();
@@ -2010,7 +2045,7 @@ class AuraDomu extends HTMLElement {
       // tryb bez konfiguracji: tylko światła i klimat z obszaru, bez tysięcy encji diagnostycznych
       body += this.block('Światła','light',this.grid(lights,row=>this.entityTile(row)));
       body += this.block('Klimat','thermo',this.climateCards(room.rows.filter(row=>row.domain === 'climate').map(row=>({entity:row.id}))));
-      body += this.block('Kamery','shield',this.cams(room.rows.filter(row=>row.domain === 'camera').map(row=>({entity:row.id}))));
+      body += this.block('Kamery','shield',this.cams(this.pickCameras(room.rows.filter(row=>row.domain === 'camera')).map(({row,name})=>({entity:row.id,name}))));
       if (!body) body = `<p class="empty">${T('Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.')}</p>`;
     }
     this.setHTML('#room-body',body);
