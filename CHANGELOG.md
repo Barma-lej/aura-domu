@@ -70,7 +70,6 @@
   Auto rozpoznawane jest samo (bateria trakcyjna, nie 12 V; moc ładowania; zasięg; stan ładowania). Ładowarki: Easee, Wallbox, myenergi zappi, Ohme, go-e, Tesla Wall Connector, OpenEVSE, OCPP, Zaptec i inne. Auto i ładowarka mają osobne kafle. Karta nie zgaduje, które auto ładuje dana ładowarka: gdy w domu są naraz auta i ładowarki z czujnikami mocy, suma na diagramie to „—”. Dokładną sumę daje ręczna lista `energy_page.ev`, w której każda pozycja to jedno źródło (np. moc z ładowarki). Ta lista w konfiguracji pulpitu ma pierwszeństwo przed ustawieniami konta. Ręcznie: `energy_page.ev: [{name, soc, power, range, charging}]`, wyłączenie: `ev: false`.
 
 **Inne poprawki**
-- **Wyłączone animacje nie ukrywają już zakładek** (zgłoszenie z GitHuba). Przy animacjach „Wyłączone”, w spoczynku albo przy systemowym „ogranicz ruch” zakładki poza Domem były niewidoczne, bo animacja wejścia zatrzymywała się na pierwszej, przezroczystej klatce. To samo dotyczyło komunikatów i tekstu zdarzeń. Teraz te jednorazowe animacje są w tym trybie wyłączane, a nie wstrzymywane.
 - **Górne menu zostaje widoczne przy przewijaniu:** przykleja się pod nagłówkiem HA i robi się niższe, z przezroczystym tłem. Na telefonie zostają wtedy same zakładki. Menu boczne i dolne bez zmian.
 - Obrazki kamer i zdjęcia osób są pokazywane tylko z adresów HA albo http(s). Inne adresy (np. `javascript:`, `data:`) dają „Brak podglądu”.
 - Pogoda na telefonie (do 480 px): wiersze prognozy na kolejne dni mieszczą się w ekranie.
@@ -91,6 +90,14 @@
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
 - Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
 - Room temperature and humidity come from a ranked sensor choice: room sensors over electronics, room names no longer exclude sensors, and a briefly unavailable sensor shows “—” instead of switching. The Home climate card uses `climate_entity`, then the heating source, never the first A/C or a car.
+
+## 0.17.1 — poprawka: wyłączone animacje ukrywały zakładki
+
+**Poprawka**
+- Przy animacjach ustawionych na **Wyłączone** pulpit pokazywał tylko ekran Dom, a pozostałe zakładki były niewidoczne. Animacja wejścia zakładki zatrzymywała się na pierwszej, przezroczystej klatce. To samo działo się po 2 minutach bezczynności i przy systemowym „ogranicz ruch”, a dotyczyło też komunikatów i tekstu zdarzeń. Teraz w tym trybie te animacje są wyłączane, a nie wstrzymywane. Dziękuję za zgłoszenie (#2).
+
+**Fix (EN)**
+- With animations set to **Off**, only the Home view was visible: every other view's entry fade-in was frozen on its first, transparent frame. The same happened after the idle pause and with the system “reduce motion” setting, and also affected toasts and event text. These one-shot entry animations are now skipped instead of paused. Thanks for the report (#2).
 
 ## 0.17.0 — menu boczne i dolne, jakość powietrza
 
