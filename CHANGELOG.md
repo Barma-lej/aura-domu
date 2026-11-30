@@ -26,12 +26,27 @@
 - **Kopia ustawień / Wczytaj kopię** przenosi ustawienia na inne konto, np. tabletu na ścianie.
 - Karta nadal niczego nie zmienia w konfiguracji pulpitu ani w Home Assistant. Motyw, język, menu i animacje zostają osobne dla każdego urządzenia.
 
+**Urządzenia w Aura (Entity Manager)**
+- W widoku pokoju jest nowy przycisk **Dostosuj**. W tym trybie stuknięcie w urządzenie nie przełącza go, tylko otwiera okno z ustawieniami w Aura:
+  - własna nazwa;
+  - kategoria: roleta, markiza, okno, brama, drzwi, przepustnica, inne; dla przełączników: światło, wentylator, inne;
+  - przeniesienie do innego pokoju;
+  - „to nie jest samochód”;
+  - strumień kamery;
+  - ukryj albo pokaż;
+  - przywróć automat;
+  - szczegóły w HA.
+- W trybie Dostosuj można też wybrać **czujnik temperatury i wilgotności pokoju** z listy kandydatów z bieżącymi odczytami. Pokój pokazuje ukryte urządzenia, żeby dało się je przywrócić.
+- **Ustawienia → Urządzenia w Aura:** wyszukiwarka i filtry *Zmienione*, *Ukryte*, *Do sprawdzenia* (covery bez rozpoznanego typu, urządzenia uznane za samochód).
+- Ustawienia użytkownika mają pierwszeństwo przed automatem i przed konfiguracją YAML, ale niczego w niej nie zmieniają. Działają też w Ochronie. Ukrycie nie wyłącza ani nie zmienia urządzenia w Home Assistant.
+
 **Wydajność**
 - Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.
 - Poza ekranem Dom karta nie liczy kafelków Dom. Kosze i kalendarz nie przeszukują wszystkich encji przy każdym odświeżeniu.
 - Pomiar w demo (komputer, 3000 encji, odświeżenie po jednej zmianie stanu): ekran Dom **16,2 → 3,6 ms**, inne zakładki ok. 2 ms. To ważne dla tabletów na ścianie i dużych instalacji.
 
 **What's new (EN)**
+- **Devices in Aura:** a *Customise* button in each room opens per-device settings (name, category, room, not-a-car, camera stream, hide, reset) and lets you pick the room's temperature and humidity sensor; *Settings → Devices in Aura* has search and Changed / Hidden / To check filters. Settings are saved on your Home Assistant user account (synced across your devices) with backup and restore; nothing is changed in Home Assistant.
 - Faster updates on large installations: a state change no longer rebuilds the whole model (3,000 entities: Home screen 16.2 → 3.6 ms per update on desktop).
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
 - Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.

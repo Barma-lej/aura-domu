@@ -85,3 +85,22 @@ test('ukryta encja znika też z Ochrony; konfiguracja karty nie jest zmieniana',
   assert.deepEqual(plain(card.securityConfig().windows), [{entity:'binary_sensor.b'}]);
   assert.equal(config.security_page.windows.length, 2);
 });
+
+test('okno edycji: ukrycie, pokazanie mimo ukrycia „dla domu” i przywrócenie automatu', () => {
+  const card = withPrefs(garageAndCar(), {});
+  card.ensureStore().system.entities['light.salon'] = {hidden:true};
+  card.prefsCache = null; card.invalidate();
+  card.queue = () => {};
+  card.toast = () => {};
+  card.editing = {type:'entity', id:'light.salon'};
+  assert.equal(card.row('light.salon').hidden, true);
+  card.editorAction('ed-hide');
+  assert.equal(card.store.user.entities['light.salon'].hidden, false);
+  assert.equal(card.row('light.salon').hidden, undefined);
+  card.editorAction('ed-kind', 'fan');
+  assert.equal(card.row('light.salon').kind, 'fan');
+  card.editorAction('ed-reset');
+  assert.equal(card.store.user.entities['light.salon'], undefined);
+  assert.equal(card.row('light.salon').hidden, true);
+  clearTimeout(card.prefsTimer);
+});
