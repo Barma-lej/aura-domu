@@ -40,12 +40,25 @@
 - **Ustawienia → Urządzenia w Aura:** wyszukiwarka i filtry *Zmienione*, *Ukryte*, *Do sprawdzenia* (covery bez rozpoznanego typu, urządzenia uznane za samochód).
 - Ustawienia użytkownika mają pierwszeństwo przed automatem i przed konfiguracją YAML, ale niczego w niej nie zmieniają. Działają też w Ochronie. Ukrycie nie wyłącza ani nie zmienia urządzenia w Home Assistant.
 
+**Energia: fotowoltaika i magazyny**
+- Zakładka Energia sama czyta **ustawienia panelu Energia w Home Assistant**, niezależnie od falownika i integracji (Enphase, SolarEdge, Huawei, Tesla Powerwall…). Nowe kafle **Przepływ energii**:
+  - **Dom**: zużycie teraz i dziś;
+  - **Sieć**: pobór albo oddawanie teraz, pobrano i oddano dziś;
+  - **Fotowoltaika**: moc i produkcja dziś, kilka instalacji razem;
+  - **Magazyn energii**: poziom naładowania (kilka magazynów ważonych pojemnością), moc z kierunkiem ładowanie / rozładowanie, energia dziś.
+- Kafle pojawiają się tylko dla źródeł, które dom ma. Brak odczytu to „—”, nigdy fałszywe 0. Zużycie domu jest liczone tylko wtedy, gdy znane są wszystkie składniki. Kierunek przepływu wynika z konwencji HA (także odwrócony znak i para czujników od / do). W, kW i MW są przeliczane.
+- „Dziś” pochodzi ze statystyk HA od północy, a nie z odejmowania stanów licznika.
+- Ręczne przypisania w `energy_page`: `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power` (także listy).
+- Zakładka Energia pojawia się sama, gdy panel Energia w HA jest skonfigurowany. Ekran Dom pokazuje moc domu z panelu Energia, gdy brak `power_entity`, i dopisek „PV 2,4 kW · magazyn 72%”.
+- Własna `energy_page` (liczniki, koszty, gaz, woda) działa jak dotąd. Demo ma przykładową fotowoltaikę i magazyn.
+
 **Wydajność**
 - Zmiana stanu czujnika nie przelicza już od nowa całego domu. Karta podmienia tylko zmienioną wartość, a pokoje, rozpoznawanie urządzeń i automatyczną konfigurację liczy ponownie dopiero wtedy, gdy zmienią się urządzenia, obszary, nazwy albo dostępność encji.
 - Poza ekranem Dom karta nie liczy kafelków Dom. Kosze i kalendarz nie przeszukują wszystkich encji przy każdym odświeżeniu.
 - Pomiar w demo (komputer, 3000 encji, odświeżenie po jednej zmianie stanu): ekran Dom **16,2 → 3,6 ms**, inne zakładki ok. 2 ms. To ważne dla tabletów na ścianie i dużych instalacji.
 
 **What's new (EN)**
+- **Energy flow from the Home Assistant Energy dashboard:** home, grid (import/export), solar and home batteries (state of charge weighted by capacity, charging/discharging) now and today, for any inverter brand; tiles only for what you have, “—” instead of a fake zero, no guessed directions. Manual `energy_page` keys `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power`.
 - **Devices in Aura:** a *Customise* button in each room opens per-device settings (name, category, room, not-a-car, camera stream, hide, reset) and lets you pick the room's temperature and humidity sensor; *Settings → Devices in Aura* has search and Changed / Hidden / To check filters. Settings are saved on your Home Assistant user account (synced across your devices) with backup and restore; nothing is changed in Home Assistant.
 - Faster updates on large installations: a state change no longer rebuilds the whole model (3,000 entities: Home screen 16.2 → 3.6 ms per update on desktop).
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.

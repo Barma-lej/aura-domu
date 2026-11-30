@@ -131,6 +131,11 @@ sens('sensor.woda_wczoraj', 210, 'L', 'water', L('Woda wczoraj', 'Water yesterda
 sens('sensor.pralka_energia', 0.8, 'kWh', 'energy', L('Pralka dziś', 'Washer today'));
 sens('sensor.pralka_moc', 410, 'W', 'power', L('Pralka moc', 'Washer power'));
 sens('sensor.lodowka_energia', 1.1, 'kWh', 'energy', L('Lodówka dziś', 'Fridge today'));
+// fotowoltaika i magazyn energii (panel Energia HA): dom = sieć + PV + magazyn = −510 + 2400 − 650 = 1240 W
+sens('sensor.siec_moc', -510, 'W', 'power', L('Sieć moc', 'Grid power'));
+sens('sensor.pv_moc', 2.4, 'kW', 'power', L('Fotowoltaika moc', 'Solar power'));
+sens('sensor.magazyn_moc', -650, 'W', 'power', L('Magazyn moc', 'Battery power'));
+sens('sensor.magazyn_soc', 72, '%', 'battery', L('Magazyn energii', 'Home battery'));
 
 // --- pogoda i słońce ---
 put('weather.home', hour >= 7 && hour < 17 ? 'partlycloudy' : 'cloudy', {friendly_name: L('Dom', 'Home'), temperature: 7.4, temperature_unit: '°C', humidity: 71, dew_point: 2.3, pressure: 1016, pressure_unit: 'hPa', wind_speed: 14, wind_speed_unit: 'km/h', wind_bearing: 230, cloud_coverage: 55, uv_index: 1.2, precipitation_unit: 'mm', supported_features: 3, attribution: L('Dane przykładowe', 'Sample data')});
@@ -215,6 +220,11 @@ const ids = v => (Array.isArray(v) ? v : [v]).filter(Boolean);
 hass = {states: {}, entities: {}, devices: {}, areas: {}, user: {name: 'Ania', is_admin: true}, connected: true,
   config: {time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, unit_system: {temperature: '°C'}, version: 'demo'},
   callWS: async msg => {
+    if (msg.type === 'energy/get_prefs') return {device_consumption: [], energy_sources: [
+      {type: 'grid', stat_energy_from: 'sensor.prad_dzis', stat_energy_to: 'sensor.oddane_dzis', stat_rate: 'sensor.siec_moc', cost_adjustment_day: 0},
+      {type: 'solar', stat_energy_from: 'sensor.pv_dzis', stat_rate: 'sensor.pv_moc'},
+      {type: 'battery', stat_energy_from: 'sensor.magazyn_oddane', stat_energy_to: 'sensor.magazyn_przyjete', stat_rate: 'sensor.magazyn_moc', stat_soc: 'sensor.magazyn_soc', capacity: 10}]};
+    if (msg.type === 'recorder/statistic_during_period') return {change: {'sensor.prad_dzis': 4.1, 'sensor.oddane_dzis': 3.2, 'sensor.pv_dzis': 11.6, 'sensor.magazyn_oddane': 2.3, 'sensor.magazyn_przyjete': 4.0}[msg.statistic_id] ?? null};
     if (msg.type !== 'history/history_during_period') return {};
     // przykładowa historia poboru mocy z ostatnich 3 godzin (wykres na kafelku Energia)
     const pts = Array.from({length: 60}, (_, i) => ({lu: (now - (60 - i) * 3 * 60e3) / 1000, s: String(Math.round(700 + 450 * Math.sin(i / 7) + (i % 9 === 0 ? 900 : 0) + i * 6))}));

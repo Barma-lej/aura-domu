@@ -578,6 +578,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  battery:'M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M20 10.5v3 M6.5 11v2 M9.5 11v2',
   more:'M6.6 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M13.4 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M20.2 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z',
   blinds:'M4 4.5h16 M5.5 4.5v15h13v-15 M5.5 8.5h13 M5.5 12.5h13 M5.5 16.5h13 M12 19.5v2',
   lock:'M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5.5 11h13v9.5h-13z M12 14.5v2.5',
@@ -713,6 +714,9 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
+  'Przepływ energii':'Energy flow','Sieć':'Grid','Fotowoltaika':'Solar','Magazyn energii':'Home battery','Magazyn {n}':'Battery {n}',
+  'pobór z sieci':'importing','oddawanie do sieci':'exporting','Pobrano dziś':'Imported today','Oddano dziś':'Exported today','Instalacje':'Arrays','Moc':'Power',
+  'rozładowanie':'discharging','ładowanie':'charging','Naładowano dziś':'Charged today','Oddano z magazynu dziś':'Discharged today','PV':'Solar','magazyn':'battery','Pobór domu':'Home use',
   'Dostosuj':'Customise','Zakończ':'Done','Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.':'Tap a device to hide it or change its name, category or room. Changes only apply in Aura domu.',
   'Czujnik temperatury':'Temperature sensor','Czujnik wilgotności':'Humidity sensor','Automatycznie':'Automatic','Ukryte w tym pokoju':'Hidden in this room',
   'Ukryj w Aura domu':'Hide in Aura domu','Pokaż w Aura domu':'Show in Aura domu','Nazwa w Aura domu':'Name in Aura domu','Kategoria':'Category','Pokój':'Room',
@@ -789,6 +793,9 @@ const ROOM_LISTS = ['lights','climate','media','sensors','cameras','covers'];
 // lista pokoju dla encji przeniesionej albo dodanej ręcznie (Entity Manager)
 const ROOM_KEY = {light:'lights',switch:'lights',fan:'lights',input_boolean:'lights',climate:'climate',media_player:'media',camera:'cameras',cover:'covers'};
 const KIND_LABEL = {shade:'Roleta / zasłona',awning:'Markiza',window:'Okno',gate:'Brama',door:'Drzwi',damper:'Przepustnica',other:'Inne',vehicle:'Samochód',light:'Światło',fan:'Wentylator'};
+// moc w W (W, kW, MW), energia w kWh (Wh, kWh, MWh); null, gdy jednostka nie pasuje albo brak wartości
+const POWER_UNIT = {w:1,kw:1e3,mw:1e6}, ENERGY_UNIT = {wh:1e-3,kwh:1,mwh:1e3};
+const fmtW = w => w == null ? '—' : Math.abs(w) >= 1000 ? format(w / 1000,'kW') : format(Math.round(w),'W');
 const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
@@ -943,7 +950,7 @@ class AuraDomu extends HTMLElement {
     if (!hass) return;
     const old = this._hass;
     this._hass = hass;
-    if (hass.connection !== old?.connection) this.startPrefs();
+    if (hass.connection !== old?.connection) { this.startPrefs(); void this.loadEnergyPrefs(true); }
     this.applyLang();
     if (old?.states && old.states !== hass.states && old.connected !== false && hass.connected !== false && this.isConnected) this.observeEvents(old.states, hass.states || {});
     // rejestry, obszary, użytkownik: pełna przebudowa; same stany: aktualizacja wierszy w miejscu (bez przeliczania pokoi)
@@ -1771,7 +1778,10 @@ class AuraDomu extends HTMLElement {
     const energy = this.powerRow(rows);
     const priceId = this.config?.price_entity || this.config?.energy_page?.el_rate;
     const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && row.attrs.unit_of_measurement && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));
-    const power = available(energy) ? format(energy.state,energy.attrs.unit_of_measurement || 'W') : '';
+    const flow = this.energyNow();
+    const flowHome = !energy && flow?.home != null ? flow.home : null;
+    const power = available(energy) ? format(energy.state,energy.attrs.unit_of_measurement || 'W') : flowHome != null ? fmtW(flowHome) : '';
+    const flowNote = flow ? [flow.solar != null && flow.src.solar.length && `${T('PV')} ${fmtW(flow.solar)}`,flow.soc != null && `${T('magazyn')} ${format(flow.soc)}%`].filter(Boolean).join(' · ') : '';
     const security = this.securityRows(rows);
     const urgent = security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered');
     const alarm = security.find(row=>row.domain === 'alarm_control_panel' && available(row));
@@ -1782,7 +1792,7 @@ class AuraDomu extends HTMLElement {
     const unit = this.tempUnit();
     const temperature = climateRow?.attrs.current_temperature;
     const powerUnit = energy?.attrs.unit_of_measurement || 'W';
-    const watts = available(energy) && Number.isFinite(Number(energy.state)) ? Number(energy.state) * (/^kW$/i.test(powerUnit) ? 1000 : 1) : null;
+    const watts = available(energy) && Number.isFinite(Number(energy.state)) ? Number(energy.state) * (/^kW$/i.test(powerUnit) ? 1000 : 1) : flowHome;
     if (available(energy)) this.trackPower(energy);
 
     // nastrój kuli: kolor = temperatura w pokojach, tempo = pobór, alarm = czerwień
@@ -1824,7 +1834,7 @@ class AuraDomu extends HTMLElement {
     const pence = this.priceInPence(price);
     const cheap = this.config?.price_cheap ?? 15, dear = this.config?.price_expensive ?? 25;
     const priceLevel = pence != null && pence < cheap ? ['var(--good)',T('tanio')] : pence != null && pence < dear ? ['var(--warn)',T('średnio')] : ['var(--bad)',T('drogo')];
-    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(format(pence,'p/kWh'))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : T('Brak czujnika mocy'))}</small>`}`;
+    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(format(pence,'p/kWh'))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : flowHome != null ? T('Pobór domu') : T('Brak czujnika mocy'))}</small>`}${flowNote ? `<small>${escapeHTML(flowNote)}</small>` : ''}`;
 
     const missing = security.filter(row=>!available(row));
     const entrances = listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(Boolean);
@@ -1848,7 +1858,7 @@ class AuraDomu extends HTMLElement {
     const cards = {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       climate:this.card('climate',heating,this.climateBody(climateRow),'',false),
-      energy:this.card('energy',available(energy),energyBody,'',true),
+      energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
       security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
     };
@@ -1988,7 +1998,7 @@ class AuraDomu extends HTMLElement {
       case 'bins': return Boolean(this.binSource());
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'security': return Boolean(this.securityConfig());
-      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity);
+      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources());
       default: return true;
     }
   }
@@ -2460,6 +2470,117 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Energia ---------- */
+  /* ---------- energia: ustawienia panelu Energia HA + ręczne przypisania ---------- */
+  // panel Energia HA (sieć, fotowoltaika, magazyny, dom): odczyt raz na 30 min; brak uprawnień albo stary HA = tylko ręczne
+  async loadEnergyPrefs(force = false) {
+    if (!this._hass?.callWS || this.energyBusy || !force && this.energyAt && Date.now() - this.energyAt < 30 * 60e3) return;
+    this.energyBusy = true;
+    try { this.energyPrefs = await this._hass.callWS({type:'energy/get_prefs'}); } catch { this.energyPrefs ||= null; }
+    this.energyAt = Date.now(); this.energyBusy = false;
+    this.invalidate(); this.queue();
+  }
+  // źródła energii: z panelu HA, a `energy_page` (grid_power, solar_power, battery_power, battery_soc, home_power) i
+  // ustawienia Aura (energy) nadpisują czujniki mocy. Moc wg konwencji HA: sieć + = pobór, magazyn + = rozładowanie.
+  energySources() {
+    return this.memo('energySources',()=>{
+      const out = {grid:[],solar:[],battery:[],home:null};
+      const rate = src => { const pc = isObj(src.power_config) ? src.power_config : {}; if (pc.stat_rate_from && pc.stat_rate_to) return {from:pc.stat_rate_from,to:pc.stat_rate_to}; if (pc.stat_rate_inverted) return {rate:pc.stat_rate_inverted,inv:true}; const r = pc.stat_rate || src.stat_rate; return r ? {rate:r} : null; };
+      for (const src of this.energyPrefs?.energy_sources || []) {
+        if (src.type === 'grid') out.grid.push({import:Array.isArray(src.flow_from) ? src.flow_from.map(f=>f.stat_energy_from).filter(Boolean) : [src.stat_energy_from].filter(Boolean),
+          export:Array.isArray(src.flow_to) ? src.flow_to.map(f=>f.stat_energy_to).filter(Boolean) : [src.stat_energy_to].filter(Boolean),power:rate(src)});
+        if (src.type === 'solar') out.solar.push({stat:src.stat_energy_from,power:rate(src)});
+        if (src.type === 'battery') out.battery.push({discharge:src.stat_energy_from,charge:src.stat_energy_to,power:rate(src),soc:src.stat_soc || null,capacity:Number(src.capacity) > 0 ? Number(src.capacity) : null});
+        if (src.type === 'home') out.home = {stat:src.stat_energy_to,power:rate(src)};
+      }
+      const own = {...(isObj(this.config?.energy_page) ? this.config.energy_page : {}),...this.prefs().energy};
+      const ids = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x === 'string');
+      if (ids(own.grid_power).length) { if (!out.grid.length) out.grid.push({import:[],export:[]}); out.grid.forEach((g,i)=>{ g.power = i === 0 ? {rate:ids(own.grid_power)[0]} : null; }); }
+      if (ids(own.solar_power).length) { const list = ids(own.solar_power); out.solar = list.map((id,i)=>({stat:out.solar[i]?.stat || null,power:{rate:id}})); }
+      if (ids(own.battery_power).length || ids(own.battery_soc).length) {
+        const pw = ids(own.battery_power), soc = ids(own.battery_soc), n = Math.max(pw.length,soc.length);
+        out.battery = Array.from({length:n},(_,i)=>({...(out.battery[i] || {}),power:pw[i] ? {rate:pw[i]} : out.battery[i]?.power || null,soc:soc[i] || out.battery[i]?.soc || null}));
+      }
+      if (ids(own.home_power).length) out.home = {...(out.home || {}),power:{rate:ids(own.home_power)[0]}};
+      return out.grid.length || out.solar.length || out.battery.length || out.home ? out : null;
+    });
+  }
+  watts(id) {
+    const row = this.row(id), unit = fold(row?.attrs.unit_of_measurement || 'W');
+    if (!available(row) || !(unit in POWER_UNIT) || !Number.isFinite(Number(row.state))) return null;
+    return Number(row.state) * POWER_UNIT[unit];
+  }
+  powerOf(p) {
+    if (!p) return undefined;
+    if (p.from) { const a = this.watts(p.from), b = this.watts(p.to); return a == null || b == null ? null : a - b; }
+    const w = this.watts(p.rate);
+    return w == null ? null : p.inv ? -w : w;
+  }
+  // moc teraz: undefined = źródło nie ma czujnika mocy, null = jest, ale brak odczytu. Bez zgadywania: dom liczony tylko,
+  // gdy znane są wszystkie składniki (sieć, każda fotowoltaika, każdy magazyn)
+  energyNow() {
+    const src = this.energySources();
+    if (!src) return null;
+    const total = list => { if (!list.length) return undefined; let t = 0; for (const v of list) { if (v == null) return null; t += v; } return t; };
+    const grid = total(src.grid.filter(g=>g.power).map(g=>this.powerOf(g.power)));
+    const solarAll = src.solar.map(x=>this.powerOf(x.power)), solar = total(solarAll.filter(v=>v !== undefined));
+    const batteries = src.battery.map(b=>{ const soc = this.row(b.soc); return {power:this.powerOf(b.power),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,capacity:b.capacity,name:soc ? this.labelFor(soc) : ''}; });
+    const battery = total(batteries.map(b=>b.power).filter(v=>v !== undefined));
+    let home = src.home?.power ? this.powerOf(src.home.power) : undefined;
+    if (home === undefined && grid != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) home = grid + (solar || 0) + (battery || 0);
+    const withSoc = batteries.filter(b=>b.soc != null);
+    const soc = !withSoc.length || withSoc.length < batteries.length ? (batteries.length === 1 ? null : undefined)
+      : withSoc.every(b=>b.capacity) ? withSoc.reduce((a,b)=>a + b.soc * b.capacity,0) / withSoc.reduce((a,b)=>a + b.capacity,0)
+      : withSoc.length === 1 ? withSoc[0].soc : undefined;
+    return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,src};
+  }
+  // energia dziś: zmiana statystyk HA od północy (recorder/statistic_during_period), odświeżana co 5 min
+  async loadEnergyDay() {
+    const src = this.energySources();
+    if (!src || !this._hass?.callWS || this.energyDayBusy) return;
+    const day = this.dayKey(Date.now());
+    if (this.energyDayFor === day && Date.now() - this.energyDayAt < 5 * 60e3) return;
+    const stats = [...new Set([...src.grid.flatMap(g=>[...g.import,...g.export]),...src.solar.map(x=>x.stat),...src.battery.flatMap(b=>[b.charge,b.discharge]),src.home?.stat].filter(Boolean))];
+    if (!stats.length) return;
+    this.energyDayBusy = true;
+    const res = {};
+    await Promise.all(stats.map(id=>Promise.resolve(this._hass.callWS({type:'recorder/statistic_during_period',statistic_id:id,calendar:{period:'day'},types:['change'],units:{energy:'kWh'}}))
+      .then(r=>{ res[id] = Number.isFinite(Number(r?.change)) && r?.change != null ? Number(r.change) : null; }).catch(()=>{ res[id] = null; })));
+    this.energyDay = res; this.energyDayFor = day; this.energyDayAt = Date.now(); this.energyDayBusy = false;
+    this.queue();
+  }
+  energyToday() {
+    void this.loadEnergyDay();
+    const src = this.energySources(), d = this.energyDayFor === this.dayKey(Date.now()) ? this.energyDay || {} : {};
+    if (!src) return null;
+    const sum = ids => { ids = ids.filter(Boolean); if (!ids.length) return undefined; let t = 0; for (const id of ids) { if (d[id] == null) return null; t += d[id]; } return t; };
+    const gridIn = sum(src.grid.flatMap(g=>g.import)), gridOut = sum(src.grid.flatMap(g=>g.export));
+    const solar = sum(src.solar.map(x=>x.stat)), charge = sum(src.battery.map(b=>b.charge)), discharge = sum(src.battery.map(b=>b.discharge));
+    let home = src.home?.stat ? sum([src.home.stat]) : undefined;
+    if (home === undefined && gridIn != null && gridOut !== null && solar !== null && charge !== null && discharge !== null) home = gridIn - (gridOut || 0) + (solar || 0) + (discharge || 0) - (charge || 0);
+    return {gridIn,gridOut,solar,charge,discharge,home:home ?? null};
+  }
+  // kafle przepływu energii: tylko dla źródeł, które dom ma; „—”, gdy brak odczytu
+  energyFlowTiles(tile) {
+    const now = this.energyNow();
+    if (!now) return '';
+    const src = now.src, day = this.energyToday() || {}, kwh = v => v == null ? '—' : format(v,'kWh');
+    const out = [];
+    const hasHome = now.home != null || day.home != null;
+    if (hasHome) out.push(tile('home','Dom',fmtW(now.home),[day.home !== undefined && ['Dziś',kwh(day.home)]],now.home > 0));
+    if (src.grid.length) out.push(tile('power','Sieć',now.grid == null ? '—' : fmtW(Math.abs(now.grid)),[
+      now.grid != null && now.grid !== 0 && ['Teraz',T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci')],
+      day.gridIn !== undefined && ['Pobrano dziś',kwh(day.gridIn)],day.gridOut !== undefined && ['Oddano dziś',kwh(day.gridOut)]],now.grid > 0));
+    if (src.solar.length) out.push(tile('sun','Fotowoltaika',fmtW(now.solar),[day.solar !== undefined && ['Dziś',kwh(day.solar)],src.solar.length > 1 && ['Instalacje',String(src.solar.length)]],now.solar > 0));
+    if (src.battery.length) {
+      const dir = now.battery == null || now.battery === 0 ? null : now.battery > 0 ? 'rozładowanie' : 'ładowanie';
+      out.push(tile('battery','Magazyn energii',now.soc != null ? `${format(now.soc)}%` : now.batteries.length > 1 ? now.batteries.map(b=>b.soc == null ? '—' : `${format(b.soc)}%`).join(' · ') : '—',[
+        now.battery !== undefined && ['Moc',now.battery == null ? '—' : `${fmtW(Math.abs(now.battery))}${dir ? ` · ${T(dir)}` : ''}`],
+        day.charge !== undefined && ['Naładowano dziś',kwh(day.charge)],day.discharge !== undefined && ['Oddano z magazynu dziś',kwh(day.discharge)],
+        ...(now.batteries.length > 1 ? now.batteries.map((b,i)=>[b.name || T('Magazyn {n}',{n:i + 1}),`${b.soc == null ? '—' : `${format(b.soc)}%`}${b.power != null && b.power !== undefined ? ` · ${fmtW(b.power)}` : ''}`]) : [])],dir === 'ładowanie'));
+    }
+    return out.join('');
+  }
+
   renderEnergy(rows) {
     const e = this.config?.energy_page || this.config?.energy || {};
     const r = key => this.row(e[key]);
@@ -2481,8 +2602,14 @@ class AuraDomu extends HTMLElement {
       const row = today || power;
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
     }).join('');
-    this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : T('Zużycie i koszty z liczników');
-    const body = this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
+    const nowFlow = !energy ? this.energyNow() : null;
+    this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : nowFlow?.home != null ? T('Dom pobiera teraz {p}',{p:fmtW(nowFlow.home)}) : T('Zużycie i koszty z liczników');
+    void this.loadEnergyPrefs();
+    // przepływ z panelu Energia: gdy dom ma fotowoltaikę, magazyn albo czujniki mocy w panelu, albo gdy nie ma własnej `energy_page`
+    const src = this.energySources();
+    const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy));
+    const flow = flowWanted ? this.energyFlowTiles(tile) : '';
+    const body = this.block('Przepływ energii','bolt',flow ? `<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
   }
 
