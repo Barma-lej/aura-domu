@@ -738,6 +738,10 @@ const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
 const VEHICLE_PLATFORMS = /^(tesla_fleet|teslemetry|tessie|tesla_custom|bmw_connected_drive|mercedes_me|mbapi2020|volvo|volvooncall|kia_uvo|hyundai_kia_connect|renault|myskoda|skodaconnect|volkswagencarnet|volkswagen_we_connect_id|audiconnect|polestar_api|fordpass|toyota|nissan_leaf|psa_car_controller|stellantis_vehicles|mg_saic|byd|rivian|smartcar|porscheconnect|jlrincontrol|subaru|mazda)$/;
 const CAR_MAKERS = /^(tesla|bmw|mini|mercedes|volvo|kia|hyundai|renault|dacia|skoda|volkswagen|vw|audi|seat|cupra|porsche|polestar|ford|toyota|lexus|nissan|peugeot|citroen|opel|fiat|jeep|mg|byd|rivian|lucid|subaru|mazda|honda|jaguar|land rover|genesis|zeekr|xpeng|nio)\b/;
+// temperatura i wilgotność pokoju: integracje systemowe i słowa w nazwie encji lub urządzenia (nie pokoju!), które oznaczają
+// elektronikę, wodę, podłogę, zewnątrz albo wartość zadaną
+const SYSTEM_PLATFORMS = /^(systemmonitor|synology_dsm|unifi|unifiprotect|glances|nut|apcupsd|proxmoxve|hassio|unraid|opnsense|pfsense|fritz|fritzbox_callmonitor|asuswrt|netgear|tplink_omada|qnap|ipmi|snmp|octoprint|prusalink|bambu_lab|roborock|ecovacs|androidtv|androidtv_remote|webostv|samsungtv|braviatv|denonavr|sonos|plex|nvidia|hddtemp|rpi_power|raspberry_pi|cpuspeed|mobile_app)$/;
+const NOT_ROOM = /battery|bateri|cpu|mcu|gpu|(^|[\s_.])soc([\s_.]|$)|process|nozzle|dysz|bed temp|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|(^|[\s_.])wod[ay]|boiler|bojler|kociol|outdoor|outside|zewn|exterior|external|floor|podlog|radiator|grzejnik|pipe|(^|[\s_.])rur|(^|[\s_.])flow|return|powrot|zasilani|inlet|outlet|_in_|_out_|setpoint|target|zadan|forecast|prognoz|(^|[\s_.])ema([\s_.]|$)|slope|internal|device temp|(^|[\s_.])chip|board|(^|[\s_.])nas([\s_.]|$)|router|(^|[\s_.])ups([\s_.]|$)|inverter|falownik|charger|ladowar|printer|drukar|(^|[\s_.])ams([\s_.]|$)|(^|[\s_.])plug|socket|gniazd|relay|przekaz|(^|[\s_.])fan([\s_.]|$)|wentyl|(^|[\s_.])tv([\s_.]|$)|telewiz|konsol|console|amplitun|amplifier|receiver/;
 // rodzaje coverów: tylko „shade” (roleta, zasłona, żaluzja, okiennica) trafia do zakładki Rolety i „otwórz wszystkie”
 const COVER_KINDS = ['shade','awning','window','gate','door','damper','other'];
 let number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:1});
@@ -1208,8 +1212,16 @@ class AuraDomu extends HTMLElement {
     const rooms = [];
     const isAC = row => (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m));
     const list = [...areas.values()].sort((a,b)=>collator.compare(a.name,b.name));
-    const temps = [], hums = [], cams = [], locks = [];
+    const cams = [], locks = [];
     const floors = this._hass?.floors || {};
+    const devices = this._hass?.devices || {};
+    // urządzenia: liczba zwykłych (niediagnostycznych) encji i to, czy mierzą temperaturę / wilgotność
+    const devCount = new Map(), measures = {temperature:new Set(),humidity:new Set()};
+    for (const e of Object.values(registry)) if (e?.device_id && !e.entity_category) devCount.set(e.device_id,(devCount.get(e.device_id) || 0) + 1);
+    for (const row of byId.values()) { const dev = registry[row.id]?.device_id, dc = row.attrs.device_class; if (dev && row.domain === 'sensor' && measures[dc]) measures[dc].add(dev); }
+    const ctx = {registry,devices,devCount,measures};
+    const ranked = (rows,kind) => rows.map(row=>[row,this.climateSensorScore(row,kind,ctx)]).filter(([,s])=>s != null)
+      .sort((a,b)=>b[1] - a[1] || (a[0].id < b[0].id ? -1 : 1)).map(([row])=>row);
     for (const area of list) {
       const cfg = {id:area.id,name:area.name,...(area.floor && floors[area.floor]?.name ? {floor:floors[area.floor].name} : {}),lights:[],climate:[],media:[],sensors:[],cameras:[],covers:[]};
       for (const row of area.rows.filter(usable).sort((a,b)=>collator.compare(a.name,b.name))) {
@@ -1239,11 +1251,9 @@ class AuraDomu extends HTMLElement {
           sec[key].push({entity:row.id,name:`${item.name} · ${area.name}`});
           const dev = registry[row.id]?.device_id; if (dev) secDevices.add(dev);
         }
-        else if (row.domain === 'sensor' && this.isRoomTemp(row)) temps.push(row);
-        else if (row.domain === 'sensor' && dc === 'humidity' && available(row) && this.isRoomTemp({...row,attrs:{...row.attrs,device_class:'temperature'},state:'20'})) hums.push(row);
       }
       // AGD w obszarze: pralka, suszarka, zmywarka — urządzenie HA z czujnikiem stanu (i czasem do końca, postępem)
-      const devs = this._hass?.devices || {}, byDev = new Map();
+      const devs = devices, byDev = new Map();
       for (const row of area.rows) { const e = registry[row.id], dev = e?.device_id; if (!dev || e.hidden || e.hidden_by || e.disabled_by || !['sensor','binary_sensor'].includes(row.domain)) continue; if (!byDev.has(dev)) byDev.set(dev,[]); byDev.get(dev).push(row); }
       for (const [dev,list] of byDev) {
         const d = devs[dev] || {}, label = fold(`${d.name_by_user || ''} ${d.name || ''} ${d.model || ''} ${list.map(r=>r.id).join(' ')}`);
@@ -1256,15 +1266,15 @@ class AuraDomu extends HTMLElement {
         const fallback = {washer:'Pralka',dryer:'Suszarka',dishwasher:'Zmywarka'}[kind];
         (cfg.devices ||= []).push({type:kind,name:d.name_by_user || d.name || T(fallback),status:status.id,...(remaining ? {remaining:remaining.id} : {}),...(progress ? {progress:progress.id} : {})});
       }
-      // temperatura pokoju: najlepiej z czujnika, który mierzy też wilgotność (prawdziwy czujnik pokojowy)
+      // temperatura pokoju: ranking czujników (czujnik pokojowy z wilgotnością > mały czujnik > elektronika), wybór nie zależy
+      // od chwilowej dostępności — niedostępny czujnik daje „—”, a nie przeskok na inny; bez czujnika: termostat pokoju
       const devOf = row => registry[row.id]?.device_id;
-      const humDevs = new Set(hums.map(devOf).filter(Boolean));
-      const t = temps.find(row=>humDevs.has(devOf(row))) || temps[0];
+      const t = ranked(area.rows,'temperature')[0];
       if (t) cfg.temperature = t.id;
       else { const c = cfg.climate.map(x=>byId.get(x.entity)).find(row=>row?.attrs.current_temperature != null); if (c) cfg.temperature = c.id; }
-      const h = hums.find(row=>t && devOf(row) === devOf(t)) || hums[0];
+      const hums = ranked(area.rows,'humidity');
+      const h = hums.find(row=>t && devOf(t) && devOf(row) === devOf(t)) || hums[0];
       if (h) cfg.humidity = h.id;
-      temps.length = 0; hums.length = 0;
       for (const key of ['lights','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
       if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
     }
@@ -1323,12 +1333,47 @@ class AuraDomu extends HTMLElement {
     return /light|oswietl|swiatl|lampa|lampka/.test(fold(`${row.name} ${row.id}`));
   }
 
+  // wynik czujnika temperatury / wilgotności jako kandydata na odczyt pokoju; null = się nie nadaje
+  climateSensorScore(row,kind,ctx) {
+    if (row.domain !== 'sensor' || row.attrs.device_class !== kind || row.vehicle) return null;
+    const e = ctx.registry[row.id];
+    if (!e || e.entity_category || e.hidden || e.hidden_by || e.disabled_by || SYSTEM_PLATFORMS.test(e.platform || '')) return null;
+    const dev = e.device_id ? ctx.devices[e.device_id] : null;
+    if (NOT_ROOM.test(fold(`${row.name} ${row.id.split('.')[1]} ${dev?.name_by_user || ''} ${dev?.name || ''} ${dev?.model || ''}`))) return null;
+    // wartość poza zakresem pokoju (sonda lodówki, piekarnik) odpada; brak wartości (niedostępny) nie zmienia wyboru
+    const raw = Number(row.state), unit = String(row.attrs.unit_of_measurement || '');
+    if (row.state !== '' && Number.isFinite(raw)) {
+      const v = kind === 'temperature' && /F/.test(unit) ? (raw - 32) * 5 / 9 : raw;
+      if (kind === 'temperature' ? v <= -30 || v >= 45 : v < 0 || v > 100) return null;
+    }
+    let score = 0;
+    if (e.device_id && ctx.measures[kind === 'temperature' ? 'humidity' : 'temperature'].has(e.device_id)) score += 40;
+    const n = e.device_id ? ctx.devCount.get(e.device_id) || 0 : 0;
+    if (n && n <= 6) score += 20; else if (n > 12) score -= 30;
+    if (e.area_id) score += 10;
+    if (row.attrs.state_class === 'measurement') score += 5;
+    return score;
+  }
+
+  // zapas dla pokoju bez konfiguracji: pierwszy działający czujnik, który nie jest elektroniką ani wartością spoza pokoju
   isRoomTemp(row) {
     if (row.domain !== 'sensor' || row.attrs.device_class !== 'temperature' || !available(row) || row.vehicle) return false;
-    if (this._hass?.entities?.[row.id]?.entity_category) return false;
-    if (/battery|bateria|cpu|mcu|soc|process|nozzle|dysz|bed temp|stolu|floor temp|podlog|ema|slope|forecast|light|switch|plug|socket|fan|radiator|_in_|_out_|floor|ams|printer|drukark|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|woda|boiler|kociol|outdoor|zewn|outside/.test(row.search)) return false;
+    const e = this._hass?.entities?.[row.id];
+    if (e?.entity_category || SYSTEM_PLATFORMS.test(e?.platform || '')) return false;
+    if (NOT_ROOM.test(fold(`${row.name} ${row.id.split('.')[1]}`))) return false;
     const value = Number(row.state);
     return Number.isFinite(value) && value > -30 && value < 45;
+  }
+
+  // termostat na kafelku „Klimat” ekranu Dom: `climate_entity`, potem źródło ogrzewania, potem pierwszy termostat
+  // grzewczy (nie klimatyzator), na końcu jakikolwiek — nigdy klimatyzacja samochodu
+  mainClimate() {
+    const want = this.row(this.config?.climate_entity);
+    if (want?.domain === 'climate') return want;
+    const src = this.row(this.heatCfg()?.source);
+    if (src?.domain === 'climate' && !src.vehicle) return src;
+    const list = this.getModel().rows.filter(r=>r.domain === 'climate' && !r.vehicle && available(r));
+    return list.find(r=>!(r.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m))) || list[0];
   }
 
   // wartość z encji: "sensor.x", "climate.y" (current_temperature) albo "climate.y#atrybut"
@@ -1431,8 +1476,8 @@ class AuraDomu extends HTMLElement {
   overview(rows,rooms) {
     const lights = rows.filter(row => this.isLight(row));
     const lightsOn = lights.filter(row=>row.state === 'on');
-    const climate = rows.filter(row=>row.domain === 'climate' && available(row) && (!row.vehicle || row.id === this.config?.climate_entity));
-    const climateRow =climate.find(row=>row.id === this.config?.climate_entity) || climate[0];
+    const climate = rows.filter(row=>row.domain === 'climate' && available(row) && !row.vehicle);
+    const climateRow = this.mainClimate();
     const energy = this.powerRow(rows);
     const priceId = this.config?.price_entity || this.config?.energy_page?.el_rate;
     const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && row.attrs.unit_of_measurement && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));

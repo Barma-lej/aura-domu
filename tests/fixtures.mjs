@@ -60,6 +60,47 @@ export function garageAndCar() {
   });
 }
 
+// pokoje z wieloma czujnikami temperatury: elektronika, nazwa pokoju ze „złym” słowem, chwilowa niedostępność
+export function roomTemps() {
+  const t = (id, name, state, device, extra = {}) => ({id, name, state, attrs:{device_class:'temperature', unit_of_measurement:'°C', state_class:'measurement'}, device, ...extra});
+  const h = (id, name, state, device) => ({id, name, state, attrs:{device_class:'humidity', unit_of_measurement:'%', state_class:'measurement'}, device});
+  const many = (device, n) => Array.from({length:n}, (_, i) => ({id:`sensor.${device}_extra_${i}`, name:`${device} extra ${i}`, state:'1', device}));
+  return makeHass({
+    areas: [{id:'office', name:'Ground floor office'}, {id:'living', name:'Salon'}, {id:'bath', name:'Łazienka'}, {id:'bed', name:'Sypialnia'}, {id:'cinema', name:'Cinema'}],
+    devices: [
+      {id:'nas', area:'office', name:'NAS', manufacturer:'Synology', model:'DS920+'},
+      {id:'aqara_office', area:'office', name:'Office sensor', manufacturer:'Aqara'},
+      {id:'amp', area:'living', name:'Amplituner', manufacturer:'Denon'},
+      {id:'salon_sensor', area:'living', name:'Czujnik salon', manufacturer:'Sonoff'},
+      {id:'salon_hum', area:'living', name:'Higrometr salon', manufacturer:'Xiaomi'},
+      {id:'bath_sensor', area:'bath', name:'Czujnik łazienka', manufacturer:'Aqara'},
+      {id:'trv', area:'bath', name:'Głowica', manufacturer:'Tado'},
+      {id:'bed_sensor', area:'bed', name:'Czujnik sypialnia', manufacturer:'Aqara'},
+      {id:'bed_plug', area:'bed', name:'Ładowarka', manufacturer:'Tuya'},
+      {id:'cinema_sensor', area:'cinema', name:'Cinema sensor', manufacturer:'Aqara'},
+      {id:'boiler', name:'Nest', manufacturer:'Google'},
+      {id:'ac', area:'living', name:'Klimatyzacja', manufacturer:'Daikin'},
+    ],
+    entities: [
+      t('sensor.a_nas_temperature', 'A NAS Temperature', '48', 'nas', {platform:'synology_dsm'}), ...many('nas', 14),
+      t('sensor.office_temperature', 'Office Temperature', '20.5', 'aqara_office', {platform:'zha'}),
+      t('sensor.amplituner_temperatura', 'Salon Amplituner temperatura', '38', 'amp', {platform:'denonavr'}), ...many('amp', 14),
+      t('sensor.salon_czujnik_temperatura', 'Salon Czujnik temperatura', '21.4', 'salon_sensor', {platform:'mqtt'}),
+      h('sensor.salon_wilgotnosc', 'Salon Wilgotność', '44', 'salon_hum'),
+      t('sensor.lazienka_temperatura', 'Łazienka Temperatura', '23.1', 'bath_sensor', {platform:'zha'}),
+      h('sensor.lazienka_wilgotnosc', 'Łazienka Wilgotność', '61', 'bath_sensor'),
+      {id:'climate.lazienka_glowica', name:'Łazienka Głowica', state:'heat', attrs:{hvac_modes:['off','heat'], current_temperature:24, temperature:22}, device:'trv', platform:'tado'},
+      t('sensor.sypialnia_temperatura', 'Sypialnia Temperatura', 'unavailable', 'bed_sensor', {platform:'zha'}),
+      h('sensor.sypialnia_wilgotnosc', 'Sypialnia Wilgotność', '50', 'bed_sensor'),
+      t('sensor.ladowarka_temperatura', 'Ładowarka temperatura', '31', 'bed_plug', {platform:'tuya'}),
+      t('sensor.cinema_temperature', 'Cinema Temperature', '19.8', 'cinema_sensor', {platform:'zha'}),
+      {id:'light.cinema', name:'Cinema light', state:'off', area:'cinema'},
+      {id:'climate.a_klimatyzacja', name:'A Klimatyzacja', state:'cool', attrs:{hvac_modes:['off','cool','heat','dry','fan_only'], current_temperature:26}, device:'ac', platform:'daikin'},
+      {id:'climate.nest', name:'Nest', state:'heat', attrs:{hvac_modes:['off','heat'], current_temperature:20.2, preset_modes:['eco','none']}, device:'boiler', area:'living', platform:'nest'},
+    ],
+  });
+}
+
 // instalacja o zadanej liczbie encji (do benchmarku)
 export function sized(n) {
   const areas = Array.from({length:12}, (_, i) => ({id:`a${i}`, name:`Pokój ${i}`}));
