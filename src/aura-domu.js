@@ -3681,9 +3681,11 @@ class AuraDomu extends HTMLElement {
     this.prefsLastWrite = null;
     const lost = this.lostChanges(cur,last.dirty);
     if (!lost.length) return;
-    // wersja zapisana po naszej (wyższy numer) widziała nasz zapis: jej wartości to decyzja innego urządzenia — przyjmujemy;
-    // ponawiamy tylko nadpisanie z tej samej podstawy (ten sam numer, inny autor), najwyżej 2 razy z rzędu
-    if (Number(cur?._rev) !== last.rev || (last.attempt || 0) >= 2) { this.gotPrefs('user',cur); return; }
+    // nasz zapis jest w historii aktualnej wersji: późniejsze zmiany tych pól to świadoma decyzja innego urządzenia —
+    // przyjmujemy. Nie ma go w historii: nasz zapis został nadpisany (np. przy spóźnionym potwierdzeniu) — nakładamy
+    // nasze zmiany na aktualną wersję, najwyżej 3 razy z rzędu (każda kolejna próba jest już w historii, więc to się kończy)
+    const seen = Array.isArray(cur?._log) && cur._log.includes(last.id);
+    if (seen || (last.attempt || 0) >= 3) { this.gotPrefs('user',cur); return; }
     this.prefsAttempt = (last.attempt || 0) + 1;
     for (const [k,v] of lost) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
     const store = this.ensureStore();
@@ -3778,9 +3780,13 @@ class AuraDomu extends HTMLElement {
       const remote = (await this._hass.callWS({type:'frontend/get_user_data',key}))?.value;
       let value = replace || remote == null ? normPrefs(JSON.parse(JSON.stringify(store.user))) : this.applyDirty(normPrefs(JSON.parse(JSON.stringify(remote))),dirty);
       const rev = (Number(remote?._rev) || 0) + 1;
-      value = {...value,_rev:rev,_by:this.deviceId()};
+      // historia zapisów: każdy zapis ma identyfikator i dopisuje go do listy ostatnich 20 z wersji, na której powstał.
+      // Zapis jest „widziany” przez późniejszą wersję tylko wtedy, gdy jego identyfikator jest w jej historii
+      const id = `${this.deviceId()}.${rev}.${Math.random().toString(36).slice(2,6)}`;
+      const log = (Array.isArray(remote?._log) ? remote._log : []).filter(x=>typeof x === 'string').slice(-19);
+      value = {...value,_rev:rev,_by:this.deviceId(),_log:[...log,id]};
       await this._hass.callWS({type:'frontend/set_user_data',key,value});
-      this.prefsLastWrite = {rev,dirty,at:Date.now(),attempt:this.prefsAttempt || 0};
+      this.prefsLastWrite = {rev,id,dirty,at:Date.now(),attempt:this.prefsAttempt || 0};
       this.prefsAttempt = 0;
       this.prefsFailed = false;
       this.prefsInflight = new Map();
