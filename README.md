@@ -82,7 +82,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.1`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.2`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -164,6 +164,7 @@ rooms:
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule is detected automatically. **No integration?** Use `schedule`: a list of bins with `color`, `type`, `start` (first collection) and `every` (days) or `weeks`, or one-off `dates` — see [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Override F1 Sensor entities, e.g. `{led: automation.f1_flags}`. |
 | `calendar` | `{entities, days}` — calendars for the Calendar tab (`entity`, `name`, `color`), default: every `calendar.*` except the bin schedule; `days` 1–60 (default 14); `calendar: false` turns the tab off. |
+| `light_switches` | Wall switches or relays that control lights but have no "light / lamp / LED" in the name, e.g. `[switch.sonoff_1, switch.wall_kitchen]`. They are shown as lights in their area, next to the ones found by name. Each switch must be assigned to an area. With your own `rooms`, add the switch to that room's `lights` instead. |
 | `overview` | Which *Now* cards the Home screen shows and in what order, e.g. `[lights, climate, covers, security]`; default `[lights, climate, energy, security, covers]` (cards without data hide themselves). |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |

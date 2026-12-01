@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.17.1
+// Aura domu — karta Home Assistanta · v0.17.2
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.1 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.2 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -1158,6 +1158,8 @@ class AuraDomu extends HTMLElement {
     };
     const oid = row => row.id.split('.').slice(1).join('.');
     const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t); };
+    // `light_switches`: przełączniki wskazane jako światła, niezależnie od nazwy (przy własnej liście `rooms` decyduje jej `lights`)
+    const lightSwitches = new Set(listOf(this.config?.light_switches).map(i=>i.entity));
     const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
     const SEC = {window:'window',door:'window',garage_door:'window',opening:'window',moisture:'leak',carbon_monoxide:'co',smoke:'co',gas:'co',motion:'motion',occupancy:'motion',presence:'motion'};
     const sec = {windows:[],leaks:[],co:[],motion:[],batteries:[]}, secDevices = new Set();
@@ -1175,7 +1177,7 @@ class AuraDomu extends HTMLElement {
         if (row.domain === 'light') cfg.lights.push(item);
         else if (row.domain === 'fan' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
-        else if (row.domain === 'switch' && isLightName(row)) cfg.lights.push(item);
+        else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row))) cfg.lights.push(item);
         else if (row.domain === 'switch' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'climate') {
           cfg.climate.push(item);
@@ -3094,7 +3096,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

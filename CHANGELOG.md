@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.2 — przełączniki jako światła (`light_switches`)
+
+**Poprawka**
+- Opcja `light_switches` działa teraz w trybie automatycznym. Wcześniej była pomijana, gdy karta miała pokoje, więc przełącznik ścienny lub przekaźnik bez „światło / lampa / LED” w nazwie nie mógł być światłem. Przykład: `light_switches: [switch.sonoff_1]`. Przełącznik musi mieć przypisany obszar. Rozpoznawanie po nazwie działa jak dotąd. Przy własnej liście `rooms` dopisz przełącznik do `lights` w danym pokoju.
+
+**Fix (EN)**
+- The `light_switches` option now works in automatic mode. It was ignored whenever the card had rooms, so a wall switch or relay without "light / lamp / LED" in its name could not be used as a light. Example: `light_switches: [switch.sonoff_1]`. The switch must be assigned to an area. Detection by name works as before. With your own `rooms`, add the switch to that room's `lights` instead.
+
 ## 0.17.1 — poprawka: wyłączone animacje ukrywały zakładki
 
 **Poprawka**
