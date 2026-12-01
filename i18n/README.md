@@ -18,11 +18,15 @@ merged into the single card file at build time. A text that is not translated ye
    - Keys are the Polish originals. Do not change them.
    - Keep `{placeholders}` exactly as they are.
    - Leave a value empty (`""`) to fall back to English.
+   - Do not add HTML. If the English text contains tags, keep exactly the same tags.
+   - Straight double quotes (`"`) become typographic ones (`”`) in the card.
 4. Delete `_how_to`. Then check the file:
 
    ```
    node scripts/i18n.mjs check nl
    ```
+
+   The build stops if the file has an error: wrong types, an invalid `locale`, changed `{placeholders}` or added HTML.
 
 5. Open a pull request with just your `<code>.json` file, or attach it to an issue.
 

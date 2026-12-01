@@ -10,7 +10,6 @@ import {fileURLToPath} from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIR = path.join(root, 'i18n');
 const MARK = 'const I18N = {/*I18N*/};';
-const FIELDS = ['name', 'locale', 'and', 'wind', 'plural', 'countries', 'strings'];
 
 // słownik angielski z kodu karty: klucz = tekst polski
 export function englishStrings(src = fs.readFileSync(path.join(root, 'src', 'aura-domu.js'), 'utf8')) {
@@ -22,25 +21,89 @@ export function englishStrings(src = fs.readFileSync(path.join(root, 'src', 'aur
   return out;
 }
 
-// pliki języków (bez szablonu); tylko znane pola, tłumaczenia tylko jako tekst
-export function languages() {
-  if (!fs.existsSync(DIR)) return {};
-  const out = {};
-  for (const f of fs.readdirSync(DIR).filter(f => /^[a-z]{2,3}(-[a-z0-9]{2,8})?\.json$/i.test(f)).sort()) {
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
+const tags = s => (String(s).match(/<[^<>]*>/g) || []).sort().join('\n');
+const vars = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(x => x[1]).sort().join(',');
+// tłumaczenia trafiają też do atrybutów HTML, więc prosty cudzysłów zamieniamy na drukarski (nie zamknie atrybutu)
+const quote = s => s.replace(/"/g, '”');
+const control = /[\u0000-\u0008\u000b-\u001f\u007f\u2028\u2029]/;
+
+// Pliki języków przysyłają różne osoby, więc traktujemy je jako niezaufane: sprawdzamy typy, `locale`, {zmienne} i znaczniki.
+// Jedyne dozwolone znaczniki HTML to te same, które ma angielski oryginał danego tekstu.
+export function cleanLanguage(code, raw, en = englishStrings()) {
+  const errors = [], lang = {};
+  const bad = msg => errors.push(`${code}: ${msg}`);
+  if (!isObj(raw)) { bad('plik musi być obiektem JSON'); return {lang, errors}; }
+  const text = (value, where, allowed = '') => {
+    if (typeof value !== 'string') { bad(`${where}: to nie jest tekst`); return null; }
+    if (control.test(value)) { bad(`${where}: niedozwolony znak sterujący`); return null; }
+    if (tags(value) !== allowed || /[<>]/.test(value.replace(/<[^<>]*>/g, ''))) { bad(`${where}: znaczniki HTML inne niż w oryginale`); return null; }
+    return quote(value);
+  };
+  const map = (value, where, each) => {
+    if (!isObj(value)) { bad(`${where}: to nie jest obiekt`); return {}; }
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (RESERVED.has(k)) { bad(`${where}: niedozwolony klucz ${k}`); continue; }
+      const t = each(k, v);
+      if (t != null) out[k] = t;
+    }
+    return out;
+  };
+  const name = text(raw.name, 'name');
+  if (name != null && !name.trim()) bad('name: puste');
+  else if (name != null) lang.name = name;
+  try {
+    if (typeof raw.locale !== 'string' || !raw.locale) throw new RangeError();
+    lang.locale = Intl.getCanonicalLocales(raw.locale)[0];
+  } catch { bad(`locale: nieprawidłowe (${JSON.stringify(raw.locale)}), np. nl-NL`); }
+  if (raw.and != null && raw.and !== '') { const t = text(raw.and, 'and'); if (t != null) lang.and = t; }
+  if (raw.wind != null) {
+    if (!Array.isArray(raw.wind) || raw.wind.length !== 8) bad('wind: potrzebna lista 8 kierunków');
+    else { const w = raw.wind.map((x, i) => text(x, `wind[${i}]`)); if (w.every(x => x != null)) lang.wind = w; }
+  }
+  if (raw.plural != null) { if (raw.plural === 'ro') lang.plural = 'ro'; else bad('plural: dozwolone tylko "ro"'); }
+  if (raw.countries != null) lang.countries = map(raw.countries, 'countries', (k, v) => text(v, `countries.${k}`));
+  const own = Object.prototype.hasOwnProperty;
+  lang.strings = map(raw.strings, 'strings', (k, v) => {
+    if (v === '') return null;
+    const known = own.call(en, k);
+    const t = text(v, `strings „${k.slice(0, 60)}”`, known ? tags(en[k]) : '');
+    if (t != null && known && vars(k) !== vars(t)) { bad(`strings „${k.slice(0, 60)}”: niezgodne {zmienne} → ${t.slice(0, 60)}`); return null; }
+    return t != null && t.trim() ? t : null;
+  });
+  return {lang, errors};
+}
+
+// pliki języków (bez szablonu) razem z listą błędów
+export function loadLanguages(dir = DIR) {
+  const langs = {}, errors = [];
+  if (!fs.existsSync(dir)) return {langs, errors};
+  const en = englishStrings();
+  for (const f of fs.readdirSync(dir).filter(f => /^[a-z]{2,3}(-[a-z0-9]{2,8})?\.json$/i.test(f)).sort()) {
     const code = f.replace(/\.json$/i, '').toLowerCase();
     if (code === 'pl' || code === 'en') continue;
-    const raw = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-    const lang = {};
-    for (const k of FIELDS) if (raw[k] != null) lang[k] = raw[k];
-    lang.strings = Object.fromEntries(Object.entries(raw.strings || {}).filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && v.trim()));
-    out[code] = lang;
+    let raw;
+    try { raw = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { errors.push(`${code}: nieprawidłowy JSON (${e.message})`); continue; }
+    const r = cleanLanguage(code, raw, en);
+    langs[code] = r.lang;
+    errors.push(...r.errors);
   }
-  return out;
+  return {langs, errors};
+}
+// języki do wklejenia w kartę; plik z błędem zatrzymuje budowanie i testy
+export function languages(dir) {
+  const {langs, errors} = loadLanguages(dir);
+  if (errors.length) throw new Error(`Błędy w plikach języków:\n  ${errors.slice(0, 20).join('\n  ')}`);
+  return langs;
 }
 
 export function inject(src, langs = languages()) {
   if (!src.includes(MARK)) throw new Error(`Brak znacznika ${MARK} w kodzie karty`);
-  return src.replace(MARK, `const I18N = ${JSON.stringify(langs)};`);
+  // „<” zapisane jako \u003c; funkcja zamiast tekstu, bo w tekście replace() traktuje „$&” jako polecenie
+  const json = JSON.stringify(langs).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  return src.replace(MARK, () => `const I18N = ${json};`);
 }
 
 function template() {
@@ -51,6 +114,7 @@ function template() {
       'Fill in name, locale (e.g. nl-NL), the word for "and", and the 8 wind directions (N, NE, E, SE, S, SW, W, NW).',
       'In "strings", replace each English value with your translation. Keep {placeholders} exactly as they are.',
       'Keys are the Polish originals and must not be changed. Leave a value empty to fall back to English.',
+      'Do not add HTML. If the English text has tags such as <b>, keep exactly the same tags. Straight double quotes become typographic ones.',
       'Optional: "plural": "ro" for Romanian number forms; "countries": {"Netherlands": "Nederland", ...} for the F1 tab.',
     ],
     name: '', locale: '', and: '', wind: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
@@ -62,17 +126,16 @@ function template() {
 }
 
 function check(only) {
-  const en = englishStrings(), langs = languages(), vars = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(x => x[1]).sort().join(',');
-  let bad = 0;
+  const en = englishStrings(), {langs, errors} = loadLanguages();
   for (const [code, l] of Object.entries(langs)) {
     if (only && code !== only) continue;
-    const keys = Object.keys(l.strings), missing = Object.keys(en).filter(k => !(k in l.strings)), extra = keys.filter(k => !(k in en));
-    const wrong = keys.filter(k => k in en && vars(k) !== vars(l.strings[k]));
-    bad += wrong.length;
-    console.log(`${code} (${l.name || '?'}): ${keys.length - extra.length}/${Object.keys(en).length} przetłumaczone · brak ${missing.length} · zbędne ${extra.length} · złe {zmienne} ${wrong.length}`);
-    for (const k of wrong.slice(0, 10)) console.log(`  {zmienne}: ${k} → ${l.strings[k]}`);
+    const keys = Object.keys(l.strings || {}), missing = Object.keys(en).filter(k => !keys.includes(k)), extra = keys.filter(k => !(k in en));
+    const mine = errors.filter(e => e.startsWith(`${code}:`));
+    console.log(`${code} (${l.name || '?'}): ${keys.length - extra.length}/${Object.keys(en).length} przetłumaczone · brak ${missing.length} · zbędne ${extra.length} · błędy ${mine.length}`);
   }
-  if (bad) process.exitCode = 1;
+  const shown = errors.filter(e => !only || e.startsWith(`${only}:`));
+  for (const e of shown) console.error(`  błąd · ${e}`);
+  if (shown.length) process.exitCode = 1;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
