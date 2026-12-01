@@ -128,7 +128,7 @@ const lightIds = async (names, state, extra = {}, config = {}) => {
   if (state === 'on' || extra.noArea) await card.allOff(); else await card.toggleRoom('k');
   return sent;
 };
-const FUNCTIONS = ['Led Salon Mic Enable','Led_Salon Mic EnableLed_Salon','Lampa microphone','Taśma LED mikrofon','LED Musik Mikrofon','LED microfoon','AC display light','Lamp sound reactive','LED music sync','Doorbell LED','Dzwonek LED','Klingel LED','Motion detection light','Lampa wykrywanie ruchu','LED speaker','LED buzzer','Light schedule','Night light mode','Light auto off','Lamp timer'];
+const FUNCTIONS = ['Led Salon Mic Enable','Led_Salon Mic EnableLed_Salon','Lampa microphone','Taśma LED mikrofon','LED Musik Mikrofon','LED microfoon','AC display light','AC Panel light','Salon A/C light','Lamp sound reactive','LED music sync','Doorbell LED','Dzwonek LED','Klingel LED','Motion detection light','Lampa wykrywanie ruchu','LED speaker','LED buzzer','Light schedule','Night light mode','Light auto off','Lamp timer'];
 
 test('funkcje urządzeń nie są włączane ani wyłączane razem ze światłami', async () => {
   assert.deepEqual(await lightIds(FUNCTIONS,'on'), ['turn_off', ['light.lampa']]);
@@ -146,7 +146,7 @@ test('przełącznik na urządzeniu klimatyzacji, kamery itp. to jego funkcja, ta
 });
 
 test('prawdziwe światła i świadomy wybór nadal działają, exclude_lights wygrywa', async () => {
-  const lamps = ['Światło kuchnia','Panel LED kuchnia','Music room light','Display cabinet light','Podświetlenie LED szafek','Sensor light','Ceramic lamp','Modern lamp'];
+  const lamps = ['Światło kuchnia','Panel LED kuchnia','Music room light','Display cabinet light','Podświetlenie LED szafek','Sensor light','Ceramic lamp','Modern lamp','Acrylic lamp','Terrace light','Camera light'];
   assert.equal((await lightIds(lamps,'on'))[1].length, lamps.length + 1);
   const pick = ['switch.s_0'];
   assert.deepEqual((await lightIds(['Lampa microphone'],'off',{},{light_switches:pick}))[1], ['light.lampa','switch.s_0']);
