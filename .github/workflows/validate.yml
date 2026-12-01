@@ -30,5 +30,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build.mjs
+      - name: Logic tests
+        run: node --test tests/
       - name: dist is up to date
         run: git diff --exit-code dist/aura-domu.js
