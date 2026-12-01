@@ -262,6 +262,23 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .aura-dialog .note-line{margin:16px 0 8px}
 .ed-input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink);font:inherit;font-size:13.5px}
 .ed-need{margin:8px 0;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 14px 10px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;transition:box-shadow .25s,background .25s}
+.pick:active{box-shadow:var(--sunken-sm)}
+.pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.pick.need{outline:2px solid var(--accent);outline-offset:1px}
+.pick-dialog{border:1px solid var(--edge);border-radius:26px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:0;width:min(370px,calc(100vw / var(--aura-zoom,1) - 30px));max-height:calc(100vh / var(--aura-zoom,1) - 40px);overflow:hidden;box-sizing:border-box}
+.pick-dialog[open]{display:flex;flex-direction:column;animation:rise .25s ease both}
+.pick-dialog::backdrop{background:#16192470}
+.pick-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 12px 22px}
+.pick-head h2{font-size:19px;font-weight:500;letter-spacing:-.02em;margin:0}
+.pick-head .round{width:40px;height:40px}
+.pick-list{display:grid;gap:9px;padding:4px 18px 20px;overflow-y:auto;overscroll-behavior:contain}
+.pick-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;overflow-wrap:anywhere;transition:box-shadow .2s,background .2s,color .2s}
+.pick-opt:active{box-shadow:var(--sunken-sm)}
+.pick-opt svg{width:18px;height:18px;flex:none;visibility:hidden}
+.pick-opt[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
+.pick-opt[aria-pressed=true] svg{visibility:visible}
 .ed-input.need{outline:2px solid var(--accent);outline-offset:1px}
 .ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .aura[data-edit] #room-body .entity,.aura[data-edit] #room-body .tile{outline:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:3px}
@@ -470,7 +487,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .track-about img{width:100%;height:auto;filter:brightness(0) saturate(0) opacity(.75)}.track-svg{width:100%;height:auto;overflow:visible;color:var(--ink)}.track-svg .ribbon{stroke:currentColor;stroke-opacity:.09;stroke-linejoin:round}.track-svg .line{stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none}.track-svg .car{fill:var(--hot);stroke:var(--base);filter:drop-shadow(0 0 4px var(--hot))}.track-wait{aspect-ratio:3/2;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm)}.aura[data-still] *:not(.enter *),.aura[data-still] *:not(.enter *)::before,.aura[data-still] *:not(.enter *)::after{animation-play-state:paused!important}
 /* bez animacji (wyłączone, spoczynek, „ogranicz ruch” w systemie): jednorazowe animacje wejścia startują od niewidocznej
    klatki, więc wstrzymane zostawiłyby zakładkę, komunikat czy rysunek niewidoczne — wyłączamy je, element jest od razu w stanie końcowym */
-.aura[data-still] :is(.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
+.aura[data-still] :is(.pick-dialog,.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
 .aura[data-theme=dark] .track-about img{filter:none;opacity:.85}
 .facts{display:grid;gap:9px}
 .facts div small{display:block;color:var(--muted);font-size:11px}
@@ -1358,7 +1375,7 @@ class AuraDomu extends HTMLElement {
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
       <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1><div id="settings-body"></div></section>
-      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
+      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
@@ -1369,11 +1386,20 @@ class AuraDomu extends HTMLElement {
     });
     this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
     this.root.addEventListener('input', ev => { if (ev.target.matches('.dev-search')) { this.devQuery = ev.target.value; this.renderDevList(); } });
-    this.$('.aura-dialog').addEventListener('close', () => { this.editing = null; delete this.signatures['.aura-dialog']; });
+    this.$('.aura-dialog').addEventListener('close', () => { this.editing = null; delete this.signatures['.aura-dialog']; this.closePicker(); });
+    this.picking = null;
+    const pick = this.$('.pick-dialog');
+    // po zamknięciu fokus wraca na przycisk, który otworzył okienko (nie każda przeglądarka robi to po dotknięciu)
+    pick.addEventListener('close', () => { this.picking = null; this.$(pick.dataset.back)?.focus({preventScroll:true}); });
+    // stuknięcie obok okienka zamyka je (samo okienko też jest celem stuknięcia w tło, więc sprawdzamy miejsce)
+    pick.addEventListener('click', ev => {
+      if (ev.target !== pick) return;
+      const r = pick.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) this.closePicker();
+    });
+    pick.addEventListener('keydown', ev => this.pickerKey(ev));
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.ed-name')) { const v = ev.target.value.trim(); this.editEntity(ev.target.dataset.id,o=>{ if (v) o.name = v; else delete o.name; }); return; }
-      if (ev.target.matches('.lang-pick')) { this.setLangPref(ev.target.value); return; }
-      if (ev.target.matches('.ed-room')) { const v = ev.target.value; this.editEntity(ev.target.dataset.id,o=>{ if (v) o.room = v; else delete o.room; }); return; }
       if (this.editMode && this.ui.page === 'room') return;
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
       if (ev.target.matches('.cover-pos')) void this.call(`${ev.target.dataset.id}:set_cover_position`,'cover','set_cover_position',{entity_id:ev.target.dataset.id,position:Number(ev.target.value)},'Roleta nie przyjęła polecenia.');
@@ -1604,6 +1630,56 @@ class AuraDomu extends HTMLElement {
       if (Object.keys(o).length) p.entities[id] = o; else delete p.entities[id];
     });
   }
+  /* ---------- okienko wyboru z listy (język, pokój) zamiast listy przeglądarki ---------- */
+  pickButton(kind,cls,id = '') {
+    const p = this.pickOptions(kind,id);
+    if (!p) return '';
+    const now = p.options.find(([v])=>v === p.value) || p.options[0];
+    return `<button class="pick ${cls}" data-act="pick" data-pick="${kind}"${id ? ` data-id="${escapeHTML(id)}"` : ''} aria-haspopup="dialog" aria-label="${escapeHTML(`${p.title}: ${now[1]}`)}"><span>${escapeHTML(now[1])}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+  }
+  // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
+  pickOptions(kind,id) {
+    if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
+    const row = kind === 'room' ? this.row(id) : null;
+    if (!row) return null;
+    const own = this.prefs().entities[id], rooms = this.getModel().roomsCfg;
+    const auto = this.placeNeeds(row) === 'room' ? T('Wybierz pokój…') : `${T('Automatycznie')} (${this.displayText(this.haAreaName(id))})`;
+    const value = isObj(own) && own.room != null && rooms.some(r=>String(r.id) === String(own.room)) ? String(own.room) : '';
+    return {title:T('Pokój'),value,options:[['',auto],...rooms.map(r=>[String(r.id),String(this.displayText(r.name || r.id))])]};
+  }
+  openPicker(kind,id = '') {
+    const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
+    if (!p || !dlg || dlg.open) return;
+    this.picking = {kind,id};
+    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : '.ed-room';
+    dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
+      <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>`;
+    dlg.showModal();
+    const now = dlg.querySelector('[aria-pressed=true]');
+    now?.focus({preventScroll:true});
+    now?.scrollIntoView({block:'nearest'});
+  }
+  closePicker() { const dlg = this.$('.pick-dialog'); if (dlg?.open) dlg.close(); this.picking = null; }
+  pickerKey(ev) {
+    if (!['ArrowDown','ArrowUp','Home','End'].includes(ev.key)) return;
+    const list = [...this.$('.pick-dialog').querySelectorAll('.pick-opt')], i = list.indexOf(this.shadowRoot.activeElement);
+    if (!list.length) return;
+    ev.preventDefault();
+    const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? list.length - 1 : i < 0 ? 0 : (i + (ev.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[next].focus();
+  }
+  choosePicked(val) {
+    const pick = this.picking, p = pick && this.pickOptions(pick.kind,pick.id);
+    this.closePicker();
+    // tylko wartość z aktualnej listy (pokój mógł w międzyczasie zniknąć), a ponowny wybór tego samego nic nie zapisuje
+    if (!p || val === p.value || !p.options.some(([v])=>v === val)) return;
+    if (pick.kind === 'lang') {
+      this.setLangPref(val);
+      // zmiana języka buduje kartę od nowa: fokus wraca na przycisk języka
+      setTimeout(()=>{ if (this.isConnected && this.ui.page === 'settings' && !this.shadowRoot.activeElement) this.$('.lang-pick')?.focus({preventScroll:true}); },120);
+    }
+    if (pick.kind === 'room') this.editEntity(pick.id,o=>{ if (val) o.room = val; else delete o.room; });
+  }
   openEditor(what) {
     this.editing = what;
     delete this.signatures['.aura-dialog'];
@@ -1661,7 +1737,7 @@ class AuraDomu extends HTMLElement {
     const own = this.prefs().entities[row.id] || {}, cover = row.domain === 'cover', toggle = toggleDomains.has(row.domain);
     const now = cover ? this.coverKind(row,{type:row.kind}) : toggle ? row.kind || (this.isLight(row) ? 'light' : 'other') : row.vehicle ? 'vehicle' : '';
     const kinds = cover ? ['shade','awning','window','gate','door','damper','other'] : toggle ? ['light','fan','other'] : [];
-    const rooms = this.getModel().roomsCfg, room = own.room != null ? String(own.room) : '';
+    const rooms = this.getModel().roomsCfg;
     const group = row.domain === 'camera' ? this.camGroupOf(row.id) : null, stream = group ? this.prefs().cameras[group.key] || '' : '';
     const changed = isObj(this.prefs().entities[row.id]) || Boolean(stream);
     const needs = this.placeNeeds(row);
@@ -1669,7 +1745,7 @@ class AuraDomu extends HTMLElement {
     this.setHTML('.aura-dialog',`<h2>${escapeHTML(this.labelFor(row))}</h2><p class="ed-sub">${escapeHTML(row.id)}${now ? ` · ${escapeHTML(T('Rozpoznane: {k}',{k:T(KIND_LABEL[now] || now)}))}` : ''}</p>
       <p class="note-line">${T('Nazwa w Aura domu')}</p><input class="ed-input ed-name" data-id="${escapeHTML(row.id)}" value="${escapeHTML(own.name || '')}" placeholder="${escapeHTML(row.name)}" maxlength="60" aria-label="${escapeHTML(T('Nazwa w Aura domu'))}">
       ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>${needs === 'kind' ? hint('Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.') : ''}` : ''}
-      ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}<select class="ed-input ed-room${needs === 'room' ? ' need' : ''}" data-id="${escapeHTML(row.id)}" aria-label="${escapeHTML(T('Pokój'))}"><option value="">${escapeHTML(needs === 'room' ? T('Wybierz pokój…') : `${T('Automatycznie')} (${this.displayText(this.haAreaName(row.id))})`)}</option>${rooms.map(r=>`<option value="${escapeHTML(String(r.id))}"${room === String(r.id) ? ' selected' : ''}>${escapeHTML(this.displayText(r.name || r.id))}</option>`).join('')}</select>` : ''}
+      ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}${this.pickButton('room',`ed-room${needs === 'room' ? ' need' : ''}`,row.id)}` : ''}
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
       ${foot(`<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
   }
@@ -3812,9 +3888,6 @@ class AuraDomu extends HTMLElement {
     const mode = (key,label,glyph) => `<button class="preset" data-act="theme-mode" data-mode="${key}" aria-pressed="${this.themeMode === key}">${icon(glyph)}${T(label)}</button>`;
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
-    const pref = this.langPref();
-    // jedna lista zamiast przycisku na każdy język: kolejne języki nie zabierają miejsca
-    const langOpt = (key,label) => `<option value="${key}"${pref === key ? ' selected' : ''}>${escapeHTML(label)}</option>`;
     const navNow = this.navMode();
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
@@ -3823,7 +3896,7 @@ class AuraDomu extends HTMLElement {
     const zoomable = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('zoom','0.9');
     const head = (key,label,glyph) => `<button class="preset" data-act="header-mode" data-mode="${key}" aria-pressed="${headNow === key}">${icon(glyph)}${T(label)}</button>`;
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
-      <p class="note-line">${T('Język')}</p><select class="ed-input lang-pick" aria-label="${escapeHTML(T('Język'))}">${langOpt('auto',T('Jak w Home Assistant'))}${langCodes().map(k=>langOpt(k,langName(k))).join('')}</select>
+      <p class="note-line">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
@@ -4238,6 +4311,9 @@ class AuraDomu extends HTMLElement {
     if (act === 'edit') this.openEditor({type:'entity',id:button.dataset.id});
     if (act === 'edit-room-sensor') this.openEditor({type:'room',room:this.ui.area,kind:button.dataset.kind});
     if (act === 'dev-filter') { this.devFilter = button.dataset.mode; this.queue(); }
+    if (act === 'pick') this.openPicker(button.dataset.pick,button.dataset.id);
+    if (act === 'pick-set') this.choosePicked(button.dataset.val);
+    if (act === 'pick-close') this.closePicker();
     if (act === 'ed-close') this.$('.aura-dialog').close();
     if (act === 'ed-ha') { const id = this.editing?.id; this.$('.aura-dialog').close(); if (id) this.details(id); }
     if (act && act.startsWith('ed-') && this.editing) this.editorAction(act,button.dataset.val);
