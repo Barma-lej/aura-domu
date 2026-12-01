@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.17.2
+// Aura domu — karta Home Assistanta · v0.17.3
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.2 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.3 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -806,7 +806,7 @@ const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','saf
 const openingClasses = new Set(['door','window','opening','garage_door']);
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 const oid = row => row.id.split('.').slice(1).join('.');
-const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t); };
+const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t) && !notLight(row); };
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
@@ -909,6 +909,22 @@ function presetIcon(name) {
   return styles.find(([match]) => match.test(plain))?.[1] || 'spark';
 }
 
+// Przełącznik, którego sama nazwa („LED”, „lampa”, „sufit”) nie wystarcza, żeby sterować nim razem ze światłami:
+// HA oznacza go jako gniazdko albo nazwa wskazuje inne urządzenie (czajnik, gniazdko, wentylator, grzejnik…).
+// Wpis w `light_switches`, `lights` w pokoju i encje `light.*` nie przechodzą przez ten filtr.
+const NOT_LIGHT = new RegExp([
+  // polski
+  'czajnik|gniazd|wentyl|wiatrak|grzejn|grzalk|grzewcz|ogrzew|podgrzew|kaloryfer|bojler|kociol|pomp|lodowk|zamrazar|pralk|suszark|zmywark|piekarnik|kuchenk|mikrofal|ekspres|zelazk|toster|frytkownic|odkurzacz|klimatyz|nawilzacz|osuszacz|oczyszczacz|zawor|syren|ladowark',
+  // angielski
+  'kettle|socket|outlet|plug|radiator|boiler|pump|fridge|freezer|refrigerat|washer|washing|dryer|dishwash|microwave|toaster|fryer|coffee(?![\\s_.-]*table)|vacuum|humidifier|purifier|air[\\s_.-]?con|immersion|siren|valve|sprinkler|irrigation|router|modem|server|charger|cpap|alarm|sauna|blanket',
+  // niemiecki, niderlandzki, rumuński
+  'steckdose|wasserkocher|heizung|heizluft|heizkorper|lufter|ventil|kuhlschrank|waschmaschin|trockner|stopcontact|waterkoker|verwarming|koelkast|vriezer|wasmachine|droger|vaatwasser|priza|fierbator|incalzi|calorifer|frigider|congelator|uscator|cuptor',
+  // krótkie słowa tylko jako całe wyrazy (nie „fantasy”, „Slovenia”, „environment”)
+  '(?:^|[^a-z])(?:fans?|heat|heat(?:er|ers|ing)|ovens?|stove|cooker|iron|grill|piec|piecyk)(?![a-z])',
+].join('|'));
+const notLight = row => row.attrs?.device_class === 'outlet' || NOT_LIGHT.test(fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`)
+  // nazwa pomieszczenia to nie urządzenie („Boiler room light”)
+  .replace(/(?:boiler|server|pump|washing)[\s_.-]+room/g,' '));
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
 const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
@@ -1803,7 +1819,7 @@ class AuraDomu extends HTMLElement {
     if (row.domain === 'light') return true;
     if (row.domain !== 'switch') return false;
     if (Array.isArray(this.config?.light_switches)) return this.config.light_switches.includes(row.id);
-    return /light|oswietl|swiatl|lampa|lampka/.test(fold(`${row.name} ${row.id}`));
+    return /light|oswietl|swiatl|lampa|lampka/.test(fold(`${row.name} ${row.id}`)) && !notLight(row);
   }
 
   // wynik czujnika temperatury / wilgotności jako kandydata na odczyt pokoju; null = się nie nadaje
@@ -4229,7 +4245,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
