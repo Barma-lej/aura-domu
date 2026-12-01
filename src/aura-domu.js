@@ -845,16 +845,16 @@ function presetIcon(name) {
 // otwarcie po drugim stuknięciu i nigdy razem z roletami.
 const GATE_CLASSES = new Set(['garage','gate','door']);
 // mocne słowa chronią nawet wtedy, gdy integracja podaje klasę rolety; „drzwi” przy klasie rolety to zwykle roleta na drzwiach
-const GATE_STRONG = /garag|(?:^|[^a-z])gates?(?![a-z])|gateway|brama|bramy|bramk|furtk|wjazd|szlaban|barrier|driveway|einfahrt|schiebetor|hoftor|poarta|portail|(?:^|[^a-z])(?:tor|poort|hek)(?![a-z])/;
+const GATE_STRONG = /garag|garaj|(?:^|[^a-z])gates?(?![a-z])|gateway|brama|bramy|bramk|furtk|wjazd|szlaban|barrier|barier|driveway|einfahrt|oprit|(?:roll|sektional|schiebe|hof|garagen|schwing|flugel|dreh|einfahrts)tor|poort|(?:schuif|draai|tuin|inrij)hek|poarta|portail|(?:^|[^a-z])(?:tor|hek)(?![a-z])/;
 const GATE_NAME = new RegExp(`${GATE_STRONG.source}|door|drzwi|(?:^|[^a-z])(?:tur|deur|usa)(?![a-z])`);
-const SHADE_NAME = /rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic|gordijn|rolluik|perdea|jaluzel|draperi/;
+const SHADE_NAME = /rolet|roll?laden|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic|gordijn|rolluik|perdea|jaluzel|draperi/;
 const coverText = t => fold(t).replace(/(?:in|out)doors?/g,' ');
 // „Roller shutter” bywa bramą garażową i domyślną nazwą sterownika, więc samo nie oznacza rolety
 const shadeNamed = name => SHADE_NAME.test(coverText(name).replace(/roll(?:er|ing)?[\s_.-]*shutters?/g,' '));
 // modele, które są tylko roletami; zwykły sterownik („Roller Shutter”) napędza też bramy, więc jego model roletą nie czyni
 const SHADE_MODEL = /fyrtur|kadrilj|praktlysing|tredansen/;
 // Włączniki funkcji urządzenia (mikrofon, dźwięk, wyświetlacz…) to nie światła, nawet gdy mają w nazwie „LED” albo „light”
-const FUNCTION_SWITCH = /mikrofon|microphone|microfoon|microfon|glosnik|speaker|dzwiek|muzyk|musik|muziek|muzic|geluid|sunet|wyswietlacz|dzwonek|doorbell|klingel|deurbel|sonerie|wykryw|detekc|detect|bewegung|beweging|miscare|synchroniz|reactive|buzzer|harmonogram|display(?![\s_.-]*(?:cabinet|case))|auto[\s_.-]?(?:on|off)(?![a-z])|(?:^|[^a-z])(?:ac|a\/c|mics?|sounds?|audio|music|sync|beep|motion|enabled?|mode|tryb|timer|schedule)(?![a-z])/;
+const FUNCTION_SWITCH = /standby|indicator|wskaznik|kontrolk|do not disturb|child lock|pir[\s_.-]+led|led[\s_.-]+pir|mikrofon|microphone|microfoon|microfon|glosnik|speaker|dzwiek|muzyk|musik|muziek|muzic|geluid|sunet|wyswietlacz|dzwonek|doorbell|klingel|deurbel|sonerie|wykryw|detekc|detect|bewegung|beweging|miscare|synchroniz|reactive|buzzer|harmonogram|display(?![\s_.-]*(?:cabinet|case))|auto[\s_.-]?(?:on|off)(?![a-z])|(?:^|[^a-z])(?:ac|a\/c|rhythm|automation|mics?|sounds?|audio|music|sync|beep|motion|enabled?|mode|tryb|timer|schedule)(?![a-z])/;
 // Przełącznik na tym samym urządzeniu co klimatyzacja, kamera itp. to jego funkcja (np. podświetlenie panelu)
 const HOST_DOMAINS = new Set(['climate','camera','media_player','vacuum','lawn_mower','water_heater','humidifier','lock','alarm_control_panel','siren']);
 // Dym, czad, gaz i zalanie to zawsze alarm, także gdy czujnika nie ma w sekcji Ochrona
@@ -872,7 +872,9 @@ const NOT_LIGHT = new RegExp([
 const notLight = row => {
   if (row.attrs?.device_class === 'outlet' || row.hosted) return true;
   // nazwa pomieszczenia to nie urządzenie („Boiler room light”)
-  const t = fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`).replace(/(?:boiler|server|pump|washing|music)[\s_.-]+room/g,' ');
+  // a lampa z czujnikiem ruchu to nadal lampa; samo „Panel light” to podświetlenie urządzenia
+  const t = fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`).replace(/(?:boiler|server|pump|washing|music)[\s_.-]+(?:room|studio)/g,' ').replace(/motion[\s_.-]+sensor[\s_.-]+(?=light|lamp)/g,' ');
+  if (/^(?:[0-9a-f]{8,}[\s_.-]+)?panel[\s_.-]?light$/.test(fold(row.name))) return true;
   return NOT_LIGHT.test(t) || FUNCTION_SWITCH.test(t);
 };
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
@@ -2099,9 +2101,9 @@ class AuraDomu extends HTMLElement {
     const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
     const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
-    const kind = this.coverKind(row), gate = kind === 'gate', armed = this.lockArm === `${row.id}:open`;
+    const gate = this.coverKind(row) === 'gate', armed = this.lockArm === `${row.id}:open`;
     const openOk = !(row.state === 'open' && (pos == null || pos >= 100));
-    const openBtn = !can(1) ? '' : kind !== 'shade'
+    const openBtn = !can(1) ? '' : this.coverGuarded(row)
       ? `<button class="round${armed ? ' arm' : ''}" data-act="gate-open" data-id="${id}" aria-label="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" title="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" ${!on || !openOk || this.pending.has(`${row.id}:open_cover`) ? 'disabled' : ''}>▲</button>`
       : b('open_cover','Otwórz','▲',openOk);
     const extra = `<span class="entity-extra">${openBtn}${can(8) ? b('stop_cover','Zatrzymaj','■',['opening','closing'].includes(row.state) || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</span>`;
@@ -2132,20 +2134,23 @@ class AuraDomu extends HTMLElement {
     const where = !available(row) ? T('Brak odczytu') : stateLabels[row.state] ? stl(row.state) : this.displayText(row.state);
     return `<article class="entity" data-on="${home}" data-away="${!home}"><button class="entity-main" data-act="details" data-id="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="entity-text"><span class="entity-name">${escapeHTML(name)}</span><span class="entity-state">${escapeHTML(where)}</span></span></button></article>`;
   }
-  // 'shade' = na pewno roleta, 'gate' = brama albo drzwi, 'other' = nie wiadomo (chronione tak samo jak brama)
+  // 'shade' = na pewno roleta, 'gate' = brama albo drzwi, 'other' = nie wiadomo (chronione tak samo jak brama),
+  // 'awning' / 'window' / 'damper' = osobne sterowanie jednym stuknięciem, nigdy razem z roletami
   coverKind(row) {
     if (!row || row.domain !== 'cover') return 'other';
-    const dc = row.attrs.device_class, sec = this.config?.security_page || this.config?.security;
-    if (GATE_CLASSES.has(dc) || listOf(sec?.locks).some(i=>i.entity === row.id)) return 'gate';
+    const dc = row.attrs.device_class;
+    if (GATE_CLASSES.has(dc) || [this.config?.security_page,this.config?.security].some(c=>listOf(c?.locks).some(i=>i.entity === row.id))) return 'gate';
     const types = (Array.isArray(this.config?.rooms) ? this.config.rooms : []).flatMap(r=>listOf(r?.covers)).filter(i=>i.entity === row.id).map(i=>i.type);
     if (types.some(t=>GATE_CLASSES.has(t))) return 'gate';
     if (types.includes('shade')) return 'shade';
     const dev = this._hass?.devices?.[this._hass?.entities?.[row.id]?.device_id], shade = shadeNamed(row.name);
     const hint = coverText(`${row.name} ${row.id.split('.')[1]} ${dev?.name_by_user || ''} ${dev?.name || ''} ${dev?.model || ''}`);
-    if (dc) return GATE_STRONG.test(hint) && !shade ? 'gate' : 'shade';
+    if (['awning','window','damper'].includes(dc)) return dc;
+    if (dc) return GATE_STRONG.test(hint) && !shade ? 'gate' : ['blind','curtain','shade','shutter'].includes(dc) ? 'shade' : 'other';
     if (GATE_NAME.test(hint)) return 'gate';
     return shade || SHADE_MODEL.test(hint) ? 'shade' : 'other';
   }
+  coverGuarded(row) { return !['shade','awning','window','damper'].includes(this.coverKind(row)); }
   // suwak pozycji tylko dla pewnej rolety (strona mogła powstać przed zmianą rozpoznania)
   coverPos(id,position) {
     if (this.coverKind(this.row(id)) !== 'shade') { this.queue(); return; }
@@ -3263,7 +3268,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'ac') { const data = {entity_id:id}; if (button.dataset.field) data[button.dataset.field] = button.dataset.val; void this.call(`${id}:${button.dataset.cmd}`,'climate',button.dataset.cmd,data,'Klimatyzacja nie przyjęła polecenia.'); }
     if (act === 'cover') {
       const cmd = button.dataset.cmd;
-      if (cmd === 'open_cover' && this.coverKind(this.row(id)) !== 'shade' && !this.armTap(`${id}:open`)) return;
+      if (cmd === 'open_cover' && this.coverGuarded(this.row(id)) && !this.armTap(`${id}:open`)) return;
       void this.call(`${id}:${cmd}`,'cover',cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
     }
     if (act === 'covers') {

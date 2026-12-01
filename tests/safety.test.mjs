@@ -82,13 +82,31 @@ test('niepewne urządzenie jest chronione jak brama, a model sterownika nie czyn
 });
 
 test('brama, której integracja podaje klasę rolety, jest chroniona nazwą', async () => {
-  for (const name of ['Brama wjazdowa','Garage','Front gate','Garage roller shutter']) {
+  for (const name of ['Brama wjazdowa','Garage','Front gate','Garage roller shutter','Sektionaltor','Rolltor','Flügeltor','Schuifpoort','Tuinhek','Barieră acces','Garaj']) {
     for (const device_class of ['shutter','shade']) await guarded(`${name} (${device_class})`, {name, attrs:{device_class}});
   }
 });
 
+test('lista locks działa w obu sekcjach Ochrony naraz, także przy type: shade', async () => {
+  const item = {entity:'cover.x', type:'shade'};
+  for (const [a, b] of [['security_page','security'], ['security','security_page']]) {
+    await guarded(`locks tylko w ${b}`, {name:'Entry'}, own(item,{[a]:{windows:['binary_sensor.okno']}, [b]:{locks:['cover.x']}}));
+    await guarded(`różne locks, brama w ${b}`, {name:'Entry'}, own(item,{[a]:{locks:['lock.inny']}, [b]:{locks:[{entity:'cover.x', type:'shade'}]}}));
+  }
+});
+
+test('okno dachowe, markiza i przepustnica nigdy nie ruszają z roletami ani suwakiem; nieznana klasa jest chroniona', async () => {
+  for (const device_class of ['window','awning','damper']) {
+    for (const config of [{}, own('cover.x')]) {
+      const m = await moves({name:'Taras', attrs:{device_class}}, config);
+      assert.deepEqual([m.group, m.slider, m.direct], [[], [], ['open_cover']], device_class);
+    }
+  }
+  await guarded('nieznana klasa', {name:'Taras', attrs:{device_class:'nowa_klasa'}}, own('cover.x'));
+});
+
 test('zwykłe rolety działają jak dotąd', async () => {
-  for (const name of ['Roleta sypialnia','Living room blind','Kitchen shutter','Zasłona','Żaluzja','Outdoor blind','Rollo Küche','Gordijn']) await free(name, {name});
+  for (const name of ['Roleta sypialnia','Living room blind','Kitchen shutter','Zasłona','Żaluzja','Outdoor blind','Rollo Küche','Gordijn','Rollladen Wohnzimmer','Rolladen Küche']) await free(name, {name});
   for (const device_class of ['shade','blind','curtain','shutter']) {
     await free(`X (${device_class})`, {name:'X', attrs:{device_class}});
     await free(`Garage window blind (${device_class})`, {name:'Garage window blind', attrs:{device_class}});
@@ -128,7 +146,7 @@ const lightIds = async (names, state, extra = {}, config = {}) => {
   if (state === 'on' || extra.noArea) await card.allOff(); else await card.toggleRoom('k');
   return sent;
 };
-const FUNCTIONS = ['Led Salon Mic Enable','Led_Salon Mic EnableLed_Salon','Lampa microphone','Taśma LED mikrofon','LED Musik Mikrofon','LED microfoon','AC display light','AC Panel light','Salon A/C light','Lamp sound reactive','LED music sync','Doorbell LED','Dzwonek LED','Klingel LED','Motion detection light','Lampa wykrywanie ruchu','LED speaker','LED buzzer','Light schedule','Night light mode','Light auto off','Lamp timer'];
+const FUNCTIONS = ['Led Salon Mic Enable','Led_Salon Mic EnableLed_Salon','Lampa microphone','Taśma LED mikrofon','LED Musik Mikrofon','LED microfoon','AC display light','AC Panel light','Panel light','580a0b3cdef1 Panel light','PIR LED','LED Rhythm','LED Automation','Indicator light','Salon A/C light','Lamp sound reactive','LED music sync','Doorbell LED','Dzwonek LED','Klingel LED','Motion detection light','Lampa wykrywanie ruchu','LED speaker','LED buzzer','Light schedule','Night light mode','Light auto off','Lamp timer'];
 
 test('funkcje urządzeń nie są włączane ani wyłączane razem ze światłami', async () => {
   assert.deepEqual(await lightIds(FUNCTIONS,'on'), ['turn_off', ['light.lampa']]);
@@ -146,7 +164,7 @@ test('przełącznik na urządzeniu klimatyzacji, kamery itp. to jego funkcja, ta
 });
 
 test('prawdziwe światła i świadomy wybór nadal działają, exclude_lights wygrywa', async () => {
-  const lamps = ['Światło kuchnia','Panel LED kuchnia','Music room light','Display cabinet light','Podświetlenie LED szafek','Sensor light','Ceramic lamp','Modern lamp','Acrylic lamp','Terrace light','Camera light'];
+  const lamps = ['Światło kuchnia','Panel LED kuchnia','Music room light','Display cabinet light','Podświetlenie LED szafek','Sensor light','Ceramic lamp','Modern lamp','Acrylic lamp','Terrace light','Camera light','Motion Sensor Light','Music Studio Light','Kitchen panel light','PIR light'];
   assert.equal((await lightIds(lamps,'on'))[1].length, lamps.length + 1);
   const pick = ['switch.s_0'];
   assert.deepEqual((await lightIds(['Lampa microphone'],'off',{},{light_switches:pick}))[1], ['light.lampa','switch.s_0']);
