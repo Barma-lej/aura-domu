@@ -231,5 +231,8 @@ HA settings are then reached from the card's **Settings** tab. To edit the dashb
 ## Feedback
 This is a beta — every comment helps: [report a bug or suggest a change](../../issues/new/choose). With a bug, please include the card version (the browser console shows `AURA-DOMU v…`), your HA version and the relevant part of your config, without passwords or tokens.
 
+## ☕ Support the project
+Aura domu is free, and all features are available to everyone. If you enjoy it, you can [buy me a coffee](https://buymeacoffee.com/krystianokris). It's completely optional. Ideas, bug reports and translations help just as much. Thank you!
+
 ## License
 [MIT](LICENSE)
