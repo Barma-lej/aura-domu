@@ -14,7 +14,7 @@
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
 
-> **Version 0.10 (beta).** The interface is in **English and Polish**: it follows the language of your Home Assistant profile (Polish → Polish, anything else → English), or set `language: en` / `pl` (also switchable per device in **Settings**). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
+> **Version 0.10 (beta).** The interface is in **English, Polish and Romanian** (texts not yet translated into Romanian show in English). It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl` or `ro`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
 
 ## Contents
 [Features](#features) · [Installation](#installation) · [Zero-config start](#zero-config-start) · [Configuration](#configuration) · [Options](#all-options) · [Full screen](#full-screen-dashboard) · [FAQ](#faq)
@@ -68,7 +68,7 @@ From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weeken
 ![Formula 1](docs/screenshots/f1.webp)
 
 ### Settings
-Theme (light, dark, system), **language** (same as Home Assistant, Polski, English), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
+Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Română), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -110,6 +110,20 @@ views:
 > Assign your devices to areas (**Settings → Areas**) and the rooms build themselves.
 
 **Settings → Ready-made configuration** shows everything the card picked as YAML: **Copy** it and paste it into the dashboard editor (**Edit dashboard → ⋮ → Raw configuration editor**). Then just rename things, add devices (washer, printer, litter box…) and remove what you don't need.
+
+## Change devices without YAML
+
+If Aura gets a device wrong, open **Customise** in its room, or find it in **Settings → Devices in Aura**. You can change its name, category and room, or hide it. This does not change anything in Home Assistant. The changes are saved to your HA user account and apply on all your devices.
+
+**A wall switch that controls a light:** choose the **Light** category. If Aura does not know where to show it, it asks you to choose a room. Unfinished devices are listed under **To check**. Choosing only a room does not turn an ordinary switch into a light.
+
+**What the light buttons control:** "Turn all off" and the room light button control only lights. The room button uses only that room's lights.
+1. `exclude_lights`, hidden devices and the **Other** category are never included. The **Fan** category is not treated as a light.
+2. Devices you set to **Light** are included once they are in a room.
+3. With your own `rooms`, the room's `lights` are included, except items with `type: fan`. `light_switches` does not add devices to a room.
+4. In automatic mode, `light.*` entities and switches from `light_switches` are included if they have an area, along with switches recognised by name. Outlets (`device_class: outlet`) and names that point to another device, such as a kettle, heater or fan, are not recognised automatically. No name filter is perfect, so check the lights in each room. If something is not a light, set its category to **Other**.
+
+**Reset this screen:** go to **Settings → This screen → Restore defaults** and tap twice. This resets only the theme, language, menu, animations and tabs on this device. If you cannot open Settings, add `#reset` to the end of the dashboard address.
 
 ## Configuration
 
@@ -174,7 +188,7 @@ rooms:
 | `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
 | `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
-| `language` | `en` or `pl`. Default: the language of your HA profile (Polish → `pl`, anything else → `en`). A choice made in **Settings → Language** on a device wins over this. |
+| `language` | `en`, `pl` or `ro`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
 

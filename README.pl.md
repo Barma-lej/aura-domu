@@ -14,7 +14,7 @@
 
 Miękki, „wypukły” wygląd (neumorfizm), jasny i ciemny motyw, rysowane sceny zamiast zdjęć i kafelki, które przy wejściu na zakładkę wyłaniają się z wklęsłych dołków. Działa na komputerze, tablecie na ścianie i telefonie.
 
-> **Wersja 0.10 (beta).** Czekam na opinie i pomysły — [zgłoś błąd albo zaproponuj zmianę](../../issues/new/choose). Interfejs jest po polsku i po angielsku: karta bierze język z profilu użytkownika HA (polski → polski, każdy inny → angielski), a `language: pl` albo `en` wymusza język. Można go też zmienić na danym urządzeniu w **Ustawieniach**.
+> **Wersja 0.10 (beta).** Czekam na opinie i pomysły — [zgłoś błąd albo zaproponuj zmianę](../../issues/new/choose). Interfejs jest **po polsku, angielsku i rumuńsku** (teksty bez rumuńskiego tłumaczenia są po angielsku). Karta bierze język z profilu użytkownika HA, a gdy nie jest dostępny, używa angielskiego. Możesz też ustawić `language: pl`, `en` albo `ro` lub wybrać język na danym urządzeniu w **Ustawieniach**. Chcesz dodać swój język? Zobacz [przewodnik dla tłumaczy](i18n/README.md) (po angielsku).
 
 ## Spis treści
 [Co potrafi](#co-potrafi) · [Instalacja](#instalacja) · [Start bez konfiguracji](#start-bez-konfiguracji) · [Konfiguracja](#konfiguracja) · [Opcje](#wszystkie-opcje) · [Pełny ekran](#pulpit-na-cały-ekran) · [FAQ](#faq)
@@ -68,7 +68,7 @@ Z integracji [F1 Sensor](https://github.com/Nicxe/f1_sensor): odliczanie do wyś
 ![Formuła 1](docs/screenshots/f1.webp)
 
 ### Ustawienia
-Motyw (jasny, ciemny, jak w systemie), **język** (jak w Home Assistant, polski, angielski), **animacje** (zawsze, stop po 2 min bez dotyku, wyłączone), **włączanie i wyłączanie zakładek** (zapamiętuje je każde urządzenie, jak motyw; `hidden_tabs` ustawia domyślne dla wszystkich), **gotowa konfiguracja** do skopiowania i wejście do ustawień Home Assistanta.
+Motyw (jasny, ciemny, jak w systemie), **język** (jedna lista: jak w Home Assistant, Polski, English, Română), **animacje** (zawsze, stop po 2 min bez dotyku, wyłączone), **włączanie i wyłączanie zakładek** (zapamiętuje je każde urządzenie, jak motyw; `hidden_tabs` ustawia domyślne dla wszystkich), **gotowa konfiguracja** do skopiowania i wejście do ustawień Home Assistanta.
 
 ![Ustawienia](docs/screenshots/settings.webp)
 
@@ -117,6 +117,20 @@ W zakładce **Ustawienia → Gotowa konfiguracja** zobaczysz wszystko, co karta 
 - **Kopiuj** — wklej w edytorze YAML pulpitu (edycja pulpitu → ⋮) i dopasuj.
 
 Potem zostaje tylko poprawić nazwy, dopisać urządzenia (pralka, drukarka, kuweta…) i usunąć to, czego nie chcesz.
+
+## Zmiana urządzeń bez YAML
+
+Jeśli Aura źle rozpozna urządzenie, użyj **Dostosuj** w jego pokoju albo znajdź je w **Ustawienia → Urządzenia w Aura**. Możesz zmienić nazwę, kategorię i pokój albo ukryć urządzenie. Nic nie zmienia się w Home Assistancie. Zmiany zapisują się na Twoim koncie użytkownika HA i działają na wszystkich Twoich urządzeniach.
+
+**Przełącznik ścienny, który steruje światłem:** wybierz kategorię **Światło**. Gdy Aura nie wie, gdzie go pokazać, poprosi o wybór pokoju. Niedokończone urządzenia są na liście **Do sprawdzenia**. Sam wybór pokoju nie robi światła ze zwykłego przełącznika.
+
+**Czym sterują przyciski świateł:** „Zgaś wszystkie” i przycisk świateł w pokoju sterują tylko światłami. Przycisk pokoju obejmuje tylko światła z tego pokoju.
+1. Nigdy nie obejmują encji z `exclude_lights`, ukrytych urządzeń ani kategorii **Inne**. Kategoria **Wentylator** nie jest światłem.
+2. Obejmują urządzenia ustawione jako **Światło**, gdy są już w pokoju.
+3. Przy własnych `rooms` obejmują `lights` z pokoju, oprócz pozycji z `type: fan`. Opcja `light_switches` nie dodaje urządzeń do pokoju.
+4. W trybie automatycznym obejmują encje `light.*` i przełączniki z `light_switches`, jeśli mają obszar, oraz przełączniki rozpoznane po nazwie. Gniazdka (`device_class: outlet`) i nazwy wskazujące inne urządzenie, np. czajnik, grzejnik lub wentylator, nie są rozpoznawane automatycznie. Filtr nazw nie jest doskonały, więc sprawdź światła w każdym pokoju. Jeśli coś nie jest światłem, wybierz kategorię **Inne**.
+
+**Reset tego ekranu:** otwórz **Ustawienia → Ten ekran → Przywróć domyślne** i stuknij przycisk dwa razy. Reset obejmuje tylko motyw, język, menu, animacje i zakładki na tym urządzeniu. Jeśli nie możesz otworzyć Ustawień, dopisz `#reset` na końcu adresu pulpitu.
 
 ## Konfiguracja
 
@@ -184,7 +198,7 @@ Więcej przykładów:
 | `air_quality` | `{entities: [...]}` — czujniki jakości powietrza na zewnątrz dla zakładki Pogoda; domyślnie wykrywane z GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` wyłącza. |
 | `idle_animations` | Po ilu sekundach bez dotyku zatrzymać animacje w pętli (domyślnie `120`; `0` = zawsze w ruchu; `false` = bez animacji w pętli). Dotyk, dzwonek albo alarm je budzi. Na danym urządzeniu można to zmienić w **Ustawienia → Animacje**. |
 | `people` | Domownicy do chipu na ekranie Dom (*W domu 3/4*) i na zakładce Ochrona; domyślnie wszystkie `person.*`; `people: false` je ukrywa. |
-| `language` | `pl` albo `en`. Domyślnie język z profilu użytkownika HA (polski → `pl`, każdy inny → `en`). Wybór w **Ustawienia → Język** na danym urządzeniu ma pierwszeństwo. |
+| `language` | `pl`, `en` albo `ro`. Domyślnie język z profilu użytkownika HA, a gdy nie jest dostępny, `en`. Wybór w **Ustawienia → Język** na danym urządzeniu ma pierwszeństwo. |
 | `labels` | Opcjonalne tłumaczenia własnych nazw i opisów, np. `labels: {en: {Salon: Living room}}`. Kluczem jest dokładny oryginalny napis. Bez wpisu karta pokazuje oryginał. |
 | `load_font` | `false` wyłącza font Inter Tight z Google Fonts. |
 
