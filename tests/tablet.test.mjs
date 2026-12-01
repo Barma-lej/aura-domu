@@ -54,11 +54,12 @@ test('uszkodzony zapis kart nie psuje Domu', () => {
 
 /* ---------- pomiar wysokości ---------- */
 // uproszczony układ: wszystko poza górną częścią ma stałą wysokość `rest`; legacy = wymiary bez skali (starszy WebView)
-function layout({w = 1244, h = 746, rest = 420, rows = 1, rowH = 220, stored = {}, legacy = false, bar = 0}) {
+function layout({w = 1244, h = 746, rest = 420, rows = 1, rowH = 220, stored = {}, legacy = false, bar = 0, content = [0, 0, 0]}) {
   const x = card({}, stored), {c} = x;
   x.run(`innerWidth = ${w}; innerHeight = ${h}; getComputedStyle = e => ({height: e.localHeight + 'px'})`);
   const attrs = new Set(), style = new Map(), z = c.screenScale(), k = legacy ? 1 : z;
-  const stageH = () => style.has('--stage-h') ? parseFloat(style.get('--stage-h')) : 379;
+  // content: najmniejsza wysokość treści w układzie zwykłym, ciaśniejszym i najmniejszym
+  const stageH = () => Math.max(style.has('--stage-h') ? parseFloat(style.get('--stage-h')) : 379, content[attrs.has('data-mini') ? 2 : attrs.has('data-short') ? 1 : 0]);
   const rect = (top, height) => ({top:top * k, bottom:(top + height) * k, height:height * k});
   const stage = {get localHeight() { return stageH(); }, getBoundingClientRect:()=>rect(80, stageH())};
   const tiles = Array.from({length:rows}, (_, i) => ({getBoundingClientRect:()=>rect(stageH() + rest - rowH + i * rowH, rowH)}));
@@ -114,4 +115,18 @@ test('przy przyklejonym menu nie mierzymy (menu ma wtedy inną wysokość)', () 
 test('ukryta górna część jest widoczna przy zdarzeniu i alarmie (reguła CSS)', () => {
   const {run} = card();
   assert.match(run('AURA_CSS'), /\[data-header=hidden\] \.stage:not\(\[data-awake=true\]\):not\(\[data-mood=alert\]\)\{display:none\}/);
+});
+
+test('treść wyższa niż miejsce: ciaśniejszy układ zamiast kart poza ekranem, bez skakania', () => {
+  for (const [room, content, attr] of [[361, [376, 320, 190], 'data-short'], [385, [389, 320, 190], 'data-short'], [361, [376, 370, 190], 'data-mini'], [300, [376, 310, 190], 'data-mini']]) {
+    const l = layout({h:room + 8 + 420, content});
+    l.c.fitHome(true);
+    const first = l.stageH();
+    assert.ok(l.attrs.has(attr), `${room} ${attr}`);
+    assert.ok(l.total() <= room + 8 + 420, `${room}: ${l.total()}`);
+    for (let i = 0; i < 4; i++) { l.c.fitHome(true); assert.equal(l.stageH(), first); }
+  }
+  const roomy = layout({h:1000, content:[389, 320, 190]});
+  roomy.c.fitHome(true);
+  assert.equal(roomy.attrs.has('data-fit'), false);
 });

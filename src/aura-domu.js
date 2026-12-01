@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.17.3
+// Aura domu — karta Home Assistanta · v0.17.4
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.3 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.4 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -260,7 +260,22 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity[data-warn=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 16%,transparent),transparent 60%),var(--convex)}
 .entity[data-warn=true] .entity-state{color:var(--bad);font-weight:500}
 .entity[data-warn=true] .entity-icon{color:var(--bad)}
-.ed-input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink);font:inherit;font-size:13.5px}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 14px 10px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;transition:box-shadow .25s,background .25s}
+.pick:active{box-shadow:var(--sunken-sm)}
+.pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.pick-dialog{border:1px solid var(--edge);border-radius:26px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:0;width:min(370px,calc(100vw / var(--aura-zoom,1) - 30px));max-height:calc(100vh / var(--aura-zoom,1) - 40px);overflow:hidden;box-sizing:border-box}
+.pick-dialog[open]{display:flex;flex-direction:column;animation:rise .25s ease both}
+.pick-dialog::backdrop{background:#16192470}
+.pick-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 12px 22px}
+.pick-head h2{font-size:19px;font-weight:500;letter-spacing:-.02em;margin:0}
+.pick-head .round{width:40px;height:40px}
+.pick-list{display:grid;gap:9px;padding:4px 18px 20px;overflow-y:auto;overscroll-behavior:contain}
+.pick-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;overflow-wrap:anywhere;transition:box-shadow .2s,background .2s,color .2s}
+.pick-opt:active{box-shadow:var(--sunken-sm)}
+.pick-opt svg{width:18px;height:18px;flex:none;visibility:hidden}
+.pick-opt[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
+.pick-opt[aria-pressed=true] svg{visibility:visible}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .cards .tile{min-height:180px;justify-content:flex-start}
@@ -436,7 +451,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .track-about img{width:100%;height:auto;filter:brightness(0) saturate(0) opacity(.75)}.track-svg{width:100%;height:auto;overflow:visible;color:var(--ink)}.track-svg .ribbon{stroke:currentColor;stroke-opacity:.09;stroke-linejoin:round}.track-svg .line{stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none}.track-svg .car{fill:var(--hot);stroke:var(--base);filter:drop-shadow(0 0 4px var(--hot))}.track-wait{aspect-ratio:3/2;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm)}.aura[data-still] *:not(.enter *),.aura[data-still] *:not(.enter *)::before,.aura[data-still] *:not(.enter *)::after{animation-play-state:paused!important}
 /* bez animacji (wyłączone, spoczynek, „ogranicz ruch” w systemie): jednorazowe animacje wejścia startują od niewidocznej
    klatki, więc wstrzymane zostawiłyby zakładkę, komunikat czy rysunek niewidoczne — wyłączamy je, element jest od razu w stanie końcowym */
-.aura[data-still] :is(.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
+.aura[data-still] :is(.pick-dialog,.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
 .aura[data-theme=dark] .track-about img{filter:none;opacity:.85}
 .facts{display:grid;gap:9px}
 .facts div small{display:block;color:var(--muted);font-size:11px}
@@ -826,6 +841,24 @@ function presetIcon(name) {
 // Przełącznik, którego sama nazwa („LED”, „lampa”, „sufit”) nie wystarcza, żeby sterować nim razem ze światłami:
 // HA oznacza go jako gniazdko albo nazwa wskazuje inne urządzenie (czajnik, gniazdko, wentylator, grzejnik…).
 // Wpis w `light_switches`, `lights` w pokoju i encje `light.*` nie przechodzą przez ten filtr.
+// Rolety i bramy. Każdy wiarygodny znak bramy ma pierwszeństwo, a przy braku pewności urządzenie jest traktowane jak brama:
+// otwarcie po drugim stuknięciu i nigdy razem z roletami.
+const GATE_CLASSES = new Set(['garage','gate','door']);
+// mocne słowa chronią nawet wtedy, gdy integracja podaje klasę rolety; „drzwi” przy klasie rolety to zwykle roleta na drzwiach
+const GATE_STRONG = /garag|(?:^|[^a-z])gates?(?![a-z])|gateway|brama|bramy|bramk|furtk|wjazd|szlaban|barrier|driveway|einfahrt|schiebetor|hoftor|poarta|portail|(?:^|[^a-z])(?:tor|poort|hek)(?![a-z])/;
+const GATE_NAME = new RegExp(`${GATE_STRONG.source}|door|drzwi|(?:^|[^a-z])(?:tur|deur|usa)(?![a-z])`);
+const SHADE_NAME = /rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic|gordijn|rolluik|perdea|jaluzel|draperi/;
+const coverText = t => fold(t).replace(/(?:in|out)doors?/g,' ');
+// „Roller shutter” bywa bramą garażową i domyślną nazwą sterownika, więc samo nie oznacza rolety
+const shadeNamed = name => SHADE_NAME.test(coverText(name).replace(/roll(?:er|ing)?[\s_.-]*shutters?/g,' '));
+// modele, które są tylko roletami; zwykły sterownik („Roller Shutter”) napędza też bramy, więc jego model roletą nie czyni
+const SHADE_MODEL = /fyrtur|kadrilj|praktlysing|tredansen/;
+// Włączniki funkcji urządzenia (mikrofon, dźwięk, wyświetlacz…) to nie światła, nawet gdy mają w nazwie „LED” albo „light”
+const FUNCTION_SWITCH = /mikrofon|microphone|microfoon|microfon|glosnik|speaker|dzwiek|muzyk|musik|muziek|muzic|geluid|sunet|wyswietlacz|dzwonek|doorbell|klingel|deurbel|sonerie|wykryw|detekc|detect|bewegung|beweging|miscare|synchroniz|reactive|buzzer|harmonogram|display(?![\s_.-]*(?:cabinet|case))|auto[\s_.-]?(?:on|off)(?![a-z])|(?:^|[^a-z])(?:mics?|sounds?|audio|music|sync|beep|motion|enabled?|mode|tryb|timer|schedule)(?![a-z])/;
+// Przełącznik na tym samym urządzeniu co klimatyzacja, kamera itp. to jego funkcja (np. podświetlenie panelu)
+const HOST_DOMAINS = new Set(['climate','camera','media_player','vacuum','lawn_mower','water_heater','humidifier','lock','alarm_control_panel','siren']);
+// Dym, czad, gaz i zalanie to zawsze alarm, także gdy czujnika nie ma w sekcji Ochrona
+const LIFE_CLASSES = new Set(['smoke','carbon_monoxide','gas','moisture']);
 const NOT_LIGHT = new RegExp([
   // polski
   'czajnik|gniazd|wentyl|wiatrak|grzejn|grzalk|grzewcz|ogrzew|podgrzew|kaloryfer|bojler|kociol|pomp|lodowk|zamrazar|pralk|suszark|zmywark|piekarnik|kuchenk|mikrofal|ekspres|zelazk|toster|frytkownic|odkurzacz|klimatyz|nawilzacz|osuszacz|oczyszczacz|zawor|syren|ladowark',
@@ -836,9 +869,12 @@ const NOT_LIGHT = new RegExp([
   // krótkie słowa tylko jako całe wyrazy (nie „fantasy”, „Slovenia”, „environment”)
   '(?:^|[^a-z])(?:fans?|heat|heat(?:er|ers|ing)|ovens?|stove|cooker|iron|grill|piec|piecyk)(?![a-z])',
 ].join('|'));
-const notLight = row => row.attrs?.device_class === 'outlet' || NOT_LIGHT.test(fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`)
+const notLight = row => {
+  if (row.attrs?.device_class === 'outlet' || row.hosted) return true;
   // nazwa pomieszczenia to nie urządzenie („Boiler room light”)
-  .replace(/(?:boiler|server|pump|washing)[\s_.-]+room/g,' '));
+  const t = fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`).replace(/(?:boiler|server|pump|washing|music)[\s_.-]+room/g,' ');
+  return NOT_LIGHT.test(t) || FUNCTION_SWITCH.test(t);
+};
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
 const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
@@ -978,6 +1014,50 @@ class AuraDomu extends HTMLElement {
   // język: wybór tego urządzenia (Ustawienia, localStorage), potem `language: en|pl` z konfiguracji,
   // a domyślnie język profilu użytkownika HA (polski → pl, każdy inny → en)
   langPref() { try { const v = localStorage.getItem('aura-domu:lang'); return langCodes().includes(v) ? v : 'auto'; } catch { return 'auto'; } }
+  /* ---------- okienko wyboru z listy (język) zamiast listy przeglądarki ---------- */
+  pickButton(kind,cls,id = '') {
+    const p = this.pickOptions(kind,id);
+    if (!p) return '';
+    const now = p.options.find(([v])=>v === p.value) || p.options[0];
+    return `<button class="pick ${cls}" data-act="pick" data-pick="${kind}"${id ? ` data-id="${escapeHTML(id)}"` : ''} aria-haspopup="dialog" aria-label="${escapeHTML(`${p.title}: ${now[1]}`)}"><span>${escapeHTML(now[1])}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+  }
+  // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
+  pickOptions(kind,id) {
+    if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
+    return null;
+  }
+  openPicker(kind,id = '') {
+    const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
+    if (!p || !dlg || dlg.open) return;
+    this.picking = {kind,id};
+    if (dlg.dataset) dlg.dataset.back = '.lang-pick';
+    dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
+      <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>`;
+    dlg.showModal();
+    const now = dlg.querySelector('[aria-pressed=true]');
+    now?.focus({preventScroll:true});
+    now?.scrollIntoView({block:'nearest'});
+  }
+  closePicker() { const dlg = this.$('.pick-dialog'); if (dlg?.open) dlg.close(); this.picking = null; }
+  pickerKey(ev) {
+    if (!['ArrowDown','ArrowUp','Home','End'].includes(ev.key)) return;
+    const list = [...this.$('.pick-dialog').querySelectorAll('.pick-opt')], i = list.indexOf(this.shadowRoot.activeElement);
+    if (!list.length) return;
+    ev.preventDefault();
+    const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? list.length - 1 : i < 0 ? 0 : (i + (ev.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[next].focus();
+  }
+  choosePicked(val) {
+    const pick = this.picking, p = pick && this.pickOptions(pick.kind,pick.id);
+    this.closePicker();
+    // tylko wartość z aktualnej listy, a ponowny wybór tego samego nic nie zapisuje
+    if (!p || val === p.value || !p.options.some(([v])=>v === val)) return;
+    if (pick.kind === 'lang') {
+      this.setLangPref(val);
+      // zmiana języka buduje kartę od nowa: fokus wraca na przycisk języka
+      setTimeout(()=>{ if (this.isConnected && this.ui.page === 'settings' && !this.shadowRoot.activeElement) this.$('.lang-pick')?.focus({preventScroll:true}); },120);
+    }
+  }
   setLangPref(mode) {
     try { if (mode === 'auto' || !langCodes().includes(mode)) localStorage.removeItem('aura-domu:lang'); else localStorage.setItem('aura-domu:lang',mode); } catch {}
     this.applyLang();
@@ -1108,12 +1188,12 @@ class AuraDomu extends HTMLElement {
     const mode = this.headerMode(), root = this.root;
     // pięć kart w jednym rzędzie tylko, gdy po przeskalowaniu naprawdę się mieszczą (media queries nie widzą skali)
     root.toggleAttribute('data-row5',mode !== 'full' && innerHeight <= 900 && innerWidth > innerHeight && innerWidth / this.zoomNow - (this.navMode() === 'side' ? 118 : 40) >= 1080);
-    const set = h => {
-      const on = h != null && h < STAGE_MAX;
+    const set = (h,level = 0) => {
+      const on = h != null && (level > 0 || h < STAGE_MAX);
       root.toggleAttribute('data-fit',on);
-      root.toggleAttribute('data-short',on && h < STAGE_SHORT);
-      root.toggleAttribute('data-mini',on && h < STAGE_MINI);
-      if (on) root.style.setProperty('--stage-h',`${h}px`); else root.style.removeProperty('--stage-h');
+      root.toggleAttribute('data-short',on && (level > 0 || h < STAGE_SHORT));
+      root.toggleAttribute('data-mini',on && (level > 1 || h < STAGE_MINI));
+      if (on) root.style.setProperty('--stage-h',`${Math.min(h,STAGE_MAX)}px`); else root.style.removeProperty('--stage-h');
     };
     if (mode === 'compact' || mode === 'hidden') { this.fitKey = ''; set(STAGE_MIN); return; }
     if (mode === 'full' || innerWidth <= 950 || innerWidth <= innerHeight) { this.fitKey = ''; set(null); return; }
@@ -1132,7 +1212,11 @@ class AuraDomu extends HTMLElement {
     const height = bottom => Math.floor(room - ((bottom - top) / k - local));
     const all = height(Math.max(...rows.map(r=>r.bottom)));
     const first = height(Math.max(...rows.filter(r=>Math.abs(r.top - rows[0].top) < 4).map(r=>r.bottom)));
-    set(all >= STAGE_MIN ? all : Math.max(STAGE_MIN,first));
+    const want = all >= STAGE_MIN ? all : Math.max(STAGE_MIN,first);
+    let level = want < STAGE_MINI ? 2 : want < STAGE_SHORT ? 1 : 0;
+    set(want);
+    // długie powitanie albo dużo znaczników: treść nie mieści się w wyliczonej wysokości, więc bierzemy ciaśniejszy układ
+    while (level < 2 && parseFloat(getComputedStyle(stage).height) > want + 1) set(want,++level);
   }
   animPref() { try { const v = localStorage.getItem('aura-domu:anim'); return ['on','idle','off'].includes(v) ? v : null; } catch { return null; } }
   animMode() { const c = this.config?.idle_animations; return this.animPref() || (c === false ? 'off' : c === 0 ? 'on' : 'idle'); }
@@ -1186,7 +1270,7 @@ class AuraDomu extends HTMLElement {
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
       <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1><div id="settings-body"></div></section>
-      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
+      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
@@ -1196,10 +1280,20 @@ class AuraDomu extends HTMLElement {
       if (nav?.contains(ev.target) && !nav.contains(ev.relatedTarget)) { this.navOpen = false; this.queue(); }
     });
     this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
+    this.picking = null;
+    const pick = this.$('.pick-dialog');
+    // po zamknięciu fokus wraca na przycisk, który otworzył okienko (nie każda przeglądarka robi to po dotknięciu)
+    pick.addEventListener('close', () => { this.picking = null; this.$(pick.dataset.back)?.focus({preventScroll:true}); });
+    // stuknięcie obok okienka zamyka je (samo okienko też jest celem stuknięcia w tło, więc sprawdzamy miejsce)
+    pick.addEventListener('click', ev => {
+      if (ev.target !== pick) return;
+      const r = pick.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) this.closePicker();
+    });
+    pick.addEventListener('keydown', ev => this.pickerKey(ev));
     this.root.addEventListener('change', ev => {
-      if (ev.target.matches('.lang-pick')) { this.setLangPref(ev.target.value); return; }
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
-      if (ev.target.matches('.cover-pos')) void this.call(`${ev.target.dataset.id}:set_cover_position`,'cover','set_cover_position',{entity_id:ev.target.dataset.id,position:Number(ev.target.value)},'Roleta nie przyjęła polecenia.');
+      if (ev.target.matches('.cover-pos')) this.coverPos(ev.target.dataset.id,Number(ev.target.value));
     });
     this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true; });
     if (!this.pointerBound) { this.pointerBound = true; for (const type of ['pointerup','pointercancel']) window.addEventListener(type,() => { this.dragging = false; }); }
@@ -1305,6 +1399,8 @@ class AuraDomu extends HTMLElement {
       return row;
     }).sort((a,b)=>collator.compare(a.name,b.name));
 
+    const hosts = new Set(rows.filter(r=>HOST_DOMAINS.has(r.domain)).map(r=>registry[r.id]?.device_id).filter(Boolean));
+    for (const r of rows) if (r.domain === 'switch' && hosts.has(registry[r.id]?.device_id)) r.hosted = true;
     // bez własnej konfiguracji karta sama dobiera pokoje, ochronę i ogrzewanie z obszarów HA
     this.auto = this.buildAuto(areas,registry,byId);
     const own = Array.isArray(this.config?.rooms);
@@ -1509,6 +1605,11 @@ class AuraDomu extends HTMLElement {
 
   securityConfig() { return this.config?.security_page || this.config?.security || (this.getModel() && this.auto?.security_page) || null; }
 
+  // dym, czad, gaz i zalanie w całym domu (bez encji ukrytych w HA), także spoza sekcji Ochrona
+  lifeAlarms(rows) {
+    const reg = this._hass?.entities || {};
+    return rows.filter(r=>r.domain === 'binary_sensor' && r.state === 'on' && LIFE_CLASSES.has(r.attrs.device_class) && !reg[r.id]?.hidden && !reg[r.id]?.hidden_by);
+  }
   securityRows(rows) {
     const cfg = this.securityConfig();
     if (!cfg) return rows.filter(row=>['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class));
@@ -1588,7 +1689,7 @@ class AuraDomu extends HTMLElement {
     const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && row.attrs.unit_of_measurement && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));
     const power = available(energy) ? format(energy.state,energy.attrs.unit_of_measurement || 'W') : '';
     const security = this.securityRows(rows);
-    const urgent = security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered');
+    const urgent = [...new Set([...security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered'),...this.lifeAlarms(rows)])];
     const alarm = security.find(row=>row.domain === 'alarm_control_panel' && available(row));
     const openings = security.filter(row=>row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class));
     const open = openings.filter(row=>row.state === 'on');
@@ -1606,7 +1707,7 @@ class AuraDomu extends HTMLElement {
     const h = this.hour();
     const mood = urgent.length ? 'alert' : (h >= 23 || h < 6) && !lightsOn.length ? 'night' : climateRow?.attrs.hvac_action === 'heating' || (watts ?? 0) > 1500 ? 'active' : 'calm';
     const chips = [];
-    if (urgent.length) chips.push(['shield',T('Wykryto alarm')]);
+    if (urgent.length) chips.push(['shield',`${T('Wykryto alarm')}: ${urgent.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${urgent.length > 3 ? ` ${T('i {n} więcej',{n:urgent.length - 3})}` : ''}`]);
     if (lights.some(available)) chips.push(['light',`${lightsOn.length} ${T('wł.')}`]);
     const mainHeats = climateRow?.attrs.hvac_action === 'heating';
     const roomsCall = !mainHeats && climate.some(row=>row !== climateRow && (row.attrs.hvac_action === 'heating' || Number(row.attrs.valve_open_percent) > 0));
@@ -1998,9 +2099,9 @@ class AuraDomu extends HTMLElement {
     const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
     const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
-    const gate = ['garage','gate','door'].includes(row.attrs.device_class), armed = this.lockArm === `${row.id}:open`;
+    const kind = this.coverKind(row), gate = kind === 'gate', armed = this.lockArm === `${row.id}:open`;
     const openOk = !(row.state === 'open' && (pos == null || pos >= 100));
-    const openBtn = !can(1) ? '' : gate
+    const openBtn = !can(1) ? '' : kind !== 'shade'
       ? `<button class="round${armed ? ' arm' : ''}" data-act="gate-open" data-id="${id}" aria-label="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" title="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" ${!on || !openOk || this.pending.has(`${row.id}:open_cover`) ? 'disabled' : ''}>▲</button>`
       : b('open_cover','Otwórz','▲',openOk);
     const extra = `<span class="entity-extra">${openBtn}${can(8) ? b('stop_cover','Zatrzymaj','■',['opening','closing'].includes(row.state) || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</span>`;
@@ -2031,11 +2132,30 @@ class AuraDomu extends HTMLElement {
     const where = !available(row) ? T('Brak odczytu') : stateLabels[row.state] ? stl(row.state) : this.displayText(row.state);
     return `<article class="entity" data-on="${home}" data-away="${!home}"><button class="entity-main" data-act="details" data-id="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="entity-text"><span class="entity-name">${escapeHTML(name)}</span><span class="entity-state">${escapeHTML(where)}</span></span></button></article>`;
   }
-  // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich
+  // 'shade' = na pewno roleta, 'gate' = brama albo drzwi, 'other' = nie wiadomo (chronione tak samo jak brama)
+  coverKind(row) {
+    if (!row || row.domain !== 'cover') return 'other';
+    const dc = row.attrs.device_class, sec = this.config?.security_page || this.config?.security;
+    if (GATE_CLASSES.has(dc) || listOf(sec?.locks).some(i=>i.entity === row.id)) return 'gate';
+    const types = (Array.isArray(this.config?.rooms) ? this.config.rooms : []).flatMap(r=>listOf(r?.covers)).filter(i=>i.entity === row.id).map(i=>i.type);
+    if (types.some(t=>GATE_CLASSES.has(t))) return 'gate';
+    if (types.includes('shade')) return 'shade';
+    const dev = this._hass?.devices?.[this._hass?.entities?.[row.id]?.device_id], shade = shadeNamed(row.name);
+    const hint = coverText(`${row.name} ${row.id.split('.')[1]} ${dev?.name_by_user || ''} ${dev?.name || ''} ${dev?.model || ''}`);
+    if (dc) return GATE_STRONG.test(hint) && !shade ? 'gate' : 'shade';
+    if (GATE_NAME.test(hint)) return 'gate';
+    return shade || SHADE_MODEL.test(hint) ? 'shade' : 'other';
+  }
+  // suwak pozycji tylko dla pewnej rolety (strona mogła powstać przed zmianą rozpoznania)
+  coverPos(id,position) {
+    if (this.coverKind(this.row(id)) !== 'shade') { this.queue(); return; }
+    void this.call(`${id}:set_cover_position`,'cover','set_cover_position',{entity_id:id,position},'Roleta nie przyjęła polecenia.');
+  }
+  // rolety w pokojach (bez bram i urządzeń nierozpoznanych): średnie otwarcie i przyciski dla wszystkich
   shadeRows() {
     const seen = new Set();
     return this.getModel().roomsCfg.flatMap(r=>listOf(r.covers)).map(i=>this.row(i.entity))
-      .filter(r=>r && r.domain === 'cover' && !['garage','gate','door'].includes(r.attrs.device_class) && !seen.has(r.id) && seen.add(r.id));
+      .filter(r=>r && !seen.has(r.id) && this.coverKind(r) === 'shade' && seen.add(r.id));
   }
   // rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak i ▲ ■ ▼
   blindTile(item) {
@@ -2300,7 +2420,9 @@ class AuraDomu extends HTMLElement {
     const cfg = this.securityConfig() || {};
     const groupOf = key => listOf(cfg[key]).map(item=>({item,row:this.row(item.entity)}));
     const windows = groupOf('windows'), motion = groupOf('motion'), leaks = groupOf('leaks'), co = groupOf('co'), batteries = groupOf('batteries');
-    const alerts = [...leaks,...co].filter(({row})=>row?.state === 'on');
+    const listed = new Set([...leaks,...co].map(({item})=>item.entity));
+    const extra = this.lifeAlarms(this.getModel().rows).filter(r=>!listed.has(r.id)).map(row=>({item:{entity:row.id},row}));
+    const alerts = [...[...leaks,...co].filter(({row})=>row?.state === 'on'),...extra];
     const open = windows.filter(({row})=>row?.state === 'on');
     const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < (cfg.battery_low ?? 20));
     const panel = this.row(cfg.alarm), triggered = panel?.state === 'triggered';
@@ -2329,7 +2451,7 @@ class AuraDomu extends HTMLElement {
     body += this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length}))}</span>` : '');
     body += this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
     body += this.block('Okna','door',sensorGrid(typed(windows,'window')));
-    body += this.block('Wycieki i czad','water',sensorGrid([...typed(leaks,'leak'),...typed(co,'co')]));
+    body += this.block('Wycieki i czad','water',sensorGrid([...extra.map(x=>({...x,type:x.row.attrs.device_class === 'moisture' ? 'leak' : 'co'})),...typed(leaks,'leak'),...typed(co,'co')]));
     body += this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
     const cams = (cfg.cameras || []).map(cam=>{
       const states = [['ring','Dzwonek'],['person','Osoba'],['motion','Ruch']].map(([key,label])=>{ const row = this.row(cam[key]); return row?.state === 'on' ? T(label) : null; }).filter(Boolean);
@@ -2978,8 +3100,6 @@ class AuraDomu extends HTMLElement {
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
     const pref = this.langPref();
-    // jedna lista zamiast przycisku na każdy język: kolejne języki nie zabierają miejsca
-    const langOpt = (key,label) => `<option value="${key}"${pref === key ? ' selected' : ''}>${escapeHTML(label)}</option>`;
     const navNow = this.navMode();
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
@@ -2988,7 +3108,7 @@ class AuraDomu extends HTMLElement {
     const zoomable = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('zoom','0.9');
     const head = (key,label,glyph) => `<button class="preset" data-act="header-mode" data-mode="${key}" aria-pressed="${headNow === key}">${icon(glyph)}${T(label)}</button>`;
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
-      <p class="note-line">${T('Język')}</p><select class="ed-input lang-pick" aria-label="${escapeHTML(T('Język'))}">${langOpt('auto',T('Jak w Home Assistant'))}${langCodes().map(k=>langOpt(k,langName(k))).join('')}</select>
+      <p class="note-line">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
@@ -3117,6 +3237,9 @@ class AuraDomu extends HTMLElement {
       this.wake();
       this.queue();
     }
+    if (act === 'pick') this.openPicker(button.dataset.pick,button.dataset.id);
+    if (act === 'pick-set') this.choosePicked(button.dataset.val);
+    if (act === 'pick-close') this.closePicker();
     if (act === 'ha-nav') this.haNav(button.dataset.to);
     if (act === 'heat-mode') void this.heatMode(button.dataset.mode);
     if (act === 'gen-toggle') { this.showGen = !this.showGen; this.queue(); }
@@ -3138,7 +3261,11 @@ class AuraDomu extends HTMLElement {
     if (act === 'scene') void this.activateScene(id);
     if (act === 'press') void this.call(id,'button','press',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
     if (act === 'ac') { const data = {entity_id:id}; if (button.dataset.field) data[button.dataset.field] = button.dataset.val; void this.call(`${id}:${button.dataset.cmd}`,'climate',button.dataset.cmd,data,'Klimatyzacja nie przyjęła polecenia.'); }
-    if (act === 'cover') void this.call(`${id}:${button.dataset.cmd}`,'cover',button.dataset.cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
+    if (act === 'cover') {
+      const cmd = button.dataset.cmd;
+      if (cmd === 'open_cover' && this.coverKind(this.row(id)) !== 'shade' && !this.armTap(`${id}:open`)) return;
+      void this.call(`${id}:${cmd}`,'cover',cmd,{entity_id:id},'Roleta nie przyjęła polecenia.');
+    }
     if (act === 'covers') {
       const bit = {open_cover:1,close_cover:2,set_cover_position:4}[button.dataset.cmd] || 0, cmd = button.dataset.cmd;
       const list = this.shadeRows().filter(r=>{ const sf = Number(r.attrs.supported_features); return available(r) && (!bit || !Number.isFinite(sf) || (sf & bit) > 0); });
@@ -3166,6 +3293,8 @@ class AuraDomu extends HTMLElement {
     this.lockArm = key;
     clearTimeout(this.lockArmTimer);
     this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000);
+    // animacja wejścia wstrzymuje odświeżanie: bez jej przerwania „Stuknij ponownie” pokazałoby się za późno
+    this.stopSectionEnter();
     this.queue();
     return false;
   }
@@ -3174,6 +3303,7 @@ class AuraDomu extends HTMLElement {
       this.lockArm = id;
       clearTimeout(this.lockArmTimer);
       this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000);
+      this.stopSectionEnter();
       return this.queue();
     }
     this.lockArm = null;
@@ -3310,7 +3440,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
