@@ -1382,7 +1382,9 @@ class AuraDomu extends HTMLElement {
         const room = {id:String(cfg.id),name:cfg.name || cfg.id,cfg,rows:[]};
         const ids = new Set();
         const add = id => { if (typeof id === 'string' && /^[a-z_]+\.[^#\s]+$/.test(id)) ids.add(id); };
-        for (const item of listOf(cfg.lights)) { add(item.entity); if (item.type !== 'fan') this.lightIds.add(item.entity); }
+        room.lightIds = new Set(listOf(cfg.lights).filter(i=>i.type !== 'fan').map(i=>i.entity));
+        for (const item of listOf(cfg.lights)) add(item.entity);
+        for (const id of room.lightIds) this.lightIds.add(id);
         for (const key of ['climate','media','sensors','cameras','covers']) for (const item of listOf(cfg[key])) add(item.entity);
         for (const device of cfg.devices || []) for (const [key,value] of Object.entries(device)) {
           if (key === 'switches') listOf(value).forEach(item=>add(item.entity));
@@ -1393,7 +1395,7 @@ class AuraDomu extends HTMLElement {
           const row = byId.get(id);
           if (!row) continue;
           room.rows.push(row);
-          if (this.lightIds.has(id) || row.room === '__unassigned') { row.room = room.id; row.roomName = room.name; }
+          if (room.lightIds.has(id) || row.room === '__unassigned') { row.room = room.id; row.roomName = room.name; }
         }
         return room;
       });
@@ -1601,8 +1603,41 @@ class AuraDomu extends HTMLElement {
       return false;
     });
     const lightSwitches = new Set(listOf(this.config?.light_switches).map(i=>i.entity));
+    const refs = ([k,v]) => k === 'switches' || k === 'problems' ? listOf(v).length : k === 'camera' || !deviceSkip.has(k) && typeof v === 'string' && /^[a-z_]+\.\S+$/.test(v);
+    // karty z `devices`, których główną encją jest ta przenoszona: cała karta (np. oczyszczacz z filtrem) idzie do nowego pokoju
+    const takeCards = id => out.flatMap(c=>{
+      if (!Array.isArray(c.devices)) return [];
+      const mine = c.devices.filter(d=>(d.entity || d.status) === id);
+      if (mine.length) c.devices = c.devices.filter(d=>!mine.includes(d));
+      return mine;
+    });
+    // encja umieszczona na liście pokoju znika z kart `devices` (bez zmiany konfiguracji); pusta karta też znika
+    const dropRef = (id,main) => {
+      for (const c of out) if (Array.isArray(c.devices)) c.devices = c.devices.flatMap(d=>{
+        if (!main && (d.entity || d.status) === id) return [d];
+        let hit = false;
+        const n = {};
+        for (const [k,v] of Object.entries(d)) {
+          if (k === 'switches' || k === 'problems') {
+            const left = listOf(v).filter(i=>i.entity !== id);
+            if (left.length === listOf(v).length) n[k] = v; else { hit = true; if (left.length) n[k] = left; }
+          } else if (!deviceSkip.has(k) && v === id) hit = true;
+          else n[k] = v;
+        }
+        return !hit ? [d] : Object.entries(n).some(refs) ? [n] : [];
+      });
+    };
     for (const [id,o] of moved) {
       const row = byId.get(id), at = found.get(id) || {}, home = ROOM_KEY[row.domain] || 'sensors';
+      const target = out.find(r=>String(r.id) === String(o.room));
+      const chosen = toggleDomains.has(row.domain) && (o.kind === 'light' || o.kind === 'fan');
+      if (!chosen) {
+        const cards = takeCards(id);
+        if (cards.length) {
+          target.devices = [...(target.devices || []),...cards.map(d=>typeof o.name === 'string' && o.name ? {...d,name:o.name} : d)];
+          if (!Object.keys(at).length) continue;
+        }
+      }
       let key = at[home] ? home : ROOM_LISTS.find(k=>at[k]) || home, type = '';
       if (toggleDomains.has(row.domain)) {
         // sam wybór pokoju nie robi światła z czajnika ani gniazdka: decyduje kategoria, wcześniejszy wpis albo rozpoznanie
@@ -1618,9 +1653,10 @@ class AuraDomu extends HTMLElement {
       }
       const item = {...(at[key] || {}),entity:id,...(typeof o.name === 'string' && o.name ? {name:o.name} : {}),...(type ? {type} : {})};
       if (key === 'covers' && COVER_KINDS.includes(o.kind)) item.type = o.kind;
-      const c = out.find(r=>String(r.id) === String(o.room));
-      c[key] = [...listOf(c[key]),item];
+      dropRef(id,chosen);
+      target[key] = [...listOf(target[key]),item];
     }
+    for (const c of out) if (Array.isArray(c.devices) && !c.devices.length) delete c.devices;
     return out;
   }
   // czego brakuje, żeby przełącznik pojawił się w pokoju: 'room' (jest światłem / wentylatorem, ale nie wiadomo gdzie),
@@ -1628,10 +1664,13 @@ class AuraDomu extends HTMLElement {
   placeNeeds(row) {
     const m = this.getModel();
     if (!row || row.hidden || !toggleDomains.has(row.domain) || !m.roomsCfg.length) return '';
-    if (row.kind === 'light' || row.kind === 'fan') return m.roomsCfg.some(r=>listOf(r.lights).some(i=>i.entity === row.id)) ? '' : 'room';
+    const inRoom = r => r.rows.some(x=>x.id === row.id);
+    if (row.kind === 'light') return m.roomsCfg.some(r=>listOf(r.lights).some(i=>i.entity === row.id)) ? '' : 'room';
+    if (row.kind === 'fan') return m.rooms.some(inRoom) ? '' : 'room';
     const own = this.prefs().entities[row.id];
-    if (row.kind || !isObj(own) || own.room == null || !m.roomsCfg.some(r=>String(r.id) === String(own.room))) return '';
-    return m.rooms.some(r=>r.rows.some(x=>x.id === row.id)) ? '' : 'kind';
+    if (row.kind || !isObj(own) || own.room == null) return '';
+    const target = m.rooms.find(r=>String(r.id) === String(own.room));
+    return !target || inRoom(target) ? '' : 'kind';
   }
 
   // rodzaj covera: najpierw `type` z konfiguracji, potem device_class, a bez klasy nazwa i obsługa pozycji
@@ -1880,7 +1919,7 @@ class AuraDomu extends HTMLElement {
     return temp ? Number(temp.state) : null;
   }
 
-  roomLights(room) { return room.rows.filter(row=>this.isLight(row) && available(row)); }
+  roomLights(room) { return room.rows.filter(row=>(!room.lightIds || room.lightIds.has(row.id)) && this.isLight(row) && available(row)); }
 
   priceInPence(row) {
     const value = Number(row?.state);
@@ -2182,7 +2221,7 @@ class AuraDomu extends HTMLElement {
     const shown = rooms.slice(0,18);
     return shown.map((room,index)=>{
       const angle = (index / shown.length - .25) * Math.PI * 2;
-      const active = room.rows.some(row=>this.isLight(row) && row.state === 'on');
+      const active = this.roomLights(room).some(row=>row.state === 'on');
       return `<circle class="room-signal${active ? ' active' : ''}" cx="${(180 + 153 * Math.cos(angle)).toFixed(1)}" cy="${(180 + 153 * Math.sin(angle)).toFixed(1)}" r="${active ? 4 : 2.8}"/>`;
     }).join('');
   }
@@ -2530,7 +2569,7 @@ class AuraDomu extends HTMLElement {
     if (room.cfg && this.editMode) body = this.roomEditTools(room) + body;
     this.setHTML('#room-body',body);
     this.setHTML('.room-strip',rooms.filter(r=>r.id !== '__unassigned').map(r=>{
-      const lit = r.rows.some(row=>this.isLight(row) && row.state === 'on');
+      const lit = this.roomLights(r).some(row=>row.state === 'on');
       return `<button data-room="${escapeHTML(r.id)}" data-on="${lit}"${r.id === room.id ? ' aria-current="page"' : ''}>${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}</button>`;
     }).join(''));
   }
