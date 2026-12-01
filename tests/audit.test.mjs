@@ -18,7 +18,7 @@ test('P1-1 automat: roleta po nazwie urządzenia (IKEA FYRTUR) zostaje roletą',
   assert.deepEqual(plain(c.shadeRows().map(r=>r.id)), ['cover.okno']);
 });
 
-test('P1-1 YAML: niepewny cover na liście — „otwórz wszystkie” wymaga drugiego stuknięcia i wymienia go', async () => {
+test('P1-1 YAML: niepewny cover na liście nigdy nie rusza z roletami, także po drugim stuknięciu (od 0.17.4)', async () => {
   const hass = makeHass({areas:[{id:'g', name:'Garaż'}], entities:[
     {id:'cover.relay_2', name:'Relay 2', state:'closed', attrs:{supported_features:15}, area:'g'},
     {id:'cover.roleta', name:'Roleta', state:'closed', attrs:{device_class:'shade', supported_features:15}, area:'g'},
@@ -30,11 +30,11 @@ test('P1-1 YAML: niepewny cover na liście — „otwórz wszystkie” wymaga dr
   const btn = {dataset:{act:'covers', cmd:'open_cover'}, closest:()=>null};
   const ev = {target:{closest:sel => sel === 'button' ? btn : null}, preventDefault(){}, stopPropagation(){}};
   c.click(ev);
-  assert.equal(calls.length, 0);
-  assert.match(toasts[0], /Relay 2/);
+  await new Promise(r=>setTimeout(r, 10));
   c.click(ev);
   await new Promise(r=>setTimeout(r, 10));
-  assert.deepEqual(calls, [['cover.relay_2','cover.roleta']]);
+  assert.deepEqual(calls, [['cover.roleta'],['cover.roleta']]);
+  assert.deepEqual(toasts, []);
   clearTimeout(c.lockArmTimer);
 });
 

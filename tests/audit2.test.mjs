@@ -98,9 +98,10 @@ test('YAML: markiza, okno dachowe i brama rozpoznana po nazwie nie biorą udzia�
     {id:'cover.relay', name:'Relay 3', state:'closed', attrs:{supported_features:15}, area:'s'},
   ]});
   const c = cardWith(hass, {rooms:[{id:'s', name:'Salon', covers:['cover.markiza','cover.okno','cover.brama','cover.roleta','cover.relay']}]});
-  assert.deepEqual(plain(c.shadeRows().map(r=>r.id)), ['cover.roleta','cover.relay']);
-  assert.equal(c.coverCertain(c.row('cover.roleta'), {entity:'cover.roleta'}), true);
-  assert.equal(c.coverCertain(c.row('cover.relay'), {entity:'cover.relay'}), false);
+  assert.deepEqual(plain(c.shadeRows().map(r=>r.id)), ['cover.roleta']);
+  // od 0.17.4 nierozpoznane urządzenie nigdy nie jest w grupie i otwiera się po drugim stuknięciu
+  assert.equal(c.coverGuarded(c.row('cover.relay'), {entity:'cover.relay'}), true);
+  assert.equal(c.coverGuarded(c.row('cover.roleta'), {entity:'cover.roleta'}), false);
 });
 
 test('EV (audyt 3, P2-01): auta i ładowarka bez wskazania sesji = „—”; ręczna lista daje dokładną sumę', () => {

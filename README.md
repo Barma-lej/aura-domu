@@ -45,6 +45,8 @@ Temperature and humidity of every room and all thermostats. **Air conditioners**
 ### Blinds
 A tab of its own (shown when the house has blinds): every blind as a drawn window with the blind lowered to its real position, a position slider and ▲ ■ ▼, grouped by room and floor, plus **Open all / 50% / Close all**. Gates and garage doors stay on Security, so *Close all* never moves them. The Home screen gets a **Blinds** card next to Lights, Climate, Energy and Security.
 
+**Gates are never controlled with the blinds, and opening one needs two taps.** The card checks the device class in Home Assistant, the `locks` list, `type` and the name. A cover it is unsure about is protected like a gate. If a blind is missing here, open its settings in Home Assistant and choose a blind type under "Show as". With your own `rooms`, you can use `type: shade` instead. Never do this for a gate, garage or door. No name check is fully reliable, so give every gate the correct device class or add it to `locks`.
+
 ### Weather
 An animated drawn scene — sun, moon and stars, clouds, rain, snow, hail, fog, wind and storms; the house window lights up at night and the chimney smokes on cold days. Wind with a compass, humidity, pressure, sunrise and sunset, an hourly forecast with a temperature curve and a daily forecast.
 
@@ -82,7 +84,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.3`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.4`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -204,7 +206,7 @@ rooms:
 | `lights` | `{entity, name, type}` — `type: fan` is shown but not counted as a light. |
 | `climate` | `{entity, name, note}` — thermostats and air conditioners. |
 | `media` | `{entity, name, volume_entity, speaker}` — play / pause and volume. |
-| `covers` | `{entity, name}` — blinds, shutters, curtains: position and ▲ ■ ▼ as the cover supports them. |
+| `covers` | `{entity, name, type}` — position and ▲ ■ ▼ as the cover supports them. Use `type: gate`, `garage` or `door` for an entrance. Use `type: shade` **only** for a blind that the card does not recognise. It never overrides a gate, garage or door class from Home Assistant, or the `locks` list. |
 | `floor` | Floor name for grouping on the Rooms tab (zero-config: taken from the HA area's floor). |
 | `cameras` | `{entity, name}` — camera snapshot (refreshed every 30 s); tap for the live view. Also in `security_page.cameras` as `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |

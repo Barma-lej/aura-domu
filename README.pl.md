@@ -45,6 +45,8 @@ Temperatura i wilgotność każdego pokoju i wszystkie termostaty. **Klimatyzacj
 ### Rolety
 Osobna zakładka (pojawia się, gdy dom ma rolety): każda roleta jako rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak pozycji i ▲ ■ ▼, pogrupowane po pokojach i piętrach, do tego **Otwórz wszystkie / 50% / Zamknij wszystkie**. Bramy i drzwi garażowe zostają na Ochronie, więc „Zamknij wszystkie” nigdy ich nie rusza. Na ekranie Dom pojawia się kafelek **Rolety** obok Świateł, Klimatu, Energii i Ochrony.
 
+**Bramy nigdy nie są sterowane razem z roletami, a otwarcie bramy wymaga dwóch stuknięć.** Karta sprawdza klasę w Home Assistancie, listę `locks`, `type` i nazwę. Urządzenie, którego nie jest pewna, chroni tak samo jak bramę. Jeśli brakuje tu rolety, otwórz jej ustawienia w Home Assistancie i w „Pokaż jako” wybierz typ rolety. Przy własnej liście `rooms` możesz zamiast tego użyć `type: shade`. Nigdy nie rób tego dla bramy, garażu ani drzwi. Rozpoznawanie po nazwie nie daje pełnej pewności, więc ustaw każdej bramie właściwą klasę albo dodaj ją do `locks`.
+
 ### Pogoda
 Rysowana, animowana scena: słońce, księżyc z gwiazdami, chmury, deszcz, śnieg, grad, mgła, wiatr i burza; wieczorem w oknie domu pali się światło, w zimne dni z komina leci dym. Do tego wiatr z kompasem, wilgotność, ciśnienie, wschód i zachód słońca, prognoza godzinowa z wykresem i prognoza na kolejne dni.
 
@@ -82,7 +84,7 @@ HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była 
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.3`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.4`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -214,7 +216,7 @@ Więcej przykładów:
 | `lights` | `{entity, name, type}` — `type: fan` = pokazane, ale nieliczone jako światło. |
 | `climate` | `{entity, name, note}` — termostaty i klimatyzacje. |
 | `media` | `{entity, name, volume_entity, speaker}` — odtwórz / pauza i głośność. |
-| `covers` | `{entity, name}` — rolety, żaluzje, zasłony: pozycja i ▲ ■ ▼ według możliwości encji. |
+| `covers` | `{entity, name, type}` — pozycja i ▲ ■ ▼ według możliwości encji. Dla wejścia lub wjazdu użyj `type: gate`, `garage` albo `door`. Używaj `type: shade` **tylko** dla rolety, której karta nie rozpoznaje. Nigdy nie ma to pierwszeństwa przed klasą bramy, garażu lub drzwi z Home Assistanta ani przed listą `locks`. |
 | `floor` | Nazwa piętra do grupowania na zakładce Pokoje (w trybie automatycznym z piętra obszaru HA). |
 | `cameras` | `{entity, name}` — podgląd z kamery (odświeżany co 30 s); stuknięcie otwiera obraz na żywo. Także w `security_page.cameras` jako `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |

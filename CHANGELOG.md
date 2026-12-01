@@ -73,6 +73,7 @@
 - **Przywracanie ustawień tego ekranu:** w Ustawieniach → Ten ekran jest przycisk **„Przywróć domyślne”** (motyw, język, menu, animacje, zakładki; po drugim stuknięciu; ustawienia konta HA bez zmian). Awaryjnie, gdy Ustawień nie widać, wystarczy dopisać `#reset` na końcu adresu pulpitu. Nieprawidłowa zapisana wartość motywu daje motyw automatyczny. (Sugestia z #2)
 - **Przełącznik jako światło bez YAML:** w „Dostosuj” albo w Ustawieniach → Urządzenia w Aura wybierz kategorię „Światło”. Gdy karta nie wie, gdzie pokazać urządzenie (własna lista `rooms` albo brak obszaru), prosi o wybór pokoju. Niedokończone ustawienia są na liście „Do sprawdzenia”. Sam wybór pokoju nie robi już światła ze zwykłego przełącznika (np. czajnika), kategoria „Inne” zawsze wyklucza ze świateł, a przeniesione urządzenia zachowują rodzaj z konfiguracji (wentylator, brama).
 - **Okienko wyboru w stylu Aury:** język i pokój urządzenia wybiera się w okienku dopasowanym do jasnego i ciemnego motywu, a nie z listy przeglądarki. Można je zamknąć przyciskiem, klawiszem Esc albo stuknięciem obok, a po opcjach poruszać się strzałkami. Długie listy przewijają się w okienku.
+- **Bramy w Ustawieniach:** klasa bramy, garażu lub drzwi z Home Assistanta ma pierwszeństwo także przed kategorią wybraną w Aurze. Okno urządzenia wyjaśnia wtedy, dlaczego nadal jest chronione. Nierozpoznane urządzenia z własnej listy `rooms` nie są już w poleceniach dla wszystkich rolet, a otwarcie ich lub części samochodu wymaga dwóch stuknięć. Model sterownika, np. „Roller Shutter”, nie wystarcza już do rozpoznania rolety.
 - **Przenoszenie urządzeń z `devices`:** karta urządzenia (np. oczyszczacz) przechodzi w całości do nowego pokoju, bez duplikatu. Encja ustawiona jako światło lub wentylator znika z `devices`. Przycisk świateł w pokoju steruje tylko światłami z tego pokoju.
 - **Górne menu zostaje widoczne przy przewijaniu:** przykleja się pod nagłówkiem HA i robi się niższe, z przezroczystym tłem. Na telefonie zostają wtedy same zakładki. Menu boczne i dolne bez zmian.
 - Obrazki kamer i zdjęcia osób są pokazywane tylko z adresów HA albo http(s). Inne adresy (np. `javascript:`, `data:`) dają „Brak podglądu”.
@@ -91,6 +92,7 @@
 - **Reset this screen:** Settings → This screen → *Restore defaults* (theme, language, menu, animations, tabs on this device; tap twice), and an emergency `#reset` at the end of the dashboard URL when Settings can't be reached. Suggested in #2.
 - **Use a switch as a light without YAML:** choose the Light category in *Customise* or *Settings → Devices in Aura*. When the card cannot tell where to show the device (your own `rooms`, or no area), it asks you to choose a room. Unfinished setups appear under To check. Choosing only a room no longer turns an ordinary switch (such as a kettle) into a light, the Other category always excludes a device from lights, and moved devices keep their configured type (fan, gate).
 - **Pop-up lists in the Aura style:** choose the language and a device's room in a pop-up that matches the light and dark themes, instead of a browser list. Close it with the button, Esc or a tap outside, and use the arrow keys to move between options. Long lists scroll inside the pop-up.
+- **Gates in Settings:** a gate, garage or door class from Home Assistant also takes priority over the category chosen in Aura. The device window then explains why it is still protected. Unrecognised devices in your own `rooms` are no longer included in commands for all blinds, and opening them or a car part needs two taps. A driver model such as "Roller Shutter" is no longer enough to recognise a blind.
 - **Moving devices from `devices`:** the whole device card (such as an air purifier) moves to the new room without a duplicate. An entity set as a light or fan is removed from `devices`. The room light button controls only that room's lights.
 - **Energy flow from the Home Assistant Energy dashboard:** home, grid (import/export), solar and home batteries (state of charge weighted by capacity, charging/discharging) now and today, for any inverter brand; tiles only for what you have, “—” instead of a fake zero, no guessed directions. Manual `energy_page` keys `grid_power`, `solar_power`, `battery_power`, `battery_soc`, `home_power`. An animated flow diagram shows the real direction and size of each flow (`energy_flow: false` turns it off). Electric cars and chargers (Easee, Wallbox, zappi, Ohme, go-e, Wall Connector, OCPP…) get a tile with battery, range and charging state, plus a home → car branch; manual `energy_page.ev`, off with `ev: false`.
 - **Devices in Aura:** a *Customise* button in each room opens per-device settings (name, category, room, not-a-car, camera stream, hide, reset) and lets you pick the room's temperature and humidity sensor; *Settings → Devices in Aura* has search and Changed / Hidden / To check filters. Settings are saved on your Home Assistant user account (synced across your devices) with backup and restore; nothing is changed in Home Assistant.
@@ -98,6 +100,40 @@
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
 - Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
 - Room temperature and humidity come from a ranked sensor choice: room sensors over electronics, room names no longer exclude sensors, and a briefly unavailable sensor shows “—” instead of switching. The Home climate card uses `climate_entity`, then the heating source, never the first A/C or a car.
+
+## 0.17.4 — ważna poprawka bezpieczeństwa: bramy, zamki, światła i alarmy
+
+**Poprawki bezpieczeństwa**
+- **Bramy:** brama, garaż lub drzwi bez klasy w Home Assistancie mogły zostać uznane za roletę, także w trybie automatycznym. Mogły wtedy ruszyć przez „Otwórz wszystkie” lub „50%” albo otworzyć się po jednym stuknięciu. Teraz każdy wiarygodny znak bramy ma pierwszeństwo: klasa w HA, lista `locks`, `type: gate`, `garage` lub `door` albo nazwa. Nazwa taka jak „Brama wjazdowa” chroni też wtedy, gdy integracja podaje klasę rolety. Otwarcie bramy wymaga drugiego stuknięcia, a polecenia dla wszystkich rolet i suwak jej nie obejmują. **Urządzenia, których karta nie jest pewna, są chronione tak samo.**
+- **Widoczne potwierdzenie:** podczas animacji strony napis „Stuknij ponownie” mógł pojawić się z opóźnieniem, choć karta już czekała na drugie stuknięcie. Dotyczyło to bram i zamków. Teraz pojawia się od razu.
+- **Światła:** w trybie automatycznym przełączniki funkcji urządzeń, np. mikrofonu, dźwięku, wyświetlacza, dzwonka lub wykrywania ruchu, nie są już uznawane za światła tylko dlatego, że mają w nazwie „LED”, „light” lub „lampa”. Dotyczy to też przełączników należących np. do klimatyzacji, kamery lub telewizora.
+- **Alarmy:** dym, czad, gaz i zalanie zawsze włączają stały alarm na Domu i w Ochronie, nawet jeśli czujnika nie ma w sekcji Ochrona. Nie dotyczy to encji ukrytych w Home Assistancie. Alarm pokazuje nazwę czujnika i przywraca ukrytą górną część Domu.
+
+**Po aktualizacji sprawdź**
+- **Rolety:** nierozpoznana roleta bez klasy może zniknąć z zakładki Rolety i poleceń dla wszystkich rolet. Zostanie w swoim pokoju, a jej otwarcie będzie wymagało dwóch stuknięć. **Tylko jeśli to na pewno roleta**, otwórz jej ustawienia w Home Assistancie i w „Pokaż jako” wybierz typ rolety. Przy własnej liście `rooms` możesz zamiast tego dopisać `type: shade`. **Nie używaj tego dla bramy, garażu ani drzwi.**
+- **Światła:** jeśli prawdziwa lampa zniknie ze świateł, dodaj ją do `light_switches`. Jeśli masz własną listę `rooms`, filtr jej nie zmienia, więc usuń z `lights` wszystko, co nie jest światłem. `exclude_lights` zawsze ma pierwszeństwo.
+
+Żaden filtr nazw nie daje pełnej pewności. Upewnij się, że bramy, garaże i drzwi mają w Home Assistancie właściwą klasę albo są na liście `locks`.
+
+**Inne**
+- Język wybiera się w okienku dopasowanym do wyglądu Aury.
+- Na niskich ekranach długie powitanie nie wypycha już kart „Teraz” poza ekran, jeśli mieszczą się w ciaśniejszym układzie.
+
+**Safety fixes (EN)**
+- **Gates:** a gate, garage or door without a device class in Home Assistant could be treated as a blind, even in automatic mode. It could then move with "Open all" or "50%", or open with a single tap. Any reliable sign of a gate now takes priority: its HA device class, the `locks` list, `type: gate`, `garage` or `door`, or its name. A name such as "Front gate" also protects it if the integration reports a blind class. Opening a gate needs a second tap, and the commands for all blinds and the position slider never include it. **Devices the card is unsure about are protected in the same way.**
+- **Visible confirmation:** during a page animation, "Tap again" could appear late even though the card was already waiting for a second tap. This affected gates and locks. It now appears immediately.
+- **Lights:** in automatic mode, switches for device functions, such as a microphone, sound, display, doorbell or motion detection, are no longer treated as lights just because their name contains "LED", "light" or "lamp". This also applies to switches that belong to devices such as an air conditioner, camera or TV.
+- **Alarms:** smoke, carbon monoxide, gas and water leaks always show a persistent alarm on Home and in Security, even if the sensor is not in your Security section. Entities hidden in Home Assistant are not included. The alarm shows the sensor name and brings back a hidden top section on Home.
+
+**Check after updating**
+- **Blinds:** an unrecognised blind without a device class may disappear from the Blinds tab and the commands for all blinds. It stays in its room, and opening it needs two taps. **Only if you are sure it is a blind**, open its settings in Home Assistant and choose a blind type under "Show as". If you use your own `rooms`, you can add `type: shade` instead. **Do not do this for a gate, garage or door.**
+- **Lights:** if a real lamp disappears from the lights, add it to `light_switches`. If you use your own `rooms`, the filter does not change them, so remove anything that is not a light from `lights`. `exclude_lights` always takes priority.
+
+No name filter is fully reliable. Make sure your gates, garages and doors have the correct device class in Home Assistant or are in the `locks` list.
+
+**Other**
+- Choose the language in a pop-up that matches the Aura style.
+- On low screens, a long greeting no longer pushes the *Now* cards off the screen if they fit in a tighter layout.
 
 ## 0.17.3 — bezpieczniejsze światła, Dom na tablecie i rumuński
 
