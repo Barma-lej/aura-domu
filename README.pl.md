@@ -82,7 +82,7 @@ HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była 
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.2`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.3`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -104,7 +104,7 @@ Samo `type: custom:aura-domu` wystarczy, żeby zobaczyć cały pulpit. Karta bud
 
 | Co | Skąd |
 |---|---|
-| **Pokoje** | Każdy obszar: światła (także przełączniki z „światło / lamp / LED” w nazwie), wentylatory, termostaty, multimedia, **kamery** (z podglądem), okna i drzwi, czujniki zalania, ruchu i czadu, oczyszczacze. Temperatura i wilgotność z czujnika pokojowego. Encje diagnostyczne i ukryte są pomijane.; roboty sprzątające oraz pralki, suszarki i zmywarki z czujnikiem stanu. |
+| **Pokoje** | Każdy obszar: światła (także przełączniki z „światło / lamp / LED” w nazwie, oprócz gniazdek i nazw wskazujących inne urządzenie, np. czajnik albo wentylator), wentylatory, termostaty, multimedia, **kamery** (z podglądem), okna i drzwi, czujniki zalania, ruchu i czadu, oczyszczacze. Temperatura i wilgotność z czujnika pokojowego. Encje diagnostyczne i ukryte są pomijane.; roboty sprzątające oraz pralki, suszarki i zmywarki z czujnikiem stanu. |
 | **Ochrona** | Okna, wycieki, czad, ruch, kamery i alarm ze wszystkich obszarów oraz baterie tych czujników.; zamki, bramy i drzwi garażowe; domownicy (`person`). |
 | **Ogrzewanie** | Termostaty grzewcze (bez klimatyzatorów), jeden obieg na pokój, podłogówka osobno. Główny termostat rozpoznany po integracji (np. Nest, Ecobee, Tado). |
 | **Pogoda, Kalendarz, Kosze, F1** | Gdy masz encję pogody, kalendarz, Waste Collection Schedule (albo własne `bins.schedule`) albo F1 Sensor. |
@@ -174,7 +174,8 @@ Więcej przykładów:
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule jest wykrywany sam. **Bez integracji?** Użyj `schedule`: lista koszy z `color`, `type`, `start` (pierwszy odbiór) i `every` (co ile dni) albo `weeks`, albo pojedyncze `dates` — zobacz [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Nadpisanie encji F1 Sensor, np. `{led: automation.flagi_f1}`. |
 | `calendar` | `{entities, days}` — kalendarze zakładki Kalendarz (`entity`, `name`, `color`), domyślnie wszystkie `calendar.*` oprócz harmonogramu koszy; `days` 1–60 (domyślnie 14); `calendar: false` wyłącza zakładkę. |
-| `light_switches` | Przełączniki ścienne i przekaźniki, które sterują światłem, ale nie mają w nazwie „światło / lampa / LED”, np. `[switch.sonoff_1, switch.kuchnia_sciana]`. Pokazują się jako światła w swoim obszarze, obok tych rozpoznanych po nazwie. Każdy musi mieć przypisany obszar. Przy własnej liście `rooms` dopisz przełącznik do `lights` w danym pokoju. |
+| `light_switches` | Przełączniki, które sterują światłem, ale nie są rozpoznawane automatycznie (nie mają w nazwie „światło / lampa / LED” albo to lampa w inteligentnym gniazdku), np. `[switch.sonoff_1, switch.kuchnia_sciana]`. Pokazują się jako światła w swoim obszarze, obok tych rozpoznanych po nazwie. Każdy musi mieć przypisany obszar. Przy własnej liście `rooms` dopisz przełącznik do `lights` w danym pokoju. |
+| `exclude_lights` | Encje, które nigdy nie mają być światłem ani być sterowane razem ze światłami, np. `[switch.czajnik_led]`. Ma pierwszeństwo przed `light_switches` i `lights` w pokoju. |
 | `overview` | Które kafelki „Teraz” pokazać na ekranie Dom i w jakiej kolejności, np. `[lights, climate, covers, security]`; domyślnie `[lights, climate, energy, security, covers]` (kafelki bez danych same się chowają). |
 | `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Własne zdarzenia na kuli: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |

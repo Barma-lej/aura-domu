@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.3 — bezpieczniejsze rozpoznawanie świateł
+
+**Poprawka bezpieczeństwa**
+- W trybie automatycznym przełącznik z „LED”, „lampa” albo „sufit” w nazwie mógł zostać uznany za światło, nawet jeśli był to np. „Czajnik LED”, „Gniazdko LED” lub „Wentylator sufitowy”. „Zgaś wszystkie” mogło go wyłączyć, a przycisk świateł w pokoju wyłączyć **albo włączyć**. Karta nie uznaje już sama za światło przełącznika, który Home Assistant oznacza jako gniazdko (`device_class: outlet`) albo którego nazwa wskazuje inne urządzenie. Filtr nie rozpozna każdej mylącej nazwy, więc sprawdź listę świateł w pokojach i dodaj do `exclude_lights` wszystko, co nie jest światłem.
+- **Po aktualizacji:** lampa podłączona do takiego gniazdka może zniknąć ze świateł. Dodaj ją do `light_switches`.
+- **Jeśli masz własną listę `rooms`** (np. skopiowaną z „Gotowej konfiguracji”), filtr jej nie zmienia. Usuń z `lights` wszystko, co nie jest światłem.
+
+**Safety fix (EN)**
+- In automatic mode, a switch with "LED", "lamp" or "ceiling" in its name could be treated as a light even if it was, for example, a "Kettle LED", "Socket LED" or "Ceiling fan". "Turn all off" could switch it off, and the room light button could switch it off **or on**. The card no longer treats a switch as a light on its own if Home Assistant marks it as an outlet (`device_class: outlet`) or its name points to another device. The filter cannot catch every misleading name, so check the lights in your rooms and add anything that is not a light to `exclude_lights`.
+- **After updating:** a lamp connected to such an outlet may disappear from the lights. Add it to `light_switches`.
+- **If you use your own `rooms`** (for example, copied from the ready-made configuration), the filter does not change them. Remove anything that is not a light from `lights`.
+
 ## 0.17.2 — przełączniki jako światła (`light_switches`)
 
 **Poprawka**
