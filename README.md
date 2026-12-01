@@ -14,7 +14,7 @@
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
 
-> **Version 0.10 (beta).** The interface is in **English and Polish**: it follows the language of your Home Assistant profile (Polish → Polish, anything else → English), or set `language: en` / `pl` (also switchable per device in **Settings**). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
+> **Version 0.10 (beta).** The interface is in **English, Polish and Romanian** (texts not yet translated into Romanian show in English). It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl` or `ro`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
 
 ## Contents
 [Features](#features) · [Installation](#installation) · [Zero-config start](#zero-config-start) · [Configuration](#configuration) · [Options](#all-options) · [Full screen](#full-screen-dashboard) · [FAQ](#faq)
@@ -68,7 +68,7 @@ From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weeken
 ![Formula 1](docs/screenshots/f1.webp)
 
 ### Settings
-Theme (light, dark, system), **language** (same as Home Assistant, Polski, English), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
+Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Română), **top of Home and size of everything**, **Home screen cards**, **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -110,6 +110,15 @@ views:
 > Assign your devices to areas (**Settings → Areas**) and the rooms build themselves.
 
 **Settings → Ready-made configuration** shows everything the card picked as YAML: **Copy** it and paste it into the dashboard editor (**Edit dashboard → ⋮ → Raw configuration editor**). Then just rename things, add devices (washer, printer, litter box…) and remove what you don't need.
+
+## Wall tablet
+
+On a low, wide screen, the top of Home (clock and orb) shrinks so the *Now* cards fit if there is enough room.
+
+- **Settings → This screen:** choose **Fit to screen**, **Large**, **Compact** or **Hidden** for the top section. When hidden, it still appears for an event or an alarm. You can also set the size of everything from 80% to 120%.
+- **Settings → Home screen cards:** choose which *Now* cards to show and in what order.
+
+Each device has its own settings, so changing a tablet does not affect your phone.
 
 ## Configuration
 
@@ -167,6 +176,8 @@ rooms:
 | `light_switches` | Switches that control lights but are not recognised automatically (no "light / lamp / LED" in the name, or a lamp on a smart plug), e.g. `[switch.sonoff_1, switch.wall_kitchen]`. They are shown as lights in their area, next to the ones found by name. Each switch must be assigned to an area. With your own `rooms`, add the switch to that room's `lights` instead. |
 | `exclude_lights` | Entities that must never be treated as lights or controlled together with them, e.g. `[switch.kettle_led]`. Takes priority over `light_switches` and room `lights`. |
 | `overview` | Which *Now* cards the Home screen shows and in what order, e.g. `[lights, climate, covers, security]`; default `[lights, climate, energy, security, covers]` (cards without data hide themselves). |
+| `home_header` | Default for the top of Home: `auto` (default, fits low, wide screens), `full`, `compact` or `hidden`. A choice made in **Settings → This screen** wins on that device. |
+| `scale` | Default size of the whole card in percent: `80`, `90`, `100` (default), `110` or `120`. A choice made in **Settings → This screen** wins on that device. |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Menu layout: `top` (default), `side` (icon rail on the left, from 760 px wide) or `bottom` (tab bar for phones with *More*). Each device can override it in **Settings → Menu**. |
@@ -174,7 +185,7 @@ rooms:
 | `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
 | `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
-| `language` | `en` or `pl`. Default: the language of your HA profile (Polish → `pl`, anything else → `en`). A choice made in **Settings → Language** on a device wins over this. |
+| `language` | `en`, `pl` or `ro`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
 

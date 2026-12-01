@@ -1,16 +1,24 @@
 # Changelog
 
-## 0.17.3 — bezpieczniejsze rozpoznawanie świateł
+## 0.17.3 — bezpieczniejsze światła, Dom na tablecie i rumuński
 
 **Poprawka bezpieczeństwa**
 - W trybie automatycznym przełącznik z „LED”, „lampa” albo „sufit” w nazwie mógł zostać uznany za światło, nawet jeśli był to np. „Czajnik LED”, „Gniazdko LED” lub „Wentylator sufitowy”. „Zgaś wszystkie” mogło go wyłączyć, a przycisk świateł w pokoju wyłączyć **albo włączyć**. Karta nie uznaje już sama za światło przełącznika, który Home Assistant oznacza jako gniazdko (`device_class: outlet`) albo którego nazwa wskazuje inne urządzenie. Filtr nie rozpozna każdej mylącej nazwy, więc sprawdź listę świateł w pokojach i dodaj do `exclude_lights` wszystko, co nie jest światłem.
 - **Po aktualizacji:** lampa podłączona do takiego gniazdka może zniknąć ze świateł. Dodaj ją do `light_switches`.
 - **Jeśli masz własną listę `rooms`** (np. skopiowaną z „Gotowej konfiguracji”), filtr jej nie zmienia. Usuń z `lights` wszystko, co nie jest światłem.
 
+**Nowości**
+- **Dom na tablecie (#2):** na niskim, szerokim ekranie górna część (zegar i kula) zmniejsza się, żeby karty „Teraz” zmieściły się bez przewijania, jeśli jest na to miejsce. W **Ustawienia → Ten ekran** możesz wybrać dla niej: Dopasuj do ekranu, Duża, Mała albo Ukryta (ukryta wraca przy zdarzeniu lub alarmie). Możesz też zmienić wielkość wszystkiego od 80% do 120%. W **Karty na Domu** wybierzesz karty „Teraz” i ich kolejność. Każde urządzenie ma własne ustawienia. Nowe opcje YAML: `home_header` i `scale`.
+- **Rumuński i kolejne języki (#2):** karta działa też po rumuńsku, a teksty bez tłumaczenia są po angielsku. Język wybiera się z jednej listy. Jeśli Twój profil HA jest po rumuńsku i nie ustawiono innego języka karty, przełączy się ona automatycznie. Każdy język to plik `i18n/<kod>.json`. Dla tłumaczy są `i18n/TEMPLATE.json` i przewodnik `i18n/README.md`. Plik z błędem zatrzymuje budowanie karty.
+
 **Safety fix (EN)**
 - In automatic mode, a switch with "LED", "lamp" or "ceiling" in its name could be treated as a light even if it was, for example, a "Kettle LED", "Socket LED" or "Ceiling fan". "Turn all off" could switch it off, and the room light button could switch it off **or on**. The card no longer treats a switch as a light on its own if Home Assistant marks it as an outlet (`device_class: outlet`) or its name points to another device. The filter cannot catch every misleading name, so check the lights in your rooms and add anything that is not a light to `exclude_lights`.
 - **After updating:** a lamp connected to such an outlet may disappear from the lights. Add it to `light_switches`.
 - **If you use your own `rooms`** (for example, copied from the ready-made configuration), the filter does not change them. Remove anything that is not a light from `lights`.
+
+**New (EN)**
+- **Home on a tablet (#2):** on a low, wide screen, the top section (clock and orb) shrinks so the *Now* cards fit without scrolling if there is enough room. In **Settings → This screen**, choose Fit to screen, Large, Compact or Hidden for the top section (when hidden, it still appears for an event or an alarm). You can also set the size of everything from 80% to 120%. Under **Home screen cards**, choose the *Now* cards and their order. Each device has its own settings. New YAML options: `home_header` and `scale`.
+- **Romanian and more languages (#2):** the card is now also available in Romanian, with untranslated texts shown in English. Choose a language from a single list. If your HA profile is in Romanian and no other card language is set, the card switches automatically. Each language is an `i18n/<code>.json` file. Translators can use `i18n/TEMPLATE.json` and the guide in `i18n/README.md`. A file with errors stops the card build.
 
 ## 0.17.2 — przełączniki jako światła (`light_switches`)
 
