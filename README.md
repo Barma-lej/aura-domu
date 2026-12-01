@@ -123,7 +123,9 @@ If Aura gets a device wrong, open **Customise** in its room, or find it in **Set
 3. With your own `rooms`, the room's `lights` are included, except items with `type: fan`. `light_switches` does not add devices to a room.
 4. In automatic mode, `light.*` entities and switches from `light_switches` are included if they have an area, along with switches recognised by name. Outlets (`device_class: outlet`) and names that point to another device, such as a kettle, heater or fan, are not recognised automatically. No name filter is perfect, so check the lights in each room. If something is not a light, set its category to **Other**.
 
-**Reset this screen:** go to **Settings → This screen → Restore defaults** and tap twice. This resets only the theme, language, menu, animations and tabs on this device. If you cannot open Settings, add `#reset` to the end of the dashboard address.
+**Wall tablet:** on a low, wide screen, the top of Home shrinks so the *Now* cards fit if there is enough room. In **Settings → This screen**, choose **Fit to screen**, **Large**, **Compact** or **Hidden** for the top section. When hidden, it still appears for an event or an alarm. You can also set the size of everything from 80% to 120%. Under **Home screen cards**, choose which *Now* cards to show and in what order. Each device has its own settings.
+
+**Reset this screen:** go to **Settings → This screen → Restore defaults** and tap twice. This resets only the settings of this screen: theme, language, menu, animations, tabs, the top of Home, size and Home screen cards. If you cannot open Settings, add `#reset` to the end of the dashboard address.
 
 ## Configuration
 
@@ -181,6 +183,8 @@ rooms:
 | `light_switches` | Switches that control lights but are not recognised automatically (no "light / lamp / LED" in the name, or a lamp on a smart plug), e.g. `[switch.sonoff_1, switch.wall_kitchen]`. They are shown as lights in their area, next to the ones found by name. Each switch must be assigned to an area. With your own `rooms`, add the switch to that room's `lights` instead. |
 | `exclude_lights` | Entities that must never be treated as lights or controlled together with them, e.g. `[switch.kettle_led]`. Takes priority over `light_switches` and room `lights`. |
 | `overview` | Which *Now* cards the Home screen shows and in what order, e.g. `[lights, climate, covers, security]`; default `[lights, climate, energy, security, covers]` (cards without data hide themselves). |
+| `home_header` | Default for the top of Home: `auto` (default, fits low, wide screens), `full`, `compact` or `hidden`. A choice made in **Settings → This screen** wins on that device. |
+| `scale` | Default size of the whole card in percent: `80`, `90`, `100` (default), `110` or `120`. A choice made in **Settings → This screen** wins on that device. |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Menu layout: `top` (default), `side` (icon rail on the left, from 760 px wide) or `bottom` (tab bar for phones with *More*). Each device can override it in **Settings → Menu**. |
