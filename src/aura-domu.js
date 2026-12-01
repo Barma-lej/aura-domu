@@ -261,6 +261,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .aura-dialog .ed-sub{color:var(--muted);font-size:12px;margin:0 0 6px;word-break:break-all}
 .aura-dialog .note-line{margin:16px 0 8px}
 .ed-input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--concave);box-shadow:var(--sunken-sm);color:var(--ink);font:inherit;font-size:13.5px}
+.ed-need{margin:8px 0;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.ed-input.need{outline:2px solid var(--accent);outline-offset:1px}
 .ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .aura[data-edit] #room-body .entity,.aura[data-edit] #room-body .tile{outline:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:3px}
 .edit-tools{margin:0 0 16px}
@@ -735,6 +737,8 @@ const EN = {
   'Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.':'The card picked these from your Home Assistant areas: {parts} ({rooms}, {ents}). Copy the YAML and paste it in the dashboard editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor) in place of this card, then rename things and add devices.',
   'Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.':'The dashboard uses your configuration. Below is what the card read from it.','Ukryj YAML':'Hide YAML','Pokaż YAML':'Show YAML','Kopiuj':'Copy','Skopiowano YAML do schowka':'YAML copied to the clipboard',
   'Ustawienia Aura domu':'Aura domu settings',
+  'Wybierz pokój…':'Choose a room…','Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.':'Choose a room. Without one, this device will not appear on the dashboard.',
+  'Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.':'Aura cannot tell what this device is. Choose the Light or Fan category to show it in the room.',
   'Przepływ energii':'Energy flow','Wystaw {d} wieczorem.':'Put them out on {d} evening.','Przywróć domyślne':'Restore defaults','Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.':'If the screen looks wrong and Settings can’t be reached, add #reset to the end of the dashboard address.',
   'Stuknij ponownie, aby przywrócić domyślny motyw, język, menu, animacje i zakładki na tym urządzeniu.':'Tap again to restore the default theme, language, menu, animations and tabs on this device.','Przywrócono domyślne ustawienia tego ekranu.':'This screen’s settings are back to defaults.','ładuje':'charging','Kopia nie zawiera poprawnych ustawień.':'The backup has no valid settings.','Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.':'The backup is empty. Tap “Restore” again to remove {n}.',
   'Wczytano {n}, pominięto błędne: {m}.':'Restored {n}, skipped invalid: {m}.','Cofnij wczytanie':'Undo restore','Przywrócono ustawienia sprzed wczytania kopii.':'Settings from before the restore are back.',
@@ -801,6 +805,9 @@ const securityClasses = new Set(['door','window','opening','garage_door','lock',
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
+const oid = row => row.id.split('.').slice(1).join('.');
+const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t); };
+const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
 const PREF_SECTIONS = ['entities','rooms','cameras','energy'];
@@ -1505,10 +1512,12 @@ class AuraDomu extends HTMLElement {
     const rooms = this.getModel().roomsCfg, room = own.room != null ? String(own.room) : '';
     const group = row.domain === 'camera' ? this.camGroupOf(row.id) : null, stream = group ? this.prefs().cameras[group.key] || '' : '';
     const changed = isObj(this.prefs().entities[row.id]) || Boolean(stream);
+    const needs = this.placeNeeds(row);
+    const hint = text => `<p class="ed-need" role="status">${escapeHTML(T(text))}</p>`;
     this.setHTML('.aura-dialog',`<h2>${escapeHTML(this.labelFor(row))}</h2><p class="ed-sub">${escapeHTML(row.id)}${now ? ` · ${escapeHTML(T('Rozpoznane: {k}',{k:T(KIND_LABEL[now] || now)}))}` : ''}</p>
       <p class="note-line">${T('Nazwa w Aura domu')}</p><input class="ed-input ed-name" data-id="${escapeHTML(row.id)}" value="${escapeHTML(own.name || '')}" placeholder="${escapeHTML(row.name)}" maxlength="60" aria-label="${escapeHTML(T('Nazwa w Aura domu'))}">
-      ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>` : ''}
-      ${rooms.length ? `<p class="note-line">${T('Pokój')}</p><select class="ed-input ed-room" data-id="${escapeHTML(row.id)}" aria-label="${escapeHTML(T('Pokój'))}"><option value="">${escapeHTML(`${T('Automatycznie')} (${this.displayText(this.haAreaName(row.id))})`)}</option>${rooms.map(r=>`<option value="${escapeHTML(String(r.id))}"${room === String(r.id) ? ' selected' : ''}>${escapeHTML(this.displayText(r.name || r.id))}</option>`).join('')}</select>` : ''}
+      ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>${needs === 'kind' ? hint('Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.') : ''}` : ''}
+      ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}<select class="ed-input ed-room${needs === 'room' ? ' need' : ''}" data-id="${escapeHTML(row.id)}" aria-label="${escapeHTML(T('Pokój'))}"><option value="">${escapeHTML(needs === 'room' ? T('Wybierz pokój…') : `${T('Automatycznie')} (${this.displayText(this.haAreaName(row.id))})`)}</option>${rooms.map(r=>`<option value="${escapeHTML(String(r.id))}"${room === String(r.id) ? ' selected' : ''}>${escapeHTML(this.displayText(r.name || r.id))}</option>`).join('')}</select>` : ''}
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
       ${foot(`<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
   }
@@ -1528,7 +1537,7 @@ class AuraDomu extends HTMLElement {
     let list;
     if (q.length >= 2) list = m.rows.filter(r=>r.search.includes(q) || fold(r.alias || '').includes(q));
     else if (mode === 'hidden') list = m.rows.filter(r=>r.hidden);
-    else if (mode === 'check') list = m.rows.filter(r=>!r.hidden && (r.domain === 'cover' && this.coverKind(r,{type:r.kind}) === 'other' || r.vehicle && ['cover','climate','lock'].includes(r.domain)));
+    else if (mode === 'check') list = m.rows.filter(r=>!r.hidden && (r.domain === 'cover' && this.coverKind(r,{type:r.kind}) === 'other' || r.vehicle && ['cover','climate','lock'].includes(r.domain) || this.placeNeeds(r)));
     else list = m.rows.filter(r=>isObj(P.entities[r.id]));
     const badges = r => { const o = P.entities[r.id] || {}; return [r.hidden && 'ukryte',o.name && 'nazwa',o.kind && 'kategoria',o.room != null && 'pokój',r.vehicle && 'samochód'].filter(Boolean).map(b=>`<span class="badge">${escapeHTML(T(b))}</span>`).join(''); };
     const shown = list.slice(0,40);
@@ -1567,16 +1576,46 @@ class AuraDomu extends HTMLElement {
     });
     const moved = Object.entries(E).filter(([id,o])=>isObj(o) && o.room != null && !o.hidden && byId.has(id) && out.some(r=>String(r.id) === String(o.room)));
     if (!moved.length) return out;
-    const ids = new Set(moved.map(([id])=>id));
-    for (const c of out) for (const key of ROOM_LISTS) if (c[key]) c[key] = listOf(c[key]).filter(i=>!ids.has(i.entity));
+    const ids = new Set(moved.map(([id])=>id)), found = new Map();
+    for (const c of out) for (const key of ROOM_LISTS) if (c[key]) c[key] = listOf(c[key]).filter(i=>{
+      if (!ids.has(i.entity)) return true;
+      const at = found.get(i.entity) || {};
+      at[key] ||= i;
+      found.set(i.entity,at);
+      return false;
+    });
+    const lightSwitches = new Set(listOf(this.config?.light_switches).map(i=>i.entity));
     for (const [id,o] of moved) {
-      const c = out.find(r=>String(r.id) === String(o.room)), key = ROOM_KEY[byId.get(id).domain] || 'sensors';
-      const item = {entity:id,...(typeof o.name === 'string' && o.name ? {name:o.name} : {})};
+      const row = byId.get(id), at = found.get(id) || {}, home = ROOM_KEY[row.domain] || 'sensors';
+      let key = at[home] ? home : ROOM_LISTS.find(k=>at[k]) || home, type = '';
+      if (toggleDomains.has(row.domain)) {
+        // sam wybór pokoju nie robi światła z czajnika ani gniazdka: decyduje kategoria, wcześniejszy wpis albo rozpoznanie
+        if (o.kind === 'light' || o.kind === 'fan') { key = 'lights'; type = o.kind === 'fan' ? 'fan' : ''; }
+        else if (!Object.keys(at).length) {
+          if (o.kind === 'other') continue;
+          if (row.domain === 'fan') type = 'fan';
+          else if (row.domain !== 'light' && !(row.domain === 'switch' && (lightSwitches.has(id) || isLightName(row)))) {
+            if (row.domain !== 'switch' || !isFanName(row)) continue;
+            type = 'fan';
+          }
+        }
+      }
+      const item = {...(at[key] || {}),entity:id,...(typeof o.name === 'string' && o.name ? {name:o.name} : {}),...(type ? {type} : {})};
       if (key === 'covers' && COVER_KINDS.includes(o.kind)) item.type = o.kind;
-      if (key === 'lights' && o.kind === 'fan') item.type = 'fan';
+      const c = out.find(r=>String(r.id) === String(o.room));
       c[key] = [...listOf(c[key]),item];
     }
     return out;
+  }
+  // czego brakuje, żeby przełącznik pojawił się w pokoju: 'room' (jest światłem / wentylatorem, ale nie wiadomo gdzie),
+  // 'kind' (ma wybrany pokój, ale nie wiadomo, czym jest) albo nic
+  placeNeeds(row) {
+    const m = this.getModel();
+    if (!row || row.hidden || !toggleDomains.has(row.domain) || !m.roomsCfg.length) return '';
+    if (row.kind === 'light' || row.kind === 'fan') return m.roomsCfg.some(r=>listOf(r.lights).some(i=>i.entity === row.id)) ? '' : 'room';
+    const own = this.prefs().entities[row.id];
+    if (row.kind || !isObj(own) || own.room == null || !m.roomsCfg.some(r=>String(r.id) === String(own.room))) return '';
+    return m.rooms.some(r=>r.rows.some(x=>x.id === row.id)) ? '' : 'kind';
   }
 
   // rodzaj covera: najpierw `type` z konfiguracji, potem device_class, a bez klasy nazwa i obsługa pozycji
@@ -1618,11 +1657,8 @@ class AuraDomu extends HTMLElement {
       if (f.startsWith(a + ' ') || f.startsWith(a + ':') || f.startsWith(a + '-')) { const s = name.slice(area.length).replace(/^[\s:·\-–]+/,''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : name; }
       return name;
     };
-    const oid = row => row.id.split('.').slice(1).join('.');
-    const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t); };
     // `light_switches`: przełączniki wskazane jako światła, niezależnie od nazwy (przy własnej liście `rooms` decyduje jej `lights`)
     const lightSwitches = new Set(listOf(this.config?.light_switches).map(i=>i.entity));
-    const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
     const SEC = {window:'window',door:'window',garage_door:'window',opening:'window',moisture:'leak',carbon_monoxide:'co',smoke:'co',gas:'co',motion:'motion',occupancy:'motion',presence:'motion'};
     const sec = {windows:[],leaks:[],co:[],motion:[],batteries:[]}, secDevices = new Set();
     const heat = [];
