@@ -806,6 +806,7 @@ const EN = {
   'Karty na Domu':'Home screen cards','Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.':'Choose the cards under Now and their order. Your choice is remembered on this device.',
   'Brak danych, karta się nie pokaże':'No data, so this card will not appear','Przesuń wyżej: {n}':'Move up: {n}','Przesuń niżej: {n}':'Move down: {n}','Ukryj kartę: {n}':'Hide card: {n}','Pokaż kartę: {n}':'Show card: {n}',
   'Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.':'For safety, Aura still protects this device like a gate or door because Home Assistant or the card configuration says it is one. If you are sure it is a blind, correct its class in Home Assistant, the “locks” list or its “type”.',
+  'Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.':'Car parts are always protected. If this is not part of a car, choose “Not a car”.',
   'Wybierz pokój…':'Choose a room…','Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.':'Choose a room. Without one, this device will not appear on the dashboard.',
   'Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.':'Aura cannot tell what this device is. Choose the Light or Fan category to show it in the room.',
   'Przepływ energii':'Energy flow','Wystaw {d} wieczorem.':'Put them out on {d} evening.','Przywróć domyślne':'Restore defaults','Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.':'If the screen looks wrong and Settings can’t be reached, add #reset to the end of the dashboard address.',
@@ -985,16 +986,16 @@ function presetIcon(name) {
 // otwarcie po drugim stuknięciu i nigdy razem z roletami.
 const GATE_CLASSES = new Set(['garage','gate','door']);
 // mocne słowa chronią nawet wtedy, gdy integracja podaje klasę rolety; „drzwi” przy klasie rolety to zwykle roleta na drzwiach
-const GATE_STRONG = /garag|(?:^|[^a-z])gates?(?![a-z])|gateway|brama|bramy|bramk|furtk|wjazd|szlaban|barrier|driveway|einfahrt|schiebetor|hoftor|poarta|portail|(?:^|[^a-z])(?:tor|poort|hek)(?![a-z])/;
+const GATE_STRONG = /garag|garaj|(?:^|[^a-z])gates?(?![a-z])|gateway|brama|bramy|bramk|furtk|wjazd|szlaban|barrier|barier|driveway|einfahrt|oprit|(?:roll|sektional|schiebe|hof|garagen|schwing|flugel|dreh|einfahrts)tor|poort|(?:schuif|draai|tuin|inrij)hek|poarta|portail|(?:^|[^a-z])(?:tor|hek)(?![a-z])/;
 const GATE_NAME = new RegExp(`${GATE_STRONG.source}|door|drzwi|(?:^|[^a-z])(?:tur|deur|usa)(?![a-z])`);
-const SHADE_NAME = /rolet|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic|gordijn|rolluik|perdea|jaluzel|draperi/;
+const SHADE_NAME = /rolet|roll?laden|blind|shade|shutter|curtain|zaslon|zaluz|jalousie|rollo|plise|okiennic|gordijn|rolluik|perdea|jaluzel|draperi/;
 const coverText = t => fold(t).replace(/(?:in|out)doors?/g,' ');
 // „Roller shutter” bywa bramą garażową i domyślną nazwą sterownika, więc samo nie oznacza rolety
 const shadeNamed = name => SHADE_NAME.test(coverText(name).replace(/roll(?:er|ing)?[\s_.-]*shutters?/g,' '));
 // modele, które są tylko roletami; zwykły sterownik („Roller Shutter”) napędza też bramy, więc jego model roletą nie czyni
 const SHADE_MODEL = /fyrtur|kadrilj|praktlysing|tredansen/;
 // Włączniki funkcji urządzenia (mikrofon, dźwięk, wyświetlacz…) to nie światła, nawet gdy mają w nazwie „LED” albo „light”
-const FUNCTION_SWITCH = /mikrofon|microphone|microfoon|microfon|glosnik|speaker|dzwiek|muzyk|musik|muziek|muzic|geluid|sunet|wyswietlacz|dzwonek|doorbell|klingel|deurbel|sonerie|wykryw|detekc|detect|bewegung|beweging|miscare|synchroniz|reactive|buzzer|harmonogram|display(?![\s_.-]*(?:cabinet|case))|auto[\s_.-]?(?:on|off)(?![a-z])|(?:^|[^a-z])(?:ac|a\/c|mics?|sounds?|audio|music|sync|beep|motion|enabled?|mode|tryb|timer|schedule)(?![a-z])/;
+const FUNCTION_SWITCH = /standby|indicator|wskaznik|kontrolk|do not disturb|child lock|pir[\s_.-]+led|led[\s_.-]+pir|mikrofon|microphone|microfoon|microfon|glosnik|speaker|dzwiek|muzyk|musik|muziek|muzic|geluid|sunet|wyswietlacz|dzwonek|doorbell|klingel|deurbel|sonerie|wykryw|detekc|detect|bewegung|beweging|miscare|synchroniz|reactive|buzzer|harmonogram|display(?![\s_.-]*(?:cabinet|case))|auto[\s_.-]?(?:on|off)(?![a-z])|(?:^|[^a-z])(?:ac|a\/c|rhythm|automation|mics?|sounds?|audio|music|sync|beep|motion|enabled?|mode|tryb|timer|schedule)(?![a-z])/;
 // Przełącznik na tym samym urządzeniu co klimatyzacja, kamera itp. to jego funkcja (np. podświetlenie panelu)
 const HOST_DOMAINS = new Set(['climate','camera','media_player','vacuum','lawn_mower','water_heater','humidifier','lock','alarm_control_panel','siren']);
 // Dym, czad, gaz i zalanie to zawsze alarm, także gdy czujnika nie ma w sekcji Ochrona
@@ -1012,7 +1013,9 @@ const NOT_LIGHT = new RegExp([
 const notLight = row => {
   if (row.attrs?.device_class === 'outlet' || row.hosted) return true;
   // nazwa pomieszczenia to nie urządzenie („Boiler room light”)
-  const t = fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`).replace(/(?:boiler|server|pump|washing|music)[\s_.-]+room/g,' ');
+  // a lampa z czujnikiem ruchu to nadal lampa; samo „Panel light” to podświetlenie urządzenia
+  const t = fold(`${row.name} ${row.id.split('.').slice(1).join('.')}`).replace(/(?:boiler|server|pump|washing|music)[\s_.-]+(?:room|studio)/g,' ').replace(/motion[\s_.-]+sensor[\s_.-]+(?=light|lamp)/g,' ');
+  if (/^(?:[0-9a-f]{8,}[\s_.-]+)?panel[\s_.-]?light$/.test(fold(row.name))) return true;
   return NOT_LIGHT.test(t) || FUNCTION_SWITCH.test(t);
 };
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
@@ -1772,7 +1775,7 @@ class AuraDomu extends HTMLElement {
     const hint = text => `<p class="ed-need" role="status">${escapeHTML(T(text))}</p>`;
     this.setHTML('.aura-dialog',`<h2>${escapeHTML(this.labelFor(row))}</h2><p class="ed-sub">${escapeHTML(row.id)}${now ? ` · ${escapeHTML(T('Rozpoznane: {k}',{k:T(KIND_LABEL[now] || now)}))}` : ''}</p>
       <p class="note-line">${T('Nazwa w Aura domu')}</p><input class="ed-input ed-name" data-id="${escapeHTML(row.id)}" value="${escapeHTML(own.name || '')}" placeholder="${escapeHTML(row.name)}" maxlength="60" aria-label="${escapeHTML(T('Nazwa w Aura domu'))}">
-      ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>${cover && ['gate','door'].includes(now) && row.kind && row.kind !== now ? hint('Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.') : ''}${needs === 'kind' ? hint('Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.') : ''}` : ''}
+      ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>${cover && now === 'vehicle' && row.kind ? hint('Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.') : ''}${cover && ['gate','door'].includes(now) && row.kind && row.kind !== now ? hint('Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.') : ''}${needs === 'kind' ? hint('Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.') : ''}` : ''}
       ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}${this.pickButton('room',`ed-room${needs === 'room' ? ' need' : ''}`,row.id)}` : ''}
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
       ${foot(`<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
@@ -1915,14 +1918,14 @@ class AuraDomu extends HTMLElement {
   // Dopiero potem liczy się świadomy wybór, klasa i nazwa. „inne” (nie wiadomo, co to) jest chronione tak samo jak brama.
   coverKind(row,item = {}) {
     const dc = row.attrs.device_class, chosen = [item.type,row.kind].filter(Boolean);
-    if (row.vehicle && !chosen.some(t=>COVER_KINDS.includes(t) || t === 'garage')) return 'vehicle';
+    // część auta jest chroniona niezależnie od kategorii; pomyłkę poprawia „To nie jest samochód”
+    if (row.vehicle) return 'vehicle';
     if (dc === 'door') return 'door';
     if (GATE_CLASSES.has(dc)) return 'gate';
-    const sec = this.config?.security_page || this.config?.security;
     const yaml = (Array.isArray(this.config?.rooms) ? this.config.rooms : []).flatMap(r=>listOf(r?.covers)).filter(i=>i.entity === row.id).map(i=>i.type);
     const guard = [...chosen,...yaml].find(t=>GATE_CLASSES.has(t));
     if (guard) return guard === 'door' ? 'door' : 'gate';
-    if (listOf(sec?.locks).some(i=>i.entity === row.id)) return 'gate';
+    if ([this.config?.security_page,this.config?.security].some(c=>listOf(c?.locks).some(i=>i.entity === row.id))) return 'gate';
     const own = [row.kind,item.type,...yaml].find(t=>COVER_KINDS.includes(t));
     if (own) return own;
     const dev = this._hass?.devices?.[this._hass?.entities?.[row.id]?.device_id], shade = shadeNamed(row.name);

@@ -120,6 +120,35 @@ test('części samochodu nigdy nie ruszają z roletami i otwierają się po drug
   assert.ok(sent.every(([, ids]) => !ids.some(id => cars.some(r => r.id === id))));
 });
 
+test('część samochodu jest chroniona mimo kategorii „Roleta”, przeniesienia i type: shade; „to nie samochód” ją zwalnia', async () => {
+  const id = 'cover.model_y_windows';
+  const variants = [[{[id]:{kind:'shade'}}, {}], [{[id]:{kind:'shade', room:'living'}}, {}], [{}, {rooms:[{id:'living', name:'Salon', covers:[{entity:id, type:'shade'}]}]}]];
+  for (const [prefs, config] of variants) {
+    const label = JSON.stringify([prefs, config]);
+    const {card, sent, tap} = withPrefs(garageAndCar(),prefs,config);
+    assert.equal(card.row(id).vehicle, true, label);
+    for (const cmd of ['open_cover','close_cover','set_cover_position']) { tap({act:'covers', cmd, val:'50'}); await wait(); }
+    card.coverPos(id,75);
+    tap({act:'cover', cmd:'open_cover', id});
+    await wait();
+    clearTimeout(card.lockArmTimer);
+    assert.deepEqual(sent.filter(([, ids]) => ids.includes(id)), [], label);
+  }
+  const free = withPrefs(garageAndCar(),{[id]:{kind:'shade', vehicle:false}});
+  assert.equal(free.card.coverGuarded(free.card.row(id)), false);
+});
+
+test('okno urządzenia wyjaśnia ochronę części samochodu', () => {
+  const id = 'cover.model_y_windows', {card} = withPrefs(garageAndCar(),{[id]:{kind:'shade'}});
+  let html = '';
+  card.$ = () => ({close(){}});
+  card.setHTML = (sel, value) => { html = value; };
+  card.editing = {type:'entity', id};
+  card.renderEditor();
+  assert.match(html, /Części samochodu są zawsze chronione/);
+  assert.match(html, /To nie jest samochód/);
+});
+
 test('czujnik ukryty w Aurze nie wywołuje alarmu, a po pokazaniu tak', () => {
   for (const [prefs, mood] of [[{hidden:true}, false], [{}, true]]) {
     const hass = makeHass({areas:[{id:'g', name:'Dom'}], entities:[{id:'binary_sensor.dym', name:'Dym', state:'on', area:'g', attrs:{device_class:'smoke'}}]});
