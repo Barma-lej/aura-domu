@@ -200,7 +200,8 @@ Więcej przykładów:
 | `home_header` | Domyślna górna część Domu: `auto` (domyślnie, dopasowuje się do niskich, szerokich ekranów), `full`, `compact` albo `hidden`. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `scale` | Domyślna wielkość całej karty w procentach: `80`, `90`, `100` (domyślnie), `110` albo `120`. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `room_menu` | Ustaw `true`, aby pokazać szybkie menu na kafelkach pokoi (domyślnie wyłączone). Stuknięcie małej ikony albo przytrzymanie żarówki otwiera okrągłe menu świateł, temperatury lub rolet. Nigdy nie ma w nim bram, drzwi, zamków ani nierozpoznanych napędów. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
-| `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `media_pins` | Odtwarzacze domyślnie przypięte do Domu, np. `[media_player.radio_kuchnia]` (najwyżej 3). Wybór w zakładce Multimedia ma pierwszeństwo na danym urządzeniu. |
 | `tab_order` | Domyślna kolejność zakładek, np. `[energy, rooms, climate]`. Pozostałe zakładki są dalej w zwykłej kolejności. Dom jest zawsze pierwszy, a Ustawienia ostatnie. Wybór w **Ustawienia → Zakładki w menu** ma pierwszeństwo na danym urządzeniu. |
 | `event_entities` | Własne zdarzenia na kuli: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Układ menu: `top` (domyślnie), `side` (pasek z ikonami po lewej, od 760 px szerokości) albo `bottom` (dolny pasek na telefon z „Więcej”). Każde urządzenie może to zmienić w **Ustawienia → Menu**. |

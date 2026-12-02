@@ -190,7 +190,8 @@ rooms:
 | `home_header` | Default for the top of Home: `auto` (default, fits low, wide screens), `full`, `compact` or `hidden`. A choice made in **Settings → This screen** wins on that device. |
 | `scale` | Default size of the whole card in percent: `80`, `90`, `100` (default), `110` or `120`. A choice made in **Settings → This screen** wins on that device. |
 | `room_menu` | Set to `true` to show the quick menu on room tiles (off by default). Tap a small icon, or hold the bulb, to open a round menu for lights, temperature or blinds. Gates, doors, locks and unrecognised covers are never in this menu. A choice made in **Settings → This screen** wins on that device. |
-| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `media_pins` | Media players pinned to Home by default, for example `[media_player.kitchen_radio]` (up to 3). A choice made on the Media tab wins on that device. |
 | `tab_order` | Default order of the tabs, for example `[energy, rooms, climate]`. Tabs you don't list follow in the usual order. Home is always first and Settings last. A choice made in **Settings → Menu tabs** wins on that device. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Menu layout: `top` (default), `side` (icon rail on the left, from 760 px wide) or `bottom` (tab bar for phones with *More*). Each device can override it in **Settings → Menu**. |

@@ -282,6 +282,32 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .pick-opt svg{width:18px;height:18px;flex:none;visibility:hidden}
 .pick-opt[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
 .pick-opt[aria-pressed=true] svg{visibility:visible}
+.media-chip{min-height:28px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.media-chip-state{display:grid;place-items:center;margin-left:1px}
+.media-chip-state svg{width:11px;height:11px}
+.media-chip[data-playing=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),0 0 0 1px color-mix(in srgb,var(--hot) 45%,transparent)}
+.media-chip[data-playing=true] svg{color:var(--accent)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.media-card{display:grid;gap:10px;min-width:0;padding:14px 14px 12px;border-radius:22px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm)}
+.media-card[data-playing=true]{background:linear-gradient(90deg,var(--wash),transparent 70%),var(--convex)}
+.media-card[data-playing=true] .entity-icon{color:var(--accent)}
+.media-head{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.media-text{flex:1;min-width:0;display:grid;justify-items:start}
+.media-text .entity-state{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-kind{margin-top:4px;padding:3px 9px;border-radius:999px;font-size:11px;color:var(--muted);background:var(--concave);box-shadow:var(--sunken-sm)}
+.media-kind b{font-weight:500;color:var(--ink)}
+.media-pin{flex:none}
+.media-pin[aria-pressed=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm)}
+.media-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.media-ctl .round{width:38px;height:38px}
+.media-ctl .round svg{width:16px;height:16px}
+.media-gap{flex:1}
+.media-vol{min-width:38px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.media-hidden{display:grid;gap:8px}
+.media-hidden-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted);font-size:13px}
+.media-hidden-row svg{width:16px;height:16px;flex:none}
+.media-hidden-row span{flex:1;min-width:0}
+.media-hidden-row b{color:var(--ink);font-weight:500}
 .ring-strip{position:relative;z-index:1;align-self:flex-end;display:flex;max-width:100%;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm)}
 .ring-strip button{flex:0 1 auto;width:44px;min-width:0;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
 .room.has-ring .tile-art{bottom:62px;opacity:.28}
@@ -700,6 +726,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 `;
 
 const glyphs = {
+  tv:'M3 6h18v12H3z M8 21h8 M12 18v3', speaker:'M7 3h10v18H7z M12 15.5a2.5 2.5 0 1 0 0 .1 M12 7.5h.01', soundbar:'M2 10h20v5H2z M6 12.5h.01 M10 12.5h.01 M14 12.5h.01 M18 12.5h.01 M5 17h2 M17 17h2',
+  radio:'M4 9h16v11H4z M8 9l9-5 M8 14.5a2 2 0 1 0 0 .1 M14 13h3 M14 16h3', receiver:'M3 8h18v9H3z M7.5 12.5a2 2 0 1 0 0 .1 M12 11h6 M12 14h4 M5 17v2 M19 17v2', mediaOther:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M10 9v6l5-3z',
+  play:'M8 5.5v13l11-6.5z', pause:'M8 5h3v14H8z M13 5h3v14h-3z', stop:'M7 7h10v10H7z', prev:'M7 5v14 M18 6l-9 6 9 6z', next:'M17 5v14 M6 6l9 6-9 6z', minus:'M6 12h12', plus:'M6 12h12 M12 6v12',
+  pin:'M9 3h6l-1 6 3 3v2H7v-2l3-3z M12 14v7', eye:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   tune:'M4 7h9 M17 7h3 M15 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h11 M19 17h1 M17 15v4', pylon:'M12 3 7.5 21 M12 3l4.5 18 M9 8h6 M6 6h12 M8.4 13h7.2 M8.4 13l8.1 8 M15.6 13l-8.1 8',
   chevUp:'M6 14l6-6 6 6', chevDown:'M6 10l6 6 6-6', square:'M7.5 7.5h9v9h-9z', cross:'M7 7l10 10 M17 7 7 17',
   car:'M5 14.5l1.6-4.3A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.2L19 14.5 M4 14.5h16v3.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M7.5 15.8h.01 M16.5 15.8h.01',
@@ -875,6 +905,7 @@ const EN = {
   'Czujnik wykrył zdarzenie alarmowe':'A sensor detected an alarm event','Zarejestrowano naciśnięcie dzwonka':'The doorbell was pressed','Program dobiegł końca':'The program has finished',
   'Szybkie menu w pokojach':'Quick menu in rooms','Szybkie menu':'Quick menu','Włączone':'On','Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.':'Adds icons to room tiles. Tap an icon or hold the bulb to open the menu.','Słabo':'Dim','Średnio':'Medium','Jasno':'Bright','Do połowy':'Halfway','Cieplej':'Warmer','Chłodniej':'Cooler',
   'Odblokuj':'Unlock','Zablokuj':'Lock','Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.':'Add a grid power sensor in the Home Assistant Energy dashboard to see your home\'s current consumption.',
+  'Telewizor':'TV','Soundbar':'Soundbar','Głośnik':'Speaker','Radio':'Radio','Amplituner':'Receiver','Wybrano':'Chosen','Schowane':'Hidden','Rodzaj urządzenia':'Device type','Schowaj w Aura domu':'Hide in Aura domu','Przypnij do Domu':'Pin to Home','Przypięte':'Pinned','Przypięte do Domu: {n} z {m}':'Pinned to Home: {n} of {m}','Nie są pokazywane w Aura domu.':'They aren\'t shown in Aura domu.','schowane ręcznie':'hidden by you','aplikacja w telefonie, nie urządzenie':'a phone app, not a device','integracja, nie urządzenie':'an integration, not a device','niedostępne od ponad doby':'unavailable for more than a day','Nie znalazłem odtwarzaczy w Home Assistant.':'No media players found in Home Assistant.','Graj':'Play','Stop':'Stop','Włącz':'Turn on','Wyłącz':'Turn off','Stuknij':'Tap','Przytrzymaj: menu':'Hold: menu',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -936,7 +967,7 @@ const ENTITY_REF = /^[a-z0-9_]+\.[a-z0-9_]+(#[a-z0-9_]+)?$/;
 const prim = v => typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v) || typeof v === 'string' && v.length <= 200;
 const PREF_FIELD = {
   hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
-  kind:v=>['shade','awning','window','gate','door','damper','other','light','fan'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
+  kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
 };
 const cleanFields = (o,keys) => {
@@ -1067,8 +1098,8 @@ const notLight = row => {
   return NOT_LIGHT.test(t) || FUNCTION_SWITCH.test(t);
 };
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
-const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
-const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
+const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
+const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',media:'Multimedia',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
 /* F1: encje integracji F1 Sensor (jak w Home Pulse); nadpisywane przez `f1: {...}` w konfiguracji karty */
 const F1_DEF = {next:'sensor.f1_next_race',drivers:'sensor.f1_driver_standings',teams:'sensor.f1_constructor_standings',last:'sensor.f1_last_race_results',
   weather:'sensor.f1_weather',season:'sensor.f1_current_season',week:'binary_sensor.f1_race_week',nospoil:'switch.f1_no_spoiler_mode',
@@ -1155,8 +1186,23 @@ const deviceLabels = {status:'Stan',stage:'Etap',remaining:'Pozostało',progress
 const deviceActions = {clean:'Czyszczenie',feed:'Nakarm',pause:'Wstrzymaj',resume:'Wznów',stop:'Zatrzymaj',power:'Zasilanie',light:'Światło'};
 const HEADER_MODES = ['auto','full','compact','hidden'];
 const SCALES = [80,90,100,110,120];
+// multimedia: rodzaje odtwarzaczy (wykrywane albo wybrane ręcznie), funkcje z HA (supported_features) i limit przycisków na Domu
+const MEDIA_KINDS = ['tv','soundbar','speaker','radio','receiver','other'];
+const MEDIA_LABEL = {tv:'Telewizor',soundbar:'Soundbar',speaker:'Głośnik',radio:'Radio',receiver:'Amplituner',other:'Inne'};
+const MEDIA_GLYPH = {tv:'tv',soundbar:'soundbar',speaker:'speaker',radio:'radio',receiver:'receiver',other:'mediaOther'};
+const MF = {pause:1,volume:4,prev:16,next:32,on:128,off:256,vstep:1024,stop:4096,play:16384};
+const MEDIA_PINS = 3;
+// typ z HA bywa błędny (np. telewizor Fire TV jako głośnik), więc najpierw model i nazwa
+const MEDIA_RULES = [
+  ['soundbar',/soundbar|sound bar|(^|[^a-z])(beam|arc|ray|playbar|playbase)([^a-z]|$)|(^|[^a-z])hw-[a-z0-9]/],
+  ['receiver',/receiver|amplituner|wzmacniacz|(^|[^a-z])avr([^a-z]|$)|denon|marantz|onkyo|yamaha|musiccast/],
+  ['radio',/(^|[^a-z])radio([^a-z]|$)|tuner|frontier/],
+  ['tv',/(^|[^a-z])tv([^a-z]|$)|television|telewizor|oled|qled|fire tv|google tv|apple tv|android tv|chromecast(?! audio)|shield|roku|webos|bravia|(^|[^a-z])aft[a-z0-9]{3,}/],
+  ['speaker',/speaker|glosnik|echo|nest mini|nest audio|home mini|homepod|sonos|(^|[^a-z])(era|move|roam|one)([^a-z]|$)|chromecast audio|soundtouch|jbl|bose/],
+];
 // szybkie menu pokoju: rodzaje, ich ikony i nazwy
-const RING = {light:{glyph:'tune',label:'Światła'},climate:{glyph:'thermo',label:'Temperatura'},blinds:{glyph:'blinds',label:'Rolety'}};
+const RING = {light:{glyph:'tune',label:'Światła'},climate:{glyph:'thermo',label:'Temperatura'},blinds:{glyph:'blinds',label:'Rolety'},media:{glyph:'film',label:'Multimedia'}};
+const ROOM_RINGS = ['light','climate','blinds'];
 const STAGE_MAX = 379, STAGE_SHORT = 345, STAGE_MINI = 250, STAGE_MIN = 164, FIT_GAP = 8;
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style']);
@@ -1439,7 +1485,7 @@ class AuraDomu extends HTMLElement {
   mount() {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <div class="top-sentinel" aria-hidden="true"></div><header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Aura domu</span></div>
-        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav>
+        <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="media" hidden title="${T('Multimedia')}"><span class="nav-ico">${icon('film')}</span><span class="nav-txt">${T('Multimedia')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav>
         <div class="top-right"><span class="connection" id="connection"></span><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
@@ -1460,6 +1506,7 @@ class AuraDomu extends HTMLElement {
       <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1><p class="intro" id="climate-intro"></p><div id="climate-body"></div></section>
       <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1><p class="intro" id="covers-intro"></p><div id="covers-body"></div></section>
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
+      <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1><p class="intro" id="media-intro"></p><div id="media-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
@@ -1759,6 +1806,13 @@ class AuraDomu extends HTMLElement {
   // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
   pickOptions(kind,id) {
     if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
+    if (kind === 'media') {
+      const row = this.row(id);
+      if (row?.domain !== 'media_player') return null;
+      const m = this.mediaInfo(row), own = this.prefs().entities[id];
+      return {title:T('Rodzaj urządzenia'),value:isObj(own) && own.hidden === true ? 'hide' : m.manual ? m.type : '',
+        options:[['',`${T('Automatycznie')} (${T(MEDIA_LABEL[m.auto])})`],...MEDIA_KINDS.map(k=>[k,T(MEDIA_LABEL[k])]),['hide',T('Schowaj w Aura domu')]]};
+    }
     const row = kind === 'room' ? this.row(id) : null;
     if (!row) return null;
     const own = this.prefs().entities[id], rooms = this.getModel().roomsCfg;
@@ -1770,7 +1824,7 @@ class AuraDomu extends HTMLElement {
     const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
     if (!p || !dlg || dlg.open) return;
     this.picking = {kind,id};
-    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : '.ed-room';
+    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>`;
     dlg.showModal();
@@ -1798,7 +1852,110 @@ class AuraDomu extends HTMLElement {
       setTimeout(()=>{ if (this.isConnected && this.ui.page === 'settings' && !this.shadowRoot.activeElement) this.$('.lang-pick')?.focus({preventScroll:true}); },120);
     }
     if (pick.kind === 'room') this.editEntity(pick.id,o=>{ if (val) o.room = val; else delete o.room; });
+    if (pick.kind === 'media') {
+      this.editEntity(pick.id,o=>{
+        if (val === 'hide') { o.hidden = true; return; }
+        if (o.hidden === true) delete o.hidden;
+        if (val) o.kind = val; else if (MEDIA_KINDS.includes(o.kind)) delete o.kind;
+      });
+      if (val === 'hide' && this.mediaPins().includes(pick.id)) this.toggleMediaPin(pick.id);
+    }
   }
+  /* ---------- multimedia: rodzaj, chowanie, przypinanie na Domu ---------- */
+  // {row, type, auto, manual, hidden, autoHide}: rodzaj z modelu i nazwy, potem typ z HA; ręczny wybór (kind) i chowanie z ustawień Aura
+  mediaInfo(row) {
+    const reg = this._hass?.entities?.[row.id] || {}, dev = this._hass?.devices?.[reg.device_id] || {}, own = this.prefs().entities[row.id];
+    const text = fold(`${row.name} ${row.id.split('.')[1]} ${dev.name_by_user || ''} ${dev.name || ''} ${dev.model || ''} ${dev.manufacturer || ''}`);
+    const dc = row.attrs.device_class;
+    const auto = MEDIA_RULES.find(([,re])=>re.test(text))?.[0] || (dc === 'tv' ? 'tv' : dc === 'speaker' ? 'speaker' : dc === 'receiver' ? 'receiver' : 'other');
+    // odtwarzacze, które nie są urządzeniami w domu: aplikacja w telefonie, czujnik integracji, długo niedostępne
+    const since = Date.parse(this._hass?.states?.[row.id]?.last_changed || '');
+    const autoHide = /alexa mobile|mobile voice|this device|(^| )(app|aplikacja)( |$)/.test(text) ? 'app'
+      : /f1 sensor|(^|[^a-z])f1_/.test(`${text} ${reg.platform || ''}`) ? 'system'
+      : row.state === 'unavailable' && Number.isFinite(since) && Date.now() - since > 864e5 ? 'offline' : '';
+    const manual = isObj(own) && MEDIA_KINDS.includes(own.kind);
+    return {row,auto,manual,type:manual ? own.kind : auto,autoHide,hidden:Boolean(row.hidden) || Boolean(autoHide) && !(isObj(own) && own.hidden === false)};
+  }
+  // wszystkie odtwarzacze; głośnik kamery (UniFi, Reolink) i części auta nie są multimediami
+  mediaRows() {
+    return this.memo('mediaRows',()=>{
+      const reg = this._hass?.entities || {}, cams = new Set(Object.values(reg).filter(e=>e?.entity_id?.startsWith('camera.') && e.device_id).map(e=>e.device_id));
+      return this.getModel().rows.filter(r=>r.domain === 'media_player' && !r.vehicle && !cams.has(reg[r.id]?.device_id)).map(r=>this.mediaInfo(r));
+    });
+  }
+  // przyciski na Domu: wybór tego ekranu, domyślnie `media_pins` z konfiguracji; tylko widoczne odtwarzacze, najwyżej 3
+  mediaPins() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('aura-domu:mediapins') || 'null'); } catch {}
+    const ok = new Set(this.mediaRows().filter(m=>!m.hidden).map(m=>m.row.id));
+    const list = Array.isArray(v) ? v : Array.isArray(this.config?.media_pins) ? this.config.media_pins : [];
+    return [...new Set(list.filter(id=>typeof id === 'string' && ok.has(id)))].slice(0,MEDIA_PINS);
+  }
+  toggleMediaPin(id) {
+    const list = this.mediaPins(), i = list.indexOf(id);
+    if (i >= 0) list.splice(i,1); else if (list.length < MEDIA_PINS && this.mediaRows().some(m=>m.row.id === id && !m.hidden)) list.push(id); else return;
+    try { localStorage.setItem('aura-domu:mediapins',JSON.stringify(list)); } catch {}
+    this.queue();
+  }
+  mediaVol(row) { const v = Number(row.attrs.volume_level); return row.attrs.volume_level != null && Number.isFinite(v) ? Math.round(v * 100) : null; }
+  mediaOn(row) { return available(row) && !['off','standby'].includes(row.state); }
+  mediaCmd(row,cmd) { return this.call(`${row.id}:${cmd}`,'media_player',cmd,{entity_id:row.id},'Odtwarzacz nie przyjął polecenia.'); }
+  // stuknięcie przycisku na Domu: jedna akcja (gra → pauza, pauza/bezczynny → graj, wyłączony → włącz)
+  mediaQuick(id) {
+    const row = this.row(id), sf = Number(row?.attrs.supported_features) || 0;
+    if (!available(row) || row.hidden) return;
+    if (!this.mediaOn(row)) { if (sf & MF.on) void this.mediaCmd(row,'turn_on'); return; }
+    if (sf & (MF.pause | MF.play)) void this.mediaCmd(row,'media_play_pause');
+  }
+  mediaOptions(row) {
+    const sf = Number(row?.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, open = {key:'open',cap:T('Multimedia'),glyph:'arrow',run:()=>{ this.closeRing(); this.navigate('media'); }};
+    if (!available(row)) return [];
+    if (!this.mediaOn(row)) return [...(has(MF.on) ? [{key:'on',cap:T('Włącz'),glyph:'power',run:()=>this.mediaCmd(row,'turn_on')}] : []),open];
+    const playing = row.state === 'playing', list = [];
+    if (has(MF.pause) || has(MF.play)) list.push({key:'pp',cap:T(playing ? 'Wstrzymaj' : 'Graj'),glyph:playing ? 'pause' : 'play',run:()=>this.mediaCmd(row,'media_play_pause')});
+    if (has(MF.volume) || has(MF.vstep)) list.push({key:'vd',cap:T('Ciszej'),glyph:'minus',run:()=>this.mediaCmd(row,'volume_down')},{key:'vu',cap:T('Głośniej'),glyph:'plus',run:()=>this.mediaCmd(row,'volume_up')});
+    if (has(MF.next)) list.push({key:'nx',cap:T('Następny'),glyph:'next',run:()=>this.mediaCmd(row,'media_next_track')});
+    if (has(MF.prev)) list.push({key:'pv',cap:T('Poprzedni'),glyph:'prev',run:()=>this.mediaCmd(row,'media_previous_track')});
+    if (has(MF.stop) && !has(MF.next)) list.push({key:'st',cap:T('Stop'),glyph:'stop',run:()=>this.mediaCmd(row,'media_stop')});
+    if (has(MF.off)) list.push({key:'off',cap:T('Wyłącz'),glyph:'power',run:()=>this.mediaCmd(row,'turn_off')});
+    // „Multimedia” zawsze jest w kole: najwyżej 5 poleceń i przejście do zakładki
+    return [...list.slice(0,5),open];
+  }
+  mediaChips() {
+    return this.mediaPins().map(id=>{
+      const row = this.row(id), m = this.mediaInfo(row), on = this.mediaOn(row), playing = row.state === 'playing', name = this.labelFor(row);
+      const tap = !available(row) ? '' : !on ? T('Włącz') : T(playing ? 'Wstrzymaj' : 'Graj');
+      return `<button class="state-chip media-chip" data-act="media-quick" data-ring="media" data-id="${escapeHTML(id)}" data-playing="${playing}" aria-haspopup="dialog" aria-label="${escapeHTML(`${name}: ${this.stateText(row)}. ${tap ? `${T('Stuknij')}: ${tap}. ` : ''}${T('Przytrzymaj: menu')}`)}" ${this.pending.has(`${id}:media_play_pause`) ? 'disabled' : ''}>${icon(MEDIA_GLYPH[m.type])}${escapeHTML(name)}<span class="media-chip-state">${icon(playing ? 'pause' : on ? 'play' : 'power')}</span></button>`;
+    }).join('');
+  }
+  mediaCard(m,pins) {
+    const row = m.row, id = escapeHTML(row.id), sf = Number(row.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, on = this.mediaOn(row), playing = row.state === 'playing', vol = this.mediaVol(row);
+    const b = (cmd,label,glyph) => `<button class="round" data-act="media" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${this.pending.has(`${row.id}:${cmd}`) || !available(row) ? 'disabled' : ''}>${icon(glyph)}</button>`;
+    const pinned = pins.includes(row.id), name = escapeHTML(this.labelFor(row));
+    const controls = on ? `${has(MF.prev) ? b('media_previous_track','Poprzedni','prev') : ''}${has(MF.pause) || has(MF.play) ? b('media_play_pause',playing ? 'Wstrzymaj' : 'Graj',playing ? 'pause' : 'play') : ''}${has(MF.next) ? b('media_next_track','Następny','next') : ''}<span class="media-gap"></span>${has(MF.volume) || has(MF.vstep) ? `${b('volume_down','Ciszej','minus')}${vol != null ? `<span class="media-vol">${vol}%</span>` : ''}${b('volume_up','Głośniej','plus')}` : ''}` : '<span class="media-gap"></span>';
+    const power = has(on ? MF.off : MF.on) ? b(on ? 'turn_off' : 'turn_on',on ? 'Wyłącz' : 'Włącz','power') : '';
+    return `<article class="media-card" data-playing="${playing}" data-on="${on}"><div class="media-head"><span class="entity-icon">${icon(MEDIA_GLYPH[m.type])}</span><span class="media-text"><span class="entity-name">${name}</span><span class="entity-state">${escapeHTML(this.stateText(row))}</span>
+      <button class="media-kind" data-act="media-kind" data-id="${id}" aria-haspopup="dialog">${T(m.manual ? 'Wybrano' : 'Wykryto')}: <b>${escapeHTML(T(MEDIA_LABEL[m.type]))}</b></button></span>
+      <button class="mini media-pin" data-act="media-pin" data-id="${id}" aria-pressed="${pinned}" ${!pinned && pins.length >= MEDIA_PINS ? 'disabled' : ''}>${icon('pin')}${T(pinned ? 'Przypięte' : 'Przypnij do Domu')}</button></div>
+      <div class="media-ctl">${controls}${power}</div></article>`;
+  }
+  renderMedia() {
+    const list = this.mediaRows(), shown = list.filter(m=>!m.hidden), hid = list.filter(m=>m.hidden), pins = this.mediaPins();
+    const order = this.getModel().rooms.map(r=>r.name), groups = new Map();
+    for (const m of shown) { const k = m.row.roomName || T('Bez pokoju'); if (!groups.has(k)) groups.set(k,[]); groups.get(k).push(m); }
+    const names = [...groups.keys()].sort((a,b)=>(order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+    this.$('#media-intro').textContent = T('Przypięte do Domu: {n} z {m}',{n:pins.length,m:MEDIA_PINS});
+    const why = {app:'aplikacja w telefonie, nie urządzenie',system:'integracja, nie urządzenie',offline:'niedostępne od ponad doby'};
+    const body = names.map(n=>this.block(this.displayText(n),'film',`<div class="media-grid">${groups.get(n).map(m=>this.mediaCard(m,pins)).join('')}</div>`)).join('')
+      + this.block('Schowane','eye',hid.length ? `<p class="note-line">${T('Nie są pokazywane w Aura domu.')}</p><div class="media-hidden">${hid.map(m=>`<div class="media-hidden-row">${icon(MEDIA_GLYPH[m.type])}<span><b>${escapeHTML(this.labelFor(m.row))}</b> · ${escapeHTML(m.row.hidden ? T('schowane ręcznie') : T(why[m.autoHide]))}</span><button class="mini" data-act="media-show" data-id="${escapeHTML(m.row.id)}">${icon('eye')}${T('Pokaż')}</button></div>`).join('')}</div>` : '');
+    this.setHTML('#media-body',body || `<p class="empty">${T('Nie znalazłem odtwarzaczy w Home Assistant.')}</p>`);
+  }
+  mediaShow(id) {
+    const m = this.mediaRows().find(x=>x.row.id === id);
+    if (!m) return;
+    this.editEntity(id,o=>{ delete o.hidden; if (m.autoHide) o.hidden = false; });
+  }
+
   /* ---------- szybkie menu pokoju (koło): światła, temperatura, rolety; domyślnie wyłączone ---------- */
   // Nie ma tu bram, drzwi, zamków ani nierozpoznanych napędów. Opcje powstają od nowa przy każdym stuknięciu.
   roomMenu() {
@@ -1831,6 +1988,7 @@ class AuraDomu extends HTMLElement {
   }
   // najwyżej 6 opcji: {key, cap, glyph albo text, on?, run}
   ringOptions(kind,room) {
+    if (kind === 'media') return this.mediaOptions(room);
     if (kind === 'light') {
       const lights = this.roomLights(room), dims = lights.filter(r=>this.canDim(r)), lit = list=>list.filter(r=>r.state === 'on');
       if (!dims.length && lights.length < 2) return [];
@@ -1864,6 +2022,7 @@ class AuraDomu extends HTMLElement {
     return [{key:`up:${row.id}`,cap:T('Cieplej'),glyph:'chevUp',run:()=>this.stepTemp(row.id,1)},{key:`down:${row.id}`,cap:T('Chłodniej'),glyph:'chevDown',run:()=>this.stepTemp(row.id,-1)}];
   }
   ringState(kind,room) {
+    if (kind === 'media') { const vol = this.mediaVol(room); return {title:this.labelFor(room),text:`${stl(room.state)}${vol != null && this.mediaOn(room) ? ` · ${vol}%` : ''}`}; }
     const title = this.displayText(room.name);
     if (kind === 'light') {
       const lights = this.roomLights(room), on = lights.filter(r=>r.state === 'on');
@@ -1876,13 +2035,15 @@ class AuraDomu extends HTMLElement {
     return {title:list.length > 1 ? this.labelFor(row) : title,text:row ? format(this.targets.get(row.id)?.value ?? row.attrs.temperature,this.tempUnit()) : '—'};
   }
   ringRoom(id) { return this.getModel().rooms.find(r=>r.id === id); }
+  // cel menu: pokój albo (multimedia) jedno urządzenie
+  ringTarget(kind,id) { return kind === 'media' ? this.row(id) : this.ringRoom(id); }
   // przycisk, z którego otwarto menu (kafelek mógł się w międzyczasie odświeżyć, więc szukamy go od nowa)
   ringAnchor(at = this.ring) {
     return at ? [...this.shadowRoot.querySelectorAll('[data-ring]')].find(b=>b.dataset.ring === at.kind && b.dataset.id === at.id && (b.dataset.act === 'room') === at.bulb && b.getClientRects().length) : null;
   }
   openRing(kind,id,bulb = false,held = false) {
-    const dlg = this.$('.ring-dialog'), room = this.ringRoom(id);
-    if (!dlg || dlg.open || !this.roomMenu() || !RING[kind] || !room || !this.ringOptions(kind,room).length) return false;
+    const dlg = this.$('.ring-dialog'), room = this.ringTarget(kind,id);
+    if (!dlg || dlg.open || kind !== 'media' && !this.roomMenu() || !RING[kind] || !room || !this.ringOptions(kind,room).length) return false;
     this.ring = {kind,id,bulb,page:this.ui.page,ready:!held};
     this.ringSig = null;
     dlg.showModal();
@@ -1894,7 +2055,7 @@ class AuraDomu extends HTMLElement {
   renderRing() {
     const ring = this.ring, dlg = this.$('.ring-dialog');
     if (!ring || !dlg?.open) return;
-    const room = this.ringRoom(ring.id), list = room && this.roomMenu() && ring.page === this.ui.page ? this.ringOptions(ring.kind,room) : [];
+    const room = this.ringTarget(ring.kind,ring.id), list = room && (ring.kind === 'media' || this.roomMenu()) && ring.page === this.ui.page ? this.ringOptions(ring.kind,room) : [];
     if (!list.length) return this.closeRing();
     const sig = JSON.stringify([this.lang,list.map(o=>[o.key,o.cap])]);
     if (sig !== this.ringSig) {
@@ -1905,7 +2066,7 @@ class AuraDomu extends HTMLElement {
       if (keep) [...dlg.querySelectorAll('.ring-item')].find(b=>b.dataset.val === keep)?.focus({preventScroll:true});
     }
     const {title,text} = this.ringState(ring.kind,room), hub = dlg.querySelector('.ring-hub');
-    dlg.setAttribute('aria-label',`${T(RING[ring.kind].label)}: ${this.displayText(room.name)}`);
+    dlg.setAttribute('aria-label',`${T(RING[ring.kind].label)}: ${ring.kind === 'media' ? this.labelFor(room) : this.displayText(room.name)}`);
     hub.querySelector('small').textContent = title;
     hub.querySelector('strong').textContent = text;
     hub.setAttribute('aria-label',`${title}: ${text}. ${T('Zamknij')}`);
@@ -1942,7 +2103,7 @@ class AuraDomu extends HTMLElement {
     const ring = this.ring;
     // puszczenie palca po przytrzymaniu nie może nic nacisnąć
     if (!ring?.ready) return;
-    const room = this.ringRoom(ring.id), opt = room && this.ringOptions(ring.kind,room).find(o=>o.key === key);
+    const room = this.ringTarget(ring.kind,ring.id), opt = room && this.ringOptions(ring.kind,room).find(o=>o.key === key);
     if (!opt) { this.queue(); return; }
     void opt.run();
   }
@@ -2771,7 +2932,7 @@ class AuraDomu extends HTMLElement {
       const glyph = roomIcon(room.name);
       const ig = this.igniteAt?.id === room.id && on > 0 ? this.igniteAt : null;
       if (ig) this.igniteAt = null;
-      const kinds = this.roomMenu() ? Object.keys(RING).filter(kind=>this.ringOptions(kind,room).length) : [];
+      const kinds = this.roomMenu() ? ROOM_RINGS.filter(kind=>this.ringOptions(kind,room).length) : [];
       const cls = `tile room${on ? ' active' : ''}${ig ? ' ignite' : ''}${kinds.length ? ' has-ring' : ''}`;
       const style = ig ? ` style="--cx:${ig.x}px;--cy:${ig.y}px"` : '';
       const id = escapeHTML(room.id), name = escapeHTML(this.displayText(room.name));
@@ -2798,6 +2959,7 @@ class AuraDomu extends HTMLElement {
     switch (key) {
       case 'heating': return Boolean(this.heatCfg());
       case 'covers': return this.shadeRows().length > 0;
+      case 'media': return this.mediaRows().some(m=>!m.hidden);
       case 'weather': return Boolean(this.weatherRow());
       case 'calendar': return this.calIds().length > 0;
       case 'bins': return Boolean(this.binSource());
@@ -2861,7 +3023,7 @@ class AuraDomu extends HTMLElement {
     this.renderRing();
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
-    for (const section of ['home','rooms','room','climate','heating','covers','weather','calendar','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
+    for (const section of ['home','rooms','room','climate','heating','covers','media','weather','calendar','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
     {
       const navEl = this.$('.nav'), bottom = this.navMode() === 'bottom', order = this.tabOrder();
@@ -2924,6 +3086,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'heating') { if (this.heatCfg()) this.renderHeating(); else this.navigate('climate'); }
     if (page === 'climate') this.renderClimate(named);
     if (page === 'energy') this.renderEnergy(rows);
+    if (page === 'media') this.renderMedia();
     if (page === 'security') this.renderSecurity();
     if (page === 'weather') this.renderWeather();
     if (page === 'calendar') this.renderCalendar();
@@ -2976,7 +3139,8 @@ class AuraDomu extends HTMLElement {
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
     const chips = s.chips.map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
-    this.setHTML('#summary',status ? escapeHTML(status) : chips || escapeHTML(s.brief));
+    const media = status ? '' : this.mediaChips();
+    this.setHTML('#summary',status ? escapeHTML(status) : chips + media || escapeHTML(s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
     if (evt) this.$('.date').textContent = evt.at ? `${T('Zdarzenie')} · ${this.time(evt.at)}` : T(evt.kind === 'energy' ? 'Energia · na żywo' : 'Stan domu');
     const progress = this.$('.signal-progress');
@@ -4347,7 +4511,7 @@ class AuraDomu extends HTMLElement {
     const order = this.tabOrder();
     const toggles = order.map((key,i)=>[key,tabNames[key],i]).map(([key,name,i])=>{
       const avail = this.tabAvailable(key), on = avail && !hidden.includes(key);
-      return `<div class="f1-row${on ? '' : ' done'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',bins:'bin',f1:'flag'}[key]]}"/></svg><div><b>${escapeHTML(T(name))}</b><small>${T(avail ? (on ? 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')}</small></div>
+      return `<div class="f1-row${on ? '' : ' done'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',media:'film',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',bins:'bin',f1:'flag'}[key]]}"/></svg><div><b>${escapeHTML(T(name))}</b><small>${T(avail ? (on ? 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')}</small></div>
         <button class="round" data-act="tab-up" data-val="${key}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:T(name)}))}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="round" data-act="tab-down" data-val="${key}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:T(name)}))}" ${i === order.length - 1 ? 'disabled' : ''}>▼</button>
         <button class="toggle" data-act="tab-toggle" data-tab="${key}" aria-pressed="${on}" aria-label="${T(on ? 'Ukryj zakładkę {n}' : 'Pokaż zakładkę {n}',{n:escapeHTML(T(name))})}" ${!avail ? 'disabled' : ''}>${icon('power')}</button></div>`;
     }).join('');
@@ -4635,7 +4799,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.themeMode = 'auto';
     this.navOpen = false;
     this.applyLang();
@@ -4749,6 +4913,10 @@ class AuraDomu extends HTMLElement {
     if (act === 'edit-room-sensor') this.openEditor({type:'room',room:this.ui.area,kind:button.dataset.kind});
     if (act === 'dev-filter') { this.devFilter = button.dataset.mode; this.queue(); }
     if (act === 'ring') this.openRing(button.dataset.ring,id);
+    if (act === 'media-quick') this.mediaQuick(id);
+    if (act === 'media-pin') this.toggleMediaPin(id);
+    if (act === 'media-kind') this.openPicker('media',id);
+    if (act === 'media-show') this.mediaShow(id);
     if (act === 'ring-run') this.ringRun(button.dataset.val);
     if (act === 'ring-close' && this.ring?.ready) this.closeRing();
     if (act === 'room-menu') { try { localStorage.setItem('aura-domu:roommenu',button.dataset.mode); } catch {} this.queue(); }
