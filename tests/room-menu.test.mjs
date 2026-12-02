@@ -75,7 +75,9 @@ test('reset ekranu wyłącza menu', () => {
 
 test('kafelek pokazuje tylko to, co pokój ma', () => {
   const {c, room} = setup(), kinds = id => [...c.roomTiles([room(id)]).matchAll(/data-act="ring" data-ring="(\w+)"/g)].map(m => m[1]);
-  assert.deepEqual(kinds('dim'), ['light','climate','blinds']);
+  // światła: menu otwiera przytrzymanie żarówki, więc pasek nie powtarza tego przycisku (uwaga testera)
+  assert.deepEqual(kinds('dim'), ['climate','blinds']);
+  assert.match(c.roomTiles([room('dim')]), /<button class="bulb" data-act="room" data-id="dim" data-ring="light"/);
   assert.deepEqual(kinds('one'), []);
   assert.doesNotMatch(c.roomTiles([room('one')]), /data-ring/);
   assert.deepEqual(kinds('gates'), []);

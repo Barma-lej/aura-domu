@@ -6,7 +6,9 @@ heating_page:
   source_name: Termostat
   boiler_name: Kocioł
   # boiler: binary_sensor.kociol_pali    # encja samego kotła (on / heating / > 0); bez niej stan kotła wynika z termostatu
+  # boiler_on_power: 30                  # gdy boiler to czujnik mocy (np. Shelly 1PM): grzeje dopiero powyżej tylu W
   # pump: binary_sensor.pompa_obiegowa    # encja pompy obiegowej (opcjonalnie)
+  # pump_name: Cyrkulacja CWU             # własna nazwa pompy
   # outdoor: sensor.temperatura_zewnatrz
   comfort: {main: 22, rooms: 21}   # tryb Komfort: główny i pozostałe pokoje
   eco: {main: 18, rooms: 18}       # tryb Eco (preset „eco” głównego termostatu, jeśli jest)
@@ -19,6 +21,7 @@ heating_page:
 
 energy_page:
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)
+  # invert: [sensor.magazyn_moc]           # czujniki mocy liczące odwrotnie (to samo co ⇅ w Ustawieniach)
   el_today: sensor.prad_dzis
   el_cost: sensor.prad_koszt_dzis
   el_rate: sensor.cena_pradu                # cena teraz

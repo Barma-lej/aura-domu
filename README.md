@@ -180,6 +180,8 @@ rooms:
 | `climate` | Extra thermostats on the Climate tab: `[{entity, name}]`. |
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
 | `energy_page.devices` | Your own device list for the Energy tab. Without it, the card shows the devices from the Home Assistant Energy dashboard. Use `[]` to hide them. Gas from the Energy dashboard is used unless you set `gas_today_kwh` or `gas_today_m3`. |
+| `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |
+| `heating_page.boiler_on_power` | With a power sensor as `boiler:` (for example a Shelly 1PM), the boiler counts as heating only above this many watts. Default: 30. `pump_name` gives the `pump:` row your own name. |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule is detected automatically. **No integration?** Use `schedule`: a list of bins with `color`, `type`, `start` (first collection) and `every` (days) or `weeks`, or one-off `dates` — see [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Override F1 Sensor entities, e.g. `{led: automation.f1_flags}`. |
 | `calendar` | `{entities, days}` — calendars for the Calendar tab (`entity`, `name`, `color`), default: every `calendar.*` except the bin schedule; `days` 1–60 (default 14); `calendar: false` turns the tab off. |
