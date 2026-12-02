@@ -77,6 +77,8 @@
 - **Dom: Ochrona** pokazuje „Zaryglowane”, gdy alarm jest rozbrojony, a zamki i bramy są zamknięte. **Stan domu** (kula) wymienia słabe baterie czujników i czujniki bez odczytu, a pod powitaniem pojawia się o nich krótka informacja. Obrazek stanu domu to teraz domek.
 - **Zakładka Ochrona:** kamery są wyżej, a przycisk „Dostosuj” pozwala ustawić kolejność sekcji i ukryć niepotrzebne (np. Domownicy) na tym urządzeniu. Tam też włączysz **kamery na żywo** (strumień z HA, tylko na otwartej zakładce). Baterie czujników: domyślnie tylko słabe, „Pokaż wszystkie” rozwija listę.
 - **Kolejność pokoi:** nowy kafelek w Ustawieniach, zapis na koncie HA.
+- **Zamki:** zamek, który umie otworzyć drzwi (np. Aqara, Nuki), ma trzeci przycisk **„Otwórz drzwi”**. Jak odblokowanie działa dopiero po drugim stuknięciu.
+- **Rolety:** jedna równa siatka na piętro, a nazwa pokoju jest na kafelku. Na telefonie mieszczą się dwie mniejsze rolety obok siebie, więc mniej przewijania. Na tablecie nie ma już pustych miejsc przy pokoju z jedną roletą.
 - **Szybkie menu pokoju:** światła mają jeden przycisk. Żarówka w rogu zapala i gasi, a przytrzymana otwiera menu świateł, więc pasek na dole nie powtarza już przycisku świateł.
 - **Temperatura pokoju i zadana:** czujniki temperatury zadanej, korekty i kalibracji termostatu (np. Tado, Netatmo, Z-Wave) nie są już brane za temperaturę pokoju. Kafelki pokoi na Domu, w Pokojach i w Klimacie pokazują rzeczywistą temperaturę dużymi cyframi, a temperaturę zadaną włączonego termostatu mniejszymi, np. „19,4 °C · cel 21°”.
 - **Uwagi testerów:**
@@ -121,6 +123,8 @@
 - **Home: Security** shows "Locked" when the alarm is disarmed and all locks and gates are closed. **Home status** (the orb) lists low sensor batteries and sensors with no reading, and a short note about them appears under the greeting. The Home status picture is now a house.
 - **Security tab:** cameras are higher up, and a "Customise" button lets you order the sections and hide the ones you don't need (for example Household) on this device. You can also turn on **live cameras** there (stream from HA, only while the tab is open). Sensor batteries: only low ones by default, "Show all" opens the full list.
 - **Room order:** a new tile in Settings, saved to your HA account.
+- **Locks:** a lock that can open the door (for example Aqara or Nuki) has a third button, **"Open door"**. Like unlocking, it works only after a second tap.
+- **Blinds:** one even grid per floor, with the room name on each tile. On a phone, two smaller blinds fit side by side, so there is less scrolling. On a tablet, a room with one blind no longer leaves empty space.
 - **Room quick menu:** lights have one button. The bulb in the corner turns lights on and off, and holding it opens the lights menu, so the strip at the bottom no longer repeats the lights button.
 - **Room and target temperature:** thermostat setpoint, offset and calibration sensors (for example Tado, Netatmo, Z-Wave) are no longer used as the room temperature. Room tiles on Home, Rooms and Climate show the actual temperature in large digits and the target of a thermostat that is on in smaller digits, for example "19.4 °C · target 21°".
 - **Tester feedback:**

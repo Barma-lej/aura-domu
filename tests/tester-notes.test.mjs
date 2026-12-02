@@ -128,3 +128,34 @@ test('Ustawienia: wybór czujników mocy i stanu magazynu, bez już wybranych', 
   assert.deepEqual(ids('battery_power'), []);
   assert.equal(c.pickOptions('energy', 'nope'), null);
 });
+
+test('zamek z funkcją otwarcia (Aqara): „Otwórz drzwi” działa dopiero po drugim stuknięciu', async () => {
+  const calls = [];
+  const c = cardWith(makeHass({entities:[{id:'lock.front', state:'locked', attrs:{supported_features:1}}, {id:'lock.plain', state:'locked', attrs:{supported_features:0}}]}), {});
+  c.call = async (...a) => { calls.push(a.slice(1, 4)); };
+  c.queue = () => {}; c.stopSectionEnter = () => {};
+  assert.match(c.lockTile({entity:'lock.front'}), /data-cmd="open"[^>]*>.*Otwórz drzwi/s);
+  assert.doesNotMatch(c.lockTile({entity:'lock.plain'}), /data-cmd="open"/);
+  await c.lockCmd('lock.front', 'open');
+  assert.equal(calls.length, 0);
+  assert.match(c.lockTile({entity:'lock.front'}), /class="mini arm" data-act="lock" data-cmd="open"/);
+  // uzbrojone otwarcie nie odblokowuje zamka jednym stuknięciem
+  await c.lockCmd('lock.front', 'unlock');
+  assert.equal(calls.length, 0);
+  await c.lockCmd('lock.front', 'unlock');
+  await c.lockCmd('lock.front', 'open'); await c.lockCmd('lock.front', 'open');
+  assert.deepEqual(plain(calls), [['lock','unlock',{entity_id:'lock.front'}], ['lock','open',{entity_id:'lock.front'}]]);
+});
+
+test('Rolety: jedna siatka na piętro, pokój podpisany na kafelku', () => {
+  const blind = id => ({id, name:id, state:'closed', attrs:{device_class:'blind', current_position:0, supported_features:15}});
+  const c = cardWith(makeHass({entities:[blind('cover.a'), blind('cover.b'), blind('cover.c')]}),
+    {rooms:[{id:'d', name:'Dining', covers:['cover.a']}, {id:'k', name:'Kitchen', covers:['cover.b','cover.c']}]});
+  let html = '';
+  c.setHTML = (sel, v) => { if (sel === '#covers-body') html = v; };
+  c.$ = () => ({textContent:''});
+  c.renderCovers();
+  assert.equal((html.match(/class="cards blind-cards"/g) || []).length, 1);
+  assert.equal((html.match(/class="tile blind/g) || []).length, 3);
+  assert.match(html, /cover\.a<small>Dining<\/small>/);
+});

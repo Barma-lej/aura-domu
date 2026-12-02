@@ -839,6 +839,7 @@
     "Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.": "Wähle Leistungssensoren, wenn das HA-Energie-Dashboard sie nicht hat. Du kannst mehrere Solaranlagen und Batterien hinzufügen. Gespeichert in deinem HA-Konto.",
     "Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.": "Batterie: Plus heißt Entladen. Netz: Plus heißt Bezug aus dem Netz. Zählt ein Sensor andersherum, tippe auf ⇅.",
     "Kolejność pokoi": "Reihenfolge der Räume",
-    "Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.": "Lege die Reihenfolge der Räume auf jeder Etage fest. Gespeichert in deinem HA-Konto."
+    "Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.": "Lege die Reihenfolge der Räume auf jeder Etage fest. Gespeichert in deinem HA-Konto.",
+    "Otwórz drzwi": "Tür öffnen"
   }
 }
