@@ -594,6 +594,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-room::before{content:'';position:absolute;left:10px;top:20px;bottom:20px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
 .heat-room.flow::before{background:linear-gradient(var(--hot),transparent 45%,var(--hot));background-size:100% 200%;animation:pipe 1.5s linear infinite;box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 .heat-room.wait::before{background:var(--warn)}
+.heat-room.has-valve::before{display:none}
+/* na telefonie kafelek ma mniejszy odstęp: linia zaworu nie może dotykać tekstu */
+.heat-rooms .heat-room{padding-left:26px}
+.valve-bar{position:absolute;left:10px;top:20px;bottom:20px;width:4px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+.valve-bar i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--valve) * 100%);border-radius:4px;background:var(--muted);transition:height .6s ease}
+.heat-room.wait .valve-bar i{background:var(--warn)}
+.heat-room.flow .valve-bar i{background:linear-gradient(0deg,var(--warn),var(--hot));box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 @keyframes pipe{to{background-position:0 -200%}}
 .heat-foot{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:17px;margin-top:17px}
 .heat-foot .tile{min-height:130px;justify-content:flex-start}
@@ -875,6 +882,7 @@ const EN = {
   'Czujnik wykrył zdarzenie alarmowe':'A sensor detected an alarm event','Zarejestrowano naciśnięcie dzwonka':'The doorbell was pressed','Program dobiegł końca':'The program has finished',
   'Szybkie menu w pokojach':'Quick menu in rooms','Szybkie menu':'Quick menu','Włączone':'On','Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.':'Adds icons to room tiles. Tap an icon or hold the bulb to open the menu.','Słabo':'Dim','Średnio':'Medium','Jasno':'Bright','Do połowy':'Halfway','Cieplej':'Warmer','Chłodniej':'Cooler',
   'Odblokuj':'Unlock','Zablokuj':'Lock','Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.':'Add a grid power sensor in the Home Assistant Energy dashboard to see your home\'s current consumption.',
+  'Otwarcie zaworu {v}%':'Valve {v}% open',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -4199,14 +4207,34 @@ class AuraDomu extends HTMLElement {
   }
   heatOn() { const r = this.row(this.heatBoilerId()); return Boolean(r) && this.heatOnState(r.domain,r.state,r.attrs); }
   heatUnknown() { const r = this.row(this.heatBoilerId()); return !available(r); }
+  // otwarcie zaworu w % (0–100) albo null: `valve` pokoju z konfiguracji, atrybut termostatu, encja zaworu tego samego
+  // urządzenia (np. Shelly BLU TRV: number.…_valve_position), a dla grupy termostatów (climate_group_helper) najbardziej
+  // otwarty zawór termostatów w grupie
+  heatValve(r,row) {
+    const pct = v => { const n = Number(v); return v != null && v !== '' && typeof v !== 'boolean' && Number.isFinite(n) ? Math.max(0,Math.min(100,n)) : null; };
+    if (r?.valve) return pct(this.reading(r.valve));
+    const own = id => {
+      const x = this.row(id), a = x?.attrs || {};
+      const attr = pct(a.valve_open_percent ?? a.valve_position ?? a.pi_heating_demand);
+      if (attr != null) return attr;
+      const reg = this._hass?.entities || {}, dev = reg[id]?.device_id;
+      if (!dev) return null;
+      const e = Object.values(reg).find(e=>e?.device_id === dev && /^(sensor|number)\./.test(e.entity_id) && /valve|ventil|zawor|heating_demand/.test(fold(`${e.entity_id} ${e.translation_key || ''} ${this.row(e.entity_id)?.name || ''}`)) && /%/.test(this.row(e.entity_id)?.attrs.unit_of_measurement || '') && available(this.row(e.entity_id)));
+      return e ? pct(this.row(e.entity_id).state) : null;
+    };
+    const direct = own(row?.id);
+    if (direct != null || !Array.isArray(row?.attrs.entity_id)) return direct;
+    const all = row.attrs.entity_id.filter(id=>typeof id === 'string' && id !== row.id).map(own).filter(v=>v != null);
+    return all.length ? Math.max(...all) : null;
+  }
   heatRoomState(r) {
     const p = this.heatCfg(), row = this.row(r.climate), a = row?.attrs || {}, main = r.climate === p.source;
-    const valve = a.valve_open_percent != null ? Number(a.valve_open_percent) : null;
+    const valve = this.heatValve(r,row);
     const wants = Boolean(row) && row.state !== 'off' && (main ? a.hvac_action === 'heating' : a.hvac_action === 'heating' || valve > 0);
     const boiler = this.heatOn(), flow = boiler && (main || wants), v = valve != null ? `${valve}% ` : '';
     const note = !available(row) ? T('brak połączenia') : row.state === 'off' ? T('wyłączone') : main ? T(boiler ? 'grzeje – kocioł pracuje' : 'temperatura osiągnięta')
       : wants && boiler ? T('zawór {v}otwarty – grzeje',{v}) : wants ? T('zawór {v}otwarty – czeka na kocioł',{v}) : T('zawór zamknięty');
-    return {row,main,wants,flow,note};
+    return {row,main,wants,flow,note,valve};
   }
   heatModesCfg() { const p = this.heatCfg(); return {comfort:{main:22,rooms:21,...p.comfort},eco:{main:18,rooms:18,...p.eco},boost:Number(p.boost) || 1}; }
   heatPresets(id) { return this.row(id)?.attrs.preset_modes || []; }
@@ -4290,7 +4318,8 @@ class AuraDomu extends HTMLElement {
       const ft = r.floor ? this.reading(r.floor) : fl?.attrs.current_temperature != null ? Number(fl.attrs.current_temperature) : null;
       const hum = this.reading(r.humidity) ?? (x.row?.attrs.current_humidity != null ? Number(x.row.attrs.current_humidity) : null);
       const sub = this.displayText(r.sub ?? (x.main ? p.source_name || T('termostat główny') : T('grzejnik')));
-      return `<article class="tile heat-room${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}"><span class="label">${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}<small>${escapeHTML(sub)}</small></span><div class="card-body">
+      const bar = x.valve != null && !x.main ? `<span class="valve-bar" style="--valve:${(x.valve / 100).toFixed(2)}" role="img" aria-label="${escapeHTML(T('Otwarcie zaworu {v}%',{v:Math.round(x.valve)}))}"><i></i></span>` : '';
+      return `<article class="tile heat-room${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}${bar ? ' has-valve' : ''}">${bar}<span class="label">${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}<small>${escapeHTML(sub)}</small></span><div class="card-body">
         ${available(x.row) ? this.climateBody(x.row) : '<span class="value">—</span>'}
         <span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
         ${ft != null || fl ? `<span class="floor${flOn ? ' on' : ''}">${icon('thermo')}${T('Podłogówka')}${ft != null ? ` ${escapeHTML(format(ft,unit))}` : ''} · ${T(flOn ? 'włączona' : 'wył.')}</span>` : ''}</div></article>`;

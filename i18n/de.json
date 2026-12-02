@@ -788,6 +788,7 @@
     "Chłodniej": "Kühler",
     "Odblokuj": "Entriegeln",
     "Zablokuj": "Verriegeln",
-    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Füge im Energie-Dashboard von Home Assistant einen Leistungssensor für das Netz hinzu, um den aktuellen Verbrauch des Hauses zu sehen."
+    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Füge im Energie-Dashboard von Home Assistant einen Leistungssensor für das Netz hinzu, um den aktuellen Verbrauch des Hauses zu sehen.",
+    "Otwarcie zaworu {v}%": "Ventil zu {v} % geöffnet"
   }
 }

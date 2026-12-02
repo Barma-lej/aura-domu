@@ -789,6 +789,7 @@
     "Chłodniej": "Mai rece",
     "Odblokuj": "Deblochează",
     "Zablokuj": "Blochează",
-    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Adaugă un senzor de putere pentru rețea în panoul Energie din Home Assistant pentru a vedea consumul curent al casei."
+    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Adaugă un senzor de putere pentru rețea în panoul Energie din Home Assistant pentru a vedea consumul curent al casei.",
+    "Otwarcie zaworu {v}%": "Supapă deschisă {v}%"
   }
 }
