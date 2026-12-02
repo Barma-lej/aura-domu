@@ -816,6 +816,7 @@
     "Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.": "Alege senzori de putere când panoul Energie din HA nu îi are. Poți adăuga mai multe sisteme solare și baterii. Salvat în contul tău HA.",
     "Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.": "Baterie: plus înseamnă descărcare. Rețea: plus înseamnă consum din rețea. Dacă un senzor numără invers, atinge ⇅.",
     "Kolejność pokoi": "Ordinea camerelor",
-    "Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.": "Stabilește ordinea camerelor pe fiecare etaj. Salvat în contul tău HA."
+    "Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.": "Stabilește ordinea camerelor pe fiecare etaj. Salvat în contul tău HA.",
+    "Otwórz drzwi": "Deschide ușa"
   }
 }

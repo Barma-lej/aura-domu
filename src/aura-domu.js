@@ -359,6 +359,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
 .energy-hint{max-width:60ch;margin:0 0 12px;font-size:12.5px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.cards.blind-cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.blind .label > span{display:flex;flex-direction:column;min-width:0}.blind .label small{font-size:11px;color:var(--muted);font-weight:400}
 .cards .tile{min-height:180px;justify-content:flex-start}
 .cards .card-body{justify-content:flex-start}
 .device-rows{display:grid;gap:5px;width:100%;position:relative;z-index:1;margin-top:4px}
@@ -656,7 +658,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes ignite{to{transform:scale(70);opacity:0}}
 
 @media(max-width:950px){.entity-grid,.overview,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.connection{display:none}.nav button{padding-inline:11px}}
-@media(max-width:480px){.cards{grid-template-columns:1fr}.nav{overflow-x:auto;scrollbar-width:none}.nav button{flex:none!important}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.cards.blind-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.blind-cards .blind{padding:12px}.blind-cards .blind-art{max-width:112px}.blind-cards .value{font-size:17px}.blind-cards .blind-ctl{flex-wrap:wrap;justify-content:space-between;gap:6px}.blind-cards .cover-pos{flex:1 1 100%}.blind-cards .blind-ctl .round{width:36px;height:36px}.nav{overflow-x:auto;scrollbar-width:none}.nav button{flex:none!important}}
 @media(max-width:730px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.activity{grid-template-columns:1fr}.stage{min-height:300px}.orb-zone{min-height:298px}.stage-copy{padding-left:24px}.stage-foot{left:24px}.clock{font-size:clamp(54px,12vw,78px)}}
 @media(max-width:480px){
   .aura{padding-inline:13px}.top{flex-wrap:wrap;gap:0;padding:10px 0 6px;min-height:0;margin-bottom:12px}.top-right{order:1}.nav{order:2;width:100%;margin-top:8px}.nav button{flex:1;padding-inline:8px}
@@ -923,6 +925,7 @@ const EN = {
   'Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.':'Battery: plus means discharging. Grid: plus means power from the grid. If a sensor counts the other way, tap ⇅.',
   'Kolejność pokoi':'Room order',
   'Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.':'Set the order of rooms on each floor. Saved to your HA account.',
+  'Otwórz drzwi':'Open door',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -3141,10 +3144,13 @@ class AuraDomu extends HTMLElement {
     if (!row) return this.entityTile(null,item);
     if (row.domain === 'cover') return this.coverTile(item);
     // oba przyciski zawsze widoczne; nieaktywny jest ten, który odpowiada obecnemu stanowi. Odblokowanie: drugie stuknięcie
-    const id = escapeHTML(row.id), st = row.state, armed = this.lockArm === row.id, busy = ['locking','unlocking','opening'].includes(st);
+    const id = escapeHTML(row.id), st = row.state, armed = this.lockArm === row.id, armedOpen = this.lockArm === `${row.id}#open`, busy = ['locking','unlocking','opening'].includes(st);
+    // LockEntityFeature.OPEN (1): zamek umie otworzyć drzwi (zwolnić zapadkę), np. Aqara, Nuki
+    const canOpen = (Number(row.attrs.supported_features) & 1) > 0;
     const lockBtn = (cmd,label,off,cls = '') => `<button class="mini${cls}" data-act="lock" data-cmd="${cmd}" data-id="${id}" ${off || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T(label))}</button>`;
     const btn = !available(row) || busy ? ''
-      : lockBtn('unlock',armed ? 'Stuknij ponownie' : 'Odblokuj',['unlocked','open'].includes(st),armed ? ' arm' : '') + lockBtn('lock','Zablokuj',st === 'locked');
+      : lockBtn('unlock',armed ? 'Stuknij ponownie' : 'Odblokuj',['unlocked','open'].includes(st),armed ? ' arm' : '') + lockBtn('lock','Zablokuj',st === 'locked')
+        + (canOpen ? lockBtn('open',armedOpen ? 'Stuknij ponownie' : 'Otwórz drzwi',st === 'open',armedOpen ? ' arm' : '') : '');
     return this.entityTile(row,{...item,glyph:'lock',toggle:false,warn:['unlocked','open','jammed'].includes(row.state)},`<span class="entity-extra lock-btns">${btn}</span>`);
   }
   // domownicy: encje person.* (albo lista `people`), zdjęcie z profilu HA, stan: w domu / poza domem / strefa
@@ -3169,7 +3175,7 @@ class AuraDomu extends HTMLElement {
       .filter(({i,r})=>r && !seen.has(r.id) && this.coverKindOf(r,i) === 'shade' && seen.add(r.id)).map(({r})=>r);
   }
   // rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak i ▲ ■ ▼
-  blindTile(item) {
+  blindTile(item,room = '') {
     const row = this.row(item.entity);
     if (!row) return '';
     const a = row.attrs, id = escapeHTML(row.id), sf = Number(a.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
@@ -3185,7 +3191,7 @@ class AuraDomu extends HTMLElement {
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
     const slider = can(4) && on ? `<input class="cover-pos" type="range" min="0" max="100" step="5" value="${Math.round(pos)}" data-id="${id}" aria-label="${escapeHTML(T('Pozycja'))} · ${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}">` : '<span style="flex:1"></span>';
     const moving = ['opening','closing'].includes(row.state);
-    return `<article class="tile blind${on && pos > 0 ? ' active' : ''}${moving ? ' moving' : ''}${on ? '' : ' off'}"><span class="label">${icon('blinds')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span>
+    return `<article class="tile blind${on && pos > 0 ? ' active' : ''}${moving ? ' moving' : ''}${on ? '' : ' off'}"><span class="label">${icon('blinds')}<span>${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}${room ? `<small>${escapeHTML(room)}</small>` : ''}</span></span>
       <div class="card-body">${art}<span class="value">${escapeHTML(this.stateText(row))}</span><div class="blind-ctl">${slider}${can(1) ? b('open_cover','Otwórz','▲',!(row.state === 'open' && pos >= 100)) : ''}${can(8) ? b('stop_cover','Zatrzymaj','■',moving || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</div></div></article>`;
   }
   renderCovers() {
@@ -3197,7 +3203,10 @@ class AuraDomu extends HTMLElement {
     const levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
     const rooms = this.getModel().rooms.filter(r=>listOf(r.cfg?.covers).some(i=>shades.has(i.entity)))
       .sort((x,y)=>(levels[x.cfg?.floor] ?? 99) - (levels[y.cfg?.floor] ?? 99));
-    const body = rooms.map(r=>this.block(this.displayText(r.name),roomIcon(r.name) === 'rooms' ? 'blinds' : 'blinds',`<div class="cards">${listOf(r.cfg.covers).filter(i=>shades.has(i.entity)).map(i=>this.blindTile(i)).join('')}</div>`,r.cfg?.floor ? `<span class="floor-sum">${escapeHTML(this.displayText(String(r.cfg.floor)))}</span>` : '')).join('');
+    // jedna siatka na piętro (bez pustych miejsc przy pokoju z jedną roletą), pokój podpisany na kafelku
+    const floors = [...new Set(rooms.map(r=>r.cfg?.floor ? String(r.cfg.floor) : ''))];
+    const tiles = list => `<div class="cards blind-cards">${list.flatMap(r=>listOf(r.cfg.covers).filter(i=>shades.has(i.entity)).map(i=>this.blindTile(i,this.displayText(r.name)))).join('')}</div>`;
+    const body = floors.length === 1 && !floors[0] ? tiles(rooms) : floors.map(f=>this.block(f ? this.displayText(f) : T('Pozostałe'),'blinds',tiles(rooms.filter(r=>(r.cfg?.floor ? String(r.cfg.floor) : '') === f)))).join('');
     this.setHTML('#covers-body',head + (body || `<p class="empty">${T('Brak rolet w konfiguracji pokoi.')}</p>`));
   }
 
@@ -5011,8 +5020,9 @@ class AuraDomu extends HTMLElement {
     return false;
   }
   async lockCmd(id,cmd) {
-    if (cmd === 'unlock' && this.lockArm !== id) {
-      this.lockArm = id;
+    const key = cmd === 'open' ? `${id}#open` : id;
+    if ((cmd === 'unlock' || cmd === 'open') && this.lockArm !== key) {
+      this.lockArm = key;
       clearTimeout(this.lockArmTimer);
       this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000);
       this.stopSectionEnter();
