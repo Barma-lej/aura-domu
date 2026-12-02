@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.5 — poprawka: wykrycia kamery z dzwonkiem
+
+**Poprawka**
+- Wykrycia kamery z dzwonkiem, takie jak pojazd, osoba, ruch, zwierzę, paczka czy dźwięk, nie pokazują już komunikatu „Naciśnięto dzwonek” (#4). Dzwonek jest rozpoznawany po typie `doorbell` albo zdarzeniu `ring` z Home Assistant, np. w UniFi Protect, Ring, Nest, DoorBird i HomeKit. Nazwa z „doorbell”, „dzwonek” lub „visitor” wystarcza tylko wtedy, gdy w HA nie ma żadnej encji z typem `doorbell`. Dzięki temu w UniFi Protect jedno naciśnięcie nie pokazuje się już dwa razy.
+
+**Po aktualizacji sprawdź:** jeśli Twój dzwonek nie ma typu `doorbell`, a inna encja w HA go ma, ustaw go w `event_entities`.
+
+**Fix (EN)**
+- Doorbell camera detections, such as a vehicle, person, motion, animal, package or sound, no longer show "The doorbell was pressed" (#4). Aura now recognises a doorbell press by the `doorbell` device class or the `ring` event type from Home Assistant, for example in UniFi Protect, Ring, Nest, DoorBird and HomeKit. A name with "doorbell", "dzwonek" or "visitor" is only used if no entity in HA has the `doorbell` device class. This also stops one UniFi Protect press from showing twice.
+
+**Check after updating:** if your doorbell has no `doorbell` device class but another entity in HA does, add it to `event_entities`.
+
 ## 0.17.4 — ważna poprawka bezpieczeństwa: bramy, zamki, światła i alarmy
 
 **Poprawki bezpieczeństwa**
