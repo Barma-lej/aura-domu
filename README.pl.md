@@ -189,6 +189,7 @@ Więcej przykładów:
 | `rooms` | Lista pokoi (niżej). Bez niej — pokoje z obszarów HA. |
 | `climate` | Dodatkowe termostaty na zakładce Klimat: `[{entity, name}]`. |
 | `heating_page`, `energy_page`, `security_page` | Zakładki Ogrzewanie, Energia, Ochrona — [`examples/tabs.yaml`](examples/tabs.yaml). |
+| `energy_page.devices` | Własna lista urządzeń w zakładce Energia. Bez niej karta pokazuje urządzenia z panelu Energia w Home Assistant. `[]` ukrywa je. Gaz z panelu jest używany, jeśli nie ustawisz `gas_today_kwh` ani `gas_today_m3`. |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule jest wykrywany sam. **Bez integracji?** Użyj `schedule`: lista koszy z `color`, `type`, `start` (pierwszy odbiór) i `every` (co ile dni) albo `weeks`, albo pojedyncze `dates` — zobacz [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Nadpisanie encji F1 Sensor, np. `{led: automation.flagi_f1}`. |
 | `calendar` | `{entities, days}` — kalendarze zakładki Kalendarz (`entity`, `name`, `color`), domyślnie wszystkie `calendar.*` oprócz harmonogramu koszy; `days` 1–60 (domyślnie 14); `calendar: false` wyłącza zakładkę. |
@@ -198,7 +199,9 @@ Więcej przykładów:
 | `overview` | Które kafelki „Teraz” pokazać na ekranie Dom i w jakiej kolejności, np. `[lights, climate, covers, security]`; domyślnie `[lights, climate, energy, security, covers]` (kafelki bez danych same się chowają). |
 | `home_header` | Domyślna górna część Domu: `auto` (domyślnie, dopasowuje się do niskich, szerokich ekranów), `full`, `compact` albo `hidden`. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `scale` | Domyślna wielkość całej karty w procentach: `80`, `90`, `100` (domyślnie), `110` albo `120`. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
+| `room_menu` | Ustaw `true`, aby pokazać szybkie menu na kafelkach pokoi (domyślnie wyłączone). Stuknięcie małej ikony albo przytrzymanie żarówki otwiera okrągłe menu świateł, temperatury lub rolet. Nigdy nie ma w nim bram, drzwi, zamków ani nierozpoznanych napędów. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `covers`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `tab_order` | Domyślna kolejność zakładek, np. `[energy, rooms, climate]`. Pozostałe zakładki są dalej w zwykłej kolejności. Dom jest zawsze pierwszy, a Ustawienia ostatnie. Wybór w **Ustawienia → Zakładki w menu** ma pierwszeństwo na danym urządzeniu. |
 | `event_entities` | Własne zdarzenia na kuli: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Układ menu: `top` (domyślnie), `side` (pasek z ikonami po lewej, od 760 px szerokości) albo `bottom` (dolny pasek na telefon z „Więcej”). Każde urządzenie może to zmienić w **Ustawienia → Menu**. |
 | `nav_bottom` | Cztery zakładki dolnego paska, np. `[home, rooms, heating, energy]`; reszta jest pod „Więcej”. |
@@ -245,6 +248,11 @@ Do ustawień HA wchodzisz wtedy z zakładki **Ustawienia** karty. Żeby edytowa�
 
 ## Opinie i propozycje
 To wersja beta — każda uwaga pomaga: [zgłoś błąd albo zaproponuj zmianę](../../issues/new/choose). Przy błędzie dołącz wersję karty (konsola przeglądarki pokazuje `AURA-DOMU v…`), wersję HA i fragment konfiguracji — bez haseł i tokenów.
+
+## 💛 Podziękowania
+Dziękuję osobom, które pomagają ulepszać Aurę domu:
+
+- **Michael Dias**: za testowanie Aury, znajdowanie błędów, szczegółowe uwagi i świetne pomysły.
 
 ## ☕ Wsparcie projektu
 Aura domu jest darmowa, a wszystkie funkcje są dostępne dla każdego. Jeśli Ci się podoba, możesz [postawić mi kawę](https://buymeacoffee.com/krystianokris). To całkowicie dobrowolne. Pomysły, zgłoszenia błędów i tłumaczenia pomagają tak samo. Dziękuję!

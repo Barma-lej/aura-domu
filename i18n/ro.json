@@ -776,6 +776,19 @@
     "Dzwonek do drzwi": "Sonerie la ușă",
     "Czujnik wykrył zdarzenie alarmowe": "Un senzor a detectat un eveniment de alarmă",
     "Zarejestrowano naciśnięcie dzwonka": "S-a înregistrat apăsarea soneriei",
-    "Program dobiegł końca": "Programul s-a încheiat"
+    "Program dobiegł końca": "Programul s-a încheiat",
+    "Szybkie menu w pokojach": "Meniu rapid în camere",
+    "Szybkie menu": "Meniu rapid",
+    "Włączone": "Activat",
+    "Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.": "Adaugă pictograme pe dalele camerelor. Atinge o pictogramă sau ține apăsat becul pentru a deschide meniul.",
+    "Słabo": "Slab",
+    "Średnio": "Mediu",
+    "Jasno": "Puternic",
+    "Do połowy": "La jumătate",
+    "Cieplej": "Mai cald",
+    "Chłodniej": "Mai rece",
+    "Odblokuj": "Deblochează",
+    "Zablokuj": "Blochează",
+    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Adaugă un senzor de putere pentru rețea în panoul Energie din Home Assistant pentru a vedea consumul curent al casei."
   }
 }

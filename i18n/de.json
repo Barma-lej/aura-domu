@@ -775,6 +775,19 @@
     "Dzwonek do drzwi": "Türklingel",
     "Czujnik wykrył zdarzenie alarmowe": "Ein Sensor hat einen Alarm erkannt",
     "Zarejestrowano naciśnięcie dzwonka": "Die Türklingel wurde gedrückt",
-    "Program dobiegł końca": "Das Programm ist beendet"
+    "Program dobiegł końca": "Das Programm ist beendet",
+    "Szybkie menu w pokojach": "Schnellmenü in Räumen",
+    "Szybkie menu": "Schnellmenü",
+    "Włączone": "Ein",
+    "Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.": "Fügt den Raumkacheln Symbole hinzu. Tippe auf ein Symbol oder halte die Glühbirne gedrückt, um das Menü zu öffnen.",
+    "Słabo": "Schwach",
+    "Średnio": "Mittel",
+    "Jasno": "Hell",
+    "Do połowy": "Halb",
+    "Cieplej": "Wärmer",
+    "Chłodniej": "Kühler",
+    "Odblokuj": "Entriegeln",
+    "Zablokuj": "Verriegeln",
+    "Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.": "Füge im Energie-Dashboard von Home Assistant einen Leistungssensor für das Netz hinzu, um den aktuellen Verbrauch des Hauses zu sehen."
   }
 }
