@@ -71,6 +71,12 @@
 
 **Inne poprawki**
 - **Ogrzewanie: otwarcie zaworu.** Linia po lewej stronie kafelka pokoju wypełnia się według otwarcia zaworu (złoto, gdy zawór czeka na kocioł, terakota, gdy grzeje), a tekst pokazuje procent. Aura bierze go z termostatu, z encji zaworu tej samej głowicy (np. Shelly BLU TRV) albo, dla grupy termostatów, z najbardziej otwartego zaworu. Można też wskazać encję w `heating_page.rooms[].valve`.
+- **Kocioł z czujnikiem mocy** (np. Shelly 1PM jako `boiler:`): kocioł liczy się jako grzejący dopiero od 30 W, bo w spoczynku pobiera kilka watów. Próg zmienisz opcją `boiler_on_power`. Nowa opcja `pump_name` nadaje własną nazwę pompie (np. cyrkulacji ciepłej wody).
+- **Energia: kierunek magazynu i sieci.** Nowy kafelek **Ustawienia → Czujniki energii**: wybierasz tam czujniki mocy sieci, paneli, magazynów i domu (kilka instalacji PV i magazynów, zapis na koncie HA), bez YAML. Przycisk ⇅ odwraca kierunek czujnika, który liczy odwrotnie (np. Huawei EMMA pokazywała „ładowanie” przy rozładowaniu). W YAML: `energy_page.invert`.
+- **Dom: Ochrona** pokazuje „Zaryglowane”, gdy alarm jest rozbrojony, a zamki i bramy są zamknięte. **Stan domu** (kula) wymienia słabe baterie czujników i czujniki bez odczytu, a pod powitaniem pojawia się o nich krótka informacja. Obrazek stanu domu to teraz domek.
+- **Zakładka Ochrona:** kamery są wyżej, a przycisk „Dostosuj” pozwala ustawić kolejność sekcji i ukryć niepotrzebne (np. Domownicy) na tym urządzeniu. Tam też włączysz **kamery na żywo** (strumień z HA, tylko na otwartej zakładce). Baterie czujników: domyślnie tylko słabe, „Pokaż wszystkie” rozwija listę.
+- **Kolejność pokoi:** nowy kafelek w Ustawieniach, zapis na koncie HA.
+- **Szybkie menu pokoju:** światła mają jeden przycisk. Żarówka w rogu zapala i gasi, a przytrzymana otwiera menu świateł, więc pasek na dole nie powtarza już przycisku świateł.
 - **Temperatura pokoju i zadana:** czujniki temperatury zadanej, korekty i kalibracji termostatu (np. Tado, Netatmo, Z-Wave) nie są już brane za temperaturę pokoju. Kafelki pokoi na Domu, w Pokojach i w Klimacie pokazują rzeczywistą temperaturę dużymi cyframi, a temperaturę zadaną włączonego termostatu mniejszymi, np. „19,4 °C · cel 21°”.
 - **Uwagi testerów:**
   - kamery z głośnikiem (np. UniFi Protect) są widoczne w pokoju i w Ochronie, a ich głośnik nie trafia do Multimediów;
@@ -108,6 +114,12 @@
 
 **What's new (EN)**
 - **Heating: valve opening.** The line on the left of each room tile now fills up to the valve opening (gold while the valve waits for the boiler, terracotta while it heats), and the text shows the percentage. Aura reads it from the thermostat, from the valve entity of the same TRV (for example Shelly BLU TRV), or for a thermostat group, from the most open valve. You can also set the entity in `heating_page.rooms[].valve`.
+- **Boiler with a power sensor** (for example a Shelly 1PM as `boiler:`): the boiler counts as heating only above 30 W, because it uses a few watts when idle. Change the limit with `boiler_on_power`. The new `pump_name` option gives the pump your own name (for example hot water circulation).
+- **Energy: battery and grid direction.** New tile **Settings → Energy sensors**: pick the power sensors for the grid, solar, batteries and home there (several solar systems and batteries, saved to your HA account), with no YAML. The ⇅ button flips a sensor that counts the other way (for example, Huawei EMMA showed "charging" while discharging). In YAML: `energy_page.invert`.
+- **Home: Security** shows "Locked" when the alarm is disarmed and all locks and gates are closed. **Home status** (the orb) lists low sensor batteries and sensors with no reading, and a short note about them appears under the greeting. The Home status picture is now a house.
+- **Security tab:** cameras are higher up, and a "Customise" button lets you order the sections and hide the ones you don't need (for example Household) on this device. You can also turn on **live cameras** there (stream from HA, only while the tab is open). Sensor batteries: only low ones by default, "Show all" opens the full list.
+- **Room order:** a new tile in Settings, saved to your HA account.
+- **Room quick menu:** lights have one button. The bulb in the corner turns lights on and off, and holding it opens the lights menu, so the strip at the bottom no longer repeats the lights button.
 - **Room and target temperature:** thermostat setpoint, offset and calibration sensors (for example Tado, Netatmo, Z-Wave) are no longer used as the room temperature. Room tiles on Home, Rooms and Climate show the actual temperature in large digits and the target of a thermostat that is on in smaller digits, for example "19.4 °C · target 21°".
 - **Tester feedback:**
   - cameras with a speaker (such as UniFi Protect) now show in the room and in Security, and their speaker is no longer listed under Media;

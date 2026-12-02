@@ -97,10 +97,11 @@ test('kolejność zakładek: przesuwanie, `tab_order` z konfiguracji, wybór ekr
 });
 
 /* ---------- szybkie menu ---------- */
-test('pasek szybkiego menu ma inną ikonę świateł niż żarówka w rogu', () => {
+test('światła mają jeden przycisk: żarówka (przytrzymanie otwiera menu), bez drugiego w pasku', () => {
   const c = cardWith(makeHass({entities:[{id:'light.a', state:'on', attrs:{supported_color_modes:['brightness'], brightness:100}}]}), {room_menu:true, rooms:[{id:'r', name:'Room', lights:['light.a']}]});
-  const html = c.roomTiles(c.getModel().rooms), strip = html.match(/<div class="ring-strip">.*?<\/div>/s)[0], bulb = html.match(/<button class="bulb".*?<\/button>/s)[0];
-  assert.doesNotMatch(strip, /M8 16c0-2-3-3-3-7/);
+  const html = c.roomTiles(c.getModel().rooms), bulb = html.match(/<button class="bulb".*?<\/button>/s)[0];
+  assert.doesNotMatch(html, /data-act="ring" data-ring="light"/);
+  assert.match(bulb, /data-ring="light"/);
   assert.match(bulb, /M8 16c0-2-3-3-3-7/);
 });
 
