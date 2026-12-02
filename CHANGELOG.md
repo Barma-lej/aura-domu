@@ -71,6 +71,7 @@
 
 **Inne poprawki**
 - **Multimedia (0.18.1):** nowa zakładka ze wszystkimi odtwarzaczami według pokoi. Aura sama rozpoznaje telewizor, soundbar, głośnik, radio i amplituner po modelu i nazwie, bo typ z Home Assistant bywa błędny. Rodzaj można zmienić stuknięciem w „Wykryto”. Odtwarzacze, które nie są urządzeniami w domu (aplikacja w telefonie, czujnik integracji, długo niedostępne), są schowane, ale można je pokazać. Głośnik kamery nie trafia do Multimediów. Do 3 odtwarzaczy można przypiąć do Domu: przycisk obok stanu domu włącza lub wstrzymuje odtwarzanie, a przytrzymany otwiera okrągłe menu z przyciskami, które dane urządzenie obsługuje.
+- **Ogrzewanie: otwarcie zaworu.** Linia po lewej stronie kafelka pokoju wypełnia się według otwarcia zaworu (złoto, gdy zawór czeka na kocioł, terakota, gdy grzeje), a tekst pokazuje procent. Aura bierze go z termostatu, z encji zaworu tej samej głowicy (np. Shelly BLU TRV) albo, dla grupy termostatów, z najbardziej otwartego zaworu. Można też wskazać encję w `heating_page.rooms[].valve`.
 - **Temperatura pokoju i zadana:** czujniki temperatury zadanej, korekty i kalibracji termostatu (np. Tado, Netatmo, Z-Wave) nie są już brane za temperaturę pokoju. Kafelki pokoi na Domu, w Pokojach i w Klimacie pokazują rzeczywistą temperaturę dużymi cyframi, a temperaturę zadaną włączonego termostatu mniejszymi, np. „19,4 °C · cel 21°”.
 - **Uwagi testerów:**
   - kamery z głośnikiem (np. UniFi Protect) są widoczne w pokoju i w Ochronie, a ich głośnik nie trafia do Multimediów;
@@ -108,6 +109,7 @@
 
 **What's new (EN)**
 - **Media (0.18.1):** a new tab with all your media players by room. Aura recognises TVs, soundbars, speakers, radios and receivers by model and name, because the Home Assistant device class is sometimes wrong. Tap "Detected" to change the type. Players that are not real devices (a phone app, an integration sensor, or a player unavailable for a long time) are hidden, but you can show them. Camera speakers are not listed. Pin up to 3 players to Home: the button next to the home status plays or pauses, and holding it opens a round menu with the controls that device supports.
+- **Heating: valve opening.** The line on the left of each room tile now fills up to the valve opening (gold while the valve waits for the boiler, terracotta while it heats), and the text shows the percentage. Aura reads it from the thermostat, from the valve entity of the same TRV (for example Shelly BLU TRV), or for a thermostat group, from the most open valve. You can also set the entity in `heating_page.rooms[].valve`.
 - **Room and target temperature:** thermostat setpoint, offset and calibration sensors (for example Tado, Netatmo, Z-Wave) are no longer used as the room temperature. Room tiles on Home, Rooms and Climate show the actual temperature in large digits and the target of a thermostat that is on in smaller digits, for example "19.4 °C · target 21°".
 - **Tester feedback:**
   - cameras with a speaker (such as UniFi Protect) now show in the room and in Security, and their speaker is no longer listed under Media;

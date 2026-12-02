@@ -14,6 +14,8 @@ heating_page:
   rooms:
     - {name: Salon, climate: climate.salon, sub: Termostat, humidity: sensor.salon_wilgotnosc, floor_climate: climate.salon_podloga, floor: sensor.salon_podloga_temperatura}
     - {name: Sypialnia, climate: climate.sypialnia_glowica}
+    # valve: encja otwarcia zaworu w %, gdy głowica podaje je osobno (bez tego Aura szuka jej sama w urządzeniu głowicy)
+    - {name: Łazienka, climate: climate.lazienka_glowica, valve: number.lazienka_glowica_valve_position}
 
 energy_page:
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)
