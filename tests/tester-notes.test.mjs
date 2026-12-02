@@ -172,3 +172,28 @@ test('termostat (głowica, podłogówka): przyciski trybu, także włączenie wy
   // kolory tarczy: gradient obrócony z łukiem, zimno przy minusie
   assert.match(html, /gradientTransform="rotate\(-135 \.5 \.5\)"/);
 });
+
+test('Ochrona: rysunek domu na górze pokazuje okna, drzwi i domowników; wielkość Duży / Mały / Ukryty', () => {
+  const {AuraDomu, storage} = loadCard();
+  const c = new AuraDomu();
+  c._hass = makeHass({entities:[{id:'person.a', state:'home'}, {id:'person.b', state:'not_home'}, {id:'lock.front', state:'unlocked'}, {id:'cover.gate', state:'closed', attrs:{device_class:'gate'}},
+    {id:'binary_sensor.w1', state:'on', attrs:{device_class:'window'}}, {id:'binary_sensor.w2', state:'off', attrs:{device_class:'window'}}]});
+  c.config = {security_page:{locks:['lock.front','cover.gate'], windows:['binary_sensor.w1','binary_sensor.w2']}};
+  c.applyLang();
+  const html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; };
+  c.renderSecurity();
+  const body = html['#security-body'];
+  assert.match(body, /class="weather-hero sec-hero" data-size="large" data-bad="false" data-warn="true"/);
+  assert.equal((body.match(/class="sw open"/g) || []).length, 1);
+  assert.match(body, /class="sdoor unlocked" data-jump="locks"/);
+  assert.match(body, /class="sgarage closed"/);
+  assert.equal((body.match(/class="sperson"/g) || []).length, 1);
+  assert.match(body, /data-act="sec-jump" data-val="windows"/);
+  assert.match(html['#security-rest'] + body, /<section class="block" data-sec="windows">/);
+  storage.set('aura-domu:sechero', 'small'); c.renderSecurity();
+  assert.match(html['#security-body'], /data-size="small"/);
+  storage.set('aura-domu:sechero', 'hidden'); c.renderSecurity();
+  assert.doesNotMatch(html['#security-body'], /sec-hero/);
+  assert.match(html['#security-body'], /class="status-banner"/);
+});

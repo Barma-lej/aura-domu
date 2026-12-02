@@ -402,6 +402,36 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .room-strip button svg{width:15px;height:15px}
 .room-strip [aria-current=page]{color:var(--ink);background:var(--convex);border-color:var(--edge);box-shadow:var(--raised-xs)}
 .room-strip button[data-on=true] svg{color:var(--accent)}
+.sec-hero{margin:6px 0 18px;min-height:260px}
+.sec-scene{max-height:270px;padding:10px 14px 0 0;box-sizing:border-box}
+.sec-hero .sec-big{font-size:clamp(34px,4.6vw,56px);font-weight:300;letter-spacing:-.06em;line-height:1.05}
+.sec-hero[data-bad=true] .sec-big{color:var(--bad)}.sec-hero[data-warn=true] .sec-big{color:var(--warn)}
+.sec-hero .note-line{margin:2px 0 0;max-width:34ch}
+.sec-hero .state-chip{cursor:pointer;border:0;font:inherit;font-size:12px}
+.sec-hero .state-chip.hot{color:var(--warn)}
+.sec-scene [data-jump]{cursor:pointer}
+.sec-scene .sw .glass{fill:transparent;transition:fill .5s}
+.sec-scene .sw.open .glass{fill:color-mix(in srgb,var(--warn) 55%,transparent);stroke:var(--warn)}
+.sec-scene .sw.open .sash{stroke:var(--warn)}
+.sec-scene .sw.off{opacity:.4}
+.sec-scene .sdoor.locked .pad{stroke:var(--good)}
+.sec-scene .sdoor.unlocked .leaf,.sec-scene .sdoor.unlocked .pad{stroke:var(--warn)}
+.sec-scene .sdoor.open .leaf{fill:color-mix(in srgb,var(--warn) 35%,transparent);stroke:var(--warn)}.sec-scene .sdoor.open .ajar{stroke:var(--warn)}
+.sec-scene .sdoor.off,.sec-scene .sgarage.off{opacity:.4}
+.sec-scene .sgarage.open .gate,.sec-scene .sgarage.open .gap{stroke:var(--warn)}.sec-scene .sgarage.open .gap{fill:color-mix(in srgb,var(--warn) 18%,transparent)}
+.sec-scene .sperson{stroke:var(--accent)}
+.sec-scene .scam .dot{fill:var(--muted);stroke:none}.sec-scene .scam.rec .dot{fill:var(--bad);animation:twinkle 1.2s ease-in-out infinite}
+.sec-scene .sshield .disc{fill:var(--concave);stroke:var(--good)}.sec-scene .sshield path{stroke:var(--good);stroke-width:1.6}
+.sec-scene[data-state=warn] .sshield .disc,.sec-scene[data-state=warn] .sshield path{stroke:var(--warn)}
+.sec-scene[data-state=bad] .sshield .disc,.sec-scene[data-state=bad] .sshield path{stroke:var(--bad)}
+.sec-scene .pulse{stroke:var(--bad);transform-box:fill-box;transform-origin:center;animation:sec-pulse 2s ease-out infinite}.sec-scene .pulse.late{animation-delay:1s}
+@keyframes sec-pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
+.sec-scene .sc-more{fill:var(--muted);stroke:none;font-size:14px}
+.sec-hero[data-size=small]{min-height:0;grid-template-columns:1fr 280px}
+.sec-hero[data-size=small] .wx-copy{padding:16px 0 16px 22px}
+.sec-hero[data-size=small] .sec-big{font-size:28px}
+.sec-hero[data-size=small] .chips{margin-top:6px}
+.sec-hero[data-size=small] .sec-scene{margin:-30px 0 -20px}
 .status-banner{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px 20px;background:var(--concave);box-shadow:var(--sunken-sm);margin:6px 0 4px}
 .status-banner svg{width:30px;height:30px;color:var(--good);flex:none}
 .status-banner[data-bad=true] svg{color:var(--bad)}.status-banner[data-warn=true] svg{color:var(--warn)}
@@ -480,7 +510,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes flash{0%,86%,100%{opacity:0}88%{opacity:.3}93%{opacity:.12}}
 @keyframes twinkle{50%{opacity:.2}}
 @keyframes smoke{0%{stroke-dashoffset:1;opacity:.65;transform:translateY(0)}100%{stroke-dashoffset:0;opacity:0;transform:translateY(-16px)}}
-@media(max-width:950px){.weather-hero{grid-template-columns:1fr}.wx-copy{padding:24px 24px 0}.wx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(70px,1fr) 26px 50px 36px minmax(80px,2fr) 36px}.day .label-col{display:none}}
+@media(max-width:950px){.sec-hero[data-size=small]{grid-template-columns:1fr 150px}.sec-hero[data-size=small] .sec-scene{margin:0 -8px 0 -30px}.sec-hero[data-size=small] .note-line{display:none}.weather-hero{grid-template-columns:1fr}.wx-copy{padding:24px 24px 0}.wx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(70px,1fr) 26px 50px 36px minmax(80px,2fr) 36px}.day .label-col{display:none}}
 /* telefon (do 480 px): węższe kolumny prognozy dni, żeby wiersz mieścił się w ekranie */
 @media(max-width:480px){.day{grid-template-columns:minmax(52px,1fr) 22px 40px 30px minmax(44px,1.6fr) 30px;gap:8px;padding:10px 12px}.day .rain,.day .muted{font-size:11px}.day svg{width:19px;height:19px}}
 
@@ -958,6 +988,14 @@ const EN = {
   'Kolejność pokoi':'Room order',
   'Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.':'Set the order of rooms on each floor. Saved to your HA account.',
   'Otwórz drzwi':'Open door',
+  'Obrazek na górze':'Picture at the top',
+  'Duży':'Large',
+  'Mały':'Small',
+  'Ukryty':'Hidden',
+  'kamera':'camera',
+  'kamery':'cameras',
+  'kamer':'cameras',
+  'Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.':'This section is hidden. You can show it in “Customise”.',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1225,6 +1263,30 @@ function weatherScene(cond,night,temp) {
     <g class="tree"><path d="M120 252v-34M104 218l16-34 16 34zM160 252v-24M148 228l12-26 12 26z"/><path d="M712 252v-30M698 222l14-30 14 30z"/></g>
     <path d="M488 198l62-46 62 46M500 189v63h100v-63M579 160v-14h14v25"/><rect class="window" x="515" y="205" width="24" height="20" rx="2"/><path d="M527 205v20M515 215h24" opacity=".6"/><rect x="560" y="216" width="20" height="36" rx="2"/>${smoke}`;
   return `<svg class="wx-scene" viewBox="0 0 800 270" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="wx-glow"><stop offset="0" stop-color="#f6b36b" stop-opacity=".38"/><stop offset="1" stop-color="#f6b36b" stop-opacity="0"/></radialGradient></defs>${s}</svg>`;
+}
+// Ochrona: dom w stylu linii (jak scena pogody). Okna, drzwi, brama, domownicy i kamery pokazują stan na żywo,
+// a stuknięcie w element przewija do jego sekcji. {state:'good'|'warn'|'bad', windows:[{open,off}], door, garage, home, away, cams, rec}
+function securityScene(v) {
+  const slots = [[452,140],[594,140],[452,200],[594,200],[523,140]];
+  const win = v.windows.slice(0,slots.length).map((w,i)=>{ const [x,y] = slots[i]; return `<g class="sw${w.open ? ' open' : ''}${w.off ? ' off' : ''}"><rect class="glass" x="${x}" y="${y}" width="34" height="30" rx="2"/><path d="M${x + 17} ${y}v30M${x} ${y + 15}h34" opacity=".55"/>${w.open ? `<path class="sash" d="M${x + 2} ${y + 2}l-9 5v22l9-3"/>` : ''}</g>`; }).join('');
+  const more = v.windows.length > slots.length ? `<text class="sc-more" x="640" y="118">+${v.windows.length - slots.length}</text>` : '';
+  const empty = slots.slice(v.windows.length).map(([x,y])=>`<rect x="${x}" y="${y}" width="34" height="30" rx="2" opacity=".28"/>`).join('');
+  const d = v.door;
+  const door = !d ? '<rect x="522" y="200" width="36" height="52" rx="3" opacity=".5"/>'
+    : `<g class="sdoor ${d}" data-jump="locks"><rect class="leaf" x="522" y="200" width="36" height="52" rx="3"/>${d === 'open' ? '<path class="ajar" d="M522 200l-12 6v44l12 2"/>' : '<circle cx="551" cy="228" r="1.8" fill="currentColor"/>'}
+      ${d === 'locked' ? '<path class="pad" d="M534 222v-4a6 6 0 0 1 12 0v4 M531 222h18v12h-18z"/>' : d === 'open' ? '' : '<path class="pad" d="M534 222v-4a6 6 0 0 1 11-3 M531 222h18v12h-18z"/>'}</g>`;
+  const g = v.garage;
+  const garage = !g ? '' : `<g class="sgarage ${g}" data-jump="locks"><path d="M645 170h120v82M645 170v82"/><rect class="gate" x="668" y="${g === 'open' ? 190 : 190}" width="74" height="${g === 'open' ? 12 : 62}" rx="2"/>${g === 'open' ? '<path class="gap" d="M668 204h74v48h-74z"/>' : [202,214,226,238].map(y=>`<path d="M672 ${y}h66" opacity=".55"/>`).join('')}</g>`;
+  const people = Array.from({length:Math.min(4,v.home)},(_,i)=>{ const x = 482 - i * 17; return `<g class="sperson"><circle cx="${x}" cy="234" r="4.2"/><path d="M${x - 7} 252c0-9 3.5-13 7-13s7 4 7 13"/></g>`; }).join('');
+  const cams = Array.from({length:Math.min(2,v.cams)},(_,i)=>{ const [x,y,f] = i ? [758,160,-1] : [424,118,1]; return `<g class="scam${v.rec ? ' rec' : ''}" data-jump="cameras" transform="translate(${x} ${y}) scale(${f} 1)"><path d="M0 0h18v9H0z M18 3l7-3v9l-7-3 M4 9v6"/><circle class="dot" cx="4" cy="4.5" r="1.7"/></g>`; }).join('');
+  const pulse = v.state === 'bad' ? '<circle class="pulse" cx="540" cy="98" r="26"/><circle class="pulse late" cx="540" cy="98" r="26"/>' : '';
+  return `<svg class="wx-scene sec-scene" data-state="${v.state}" viewBox="330 44 456 226" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="far" d="M0 232c120-22 240-12 330-18s250-24 470-6"/><path class="ground" d="M0 254c110-10 210-4 300-6s300-12 500 2"/>
+    <g class="tree"><path d="M362 252v-30M348 222l14-30 14 30zM396 252v-20M386 232l10-22 10 22z"/></g>
+    <path d="M418 128l122-66 122 66 M430 121v131h215V121"/><path d="M532 252l-10 12M548 252l10 12" opacity=".5"/>
+    <g data-jump="windows">${win}${empty}${more}</g>${door}${garage}<g data-jump="people">${people}</g>${cams}
+    ${pulse}<g class="sshield" data-jump="guard"><circle cx="540" cy="98" r="19" class="disc"/><path transform="translate(528 85) scale(1)" d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${v.state === 'good' ? ' M9 12l2 2 4-4' : v.state === 'bad' ? ' M12 8v5 M12 16v.5' : ' M12 8v5 M12 16v.5'}"/></g>
+  </svg>`;
 }
 const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect x="45" y="8" width="110" height="138" rx="12"/><rect x="72" y="24" width="56" height="20" rx="4"/><path d="M80 34h22" opacity=".6"/>
@@ -3926,6 +3988,12 @@ class AuraDomu extends HTMLElement {
     try { localStorage.setItem('aura-domu:secsections',JSON.stringify({order:list.map(c=>c.key),off:Object.fromEntries(list.filter(c=>!c.on).map(c=>[c.key,true]))})); } catch {}
     this.queue();
   }
+  secHero() { try { const v = localStorage.getItem('aura-domu:sechero'); return ['large','small','hidden'].includes(v) ? v : 'large'; } catch { return 'large'; } }
+  secJump(key) {
+    const el = this.shadowRoot.querySelector(`#security [data-sec="${key}"]`);
+    if (el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'});
+    else if (key !== 'guard') this.toast(T('Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.'));
+  }
   camLive() { try { return localStorage.getItem('aura-domu:camlive') === 'on'; } catch { return false; } }
   renderSecurity() {
     const cfg = this.securityConfig() || {};
@@ -3946,7 +4014,7 @@ class AuraDomu extends HTMLElement {
     const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
     const sub = [offline.length && T('{n} bez odczytu',{n:offline.length}),lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
       || (bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
-    const order = this.secSections(), editing = Boolean(this.secEdit), live = this.camLive();
+    const order = this.secSections(), editing = Boolean(this.secEdit), live = this.camLive(), heroSize = this.secHero();
     const secRows = order.map(({key,on},i)=>{
       const [glyph,label] = SEC_SECTIONS[key], btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:T(label)}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
       return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${escapeHTML(T(label))}</b></div>${btn('sec-up','Przesuń wyżej: {n}','▲',i === 0)}${btn('sec-down','Przesuń niżej: {n}','▼',i === order.length - 1)}
@@ -3954,10 +4022,30 @@ class AuraDomu extends HTMLElement {
     }).join('');
     const tools = `<div class="sec-tools"><button class="mini" data-act="sec-edit" aria-pressed="${editing}">${icon('settings')}${T(editing ? 'Zakończ' : 'Dostosuj')}</button></div>`
       + (editing ? `<article class="tile wide-tile sec-edit"><span class="label">${icon('shield')}${T('Sekcje ochrony')}</span><div class="card-body"><p class="note-line">${T('Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.')}</p><div class="card-list">${secRows}</div>
+        <p class="note-line">${T('Obrazek na górze')}</p><div class="modes">${[['large','Duży','sun'],['small','Mały','more'],['hidden','Ukryty','power']].map(([k,l,g])=>`<button class="preset" data-act="sec-hero" data-mode="${k}" aria-pressed="${heroSize === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
         <p class="note-line">${T('Kamery na żywo')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="cam-live" data-mode="${k}" aria-pressed="${live === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
         <p class="note-line">${T('Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.')}</p></div></article>` : '');
     const parts = {};
-    let body = `${tools}<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
+    const people = this.peopleRows(), athome = people.filter(r=>r.state === 'home').length;
+    let body = tools;
+    if (heroSize === 'hidden') body += `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
+    else {
+      const locks = groupOf('locks').map(x=>x.row).filter(Boolean), doorRow = locks.find(r=>r.domain === 'lock'), gateRow = locks.find(r=>r.domain === 'cover');
+      const doorState = !doorRow ? null : !available(doorRow) ? 'off' : doorRow.state === 'locked' ? 'locked' : ['open','opening'].includes(doorRow.state) ? 'open' : 'unlocked';
+      const gateState = !gateRow ? null : !available(gateRow) ? 'off' : ['open','opening'].includes(gateRow.state) ? 'open' : 'closed';
+      const guardRow = this.row(cfg.guard), guardName = guardRow && available(guardRow) ? this.displayText(cfg.guard_options?.[guardRow.state]?.name || guardRow.state) : '';
+      const lockedAll = locks.length > 0 && locks.every(r=>r.domain === 'lock' ? r.state === 'locked' : r.state === 'closed');
+      const big = triggered || bad ? T('Alarm!') : guardName || (panel && panel.state !== 'disarmed' ? (alarmShort[panel.state] ? T(alarmShort[panel.state]) : this.stateText(panel)) : lockedAll && !open.length ? T('Zaryglowane') : open.length ? T('Otwarte') : panel ? T(alarmShort.disarmed) : T('Spokój'));
+      const camRows = (cfg.cameras || []), rec = camRows.some(c=>[c.ring,c.person,c.motion].some(id=>this.row(id)?.state === 'on'));
+      const scene = securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:row?.state === 'on',off:!available(row)})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec});
+      const jump = (key,g,text,hot) => `<button class="state-chip${hot ? ' hot' : ''}" data-act="sec-jump" data-val="${key}">${icon(g)}${escapeHTML(text)}</button>`;
+      const chips = [windows.length && jump('windows','door',open.length ? `${T('Otwarte')}: ${open.length}/${windows.length}` : T('Okna zamknięte'),open.length > 0),
+        locks.length && jump('locks','lock',unlocked.length ? `${T('Odryglowane')}: ${unlocked.length}` : T('Zaryglowane'),unlocked.length > 0),
+        people.length && jump('people','person',T('W domu {n}/{m}',{n:athome,m:people.length})),
+        camRows.length && jump('cameras','shield',plN(camRows.length,'kamera','kamery','kamer')),
+        offline.length && jump('batteries','sensor',T('{n} bez odczytu',{n:offline.length}),true)].filter(Boolean).join('');
+      body += `<div class="weather-hero sec-hero" data-size="${heroSize}" data-bad="${bad}" data-warn="${warn}"><div class="wx-copy"><span class="date">${escapeHTML(T('Ochrona'))}</span><span class="wx-cond sec-big">${escapeHTML(big)}</span><small class="note-line">${escapeHTML([title,sub].filter(Boolean).join(' · '))}</small><div class="chips">${chips}</div></div>${scene}</div>`;
+    }
     const guard = this.row(cfg.guard);
     if (guard) {
       const options = cfg.guard_options ? Object.keys(cfg.guard_options) : guard.attrs.options || [];
@@ -3969,7 +4057,6 @@ class AuraDomu extends HTMLElement {
     }
     const sensorGrid = list => this.grid(list,({item,row,type})=>this.entityTile(row,{...item,type}));
     const typed = (list,type) => list.map(x=>({...x,type}));
-    const people = this.peopleRows();
     parts.people = this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length}))}</span>` : '');
     parts.locks = this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
     parts.windows = this.block('Okna','door',sensorGrid(typed(windows,'window')));
@@ -3994,6 +4081,7 @@ class AuraDomu extends HTMLElement {
     // kamery w osobnym miejscu: zmiana czujnika obok nie przerywa obrazu na żywo
     const visible = order.filter(x=>x.on).map(x=>x.key), at = visible.indexOf('cameras');
     const before = at < 0 ? visible : visible.slice(0,at), after = at < 0 ? [] : visible.slice(at + 1);
+    for (const k of Object.keys(parts)) parts[k] = (parts[k] || '').replace('<section class="block">',`<section class="block" data-sec="${k}">`);
     this.setHTML('#security-body',body + before.map(k=>parts[k] || '').join(''));
     this.setHTML('#security-cams',at < 0 ? '' : parts.cameras || '');
     this.setHTML('#security-rest',after.map(k=>parts[k] || '').join(''));
@@ -5079,6 +5167,9 @@ class AuraDomu extends HTMLElement {
       this.navOpen = false;
     }
     if (!button) {
+      // rysunek Ochrony: okno, drzwi, domownicy, kamery przewijają do swojej sekcji
+      const spot = ev.target.closest?.('[data-jump]');
+      if (spot && this.ui.page === 'security') { this.secJump(spot.dataset.jump); return; }
       const card = ev.target.closest('[data-card]');
       if (card) this.openGroup(card.dataset.card);
       return;
@@ -5140,6 +5231,8 @@ class AuraDomu extends HTMLElement {
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
     if (['sec-up','sec-down','sec-toggle'].includes(act)) this.editSec(act,button.dataset.val);
     if (act === 'sec-edit') { this.secEdit = !this.secEdit; this.queue(); }
+    if (act === 'sec-jump') this.secJump(button.dataset.val);
+    if (act === 'sec-hero') { try { localStorage.setItem('aura-domu:sechero',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
     if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
