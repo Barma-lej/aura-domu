@@ -159,3 +159,16 @@ test('Rolety: jedna siatka na piętro, pokój podpisany na kafelku', () => {
   assert.equal((html.match(/class="tile blind/g) || []).length, 3);
   assert.match(html, /cover\.a<small>Dining<\/small>/);
 });
+
+test('termostat (głowica, podłogówka): przyciski trybu, także włączenie wyłączonego; klimatyzacja bez zmian', async () => {
+  const calls = [];
+  const c = cardWith(makeHass({entities:[{id:'climate.trv', state:'off', attrs:{hvac_modes:['off','heat','auto'], current_temperature:20, temperature:21}},
+    {id:'climate.one', state:'heat', attrs:{hvac_modes:['heat'], current_temperature:20, temperature:21}}]}), {});
+  c.call = async (...a) => { calls.push(a.slice(1, 4)); };
+  const html = c.climateCards([{entity:'climate.trv'}, {entity:'climate.one'}]);
+  assert.equal((html.match(/data-act="hvac"/g) || []).length, 3);
+  assert.match(html, /data-act="hvac" data-val="heat" data-id="climate.trv" aria-pressed="false" >/);
+  assert.match(html, /data-val="off" data-id="climate.trv" aria-pressed="true" disabled/);
+  // kolory tarczy: gradient obrócony z łukiem, zimno przy minusie
+  assert.match(html, /gradientTransform="rotate\(-135 \.5 \.5\)"/);
+});
