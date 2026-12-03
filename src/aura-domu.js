@@ -480,6 +480,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .illustration .scene-cloud{fill:var(--high);stroke-width:1;filter:drop-shadow(1px 3px 2px #27314429)}
 .aura[data-theme=dark] .illustration .scene-cloud{fill:color-mix(in srgb,var(--high) 74%,var(--symbol))}
 .illustration .surface{fill:color-mix(in srgb,var(--high) 52%,transparent)}
+.illustration .focus-line{stroke:color-mix(in srgb,currentColor 85%,var(--ink));stroke-width:1.55}
+.illustration .grid-line{opacity:.55}
 .illustration .plane{fill:color-mix(in srgb,var(--symbol) 10%,transparent)}
 .illustration .glow{opacity:.28;stroke:none}
 .illustrated-hero:has([data-active=true],[data-electric=true],[data-gas=true]) .glow{opacity:1}
@@ -1396,8 +1398,8 @@ const tabIllustrations = {
     <path d="M221 73h286m-143 0v153m-150 0h300v8H214Z"/>
     <g class="far"><path d="M230 200q61-38 133-15t133 1"/><path d="M233 192l43-37 34 29m-7-6 34-27 22 20"/>
     <path class="scene-cloud" transform="translate(308 124) scale(.40)" d="${cloudPath}"/></g>
-    <path class="tint" d="m367 75 107 17v110l-107 24Z"/>
-    <path d="M474 142v12m48-57c43-25 78-10 101-23m-100 58c48-28 105-8 135-22m-127 57c39-20 59-14 85-17"/>
+    <rect class="tint" x="366" y="74" width="108" height="151" rx="2"/>
+    <path d="M462 142v12m60-57c43-25 78-10 101-23m-100 58c48-28 105-8 135-22m-127 57c39-20 59-14 85-17"/>
     <rect class="surface" x="652" y="94" width="55" height="94" rx="14"/>
     <path class="tint" d="M676 118a4 4 0 0 1 8 0v35a9 9 0 1 1-8 0Z"/>
     <path d="M680 133v24m10-28h6m-6 11h4"/>
@@ -1429,30 +1431,30 @@ const tabIllustrations = {
 
   media: {light:[492,123,151],art:`
     <path class="far" d="M66 244h731m-650-14-27 40m606-40 43 40M191 225V81q0-11 11-11h102m315 0h62q10 0 10 10v146"/>
-    <rect class="surface" x="335" y="54" width="292" height="146" rx="11"/>
+    <rect class="surface focus-line" x="335" y="54" width="292" height="146" rx="11"/>
     <rect class="tint" x="349" y="67" width="264" height="119" rx="5"/>
-    <path d="m466 104 42 23-42 23Z"/>
+    <path class="focus-line" d="m466 104 42 23-42 23Z"/>
     <path class="far" d="M372 170h216m-209-5h95m19 0h84"/>
     <path d="M481 200v17m-29 0h58"/>
     <path class="surface" d="M282 223h378v17H282Z"/>
     <path d="M296 240v21m350-21v21m-169-38v17"/>
-    <rect class="surface" x="213" y="124" width="43" height="109" rx="6"/>
+    <rect class="surface focus-line" x="213" y="124" width="43" height="109" rx="6"/>
     <circle cx="234.5" cy="158" r="9"/><circle cx="234.5" cy="198" r="13"/>
-    <rect class="surface" x="678" y="125" width="44" height="108" rx="6"/>
+    <rect class="surface focus-line" x="678" y="125" width="44" height="108" rx="6"/>
     <circle cx="700" cy="158" r="9"/><circle cx="700" cy="198" r="13"/>
     <path class="far" d="M252 108q16-17 32 0m-40-8q24-26 48 0m368 8q16-17 32 0m-40-8q24-26 48 0"/>`},
 
   calendar: {light:[438,158,141],art:`
     <path class="far" d="M109 245h660m-552-18-33 46m510-46 36 46"/>
     <path class="plane" d="m276 222 44-43h208l34 43Z"/>
-    <rect class="surface" x="276" y="52" width="286" height="171" rx="13"/>
+    <rect class="surface focus-line" x="276" y="52" width="286" height="171" rx="13"/>
     <path class="plane" d="M276 91V65q0-13 13-13h260q13 0 13 13v26Z"/>
     <path d="M320 40v25m62-25v25m73-25v25m62-25v25"/>
-    <path class="far" d="M306 116h225m-225 23h225m-225 23h225m-225 23h225m-225 23h225m-193-103v103m32-103v103m32-103v103m32-103v103m32-103v103m32-103v103"/>
+    <path class="grid-line" d="M306 116h225m-225 23h225m-225 23h225m-225 23h225m-225 23h225m-193-103v103m32-103v103m32-103v103m32-103v103m32-103v103m32-103v103"/>
     <rect class="tint" x="402" y="139" width="32" height="23" rx="4"/>
     <path d="m411 151 5 5 9-11"/>
     <path class="far" d="M319 127h7m56 0h7m57 0h7m56 0h7m-197 23h7m25 0h7m25 0h7m25 24h7m25 0h7m25 0h7m25 0h7"/>
-    <circle class="surface" cx="637" cy="174" r="48"/>
+    <circle class="surface focus-line" cx="637" cy="174" r="48"/>
     <path d="M637 145v29l17 11m-17-49v4m0 68v4m-38-38h4m68 0h4"/>
     <path d="m609 213-8 12m67-12 7 12m-46-102h16"/>`},
 
@@ -1467,12 +1469,11 @@ const tabIllustrations = {
     <g transform="translate(538 146)"><path class="surface" d="M5 17h56l-5 73H11Z"/><path class="plane" d="M1 17h64l-4-9H5Z"/><path d="M20 8V2h26v6m-25 21v48m23-48v48"/><circle class="surface" cx="15" cy="92" r="6"/><circle class="surface" cx="52" cy="92" r="6"/></g>`},
   settings: {light:[517,135,112],art:`
     <path class="far" d="M222 246h493m-447-22-21 38m413-37 24 34"/>
-    <path class="plane" d="m341 96 26-17h279l-25 17Zm280 0 25-17v139l-25 16Z"/>
     <rect class="surface" x="341" y="96" width="280" height="138" rx="16"/>
     <path d="M369 128h224m-224 37h224m-224 37h224"/>
     <circle class="tint" cx="440" cy="128" r="12"/><circle class="surface" cx="528" cy="165" r="12"/><circle class="surface" cx="474" cy="202" r="12"/>
-    <rect class="surface" x="272" y="116" width="64" height="123" rx="9" transform="rotate(-13 304 177)"/>
-    <path class="far" d="m285 134 20-4m-18 22 28-6m-24 24 28-6m-23 24 28-6m-15 37 11-2"/>
+    <rect class="surface" x="263" y="116" width="62" height="118" rx="10"/>
+    <path class="far" d="M278 135h19m-19 18h32m-32 17h32m-32 17h32m-21 31h10"/>
     <path d="M662 151h29m-14-14v28m-21 23h40"/>`},
 };
 
