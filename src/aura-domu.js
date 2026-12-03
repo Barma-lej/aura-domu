@@ -823,6 +823,40 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tab-toggles .round{width:38px;height:38px;font-size:13px;flex:none}
 .tab-toggles .round:disabled{opacity:.35}
 .card-list .toggle{margin-right:0;width:38px;height:38px}
+
+/* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
+.page-hero-head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.page-hero-head .page-title{min-width:0}
+.page-hero-tools{position:relative;flex:none}
+.inner:not(:has(.sizeable-hero)) .page-hero-tools{display:none}
+.page-hero-tools summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none}
+.page-hero-tools summary::-webkit-details-marker{display:none}
+.page-hero-tools summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.page-hero-tools[open] summary{color:var(--accent)}
+.page-hero-options{position:absolute;z-index:2;right:0;top:calc(100% + 8px);min-width:max-content;padding:8px;border-radius:19px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm)}
+.page-hero-options .preset{min-height:40px}
+[data-hero-size="small"] .sizeable-hero{min-height:0;grid-template-columns:minmax(0,1fr) clamp(104px,39%,365px);border-radius:26px}
+[data-hero-size="small"] .sizeable-hero :is(.wx-copy,.f1-copy){padding:18px 0 18px 24px;min-width:0}
+[data-hero-size="small"] .sizeable-hero :is(.page-scene-value,.energy-main,.wx-temp,.f1-name){font-size:clamp(24px,4vw,38px);overflow-wrap:anywhere}
+[data-hero-size="small"] .sizeable-hero .wx-cond{font-size:clamp(14px,2.8vw,21px)}
+[data-hero-size="small"] .sizeable-hero .chips{margin-top:7px}
+[data-hero-size="small"] .sizeable-hero > :is(.wx-scene,.f1-art){width:100%;height:clamp(86px,17vw,156px);max-height:156px;align-self:center;margin:0;padding:4px}
+[data-hero-size="small"] .sizeable-hero .f1-cd{gap:6px;margin-top:3px}
+[data-hero-size="small"] .sizeable-hero .f1-cd div{min-width:0;padding:4px 9px}
+[data-hero-size="small"] .sizeable-hero .f1-cd b{font-size:19px}
+[data-hero-size="hidden"] .sizeable-hero{display:block;min-height:0;margin:7px 0 16px;border-radius:19px;box-shadow:var(--sunken-sm)}
+[data-hero-size="hidden"] .sizeable-hero :is(.wx-copy,.f1-copy){display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:11px 16px}
+[data-hero-size="hidden"] .sizeable-hero > :is(.wx-scene,.f1-art),
+[data-hero-size="hidden"] .sizeable-hero :is(.chips,.note-line,.f1-cd,.f1-badge,.f1-eye){display:none}
+[data-hero-size="hidden"] .sizeable-hero :is(.page-scene-value,.energy-main,.wx-temp,.f1-name){font-size:clamp(16px,3.8vw,21px);line-height:1.2;letter-spacing:-.035em}
+[data-hero-size="hidden"] .sizeable-hero .wx-cond{font-size:14px;letter-spacing:normal;color:var(--muted)}
+@media(max-width:540px){
+  [data-hero-size="small"] .sizeable-hero :is(.wx-copy,.f1-copy){padding:14px 0 14px 16px}
+  [data-hero-size="small"] .sizeable-hero .state-chip{font-size:10.5px;white-space:normal}
+  [data-hero-size="small"] .sizeable-hero .f1-cd{flex-wrap:wrap}
+  .page-hero-options{min-width:0;width:max-content;max-width:calc(100vw - 32px);flex-wrap:wrap}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.scene svg{opacity:1;transform:none}.scene .beam,.room-banner .drawing{stroke-dashoffset:0}.signal-progress{display:none}}
 `;
 
@@ -1248,6 +1282,9 @@ const notLight = row => {
 const strList = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x === 'string');
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
+const resizableHeroTabs = ['rooms','climate','covers','heating','media','weather','calendar','energy','bins','f1','settings'];
+const heroSizes = {large:['Duży','sun'], small:['Mały','more'], hidden:['Ukryty','power']};
+
 const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',media:'Multimedia',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
 /* F1: encje integracji F1 Sensor (jak w Home Pulse); nadpisywane przez `f1: {...}` w konfiguracji karty */
 const F1_DEF = {next:'sensor.f1_next_race',drivers:'sensor.f1_driver_standings',teams:'sensor.f1_constructor_standings',last:'sensor.f1_last_race_results',
@@ -1513,7 +1550,7 @@ function illustrateTab(key) {
 }
 
 function pageScene(key) {
-  return `<div class="weather-hero illustrated-hero page-scene${key === 'settings' ? ' compact' : ''}" data-scene="${key}">
+  return `<div class="weather-hero illustrated-hero page-scene sizeable-hero${key === 'settings' ? ' compact' : ''}" data-scene="${key}">
     <div class="wx-copy" id="${key}-scene-copy"></div>
     ${illustrateTab(key)}
   </div>`;
@@ -1855,19 +1892,19 @@ class AuraDomu extends HTMLElement {
         <section class="section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
-      <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1>${pageScene('rooms')}<div id="rooms-head"></div><div id="all-rooms"></div></section>
+      <section id="rooms" class="inner" hidden data-hero-size="${this.pageHeroSize('rooms')}">${this.pageHeroHeading('rooms','Pokoje')}${pageScene('rooms')}<div id="rooms-head"></div><div id="all-rooms"></div></section>
       <section id="room" class="inner" hidden><div class="room-banner"></div><div id="room-body"></div><nav class="room-strip" aria-label="${T('Przełącz pokój')}"></nav></section>
-      <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1>${pageScene('climate')}<div id="climate-body"></div></section>
-      <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1>${pageScene('covers')}<div id="covers-body"></div></section>
-      <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1>${pageScene('heating')}<div id="heating-body"></div></section>
-      <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1>${pageScene('media')}<div id="media-body"></div></section>
-      <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
-      <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1>${pageScene('calendar')}<div id="calendar-body"></div></section>
-      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><div class="weather-hero illustrated-hero energy-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${illustrateTab('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
+      <section id="climate" class="inner" hidden data-hero-size="${this.pageHeroSize('climate')}">${this.pageHeroHeading('climate','Klimat')}${pageScene('climate')}<div id="climate-body"></div></section>
+      <section id="covers" class="inner" hidden data-hero-size="${this.pageHeroSize('covers')}">${this.pageHeroHeading('covers','Rolety')}${pageScene('covers')}<div id="covers-body"></div></section>
+      <section id="heating" class="inner" hidden data-hero-size="${this.pageHeroSize('heating')}">${this.pageHeroHeading('heating','Ogrzewanie')}${pageScene('heating')}<div id="heating-body"></div></section>
+      <section id="media" class="inner" hidden data-hero-size="${this.pageHeroSize('media')}">${this.pageHeroHeading('media','Multimedia')}${pageScene('media')}<div id="media-body"></div></section>
+      <section id="weather" class="inner" hidden data-hero-size="${this.pageHeroSize('weather')}">${this.pageHeroHeading('weather','Pogoda')}<p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
+      <section id="calendar" class="inner" hidden data-hero-size="${this.pageHeroSize('calendar')}">${this.pageHeroHeading('calendar','Kalendarz')}${pageScene('calendar')}<div id="calendar-body"></div></section>
+      <section id="energy" class="inner" hidden data-hero-size="${this.pageHeroSize('energy')}">${this.pageHeroHeading('energy','Energia')}<div class="weather-hero illustrated-hero energy-hero sizeable-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${illustrateTab('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
-      <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1>${pageScene('bins')}<div id="bins-body"></div></section>
-      <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
-      <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1>${pageScene('settings')}<div id="settings-body"></div></section>
+      <section id="bins" class="inner" hidden data-hero-size="${this.pageHeroSize('bins')}">${this.pageHeroHeading('bins','Kosze')}${pageScene('bins')}<div id="bins-body"></div></section>
+      <section id="f1" class="inner" hidden data-hero-size="${this.pageHeroSize('f1')}">${this.pageHeroHeading('f1','Formuła 1')}<div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
+      <section id="settings" class="inner" hidden data-hero-size="${this.pageHeroSize('settings')}">${this.pageHeroHeading('settings','Ustawienia')}${pageScene('settings')}<div id="settings-body"></div></section>
       <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="ring-dialog"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
@@ -3566,6 +3603,37 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- wspólne klocki ---------- */
+  pageHeroSize(key) {
+    let saved = this.pageHeroSizes?.[key];
+    if (saved == null) try { saved = localStorage.getItem(`aura-domu:hero-size:${key}`); } catch {}
+    return Object.hasOwn(heroSizes,saved) ? saved : 'large';
+  }
+
+  setPageHeroSize(key,size) {
+    if (!resizableHeroTabs.includes(key) || !Object.hasOwn(heroSizes,size)) return;
+    (this.pageHeroSizes ??= {})[key] = size;
+    try { localStorage.setItem(`aura-domu:hero-size:${key}`,size); } catch {}
+    this.applyPageHeroSize(key);
+  }
+
+  applyPageHeroSize(key) {
+    const section = this.root?.querySelector(`#${key}`);
+    if (!section) return;
+    const size = this.pageHeroSize(key);
+    section.dataset.heroSize = size;
+    section.querySelectorAll('[data-act="page-hero-size"]').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.mode === size));
+    });
+  }
+
+  pageHeroHeading(key,title) {
+    const selected = this.pageHeroSize(key);
+    const modes = Object.entries(heroSizes).map(([size,[label,glyph]])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${icon(glyph)}${T(label)}</button>`).join('');
+    return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
+      <details class="page-hero-tools"><summary class="mini">${icon('settings')}${T('Dostosuj')}</summary>
+      <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div></details></div>`;
+  }
+
   renderPageScene(key, label, value, note = '', chips = [], active = false) {
     const tags = chips.filter(([,text])=>text).map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
     this.setHTML(`#${key}-scene-copy`,`<span class="date" data-active="${active}">${escapeHTML(T(label))}</span>
@@ -4510,7 +4578,7 @@ class AuraDomu extends HTMLElement {
       const badge = lv.pre ? `${T('Sesja zaraz się zacznie')}${nx ? ` · ${nx.n}` : ''}` : wk?.state === 'on' && nx ? `${T('Tydzień wyścigowy')} · ${T(nx.st === 'now' ? 'trwa' : 'najbliżej')} ${nx.n}` : '';
       const cd = left > 0 ? `<div class="f1-cd" aria-label="${T('Do wyścigu')}"><div><b>${Math.floor(left / 864e5)}</b><small>${T(Math.floor(left / 864e5) === 1 ? 'dzień' : 'dni')}</small></div><div><b>${Math.floor(left % 864e5 / 36e5)}</b><small>${LANG === 'en' && Math.floor(left % 864e5 / 36e5) === 1 ? 'hr' : T('godz.')}</small></div><div><b>${Math.floor(left % 36e5 / 6e4)}</b><small>min</small></div></div>` : '';
       const sub = [Number.isNaN(rs) ? '' : T('Wyścig {d} o {h}',{d:this.f1Day(rs,true),h:this.time(rs)}),num(A.scheduled_laps) ? T('{n} okrążeń',{n:A.scheduled_laps}) : '',A.sprint_start ? T('weekend ze sprintem') : ''].filter(Boolean).join(' · ');
-      top = `<div class="f1-hero"><div class="f1-copy">${badge ? `<span class="f1-badge"><i></i>${escapeHTML(badge)}</span>` : ''}<span class="f1-eye">${A.country_flag_url ? `<img src="${escapeHTML(A.country_flag_url)}" alt="" onerror="this.remove()">` : ''}${T('Runda')} ${escapeHTML(A.round || '—')} · ${escapeHTML(A.circuit_name || '')}</span>
+      top = `<div class="f1-hero sizeable-hero"><div class="f1-copy">${badge ? `<span class="f1-badge"><i></i>${escapeHTML(badge)}</span>` : ''}<span class="f1-eye">${A.country_flag_url ? `<img src="${escapeHTML(A.country_flag_url)}" alt="" onerror="this.remove()">` : ''}${T('Runda')} ${escapeHTML(A.round || '—')} · ${escapeHTML(A.circuit_name || '')}</span>
         <span class="f1-name">${escapeHTML(A.race_name || T('Następny wyścig'))}</span><span class="f1-sub">${escapeHTML(sub)}</span>${cd}</div>${f1Scene()}</div>`;
     }
     // plan weekendu
@@ -4854,7 +4922,7 @@ class AuraDomu extends HTMLElement {
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
     const date = new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long',timeZone:tz}).format(new Date());
     this.$('#weather-intro').textContent = `${label}, ${format(a.temperature,unit)}${a.wind_speed != null ? ` · ${T('wiatr')} ${format(a.wind_speed,a.wind_speed_unit || 'km/h')}${dir ? ` ${T('z kierunku {d}',{d:dir})}` : ''}` : ''}`;
-    const hero = `<div class="weather-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,'mm')}` : ''}`)}</small>` : ''}
+    const hero = `<div class="weather-hero sizeable-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,'mm')}` : ''}`)}</small>` : ''}
       <div class="chips">${today ? chip('thermo',`${deg(today.temperature)} / ${deg(today.templow)}`) : ''}${a.humidity != null ? chip('water',`${format(a.humidity)}%`) : ''}${a.wind_speed != null ? chip('wind',`${format(a.wind_speed,a.wind_speed_unit || 'km/h')}`) : ''}</div></div>
       ${weatherScene(cond,night,Number(a.temperature))}</div>`;
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
@@ -5390,6 +5458,11 @@ class AuraDomu extends HTMLElement {
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
     for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    this.pageHeroSizes = undefined;
+    for (const page of resizableHeroTabs) {
+      try { localStorage.removeItem(`aura-domu:hero-size:${page}`); } catch {}
+      this.applyPageHeroSize(page);
+    }
     this.themeMode = 'auto';
     this.navOpen = false;
     this.applyLang();
@@ -5527,6 +5600,7 @@ class AuraDomu extends HTMLElement {
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
     if (['sec-up','sec-down','sec-toggle'].includes(act)) this.editSec(act,button.dataset.val);
+    if (act === 'page-hero-size') this.setPageHeroSize(button.closest('[data-hero-size]')?.id,button.dataset.mode);
     if (act === 'sec-edit') { this.secEdit = !this.secEdit; this.queue(); }
     if (act === 'sec-jump') this.secJump(button.dataset.val);
     if (act === 'sec-hero') { try { localStorage.setItem('aura-domu:sechero',button.dataset.mode); } catch {} this.queue(); }

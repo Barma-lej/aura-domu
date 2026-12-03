@@ -51,3 +51,25 @@ test('nieprawidłowy zapisany motyw daje motyw automatyczny, a nie zepsute kolor
   storage.set('aura-domu:theme', 'dark');
   assert.equal(new AuraDomu().themeMode, 'dark');
 });
+
+test('rozmiary ilustracji zapisują się osobno dla każdej zakładki i wracają do ustawień początkowych', () => {
+  const {AuraDomu, storage} = loadCard();
+  const c = new AuraDomu();
+  c.config = {}; c._hass = makeHass({});
+  c.toast = () => {}; c.queue = () => {}; c.render = () => {};
+  c.setPageHeroSize('climate', 'small');
+  c.setPageHeroSize('energy', 'hidden');
+  c.setPageHeroSize('home', 'small');
+  const reopened = new AuraDomu();
+  assert.equal(reopened.pageHeroSize('climate'), 'small');
+  assert.equal(reopened.pageHeroSize('energy'), 'hidden');
+  assert.equal(reopened.pageHeroSize('rooms'), 'large');
+  assert.equal(storage.has('aura-domu:hero-size:home'), false);
+  storage.set('aura-domu:hero-size:calendar', 'invalid');
+  assert.equal(reopened.pageHeroSize('calendar'), 'large');
+
+  c.resetScreen();
+  assert.equal(c.pageHeroSize('climate'), 'large');
+  assert.equal(reopened.pageHeroSize('energy'), 'large');
+  clearTimeout(c.idleTimer);
+});
