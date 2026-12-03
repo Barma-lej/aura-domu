@@ -829,7 +829,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .page-hero-head .page-title{min-width:0}
 .page-hero-tools{position:relative;flex:none}
 .inner:not(:has(.sizeable-hero)) .page-hero-tools{display:none}
-.page-hero-tools summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none}
+.page-hero-tools summary{display:grid;place-items:center;width:40px;height:40px;padding:0;cursor:pointer;list-style:none}
+.page-hero-tools summary svg{width:17px;height:17px}
 .page-hero-tools summary::-webkit-details-marker{display:none}
 .page-hero-tools summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .page-hero-tools[open] summary{color:var(--accent)}
@@ -3630,7 +3631,7 @@ class AuraDomu extends HTMLElement {
     const selected = this.pageHeroSize(key);
     const modes = Object.entries(heroSizes).map(([size,[label,glyph]])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${icon(glyph)}${T(label)}</button>`).join('');
     return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
-      <details class="page-hero-tools"><summary class="mini">${icon('settings')}${T('Dostosuj')}</summary>
+      <details class="page-hero-tools"><summary class="mini" aria-label="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</summary>
       <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div></details></div>`;
   }
 
@@ -5600,7 +5601,14 @@ class AuraDomu extends HTMLElement {
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
     if (['sec-up','sec-down','sec-toggle'].includes(act)) this.editSec(act,button.dataset.val);
-    if (act === 'page-hero-size') this.setPageHeroSize(button.closest('[data-hero-size]')?.id,button.dataset.mode);
+    if (act === 'page-hero-size') {
+      this.setPageHeroSize(button.closest('[data-hero-size]')?.id,button.dataset.mode);
+      const menu = button.closest('details');
+      if (menu) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus({preventScroll:true});
+      }
+    }
     if (act === 'sec-edit') { this.secEdit = !this.secEdit; this.queue(); }
     if (act === 'sec-jump') this.secJump(button.dataset.val);
     if (act === 'sec-hero') { try { localStorage.setItem('aura-domu:sechero',button.dataset.mode); } catch {} this.queue(); }
