@@ -402,8 +402,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .room-strip button svg{width:15px;height:15px}
 .room-strip [aria-current=page]{color:var(--ink);background:var(--convex);border-color:var(--edge);box-shadow:var(--raised-xs)}
 .room-strip button[data-on=true] svg{color:var(--accent)}
-.sec-hero{margin:6px 0 18px;min-height:260px}
-.sec-scene{max-height:270px;padding:10px 14px 0 0;box-sizing:border-box}
+.sec-hero{margin:12px 0 18px}
+.sec-scene{--security-color:var(--good)}
+.sec-scene[data-state=warn]{--security-color:var(--warn)}
+.sec-scene[data-state=bad]{--security-color:var(--bad)}
+.sec-scene .security-glow{stroke:none;opacity:.72}
+.aura[data-theme=dark] .sec-scene .security-glow{opacity:.48}
+.sec-scene .camera-mount{fill:var(--high)}
+.sec-scene .entry-lamp{fill:var(--wash);stroke:var(--symbol)}
 .sec-hero .sec-big{font-size:clamp(34px,4.6vw,56px);font-weight:300;letter-spacing:-.06em;line-height:1.05}
 .sec-hero[data-bad=true] .sec-big{color:var(--bad)}.sec-hero[data-warn=true] .sec-big{color:var(--warn)}
 .sec-hero .note-line{margin:2px 0 0;max-width:34ch}
@@ -421,9 +427,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .sec-scene .sgarage.open .gate,.sec-scene .sgarage.open .gap{stroke:var(--warn)}.sec-scene .sgarage.open .gap{fill:color-mix(in srgb,var(--warn) 18%,transparent)}
 .sec-scene .sperson{stroke:var(--accent)}
 .sec-scene .scam .dot{fill:var(--muted);stroke:none}.sec-scene .scam.rec .dot{fill:var(--bad);animation:twinkle 1.2s ease-in-out infinite}
-.sec-scene .sshield .disc{fill:var(--concave);stroke:var(--good)}.sec-scene .sshield path{stroke:var(--good);stroke-width:1.6}
-.sec-scene[data-state=warn] .sshield .disc,.sec-scene[data-state=warn] .sshield path{stroke:var(--warn)}
-.sec-scene[data-state=bad] .sshield .disc,.sec-scene[data-state=bad] .sshield path{stroke:var(--bad)}
+.sec-scene .sshield .disc{fill:color-mix(in srgb,var(--high) 58%,transparent);stroke:var(--security-color)}
+.sec-scene .sshield path{stroke:var(--security-color);stroke-width:1.4}
 .sec-scene .pulse{stroke:var(--bad);transform-box:fill-box;transform-origin:center;animation:sec-pulse 2s ease-out infinite}.sec-scene .pulse.late{animation-delay:1s}
 @keyframes sec-pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
 .sec-scene .sc-more{fill:var(--muted);stroke:none;font-size:14px}
@@ -431,7 +436,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .sec-hero[data-size=small] .wx-copy{padding:16px 0 16px 22px}
 .sec-hero[data-size=small] .sec-big{font-size:28px}
 .sec-hero[data-size=small] .chips{margin-top:6px}
-.sec-hero[data-size=small] .sec-scene{margin:-30px 0 -20px}
+.sec-hero[data-size=small] .sec-scene{max-height:150px}
 .status-banner{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px 20px;background:var(--concave);box-shadow:var(--sunken-sm);margin:6px 0 4px}
 .status-banner svg{width:30px;height:30px;color:var(--good);flex:none}
 .status-banner[data-bad=true] svg{color:var(--bad)}.status-banner[data-warn=true] svg{color:var(--warn)}
@@ -460,17 +465,18 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-scene .ground{stroke:currentColor;opacity:.75}
 .wx-scene .far{opacity:.35}
 /* Each illustrated tab places its colour and highlight around its own subject. */
-.illustrated-hero{margin:12px 0 18px;--scene-accent:var(--accent);--scene-light:#ed986c;--scene-sky:#acb8cf;--scene-sky-opacity:38%;background:radial-gradient(ellipse at 83% 3%,color-mix(in srgb,var(--scene-sky) var(--scene-sky-opacity),transparent),transparent 73%),var(--concave)}
+:is(.illustrated-hero,.sec-hero){margin:12px 0 18px;--scene-accent:var(--accent);--scene-light:#ed986c;--scene-sky:#acb8cf;--scene-sky-opacity:38%;background:radial-gradient(ellipse at 83% 3%,color-mix(in srgb,var(--scene-sky) var(--scene-sky-opacity),transparent),transparent 73%),var(--concave)}
 .illustrated-hero:is([data-scene=climate],[data-scene=covers],[data-scene=bins],[data-scene=settings]){--scene-accent:var(--aqua);--scene-light:var(--aqua)}
 .illustrated-hero[data-scene=climate]{--scene-sky:#9ebec6}
+:is(.illustrated-hero[data-scene=security],.sec-hero){--scene-sky:#9cb5bc}
 .illustrated-hero:is([data-scene=heating],[data-scene=calendar]){--scene-sky:#d1b9b1}
 .illustrated-hero[data-scene=bins]{--scene-sky:#adc8bd}
-.aura[data-theme=dark] .illustrated-hero{--scene-sky:#597192;--scene-sky-opacity:26%}
-.illustrated-hero .wx-copy{min-width:0;padding-right:18px}
+.aura[data-theme=dark] :is(.illustrated-hero,.sec-hero){--scene-sky:#597192;--scene-sky-opacity:26%}
+:is(.illustrated-hero,.sec-hero) .wx-copy{min-width:0;padding-right:18px}
 .page-scene .page-scene-value{font-size:clamp(34px,5.2vw,62px);font-weight:300;line-height:1.06;letter-spacing:-.065em;overflow-wrap:anywhere}
 .page-scene .note-line{margin:2px 0 0;overflow-wrap:anywhere}
 .page-scene .state-chip{font-size:12px}
-.illustrated-hero .illustration{overflow:hidden;width:100%;max-height:320px;align-self:end;margin:0}
+:is(.illustrated-hero,.sec-hero) .illustration{overflow:hidden;width:100%;max-height:320px;align-self:end;margin:0}
 .illustration .scene-cloud{fill:var(--high);stroke-width:1;filter:drop-shadow(1px 3px 2px #27314429)}
 .aura[data-theme=dark] .illustration .scene-cloud{fill:color-mix(in srgb,var(--high) 74%,var(--symbol))}
 .illustration .surface{fill:color-mix(in srgb,var(--high) 52%,transparent)}
@@ -483,7 +489,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .page-scene.compact{min-height:146px;grid-template-columns:minmax(220px,1fr) 1fr}
 .page-scene.compact .illustration{max-height:176px}
 .page-scene.compact .page-scene-value{font-size:clamp(32px,4.4vw,49px)}
-@media(max-width:950px){.illustrated-hero{min-height:0}.illustrated-hero .wx-copy{padding:24px 24px 0}.page-scene.compact{grid-template-columns:minmax(0,1fr) minmax(112px,40%)}.page-scene.compact .wx-copy{padding:18px 0 18px 20px}}
+@media(max-width:950px){:is(.illustrated-hero,.sec-hero){min-height:0}:is(.illustrated-hero,.sec-hero) .wx-copy{padding:24px 24px 0}.page-scene.compact{grid-template-columns:minmax(0,1fr) minmax(112px,40%)}.page-scene.compact .wx-copy{padding:18px 0 18px 20px}}
 .energy-hero .energy-main{font-weight:300;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.06em;line-height:1.08;overflow-wrap:anywhere}
 .energy-hero .energy-main small{font-size:.57em;font-weight:400;letter-spacing:-.045em;white-space:nowrap}
 .energy-hero .note-line{margin:2px 0 0}
@@ -549,7 +555,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes flash{0%,86%,100%{opacity:0}88%{opacity:.3}93%{opacity:.12}}
 @keyframes twinkle{50%{opacity:.2}}
 @keyframes smoke{0%{stroke-dashoffset:1;opacity:.65;transform:translateY(0)}100%{stroke-dashoffset:0;opacity:0;transform:translateY(-16px)}}
-@media(max-width:950px){.sec-hero[data-size=small]{grid-template-columns:1fr 150px}.sec-hero[data-size=small] .sec-scene{margin:0 -8px 0 -30px}.sec-hero[data-size=small] .note-line{display:none}.weather-hero{grid-template-columns:1fr}.wx-copy{padding:24px 24px 0}.wx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(70px,1fr) 26px 50px 36px minmax(80px,2fr) 36px}.day .label-col{display:none}}
+@media(max-width:950px){.sec-hero[data-size=small]{grid-template-columns:1fr 150px}.sec-hero[data-size=small] .sec-scene{max-height:110px}.sec-hero[data-size=small] .note-line{display:none}.weather-hero{grid-template-columns:1fr}.wx-copy{padding:24px 24px 0}.wx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.day{grid-template-columns:minmax(70px,1fr) 26px 50px 36px minmax(80px,2fr) 36px}.day .label-col{display:none}}
 /* telefon (do 480 px): węższe kolumny prognozy dni, żeby wiersz mieścił się w ekranie */
 @media(max-width:480px){.day{grid-template-columns:minmax(52px,1fr) 22px 40px 30px minmax(44px,1.6fr) 30px;gap:8px;padding:10px 12px}.day .rain,.day .muted{font-size:11px}.day svg{width:19px;height:19px}}
 
@@ -1312,30 +1318,60 @@ function weatherScene(cond,night,temp) {
     <path d="M488 198l62-46 62 46M500 189v63h100v-63M579 160v-14h14v25"/><rect class="window" x="515" y="205" width="24" height="20" rx="2"/><path d="M527 205v20M515 215h24" opacity=".6"/><rect x="560" y="216" width="20" height="36" rx="2"/>${smoke}`;
   return `<svg class="wx-scene" viewBox="0 0 800 270" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><radialGradient id="wx-glow"><stop offset="0" stop-color="#f6b36b" stop-opacity=".38"/><stop offset="1" stop-color="#f6b36b" stop-opacity="0"/></radialGradient></defs>${s}</svg>`;
 }
-// Ochrona: dom w stylu linii (jak scena pogody). Okna, drzwi, brama, domownicy i kamery pokazują stan na żywo,
-// a stuknięcie w element przewija do jego sekcji. {state:'good'|'warn'|'bad', windows:[{open,off}], door, garage, home, away, cams, rec}
+// The elements at the entrance reflect their live states and jump to the corresponding sections.
 function securityScene(v) {
-  const slots = [[452,140],[594,140],[452,200],[594,200],[523,140]];
-  const win = v.windows.slice(0,slots.length).map((w,i)=>{ const [x,y] = slots[i]; return `<g class="sw${w.open ? ' open' : ''}${w.off ? ' off' : ''}"><rect class="glass" x="${x}" y="${y}" width="34" height="30" rx="2"/><path d="M${x + 17} ${y}v30M${x} ${y + 15}h34" opacity=".55"/>${w.open ? `<path class="sash" d="M${x + 2} ${y + 2}l-9 5v22l9-3"/>` : ''}</g>`; }).join('');
-  const more = v.windows.length > slots.length ? `<text class="sc-more" x="640" y="118">+${v.windows.length - slots.length}</text>` : '';
-  const empty = slots.slice(v.windows.length).map(([x,y])=>`<rect x="${x}" y="${y}" width="34" height="30" rx="2" opacity=".28"/>`).join('');
+  const slots = [[303,120],[379,120],[489,120],[303,184],[489,184]];
+  const windows = slots.map(([x,y],i)=>{
+    const w = v.windows[i];
+    if (!w) return `<rect x="${x}" y="${y}" width="36" height="30" rx="2" opacity=".28"/>`;
+    return `<g class="sw${w.open ? ' open' : ''}${w.off ? ' off' : ''}">
+      <rect class="glass" x="${x}" y="${y}" width="36" height="30" rx="2"/><path d="M${x + 18} ${y}v30M${x} ${y + 15}h36" opacity=".55"/>
+      ${w.open ? `<path class="sash" d="M${x + 2} ${y + 2}l-9 5v22l9-3"/>` : ''}
+    </g>`;
+  }).join('');
+  const more = v.windows.length > slots.length ? `<text class="sc-more" x="532" y="140">+${v.windows.length - slots.length}</text>` : '';
   const d = v.door;
-  const door = !d ? '<rect x="522" y="200" width="36" height="52" rx="3" opacity=".5"/>'
-    : `<g class="sdoor ${d}" data-jump="locks"><rect class="leaf" x="522" y="200" width="36" height="52" rx="3"/>${d === 'open' ? '<path class="ajar" d="M522 200l-12 6v44l12 2"/>' : '<circle cx="551" cy="228" r="1.8" fill="currentColor"/>'}
-      ${d === 'locked' ? '<path class="pad" d="M534 222v-4a6 6 0 0 1 12 0v4 M531 222h18v12h-18z"/>' : d === 'open' ? '' : '<path class="pad" d="M534 222v-4a6 6 0 0 1 11-3 M531 222h18v12h-18z"/>'}</g>`;
+  const pad = d === 'locked' ? '<path class="pad" d="M424 207v-5a5 5 0 0 1 10 0v5m-13 0h16v11h-16z"/>'
+    : d === 'unlocked' ? '<path class="pad" d="M424 207v-5a5 5 0 0 1 10 0m-13 5h16v11h-16z"/>' : '';
+  const leaf = '<rect class="leaf surface" x="401" y="175" width="54" height="78" rx="3"/>';
+  const door = d ? `<g class="sdoor ${d}" data-jump="locks">${leaf}
+    ${d === 'open' ? '<path class="ajar" d="M401 175l-15 7v67l15 4"/>' : '<path d="M446 219h.01"/>'}${pad}</g>` : leaf;
+
   const g = v.garage;
-  const garage = !g ? '' : `<g class="sgarage ${g}" data-jump="locks"><path d="M645 170h120v82M645 170v82"/><rect class="gate" x="668" y="${g === 'open' ? 190 : 190}" width="74" height="${g === 'open' ? 12 : 62}" rx="2"/>${g === 'open' ? '<path class="gap" d="M668 204h74v48h-74z"/>' : [202,214,226,238].map(y=>`<path d="M672 ${y}h66" opacity=".55"/>`).join('')}</g>`;
-  const people = Array.from({length:Math.min(4,v.home)},(_,i)=>{ const x = 482 - i * 17; return `<g class="sperson"><circle cx="${x}" cy="234" r="4.2"/><path d="M${x - 7} 252c0-9 3.5-13 7-13s7 4 7 13"/></g>`; }).join('');
-  const cams = Array.from({length:Math.min(2,v.cams)},(_,i)=>{ const [x,y,f] = i ? (v.garage ? [758,160,-1] : [656,118,-1]) : [424,118,1]; return `<g class="scam${v.rec ? ' rec' : ''}" data-jump="cameras" transform="translate(${x} ${y}) scale(${f} 1)"><path d="M0 0h18v9H0z M18 3l7-3v9l-7-3 M4 9v6"/><circle class="dot" cx="4" cy="4.5" r="1.7"/></g>`; }).join('');
-  const pulse = v.state === 'bad' ? '<circle class="pulse" cx="540" cy="98" r="26"/><circle class="pulse late" cx="540" cy="98" r="26"/>' : '';
-  return `<svg class="wx-scene sec-scene" data-state="${v.state}" viewBox="330 44 456 226" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path class="far" d="M0 232c120-22 240-12 330-18s250-24 470-6"/><path class="ground" d="M0 254c110-10 210-4 300-6s300-12 500 2"/>
-    <g class="tree"><path d="M362 252v-30M348 222l14-30 14 30zM396 252v-20M386 232l10-22 10 22z"/></g>
-    <path d="M418 128l122-66 122 66 M430 121v131h215V121"/><path d="M532 252l-10 12M548 252l10 12" opacity=".5"/>
-    <g data-jump="windows">${win}${empty}${more}</g>${door}${garage}<g data-jump="people">${people}</g>${cams}
-    ${pulse}<g class="sshield" data-jump="guard"><circle cx="540" cy="98" r="19" class="disc"/><path transform="translate(528 85) scale(1)" d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${v.state === 'good' ? ' M9 12l2 2 4-4' : v.state === 'bad' ? ' M12 8v5 M12 16v.5' : ' M12 8v5 M12 16v.5'}"/></g>
+  const garage = !g ? '' : `<g class="sgarage ${g}" data-jump="locks">
+    <path class="surface" d="M570 169h151v84H570Z"/><path class="plane" d="m560 169 24-20h125l24 20Z"/>
+    <rect class="gate" x="594" y="182" width="104" height="${g === 'open' ? 13 : 71}" rx="3"/>
+    ${g === 'open' ? '<path class="gap" d="M594 195h104v58H594Z"/>' : '<path d="M599 194h94m-94 12h94m-94 12h94m-94 12h94m-94 12h94" opacity=".62"/>'}
+  </g>`;
+  const people = Array.from({length:Math.min(4,v.home)},(_,i)=>{
+    const x = 319 + i * 19;
+    return `<g class="sperson"><circle cx="${x}" cy="235" r="4.2"/><path d="M${x - 7} 253c0-9 3.5-13 7-13s7 4 7 13"/></g>`;
+  }).join('');
+  const cameras = Array.from({length:Math.min(2,v.cams)},(_,i)=>{
+    const [x,y,direction] = i ? (g ? [712,165,-1] : [590,114,-1]) : [288,107,1];
+    return `<g class="scam${v.rec ? ' rec' : ''}" data-jump="cameras" transform="translate(${x} ${y}) scale(${direction} 1)">
+      <path class="camera-mount" d="M0 0h19v9H0z M19 3l7-3v9l-7-3"/><path d="M4 9v5h-7"/><circle class="dot" cx="4" cy="4.5" r="1.7"/>
+    </g>`;
+  }).join('');
+  const pulse = v.state === 'bad' ? '<circle class="pulse" cx="651" cy="103" r="26"/><circle class="pulse late" cx="651" cy="103" r="26"/>' : '';
+  const shieldMark = v.state === 'good' ? ' M9 12l2 2 4-4' : ' M12 8v5 M12 16v.5';
+  return `<svg class="wx-scene illustration sec-scene" data-state="${v.state}" viewBox="${v.compact ? '222 25 510 260' : '0 0 800 304'}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="sec-entry-glow"><stop stop-color="var(--security-color)" stop-opacity=".60"/><stop offset=".55" stop-color="var(--security-color)" stop-opacity=".14"/><stop offset="1" stop-color="var(--security-color)" stop-opacity="0"/></radialGradient></defs>
+    <path class="far" d="M64 254h714m-546 0-20 32m487-32 44 31M101 245l151-13"/>
+    <path class="plane" d="m395 253 60 0 68 29H341Z"/><path class="far" d="M378 260h93m-108 8h124m-137 8h153"/>
+    <path class="surface" d="M276 93h279v160H276Z"/><path class="plane" d="m555 93 48-36v161l-48 35Z"/>
+    <path class="surface" d="m265 93 55-44h294l-48 44Z"/><path class="far" d="M276 99h278m-12 0v151"/>
+    <path class="plane" d="m387 175 18-15h57l-8 15Z"/>
+    <path class="entry-lamp" d="M470 184h12v19h-12z"/><path class="far" d="M474 207h4"/>
+    <g data-jump="windows">${windows}${more}</g>${door}${garage}<g data-jump="people">${people}</g>${cameras}
+    <path class="far" d="M197 251v-33m-12 0 12-29 12 29zm-30 33v-18m-9 0 9-21 9 21Z"/>
+    <circle class="security-glow" cx="651" cy="103" r="73" fill="url(#sec-entry-glow)"/>
+    ${pulse}<g class="sshield" data-jump="guard"><circle class="disc" cx="651" cy="103" r="27"/>
+      <path transform="translate(634 86) scale(1.42)" d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${shieldMark}"/>
+    </g>
   </svg>`;
 }
+
 // Illustrations share the weather palette and fine outlines, with geometry specific to each view.
 const tabIllustrations = {
   rooms: {light:[462,122,142],art:`
@@ -4275,7 +4311,7 @@ class AuraDomu extends HTMLElement {
       const lockedAll = locks.length > 0 && locks.every(r=>r.domain === 'lock' ? r.state === 'locked' : r.state === 'closed');
       const big = triggered || bad ? T('Alarm!') : guardName || (panel && panel.state !== 'disarmed' ? (alarmShort[panel.state] ? T(alarmShort[panel.state]) : this.stateText(panel)) : lockedAll && !open.length ? T('Zaryglowane') : open.length ? T('Otwarte') : panel ? T(alarmShort.disarmed) : T('Spokój'));
       const camRows = (cfg.cameras || []), rec = camRows.some(c=>[c.ring,c.person,c.motion].some(id=>this.row(id)?.state === 'on'));
-      const scene = securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:row?.state === 'on',off:!available(row)})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec});
+      const scene = securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:row?.state === 'on',off:!available(row)})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec,compact:heroSize === 'small'});
       const jump = (key,g,text,hot) => `<button class="state-chip${hot ? ' hot' : ''}" data-act="sec-jump" data-val="${key}">${icon(g)}${escapeHTML(text)}</button>`;
       const chips = [windows.length && jump('windows','door',open.length ? `${T('Otwarte')}: ${open.length}/${windows.length}` : T('Okna zamknięte'),open.length > 0),
         locks.length && jump('locks','lock',unlocked.length ? `${T('Odryglowane')}: ${unlocked.length}` : T('Zaryglowane'),unlocked.length > 0),
