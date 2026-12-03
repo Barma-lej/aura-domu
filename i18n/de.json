@@ -851,5 +851,14 @@
     "kamery": "Kameras",
     "kamer": "Kameras",
     "Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.": "Dieser Bereich ist ausgeblendet. Du kannst ihn unter „Anpassen“ anzeigen."
-  }
+  },
+  "Wszystkie światła zgaszone": "Alle Lichter aus",
+  "Średnia temperatura": "Durchschnittstemperatur",
+  "Nic nie gra": "Keine Wiedergabe",
+  "Gra: {n}": "In Wiedergabe: {n}",
+  "Następne wydarzenie": "Nächster Termin",
+  "Brak kolejnych wydarzeń": "Keine weiteren Termine",
+  "Najbliższy odbiór": "Nächste Abholung",
+  "Brak nadchodzących odbiorów": "Keine anstehenden Abholungen",
+  "Wygląd Aury": "Aura-Design"
 }

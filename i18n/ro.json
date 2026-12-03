@@ -852,5 +852,14 @@
     "kamery": "camere",
     "kamer": "camere",
     "Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.": "Această secțiune este ascunsă. O poți afișa din „Personalizează”."
-  }
+  },
+  "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
+  "Średnia temperatura": "Temperatură medie",
+  "Nic nie gra": "Nu se redă nimic",
+  "Gra: {n}": "În redare: {n}",
+  "Następne wydarzenie": "Următorul eveniment",
+  "Brak kolejnych wydarzeń": "Nu sunt evenimente viitoare",
+  "Najbliższy odbiór": "Următoarea colectare",
+  "Brak nadchodzących odbiorów": "Nu sunt colectări viitoare",
+  "Wygląd Aury": "Aspectul Aura"
 }

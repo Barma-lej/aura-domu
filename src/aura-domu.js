@@ -459,6 +459,19 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-scene{width:100%;height:auto;display:block;color:var(--symbol);overflow:visible;margin-right:10px}
 .wx-scene .ground{stroke:currentColor;opacity:.75}
 .wx-scene .far{opacity:.35}
+.page-scene{min-height:215px;margin:12px 0 18px;grid-template-columns:minmax(210px,1fr) minmax(0,1.45fr)}
+.page-scene .wx-copy{min-width:0;padding-right:18px}
+.page-scene .page-scene-value{font-size:clamp(32px,4.4vw,52px);font-weight:300;line-height:1.08;letter-spacing:-.06em;overflow-wrap:anywhere}
+.page-scene .note-line{margin:2px 0 0;overflow-wrap:anywhere}
+.page-scene .state-chip{font-size:12px}
+.page-scene-art{display:block;width:100%;height:205px;color:var(--symbol);padding:8px 22px 8px 0;pointer-events:none}
+.page-scene-art .dim{opacity:.53}
+.page-scene-art .tint{fill:currentColor;fill-opacity:.09}
+.page-scene:has([data-active=true]) .tint{color:var(--accent);fill-opacity:.18}
+.page-scene[data-scene=climate]:has([data-active=true]) .tint,.page-scene[data-scene=bins]:has([data-active=true]) .tint{color:var(--aqua)}
+.page-scene.compact{min-height:132px}
+.page-scene.compact .page-scene-art{height:122px}
+@media(max-width:950px){.page-scene{grid-template-columns:1fr;min-height:0}.page-scene .wx-copy{padding:22px 24px 0}.page-scene-art{height:152px;padding:4px 14px 8px}.page-scene.compact{grid-template-columns:minmax(0,1fr) 120px}.page-scene.compact .wx-copy{padding:18px 0 18px 20px}.page-scene.compact .page-scene-art{height:90px;padding:4px}}
 .energy-hero{margin:12px 0 18px}
 .energy-hero .energy-main{font-weight:300;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.06em;line-height:1.08;overflow-wrap:anywhere}
 .energy-hero .energy-main small{font-size:.57em;font-weight:400;letter-spacing:-.045em;white-space:nowrap}
@@ -894,6 +907,15 @@ const EN = {
   // klimat i energia
   'wilgotność':'humidity','okno otwarte':'window open','Średnio {t} w {n}':'Average {t} across {n}','Brak odczytów temperatury':'No temperature readings','Na zewnątrz':'Outside','Pomieszczenia':'Rooms','Termostaty i klimatyzacja':'Thermostats and air conditioning',
   'Prąd':'Electricity','Gaz':'Gas','Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
+  'Wszystkie światła zgaszone':'All lights off',
+  'Średnia temperatura':'Average temperature',
+  'Nic nie gra':'Nothing playing',
+  'Gra: {n}':'Playing: {n}',
+  'Następne wydarzenie':'Next event',
+  'Brak kolejnych wydarzeń':'No upcoming events',
+  'Najbliższy odbiór':'Next collection',
+  'Brak nadchodzących odbiorów':'No upcoming collections',
+  'Wygląd Aury':'Aura appearance',
   'Woda wczoraj':'Water yesterday','Woda':'Water','Ścieki':'Sewerage','Odczyt':'Reading','dziś':'today','Dom pobiera teraz {p}':'The house is drawing {p}','Zużycie i koszty z liczników':'Usage and costs from your meters','Liczniki':'Meters',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
@@ -1308,6 +1330,24 @@ function securityScene(v) {
     ${pulse}<g class="sshield" data-jump="guard"><circle cx="540" cy="98" r="19" class="disc"/><path transform="translate(528 85) scale(1)" d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${v.state === 'good' ? ' M9 12l2 2 4-4' : v.state === 'bad' ? ' M12 8v5 M12 16v.5' : ' M12 8v5 M12 16v.5'}"/></g>
   </svg>`;
 }
+const pageHouse = "<path d=\"m273 118 125-68 125 68m-237-7v121h224V111\"/><path class=\"dim\" d=\"M379 232v-38q0-5 5-5h27q5 0 5 5v38m-20 1-9 11m16-11 9 11\"/><path class=\"dim\" d=\"M233 232v-24m-12 0 12-25 12 25zm306 24v-20m-10 0 10-22 10 22Z\"/>";
+const pageArtwork = {
+  rooms: pageHouse + `<g><rect class="tint" x="309" y="133" width="37" height="31" rx="2"/><rect class="dim" x="379" y="133" width="37" height="31" rx="2"/><rect class="tint" x="448" y="133" width="37" height="31" rx="2"/><path class="dim" d="M327.5 133v31m-18.5-15.5h37m121-15.5v31m-19-15.5h37"/><rect class="dim" x="310" y="189" width="36" height="28" rx="2"/><rect class="dim" x="448" y="189" width="36" height="28" rx="2"/></g>`,
+  climate: `<path d="m258 150 121-67 121 67m-227-8v90h212v-90"/><path class="dim" d="M292 197h51m-45-1v-13q0-6 6-6h27q7 0 7 6v13m-36 1v16m32-16v16m119-22v34"/><path class="dim" d="M250 232h275"/><circle class="dim" cx="381" cy="141" r="48"/><path class="tint" d="M371 152v-36a10 10 0 0 1 20 0v36a16 16 0 1 1-20 0Z"/><path class="key" d="M381 132v31m22-39h10m-10 11h6m-6 11h10"/><circle class="spot" cx="381" cy="164" r="4"/><path class="key" d="M543 137c5 10 14 17 14 26a14 14 0 1 1-28 0c0-9 9-16 14-26Z"/><path class="dim" d="M539 167c1 3 2 4 5 5"/><path class="dim" d="M212 232v-22m-12 0 12-27 12 27z"/>`,
+  heating: `<rect x="289" y="47" width="116" height="128" rx="12"/><rect class="dim" x="316" y="68" width="62" height="20" rx="4"/><path class="dim" d="M326 78h21m-11 18h24"/><rect class="tint" x="323" y="106" width="48" height="48" rx="9"/><path class="key" d="M347 144c-13 0-13-11-7-18 0 4 3 5 5 5-1-7 6-9 6-17 7 8 13 30-4 30Z"/><path class="dim" d="M305 176v44h259m-236-44v29h173m-150-29v14h143"/><path class="key waves" d="M375 176v44h133"/><rect x="488" y="143" width="95" height="70" rx="10"/><path class="dim" d="M503 155v46m16-46v46m16-46v46m16-46v46m16-46v46m-64 12v10m62-10v10"/><circle class="spot" cx="491" cy="220" r="3"/><path class="dim" d="M255 227h365"/>`,
+  covers: pageHouse + `<rect x="313" y="132" width="57" height="53" rx="3"/><rect x="426" y="132" width="57" height="53" rx="3"/><path class="dim" d="M341.5 133v50m-27-26h54m85-24v50m-27-26h54"/><path class="tint" d="M313 133h57v15h-57zm113 0h57v38h-57z"/><path class="key" d="M314 141h55m58-1h55m-55 8h55m-55 8h55m-55 8h55"/>`,
+  media: `<path class="dim" d="M252 221h326m-312-15h296m-285 1v14m273-14v14"/><rect x="305" y="54" width="220" height="123" rx="10"/><path class="dim" d="M319 67h192v96H319zm98 110v12m-32 1h64"/><circle class="dim" cx="415" cy="115" r="27"/><path class="dim" d="m410 103 19 12-19 12Z"/><rect x="318" y="190" width="194" height="13" rx="5"/><circle class="spot" cx="490" cy="196.5" r="1.8"/><rect class="dim" x="271" y="155" width="24" height="48" rx="5"/><circle class="dim" cx="283" cy="175" r="5"/><rect class="tint" x="530" y="155" width="24" height="48" rx="5"/><circle class="key" cx="542" cy="175" r="5"/><g class="key"><path class="waves" d="M552 119c8 6 12 13 12 21m-3-28c11 8 17 17 17 29"/><path class="waves second" d="M571 104c13 9 20 20 20 35"/></g>`,
+  calendar: `<rect x="291" y="55" width="210" height="166" rx="13"/><path d="M291 94h210m-161-25V45m112 24V45"/><path class="dim" d="M315 119h163m-163 27h163m-163 27h163m-163 25h163m-130-79v79m32-79v79m32-79v79m32-79v79"/><rect class="tint" x="383" y="148" width="27" height="23" rx="4"/><circle class="spot" cx="396.5" cy="161" r="3"/><circle cx="529" cy="188" r="27"/><path class="key" d="M529 171v17l12 6"/><path class="dim" d="M258 226h317m-334-21v-22m-10 0 10-20 10 20Z"/>`,
+  bins: `<path class="dim" d="m431 110 77-44 77 44m-143-6v128h130V104m-88 124v-64h47v64m-47-32h47"/><path class="dim" d="M242 229h349m-355-26v-24m-12 0 12-25 12 25Z"/><g transform="translate(273 115)"><path class="tint" d="M2 25h72l-6 74H10Z"/><path class="key" d="M-2 24h80m-9-10H12m18-7h20v7m-31 23h43"/><circle class="key" cx="20" cy="103" r="5"/><circle class="key" cx="58" cy="103" r="5"/><path class="key" d="m34 57 4-7 5 8m-15 2-5 9h10m17-8 5 9H44"/></g><g class="dim" transform="translate(363 131)"><path d="M0 22h59l-5 64H6Zm-3 0h65m-6-8H4m17-6h17v6m-25 18h33"/><circle cx="16" cy="89" r="4"/><circle cx="44" cy="89" r="4"/></g>`,
+  settings: `<rect x="304" y="57" width="223" height="164" rx="21"/><path class="dim" d="M330 96h171m-171 42h171m-171 42h171"/><circle class="tint" cx="381" cy="96" r="12"/><circle class="tint" cx="459" cy="138" r="12"/><circle class="tint" cx="405" cy="180" r="12"/><path class="dim" d="M536 73h28m-14-14v28m-293 99h23m-11-11v22"/>`,
+};
+function pageScene(key) {
+  return `<div class="weather-hero page-scene${key === 'settings' ? ' compact' : ''}" data-scene="${key}">
+    <div class="wx-copy" id="${key}-scene-copy"></div>
+    <svg class="page-scene-art" viewBox="195 34 420 214" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${pageArtwork[key]}</svg>
+  </div>`;
+}
+
 function energyScene() {
   return `<svg class="energy-landscape" viewBox="0 0 1200 86" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
         <path opacity=".36" d="M30 58c150-32 270-5 466-23 260-26 437-24 674-6"/>
@@ -1680,19 +1720,19 @@ class AuraDomu extends HTMLElement {
         <section class="section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
-      <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1><p class="intro" id="rooms-intro"></p><div id="rooms-head"></div><div id="all-rooms"></div></section>
+      <section id="rooms" class="inner" hidden><h1 class="page-title">${T('Pokoje')}</h1>${pageScene('rooms')}<div id="rooms-head"></div><div id="all-rooms"></div></section>
       <section id="room" class="inner" hidden><div class="room-banner"></div><div id="room-body"></div><nav class="room-strip" aria-label="${T('Przełącz pokój')}"></nav></section>
-      <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1><p class="intro" id="climate-intro"></p><div id="climate-body"></div></section>
-      <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1><p class="intro" id="covers-intro"></p><div id="covers-body"></div></section>
-      <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
-      <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1><p class="intro" id="media-intro"></p><div id="media-body"></div></section>
+      <section id="climate" class="inner" hidden><h1 class="page-title">${T('Klimat')}</h1>${pageScene('climate')}<div id="climate-body"></div></section>
+      <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1>${pageScene('covers')}<div id="covers-body"></div></section>
+      <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1>${pageScene('heating')}<div id="heating-body"></div></section>
+      <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1>${pageScene('media')}<div id="media-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
-      <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
+      <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1>${pageScene('calendar')}<div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><div class="weather-hero energy-hero"><div class="wx-copy" id="energy-hero-copy"></div>${energyScene()}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
-      <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
+      <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1>${pageScene('bins')}<div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
-      <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1><div id="settings-body"></div></section>
+      <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1>${pageScene('settings')}<div id="settings-body"></div></section>
       <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="ring-dialog"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
@@ -2134,7 +2174,11 @@ class AuraDomu extends HTMLElement {
     const order = this.getModel().rooms.map(r=>r.name), groups = new Map();
     for (const m of shown) { const k = m.row.roomName || T('Bez pokoju'); if (!groups.has(k)) groups.set(k,[]); groups.get(k).push(m); }
     const names = [...groups.keys()].sort((a,b)=>(order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
-    this.$('#media-intro').textContent = T('Przypięte do Domu: {n} z {m}',{n:pins.length,m:MEDIA_PINS});
+    const playing = shown.filter(m=>available(m.row) && m.row.state === 'playing');
+    const online = shown.some(m=>available(m.row));
+    this.renderPageScene('media','Odtwarzanie',playing.length ? this.labelFor(playing[0].row) : T(online ? 'Nic nie gra' : 'Brak odczytu'),'',[
+      ['play',playing.length ? T('Gra: {n}',{n:playing.length}) : ''],['home',T('Przypięte do Domu: {n} z {m}',{n:pins.length,m:MEDIA_PINS})]
+    ],playing.length > 0);
     const why = {app:'aplikacja w telefonie, nie urządzenie',system:'integracja, nie urządzenie',offline:'niedostępne od ponad doby'};
     const body = names.map(n=>this.block(this.displayText(n),'film',`<div class="media-grid">${groups.get(n).map(m=>this.mediaCard(m,pins)).join('')}</div>`)).join('')
       + this.block('Schowane','eye',hid.length ? `<p class="note-line">${T('Nie są pokazywane w Aura domu.')}</p><div class="media-hidden">${hid.map(m=>`<div class="media-hidden-row">${icon(MEDIA_GLYPH[m.type])}<span><b>${escapeHTML(this.labelFor(m.row))}</b> · ${escapeHTML(m.row.hidden ? T('schowane ręcznie') : T(why[m.autoHide]))}</span><button class="mini" data-act="media-show" data-id="${escapeHTML(m.row.id)}">${icon('eye')}${T('Pokaż')}</button></div>`).join('')}</div>` : '');
@@ -3300,8 +3344,13 @@ class AuraDomu extends HTMLElement {
       if (available(energy)) this.trackPower(energy);
     }
     if (page === 'rooms') {
-      const lightsOn = rows.filter(row=>this.isLight(row) && row.state === 'on').length;
-      this.$('#rooms-intro').textContent = `${plN(named.length,'pomieszczenie','pomieszczenia','pomieszczeń')} · ${lightsOn ? T('{n} wł. świateł',{n:lightsOn}) : T('wszystkie światła zgaszone')}`;
+      const lights = rows.filter(row=>this.isLight(row));
+      const lightsOn = lights.filter(row=>row.state === 'on').length;
+      const knownOff = lights.length && lights.every(row=>row.state === 'off');
+      this.renderPageScene('rooms','Światła',
+        lightsOn ? T('{n} wł. świateł',{n:lightsOn}) : T(knownOff ? 'Wszystkie światła zgaszone' : 'Brak odczytu'),'',[
+          ['rooms',plN(named.length,'pomieszczenie','pomieszczenia','pomieszczeń')]
+        ],lightsOn > 0);
       const cs = this.coverSummary();
       this.setHTML('#rooms-head',cs && false ? `<div class="rooms-head"><span class="state-chip">${icon('blinds')}${escapeHTML(cs.text)}</span><button class="mini" data-act="covers" data-cmd="open_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▲ ${T('Otwórz wszystkie')}</button><button class="mini" data-act="covers" data-cmd="close_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▼ ${T('Zamknij wszystkie')}</button></div>` : '');
       this.setHTML('#all-rooms',this.floorGroups(rooms));
@@ -3382,6 +3431,13 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- wspólne klocki ---------- */
+  renderPageScene(key, label, value, note = '', chips = [], active = false) {
+    const tags = chips.filter(([,text])=>text).map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
+    this.setHTML(`#${key}-scene-copy`,`<span class="date" data-active="${active}">${escapeHTML(T(label))}</span>
+      <strong class="page-scene-value">${escapeHTML(value)}</strong>${note ? `<p class="note-line">${escapeHTML(note)}</p>` : ''}
+      ${tags ? `<div class="chips">${tags}</div>` : ''}`);
+  }
+
   block(title,glyph,body,head = '') {
     if (!body) return '';
     return `<section class="block"><div class="block-head"><h2>${icon(glyph)}${escapeHTML(T(title))}</h2>${head}</div>${body}</section>`;
@@ -3489,7 +3545,9 @@ class AuraDomu extends HTMLElement {
     const cs = this.coverSummary();
     const shades = new Set(this.shadeRows().map(r=>r.id));
     const any50 = this.shadeRows().some(r=>available(r) && (Number(r.attrs.supported_features) & 4));
-    this.$('#covers-intro').textContent = cs ? `${cs.text}${cs.list.length ? ` · ${plN(cs.list.length,'roleta','rolety','rolet')}` : ''}` : '';
+    this.renderPageScene('covers','Pozycja',cs ? cap(this.shadesText(cs.list)) : T('Brak odczytu'),'',[
+      ['blinds',cs ? plN(cs.list.length,'roleta','rolety','rolet') : '']
+    ],Boolean(cs?.list.some(row=>row.state === 'open' || row.state === 'opening')));
     const head = `<div class="rooms-head"><button class="mini" data-act="covers" data-cmd="open_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▲ ${T('Otwórz wszystkie')}</button>${any50 ? `<button class="mini" data-act="covers" data-cmd="set_cover_position" data-val="50" ${this.pending.has('covers') ? 'disabled' : ''}>◐ 50%</button>` : ''}<button class="mini" data-act="covers" data-cmd="close_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▼ ${T('Zamknij wszystkie')}</button></div>`;
     const levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
     const rooms = this.getModel().rooms.filter(r=>listOf(r.cfg?.covers).some(i=>shades.has(i.entity)))
@@ -3699,7 +3757,10 @@ class AuraDomu extends HTMLElement {
     const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))].filter(item=>!seen.has(item.entity) && seen.add(item.entity));
     if (!items.length && !this.getModel().configured) this.getModel().rows.filter(row=>row.domain === 'climate').forEach(row=>items.push({entity:row.id}));
     const temps = rooms.map(room=>this.roomTemp(room)).filter(Number.isFinite);
-    this.$('#climate-intro').textContent = temps.length ? T('Średnio {t} w {n}',{t:format(temps.reduce((a,b)=>a + b,0) / temps.length,unit),n:plN(temps.length,'pomieszczeniu','pomieszczeniach','pomieszczeniach')}) : T('Brak odczytów temperatury');
+    const average = temps.length ? format(temps.reduce((a,b)=>a + b,0) / temps.length,unit) : null;
+    this.renderPageScene('climate','Średnia temperatura',average ?? T('Brak odczytów temperatury'),'',[
+      ['rooms',temps.length ? plN(temps.length,'pomieszczenie','pomieszczenia','pomieszczeń') : '']
+    ],average != null);
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
     const head = weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : '';
     this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Termostaty i klimatyzacja','thermo',this.climateCards(items)));
@@ -4433,12 +4494,16 @@ class AuraDomu extends HTMLElement {
   renderBins() {
     const src = this.binSource(), list = this.binCollections(), x = list[0];
     const sourceName = !src?.calendar && !src?.sensor ? T('Własny harmonogram') : String(this.row(src?.calendar)?.attrs.friendly_name || 'Waste Collection Schedule').replace(/^Waste Collection Schedule\s*/i,'') || 'Waste Collection Schedule';
-    this.$('#bins-intro').textContent = x ? `${T('Najbliższy odbiór {r}',{r:this.binRel(x.n)})} · ${sourceName}` : sourceName;
+    const title = 'Najbliższy odbiór';
+    if (!x) this.renderPageScene('bins',title,T(src?.calendar && (this.binBusy || !this.binCalAt) ? 'Wczytuję harmonogram odbiorów…' : 'Brak nadchodzących odbiorów'),sourceName);
     if (!x) { this.setHTML('#bins-body',`<p class="empty">${T(src?.calendar && (this.binBusy || !this.binCalAt) ? 'Wczytuję harmonogram odbiorów…' : 'Kalendarz nie ma żadnych przyszłych odbiorów.')}</p>`); return; }
     const types = bins => cap(andList(bins.map(b=>b.type).filter(Boolean)));
     const [y,m,d] = x.k.split('-').map(Number);
     const eve = new Date(Date.UTC(y,m - 1,d - 1,12)).toLocaleDateString(loc(),{weekday:'long',timeZone:'UTC'});
     const tip = x.n === 0 ? T('Odbiór jest dziś. Kosze powinny już stać przy drodze.') : x.n === 1 ? T('Wystaw dziś wieczorem.') : LANG === 'pl' ? `Wystaw ${W_ACC[eve] || 'dzień wcześniej'} wieczorem.` : T('Wystaw {d} wieczorem.',{d:eve});
+    this.renderPageScene('bins',title,cap(this.binRel(x.n)),cap(this.binDate(x.k,{weekday:'long',day:'numeric',month:'long'})),[
+      ['bin',this.binWhat(x.bins)]
+    ],x.n <= 1);
     const next = `<article class="tile bins-next${x.n <= 1 ? ' active' : ''}"><div class="bin-art">${x.bins.map((b,i)=>binArt(b,i)).join('')}</div><div class="card-body">
       <span class="label">${icon('bin')}${T('Co wystawić jako następne')} · ${escapeHTML(this.binRel(x.n))}</span>
       <span class="big-value">${escapeHTML(this.binWhat(x.bins))}</span>${types(x.bins) ? `<span class="bin-type">${escapeHTML(types(x.bins))}</span>` : ''}
@@ -4491,10 +4556,20 @@ class AuraDomu extends HTMLElement {
   }
   renderCalendar() {
     const list = this.calEventsSorted(), days = this.calDays();
-    if (!list) { this.$('#calendar-intro').textContent = ''; this.setHTML('#calendar-body',`<p class="empty">${T('Wczytuję kalendarz…')}</p>`); return; }
+    if (!list) {
+      const loading = T('Wczytuję kalendarz.');
+      this.renderPageScene('calendar','Następne wydarzenie',loading);
+      this.setHTML('#calendar-body',`<p class="empty">${loading}</p>`);
+      return;
+    }
     const total = this.calIds().length, failed = this.calFailed || 0;
     const warn = failed ? T('Brak odczytu: {n} z {m} kalendarzy',{n:failed,m:total}) : '';
-    this.$('#calendar-intro').textContent = [list.length ? T('{x} w najbliższych {d} dniach',{x:plN(list.length,'wydarzenie','wydarzenia','wydarzeń'),d:days}) : '',warn].filter(Boolean).join(' · ');
+    const first = list.find(ev=>ev.allDay ? this.dayDiff(ev.k) >= 0 : ev.t >= Date.now());
+    const day = first ? this.dayDiff(first.k) : null;
+    const date = first ? (day === 0 ? T('Dziś') : day === 1 ? T('Jutro') : cap(this.binDate(first.k,{weekday:'short',day:'numeric',month:'short'}))) : '';
+    const eventCount = list.length ? T('{x} w najbliższych {d} dniach',{x:plN(list.length,'wydarzenie','wydarzenia','wydarzeń'),d:days}) : '';
+    this.renderPageScene('calendar','Następne wydarzenie',first ? (first.allDay ? date : this.time(first.t)) : T(failed && failed === total ? 'Brak odczytu' : 'Brak kolejnych wydarzeń'),
+      first?.summary || '',[['calendar',first && !first.allDay ? date : ''],['calendar',eventCount],['clock',warn]],Boolean(first));
     if (!list.length) { this.setHTML('#calendar-body',`<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>`); return; }
     const colors = ['#e68768','#5b8def','#3fae7a','#b07ad6','#d4a13a','#4fb3bf'];
     const by = new Map();
@@ -4794,8 +4869,12 @@ class AuraDomu extends HTMLElement {
     const out = p.outdoor ? this.reading(p.outdoor) : weather ? Number(weather.attrs.temperature) : null;
     const mode = !src ? '—' : T(src.state === 'off' ? 'Wyłączone' : sa.preset_mode === 'eco' ? 'Eco' : 'Ogrzewanie');
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
-    this.$('#heating-intro').textContent = [this.displayText(p.boiler_name),srcN].filter(Boolean).join(' · ') + ` · ${T('instalacja na żywo')}`;
+
     const rooms = this.heatRooms(), states = rooms.map(r=>this.heatRoomState(r)), open = states.filter(x=>x.flow).length;
+    this.renderPageScene('heating','Kocioł',T(unk ? 'Brak odczytu' : on ? 'Grzeje' : 'Czuwa'),
+      [this.displayText(p.boiler_name),srcN].filter(Boolean).join(' · '),[
+        ['fire',rooms.length ? `${T('Aktywne obiegi')} · ${open} / ${rooms.length}` : '']
+      ],!unk && on);
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
     const boiler = `<article class="tile boiler${on ? ' heating active' : ''}"><span class="label">${icon('fire')}${escapeHTML(this.displayText(p.boiler_name || T('Kocioł')))}</span><div class="card-body">
       ${boilerArt}<span class="big-value">${T(unk ? 'Brak odczytu' : on ? 'Grzeje' : 'Czuwa')}</span>${p.boiler && this.row(p.boiler) ? '' : `<small>${escapeHTML(T('stan wg: {s}',{s:srcN}))}</small>`}
@@ -4838,6 +4917,10 @@ class AuraDomu extends HTMLElement {
     const navNow = this.navMode();
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
+    this.renderPageScene('settings','Wygląd Aury',T('Ten ekran'),'',[
+      ['sun',T({light:'Jasny',dark:'Ciemny',auto:'Jak w systemie'}[this.themeMode] || 'Jak w systemie')],
+      ['rooms',T({top:'Górne',side:'Boczne',bottom:'Dolne'}[navNow])]
+    ]);
     const anim = (key,label,glyph) => `<button class="preset" data-act="anim-mode" data-mode="${key}" aria-pressed="${animNow === key}">${icon(glyph)}${T(label)}</button>`;
     const headNow = this.headerMode(), scaleNow = Math.round(this.screenScale() * 100);
     const zoomable = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('zoom','0.9');
