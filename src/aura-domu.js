@@ -459,44 +459,45 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-scene{width:100%;height:auto;display:block;color:var(--symbol);overflow:visible;margin-right:10px}
 .wx-scene .ground{stroke:currentColor;opacity:.75}
 .wx-scene .far{opacity:.35}
-.page-scene{margin:12px 0 18px;--scene-accent:var(--accent);--scene-light:#f6b36b}
-.page-scene[data-scene=climate],.page-scene[data-scene=covers],.page-scene[data-scene=bins],.page-scene[data-scene=settings]{--scene-accent:var(--aqua);--scene-light:var(--aqua)}
-.page-scene .wx-copy{min-width:0;padding-right:18px}
+.house-hero{margin:12px 0 18px;--scene-accent:var(--accent);--scene-light:#f08058;--scene-sky:#a5b2ca;--scene-sky-opacity:54%;background:radial-gradient(ellipse at 71% -8%,color-mix(in srgb,var(--scene-sky) var(--scene-sky-opacity),transparent),transparent 76%),var(--concave)}
+.aura[data-theme=dark] .house-hero{--scene-sky:#60759a;--scene-sky-opacity:27%}
+.house-hero[data-scene=climate],.house-hero[data-scene=covers],.house-hero[data-scene=bins],.house-hero[data-scene=settings]{--scene-accent:var(--aqua);--scene-light:var(--aqua)}
+.house-hero .wx-copy{min-width:0;padding-right:18px}
 .page-scene .page-scene-value{font-size:clamp(34px,5.2vw,62px);font-weight:300;line-height:1.06;letter-spacing:-.065em;overflow-wrap:anywhere}
 .page-scene .note-line{margin:2px 0 0;overflow-wrap:anywhere}
 .page-scene .state-chip{font-size:12px}
-.page-scene .wx-scene,.energy-scene{overflow:hidden}
-.page-scene .scene-glow{stroke:none;opacity:.42}
-.page-scene:has([data-active=true]) .scene-glow{opacity:1}
-.aura[data-theme=dark] .page-scene .scene-glow{opacity:.38}
-.aura[data-theme=dark] .page-scene:has([data-active=true]) .scene-glow{opacity:.64}
-.page-scene .scene-accent{color:var(--scene-accent);fill:currentColor;fill-opacity:.065}
-.page-scene:has([data-active=true]) .scene-accent{fill-opacity:.19}
-.page-scene .scene-surface{fill:var(--high);fill-opacity:.65}
-.page-scene.compact{min-height:140px;grid-template-columns:minmax(200px,1fr) 1fr}
-.page-scene.compact .wx-scene{max-height:145px}
+.house-hero .house-scene{overflow:hidden;width:100%;max-height:320px;align-self:end;margin:0}
+.house-scene .scene-cloud{fill:var(--high);stroke-width:1;filter:drop-shadow(1px 3px 2px #27314429)}
+.aura[data-theme=dark] .house-scene .scene-cloud{fill:color-mix(in srgb,var(--high) 74%,var(--symbol));stroke:var(--symbol)}
+.house-scene .scene-front{fill:color-mix(in srgb,var(--high) 25%,transparent)}
+.house-scene .scene-roof{fill:color-mix(in srgb,var(--symbol) 8%,transparent)}
+.house-scene .scene-glow{stroke:none;opacity:0}
+.house-scene .scene-signal{color:var(--symbol);opacity:.78}
+.house-hero:has([data-active=true],[data-electric=true],[data-gas=true]) .scene-glow{opacity:1}
+.house-hero:has([data-active=true],[data-electric=true],[data-gas=true]) .scene-signal{color:var(--scene-accent);opacity:1}
+.aura[data-theme=dark] .house-hero:has([data-active=true],[data-electric=true],[data-gas=true]) .scene-glow{opacity:.68}
+.house-hero[data-scene=settings] .scene-glow{opacity:.55}
+.house-hero[data-scene=settings] .scene-signal{color:var(--scene-accent)}
+.house-scene .scene-accent{fill:currentColor;fill-opacity:.045}
+.house-hero:has([data-active=true]) .scene-accent{color:var(--scene-accent);fill-opacity:.14}
+.page-scene.compact{min-height:146px;grid-template-columns:minmax(220px,1fr) 1fr}
+.page-scene.compact .house-scene{max-height:178px}
 .page-scene.compact .page-scene-value{font-size:clamp(32px,4.4vw,49px)}
-@media(max-width:950px){.page-scene{min-height:0}.page-scene .wx-copy{padding:24px 24px 0}.page-scene.compact{grid-template-columns:minmax(0,1fr) minmax(104px,32%)}.page-scene.compact .wx-copy{padding:18px 0 18px 20px}}
-.energy-hero{margin:12px 0 18px}
+@media(max-width:950px){.house-hero{min-height:0}.house-hero .wx-copy{padding:24px 24px 0}.page-scene.compact{grid-template-columns:minmax(0,1fr) minmax(112px,40%)}.page-scene.compact .wx-copy{padding:18px 0 18px 20px}}
 .energy-hero .energy-main{font-weight:300;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.06em;line-height:1.08;overflow-wrap:anywhere}
 .energy-hero .energy-main small{font-size:.57em;font-weight:400;letter-spacing:-.045em;white-space:nowrap}
 .energy-hero .note-line{margin:2px 0 0}
 .energy-hero .state-chip{font-size:12px}
-.energy-scene .utility-glow{opacity:0;stroke:none}
-.energy-hero:has([data-electric=true]) .electric-glow,.energy-hero:has([data-gas=true]) .gas-glow{opacity:.74}
-.aura[data-theme=dark] .energy-hero:has([data-electric=true]) .electric-glow,.aura[data-theme=dark] .energy-hero:has([data-gas=true]) .gas-glow{opacity:.48}
-.energy-scene .distant{opacity:.42}
 .energy-scene .meter{fill:var(--high)}
 .energy-scene .utility{opacity:.55}
 .energy-hero:has([data-electric=true]) .electric{opacity:1;color:var(--accent)}
 .energy-hero:has([data-gas=true]) .gas{opacity:1;color:var(--aqua)}
 .energy-scene .caption{fill:var(--muted);stroke:none;font-size:12px;text-anchor:middle}
-.energy-scene .pulse{display:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:6 174;animation:energy-house-flow 2.9s linear infinite}
+.energy-scene .pulse{display:none;stroke:var(--hot);stroke-width:2.2;stroke-dasharray:5 155;animation:energy-house-flow 2.9s linear infinite}
 .energy-hero:has([data-flow=true]) .pulse{display:inline}
 .aura[data-still] .energy-scene .pulse{display:none}
-@keyframes energy-house-flow{to{stroke-dashoffset:-180}}
+@keyframes energy-house-flow{to{stroke-dashoffset:-160}}
 @media(prefers-reduced-motion:reduce){.energy-scene .pulse{display:none!important}}
-@media(max-width:950px){.energy-hero{min-height:0}}
 .wx-scene .sun-core{fill:#f6c27a;stroke:#dc9550}
 .wx-scene .rays{stroke:#dc9550;transform-box:fill-box;transform-origin:center;animation:orbit 50s linear infinite}
 .wx-scene .halo{transform-box:fill-box;transform-origin:center;animation:halo 6s ease-in-out infinite}
@@ -1335,142 +1336,94 @@ function securityScene(v) {
     ${pulse}<g class="sshield" data-jump="guard"><circle cx="540" cy="98" r="19" class="disc"/><path transform="translate(528 85) scale(1)" d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${v.state === 'good' ? ' M9 12l2 2 4-4' : v.state === 'bad' ? ' M12 8v5 M12 16v.5' : ' M12 8v5 M12 16v.5'}"/></g>
   </svg>`;
 }
-// The wide crop and terrain match the weather scene.
-const sceneTerrain = `<path class="far" d="M0 232c120-22 240-12 330-18s250-24 470-6"/>
-  <path class="ground" d="M0 254c110-10 210-4 300-6s300-12 500 2"/>
-  <g class="far"><path d="M120 252v-29m-14 0 14-32 14 32Zm38 28v-20m-10 0 10-24 10 24Z"/>
-  <path d="M716 250v-30m-14 0 14-31 14 31Z"/></g>`;
+// The same roof, soft sky and terrain tie together the illustrations inspired by the security reference.
+const landscape = `<path class="far" d="M0 260c138-22 255-14 387-29s221-23 413-9"/>
+  <path class="ground" d="M0 277c147-14 256-9 395-15s290-8 405 3"/>
+  <path d="M112 270v-25m-12 0 12-26 12 26Zm33 24v-19m-9 0 9-20 9 20Zm619 20v-25m-13 0 13-28 13 28Z"/>`;
 
-const sceneFloor = `<path class="far" d="M0 224h800M85 224l-30 32m146-32-20 32m454-32 28 32m62-32 36 32"/>
-  <path class="ground" d="M0 251h800"/>`;
+const landscapeHouse = `<path class="scene-front" d="M507 202v-2l55-54 66 56v70H507zM628 202h80v70h-80zM440 272v-42l67-25v67z"/>
+  <path class="scene-roof" d="m562 146 66 56h92l-74-56Z"/>
+  <path d="m494 202 68-56m-128 85 73-26m115-55v-19h18v24h-11l-7-5m7-18v22"/>
+  <rect x="453" y="237" width="37" height="35" rx="2"/>
+  <rect x="532" y="226" width="24" height="46" rx="2"/>
+  <path d="M550 249h.01"/>`;
 
-const sceneHouse = `<path d="m378 150 118-80 118 80m-218-12v110h200V138m-50-34V86h20v32"/>
-  <rect x="478" y="190" width="36" height="58" rx="3"/>`;
+const houseWindows = `<rect x="553" y="183" width="12" height="19" rx="2"/>
+  <rect x="570" y="225" width="34" height="20" rx="2"/><path d="M587 226v18"/>
+  <rect x="649" y="225" width="12" height="20" rx="2"/><rect x="681" y="225" width="12" height="20" rx="2"/>`;
 
-const pageArtwork = {
-  rooms: `${sceneTerrain}
-    <path class="far" d="m198 207 45-31 45 31m-80-7v37h70v-37m-48 12h12v13h-12Z"/>
-    ${sceneHouse}
-    <rect class="scene-accent" x="418" y="151" width="40" height="32" rx="3"/>
-    <rect class="scene-accent" x="535" y="151" width="39" height="32" rx="3"/>
-    <path class="far" d="M438 151v32m-20-16h40m97-16v32m-20-16h39m-80 53h5m-21 27-12 13m48-13 12 13"/>`,
-  climate: `${sceneTerrain}
-    <path class="far" d="m498 183 75-51 75 51m-137-10v75h124v-75m-43-28v-16h15v25"/>
-    <rect class="far" x="535" y="193" width="28" height="24" rx="3"/><path class="far" d="M550 193v24m-15-12h28m21 43v-42h25v42"/>
-    <path class="far" d="M158 128h72q15 0 20-11m-63 34h54m124-80h81q14 0 18-12"/>
-    <circle class="scene-surface" cx="324" cy="137" r="58"/>
-    <path class="scene-accent" d="M316 111a8 8 0 0 1 16 0v36a16 16 0 1 1-16 0Z"/>
-    <path d="M324 128v29m20-40h9m-9 13h6m-6 13h9"/>
-    <circle class="scene-accent" cx="324" cy="161" r="5"/>`,
-  heating: `${sceneFloor}
-    <path class="far" d="M162 224V83l177-55 194 55v141M185 204V99m347 55h125v70"/>
-    <rect class="scene-surface" x="295" y="74" width="110" height="106" rx="12"/>
-    <rect x="319" y="88" width="62" height="20" rx="5"/><path class="far" d="M331 98h15m8 0h14"/>
-    <path class="scene-accent" d="M351 153c-14-1-19-12-10-23 0 6 6 6 7 2 2-5 3-9 2-14 14 13 20 26 1 35Z"/>
-    <path d="M328 180v45h216v-21m-178-24v34h158v-13"/>
-    <rect class="scene-surface" x="531" y="153" width="113" height="53" rx="7"/>
-    <path d="M546 164v31m15-31v31m15-31v31m15-31v31m15-31v31m15-31v31m-75 11v14m83-14v14"/>
-    <path class="far" d="M552 141q-7-8 0-17m29 17q-7-8 0-17m29 17q-7-8 0-17"/>`,
-  covers: `${sceneTerrain}
-    ${sceneHouse}
-    <rect class="scene-surface" x="417" y="148" width="41" height="37" rx="3"/>
-    <rect class="scene-surface" x="534" y="148" width="41" height="37" rx="3"/>
-    <path class="scene-accent" d="M417 151h41v14h-41Zm117 0h41v28h-41Z"/>
-    <path class="far" d="M420 157h35m82 0h35m-35 7h35m-35 7h35m-35 7h35m-135-12v18"/>
-    <path class="far" d="M190 231q12-26 22 0m-4 16h20m435-13q12-29 21 0"/>`,
-  media: `${sceneFloor}
-    <path class="far" d="M173 224V112q0-12 13-12h90m303 0h86q13 0 13 12v112M209 222h463"/>
-    <path d="M221 220v-47m-24 0h48l-10-36h-28Z"/><path class="far" d="M208 222h27m-14-78v-11"/>
-    <rect class="scene-surface" x="337" y="68" width="235" height="121" rx="11"/>
-    <rect class="scene-accent" x="352" y="81" width="205" height="95" rx="4"/>
-    <path d="m447 116 26 14-26 14zM454 189v17m-22 0h45"/>
-    <path d="M316 207h278v19H316zM328 226v19m253-19v19"/>
-    <path class="far" d="M623 222h30l-4-21h-22Zm16-21v-22q-18 1-17-17 17 2 17 17 0-18 17-19 1 15-17 19"/>`,
-  calendar: `${sceneFloor}
-    <path class="far" d="M155 223V82h96m-96 112h125m276-8h118"/>
-    <path d="M280 224h350v14H280zm23 14v13m306-13v13"/>
-    <path class="far" d="m313 224 16-45m218 45-16-45"/>
-    <rect class="scene-surface" x="338" y="64" width="192" height="150" rx="10"/>
-    <path d="M338 101h192m-151-22V54m111 25V54"/>
-    <path class="far" d="M364 124h141m-141 25h141m-141 24h141m-141 24h141m-113-73v73m28-73v73m29-73v73m28-73v73"/>
-    <rect class="scene-accent" x="420" y="149" width="29" height="24" rx="3"/>
-    <path d="m427 160 5 5 11-10"/>
-    <path class="far" d="M565 224h36l-4-27h-28Zm18-27v-25m0 8q-19-3-19-18 14 2 19 18m0 2q18-1 19-17-12 1-19 17"/>`,
-  bins: `${sceneTerrain}
-    <path class="far" d="m493 182 76-52 76 52m-139-8v73h124v-73m-38 73v-47h23v47"/>
-    <path class="far" d="M305 241h185m-160 6-10 10m117-10 10 10m101-77v-24h28v24z"/>
-    <g transform="translate(332 166)">
-      <path class="scene-accent" d="M5 17h53l-5 60H10Z"/><path d="M0 17h64l-4-9H4zm31-9V3h15v5"/>
-      <circle cx="15" cy="78" r="5"/><circle cx="50" cy="78" r="5"/>
-    </g>
-    <g transform="translate(407 180)">
-      <path class="scene-surface" d="M5 14h47l-5 49H10Z"/><path d="M0 14h57l-4-7H4zm27-7V2h15v5"/>
-      <circle cx="14" cy="65" r="4"/><circle cx="44" cy="65" r="4"/>
-    </g>`,
-  settings: `<path class="far" d="M26 137q89-13 259-10M20 150q89-8 275-4"/>
-    <rect class="scene-surface" x="69" y="32" width="162" height="97" rx="16"/>
-    <path d="M88 57h124m-124 24h124m-124 24h124"/>
-    <circle class="scene-accent" cx="125" cy="57" r="9"/>
-    <circle class="scene-surface" cx="180" cy="81" r="9"/>
-    <circle class="scene-surface" cx="135" cy="105" r="9"/>`,
+const landscapeArt = {
+  rooms: {glyph:'light',detail:`<g class="scene-accent">${houseWindows}</g>
+    <path class="far" d="M541 272l-17 18m30-18 5 18m13-18 11 17"/>`},
+  climate: {glyph:'thermo',detail:`${houseWindows}
+    <path class="far" d="M258 209h89q15 0 20-10m-77 24h77m-71 13h41"/>
+    <path d="M473 253h20v16h-20zM477 258h2m5 0h5m-12 5h12"/>`},
+  heating: {glyph:'fire',detail:`${houseWindows}
+    <path class="far" d="M631 127q-7-7 0-14t0-14"/>
+    <path class="scene-accent" d="M374 240h35a4 4 0 0 1 4 4v20h-43v-20a4 4 0 0 1 4-4Z"/>
+    <path d="M379 246v12m8-12v12m9-12v12m9-12v12m8 0h20q6 0 6 8h14"/>`},
+  covers: {glyph:'blinds',detail:`<g class="scene-accent">${houseWindows}</g>
+    <path d="M572 230h29m-29 5h29m-29 5h29m48-10h12m-12 5h12m-12 5h12m20-10h12m-12 5h12m-12 5h12"/>`},
+  media: {glyph:'play',detail:`${houseWindows}
+    <path class="scene-accent" d="M571 226h32v18h-32z"/>
+    <path d="M585 230v10l8-5Zm-7 17h17"/>
+    <path class="far" d="M592 213q10 3 14 10m-12-16q14 4 21 15m-23 29h22"/>`},
+  calendar: {glyph:'calendar',detail:`${houseWindows}
+    <path d="M465 258v15m-14-20h27v10h-27z"/>
+    <path class="scene-accent" d="M456 247h15v9h-15z"/><path d="m457 248 6 4 7-4"/>`},
+  bins: {glyph:'bin',detail:`${houseWindows}
+    <path class="scene-accent" d="M378 245h25l-3 27h-19z"/><path d="M375 245h30l-1-5h-28z"/>
+    <path d="M410 250h20l-2 21h-16zM408 250h24l-1-4h-22z"/>
+    <circle cx="385" cy="273" r="2"/><circle cx="417" cy="273" r="2"/>`},
+  settings: {glyph:'tune',detail:`${houseWindows}
+    <path d="M454 249h33m-33 10h33m-23-13v6m12 4v6"/>`},
 };
 
-function sceneGradient(id, color) {
-  return `<radialGradient id="${id}"><stop stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+function houseScene(key) {
+  const compact = key === 'settings';
+  const energy = key === 'energy';
+  const art = energy ? {glyph:'bolt',detail:energyArtwork()} : landscapeArt[key];
+  const glow = `house-glow-${key}`;
+  const clouds = [[194,88,.65],[307,56,.96],[547,42,.78],[822,96,.68]];
+  return `<svg class="wx-scene house-scene${energy ? ' energy-scene' : ''}" viewBox="${compact ? '263 0 537 304' : '0 0 800 304'}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="${glow}"><stop stop-color="var(--scene-light)" stop-opacity=".68"/><stop offset=".54" stop-color="var(--scene-light)" stop-opacity=".22"/><stop offset="1" stop-color="var(--scene-light)" stop-opacity="0"/></radialGradient></defs>
+    ${clouds.map(([x,y,scale])=>`<g transform="translate(${x} ${y}) rotate(3) scale(${scale})"><path class="scene-cloud" d="${cloudPath}"/></g>`).join('')}
+    <circle class="scene-glow" cx="602" cy="109" r="56" fill="url(#${glow})"/>
+    <path class="scene-signal" transform="translate(580 87) scale(1.85)" stroke-width=".78" d="${glyphs[art.glyph]}"/>
+    ${landscape}
+    ${landscapeHouse}
+    ${art.detail}
+  </svg>`;
 }
 
 function pageScene(key) {
-  const compact = key === 'settings';
-  const focus = {rooms:[487,144],climate:[324,137],heating:[350,131],covers:[505,160],media:[454,133],calendar:[435,137],bins:[381,176],settings:[128,61]}[key];
-  const glow = `page-glow-${key}`;
-  return `<div class="weather-hero page-scene${compact ? ' compact' : ''}" data-scene="${key}">
+  return `<div class="weather-hero house-hero page-scene${key === 'settings' ? ' compact' : ''}" data-scene="${key}">
     <div class="wx-copy" id="${key}-scene-copy"></div>
-    <svg class="wx-scene" viewBox="${compact ? '25 16 252 131' : '0 0 800 270'}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <defs>${sceneGradient(glow,'var(--scene-light)')}</defs>
-      <circle class="scene-glow" cx="${focus[0]}" cy="${focus[1]}" r="${compact ? 74 : 125}" fill="url(#${glow})"/>
-      ${pageArtwork[key]}
-    </svg>
+    ${houseScene(key)}
   </div>`;
 }
 
-
-function energyScene() {
-  return `<svg class="wx-scene energy-scene" viewBox="0 0 800 270" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <defs>${sceneGradient('energy-electric-glow','#f6b36b')}${sceneGradient('energy-gas-glow','var(--aqua)')}</defs>
-      <circle class="utility-glow electric-glow" cx="241" cy="167" r="100" fill="url(#energy-electric-glow)"/>
-      <circle class="utility-glow gas-glow" cx="635" cy="180" r="93" fill="url(#energy-gas-glow)"/>
-      ${sceneTerrain}
-      <g transform="translate(35 13)">
-        <path d="m296 115 122-66 122 66m-232-7v131h215V108"/>
-        <path class="distant" d="m410 240-10 12m26-12 10 12"/>
-        <g class="distant">
-          <rect x="330" y="126" width="33" height="29" rx="2"/><path d="M346.5 126v29m-16.5-14.5h33"/>
-          <rect x="401" y="126" width="33" height="29" rx="2"/>
-          <rect x="472" y="126" width="33" height="29" rx="2"/><path d="M488.5 126v29m-16.5-14.5h33"/>
-          <rect x="330" y="185" width="32" height="28" rx="2"/>
-          <path d="M401 239v-48a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v48"/>
-          <rect x="470" y="185" width="32" height="28" rx="2"/>
-        </g>
-        <g class="utility electric">
-          <path d="M206 172v39q0 8 8 8h119"/>
-          <rect class="meter" x="330" y="209" width="19" height="21" rx="3"/>
-          <path d="M334 215h11m-8 9h5"/>
-          <circle class="meter" cx="206" cy="154" r="18"/>
-          <path d="m207 144-7 11h6l-1 8 8-11h-6z"/>
-        </g>
-        <path class="pulse" d="M206 172v39q0 8 8 8h114"/>
-        <text class="caption" x="206" y="132">${T('Prąd')}</text>
-        <g class="utility gas">
-          <path d="M600 185v28q0 8-8 8h-85"/>
-          <rect class="meter" x="486" y="210" width="21" height="21" rx="3"/>
-          <path d="M491 216h11m-8 9h5"/>
-          <circle class="meter" cx="600" cy="167" r="18"/>
-          <path d="M600 175c-6 0-8-5-3-11 0 3 3 4 3 1 0-3 2-4 2-8 5 6 8 18-2 18Z"/>
-        </g>
-        <text class="caption" x="600" y="144">${T('Gaz')}</text>
-      </g>
-    </svg>`;
+function energyArtwork() {
+  return `${houseWindows}
+    <g class="utility electric">
+      <path d="M350 222v26q0 8 8 8h125"/>
+      <rect class="meter" x="480" y="249" width="15" height="15" rx="2"/>
+      <path d="M484 254h7m-6 5h5"/>
+      <circle class="meter" cx="350" cy="205" r="16"/>
+      <path d="m351 197-6 9h5l-1 6 7-9h-5z"/>
+    </g>
+    <path class="pulse" d="M350 222v26q0 8 8 8h120"/>
+    <text class="caption" x="350" y="184">${T('Prąd')}</text>
+    <g class="utility gas">
+      <path d="M747 229v18q0 8-8 8h-45"/>
+      <rect class="meter" x="688" y="249" width="15" height="15" rx="2"/>
+      <path d="M692 254h7m-6 5h5"/>
+      <circle class="meter" cx="747" cy="213" r="15"/>
+      <path d="M747 220c-5 0-7-4-3-9 0 2 3 3 3 1 0-2 2-4 2-7 4 5 6 15-2 15Z"/>
+    </g>
+    <text class="caption" x="747" y="193">${T('Gaz')}</text>`;
 }
+
 
 const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect x="45" y="8" width="110" height="138" rx="12"/><rect x="72" y="24" width="56" height="20" rx="4"/><path d="M80 34h22" opacity=".6"/>
@@ -1815,7 +1768,7 @@ class AuraDomu extends HTMLElement {
       <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1>${pageScene('media')}<div id="media-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1>${pageScene('calendar')}<div id="calendar-body"></div></section>
-      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><div class="weather-hero energy-hero"><div class="wx-copy" id="energy-hero-copy"></div>${energyScene()}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
+      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><div class="weather-hero house-hero energy-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${houseScene('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1>${pageScene('bins')}<div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
