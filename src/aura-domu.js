@@ -459,6 +459,26 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .wx-scene{width:100%;height:auto;display:block;color:var(--symbol);overflow:visible;margin-right:10px}
 .wx-scene .ground{stroke:currentColor;opacity:.75}
 .wx-scene .far{opacity:.35}
+.energy-hero{margin:12px 0 18px}
+.energy-hero .energy-main{font-weight:300;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.06em;line-height:1.08;overflow-wrap:anywhere}
+.energy-hero .energy-main small{font-size:.57em;font-weight:400;letter-spacing:-.045em;white-space:nowrap}
+.energy-hero .note-line{margin:2px 0 0}
+.energy-hero .state-chip{font-size:12px}
+.energy-landscape{position:absolute;inset:auto 0 18px;width:100%;height:86px;color:var(--symbol);z-index:-1;pointer-events:none}
+.energy-scene{height:270px;padding:8px 18px 0 0}
+.energy-scene .distant{opacity:.42}
+.energy-scene .meter{fill:var(--high)}
+.energy-scene .utility{opacity:.55}
+.energy-hero:has([data-electric=true]) .electric{opacity:1;color:var(--accent)}
+.energy-hero:has([data-gas=true]) .gas{opacity:1;color:var(--aqua)}
+.energy-scene .caption{fill:var(--muted);stroke:none;font-size:12px;text-anchor:middle}
+.energy-scene .pulse{display:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:6 174;animation:energy-house-flow 2.9s linear infinite}
+.energy-hero:has([data-flow=true]) .pulse{display:inline}
+.aura[data-still] .energy-scene .pulse{display:none}
+@keyframes energy-house-flow{to{stroke-dashoffset:-180}}
+@media(prefers-reduced-motion:reduce){.energy-scene .pulse{display:none!important}}
+@media(max-width:950px){.energy-hero{min-height:0}.energy-scene{height:185px;margin:0;padding:0 12px 5px}.energy-landscape{height:52px;bottom:10px}}
+@media(max-width:540px){.energy-scene{height:150px}.energy-landscape{height:42px}}
 .wx-scene .sun-core{fill:#f6c27a;stroke:#dc9550}
 .wx-scene .rays{stroke:#dc9550;transform-box:fill-box;transform-origin:center;animation:orbit 50s linear infinite}
 .wx-scene .halo{transform-box:fill-box;transform-origin:center;animation:halo 6s ease-in-out infinite}
@@ -873,7 +893,7 @@ const EN = {
   'Czyszczenie':'Clean','Sprzątaj':'Clean','Do stacji':'Dock','Moc ssania':'Suction','Odkurzacz nie przyjął polecenia.':'The vacuum rejected the command.','Pralka':'Washer','Suszarka':'Dryer','Zmywarka':'Dishwasher','Zmywanie zakończone':'Dishes done','Nakarm':'Feed','Wstrzymaj':'Pause','Wznów':'Resume','Zatrzymaj':'Stop','Światło':'Light',
   // klimat i energia
   'wilgotność':'humidity','okno otwarte':'window open','Średnio {t} w {n}':'Average {t} across {n}','Brak odczytów temperatury':'No temperature readings','Na zewnątrz':'Outside','Pomieszczenia':'Rooms','Termostaty i klimatyzacja':'Thermostats and air conditioning',
-  'Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
+  'Prąd':'Electricity','Gaz':'Gas','Moc teraz':'Power now','Prąd dziś':'Electricity today','Koszt':'Cost','Wczoraj':'Yesterday','Opłata stała':'Standing charge','Cena prądu':'Electricity price','Następna':'Next','Tanie grzanie':'Cheap heating','Gaz dziś':'Gas today','Objętość':'Volume','Stawka':'Rate',
   'Woda wczoraj':'Water yesterday','Woda':'Water','Ścieki':'Sewerage','Odczyt':'Reading','dziś':'today','Dom pobiera teraz {p}':'The house is drawing {p}','Zużycie i koszty z liczników':'Usage and costs from your meters','Liczniki':'Meters',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
@@ -1288,6 +1308,43 @@ function securityScene(v) {
     ${pulse}<g class="sshield" data-jump="guard"><circle cx="540" cy="98" r="19" class="disc"/><path transform="translate(528 85) scale(1)" d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z${v.state === 'good' ? ' M9 12l2 2 4-4' : v.state === 'bad' ? ' M12 8v5 M12 16v.5' : ' M12 8v5 M12 16v.5'}"/></g>
   </svg>`;
 }
+function energyScene() {
+  return `<svg class="energy-landscape" viewBox="0 0 1200 86" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path opacity=".36" d="M30 58c150-32 270-5 466-23 260-26 437-24 674-6"/>
+        <path opacity=".56" d="M30 76c179-11 380-5 564-9 189-4 364-14 576 6"/>
+      </svg>
+      <svg class="wx-scene energy-scene" viewBox="0 0 730 268" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="distant"><path d="M256 236v-29m-14 0 14-29 14 29Zm31 29v-20m-10 0 10-20 10 20Z"/></g>
+        <path d="m296 115 122-66 122 66m-232-7v131h215V108"/>
+        <path class="distant" d="m410 240-10 12m26-12 10 12"/>
+        <g class="distant">
+          <rect x="330" y="126" width="33" height="29" rx="2"/><path d="M346.5 126v29m-16.5-14.5h33"/>
+          <rect x="401" y="126" width="33" height="29" rx="2"/>
+          <rect x="472" y="126" width="33" height="29" rx="2"/><path d="M488.5 126v29m-16.5-14.5h33"/>
+          <rect x="330" y="185" width="32" height="28" rx="2"/>
+          <path d="M401 239v-48a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v48"/>
+          <rect x="470" y="185" width="32" height="28" rx="2"/>
+        </g>
+        <g class="utility electric">
+          <path d="M206 172v39q0 8 8 8h119"/>
+          <rect class="meter" x="330" y="209" width="19" height="21" rx="3"/>
+          <path d="M334 215h11m-8 9h5"/>
+          <circle class="meter" cx="206" cy="154" r="18"/>
+          <path d="m207 144-7 11h6l-1 8 8-11h-6z"/>
+        </g>
+        <path class="pulse" d="M206 172v39q0 8 8 8h114"/>
+        <text class="caption" x="206" y="132">${T('Prąd')}</text>
+        <g class="utility gas">
+          <path d="M600 185v28q0 8-8 8h-85"/>
+          <rect class="meter" x="486" y="210" width="21" height="21" rx="3"/>
+          <path d="M491 216h11m-8 9h5"/>
+          <circle class="meter" cx="600" cy="167" r="18"/>
+          <path d="M600 175c-6 0-8-5-3-11 0 3 3 4 3 1 0-3 2-4 2-8 5 6 8 18-2 18Z"/>
+        </g>
+        <text class="caption" x="600" y="144">${T('Gaz')}</text>
+      </svg>`;
+}
+
 const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect x="45" y="8" width="110" height="138" rx="12"/><rect x="72" y="24" width="56" height="20" rx="4"/><path d="M80 34h22" opacity=".6"/>
   <circle cx="80" cy="60" r="5"/><circle cx="120" cy="60" r="5"/><rect x="74" y="76" width="52" height="52" rx="9" opacity=".8"/>
@@ -1631,7 +1688,7 @@ class AuraDomu extends HTMLElement {
       <section id="media" class="inner" hidden><h1 class="page-title">${T('Multimedia')}</h1><p class="intro" id="media-intro"></p><div id="media-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
-      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
+      <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><div class="weather-hero energy-hero"><div class="wx-copy" id="energy-hero-copy"></div>${energyScene()}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
@@ -3927,6 +3984,27 @@ class AuraDomu extends HTMLElement {
     }).join('');
   }
 
+  renderEnergyHero(energy, now, e, gasFromStats) {
+    const power = this.watts(energy?.id) ?? now?.home;
+    const meter = id => {
+      const row = this.row(id);
+      return available(row) && String(row.state ?? '').trim() && Number.isFinite(Number(row.state)) ? this.stateText(row) : null;
+    };
+    const houseToday = meter(e.el_today);
+    const total = houseToday == null ? this.energyToday()?.home : null;
+    const electricity = houseToday ?? (total == null ? null : format(total,'kWh'));
+    const gas = meter(e.gas_today_kwh) ?? meter(e.gas_today_m3) ?? (gasFromStats === '—' ? null : gasFromStats);
+    const label = power != null ? 'Moc teraz' : electricity != null ? 'Prąd dziś' : gas != null ? 'Gaz dziś' : 'Energia';
+    const reading = power != null ? fmtW(power) : electricity ?? gas ?? T('Brak danych');
+    const single = reading.match(/^(.*?)(\s+(?:[kMGT]?[WJ](?:h)?|m³|ft³))$/u);
+    const chip = (glyph,title,value) => `<span class="state-chip">${icon(glyph)}${escapeHTML(T(title))} · ${escapeHTML(value)}</span>`;
+    const chips = [power != null && electricity != null && chip('bolt','Prąd dziś',electricity),
+      (power != null || electricity != null) && gas != null && chip('fire','Gaz dziś',gas)].filter(Boolean).join('');
+    this.setHTML('#energy-hero-copy',`<span class="date" data-electric="${power != null || electricity != null}" data-gas="${gas != null}" data-flow="${Math.round(power) > 0}">${escapeHTML(T(label))}</span>
+      <span class="energy-main">${escapeHTML(single ? single[1] : reading)}${single ? `<small>${escapeHTML(single[2])}</small>` : ''}</span>
+      <small class="note-line">${escapeHTML(T('Zużycie i koszty z liczników'))}</small>${chips ? `<div class="chips">${chips}</div>` : ''}`);
+  }
+
   renderEnergy(rows) {
     const e = this.config?.energy_page || this.config?.energy || {};
     const r = key => this.row(e[key]);
@@ -3938,12 +4016,13 @@ class AuraDomu extends HTMLElement {
     const extras = this.energyExtras();
     if (extras.gas.length || extras.devices.length) void this.loadEnergyDay();
     const today = this.energyDayFor === this.dayKey(Date.now()) ? this.energyDay || {} : {};
+    const gasFromStats = extras.gas.length ? this.gasToday(today) : null;
     const cards = [
       energy && tile('bolt','Moc teraz',available(energy) ? this.stateText(energy) : '—',[],available(energy),this.spark()),
       r('el_today') && tile('power','Prąd dziś',val('el_today'),[r('el_cost') && ['Koszt',money(r('el_cost'))],r('el_yday_cost') && ['Wczoraj',money(r('el_yday_cost'))],r('el_standing') && ['Opłata stała',money(r('el_standing'))]]),
       price && tile('spark','Cena prądu',pence != null ? format(pence,'p/kWh') : '—',[next != null && ['Następna',format(next,'p/kWh')],r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]]),
       r('gas_today_kwh') && tile('thermo','Gaz dziś',val('gas_today_kwh'),[r('gas_today_m3') && ['Objętość',val('gas_today_m3')],r('gas_cost') && ['Koszt',money(r('gas_cost'))],r('gas_rate') && ['Stawka',(()=>{ const p = this.priceInPence(r('gas_rate')); return p != null ? format(p,'p/kWh') : '—'; })()]]),
-      extras.gas.length && tile('thermo','Gaz dziś',this.gasToday(today),[]),
+      extras.gas.length && tile('thermo','Gaz dziś',gasFromStats,[]),
       r('water_yday') && tile('water','Woda wczoraj',val('water_yday'),[r('water_cost') && ['Woda',money(r('water_cost'))],r('sewer_cost') && ['Ścieki',money(r('sewer_cost'))],r('water_reading') && ['Odczyt',val('water_reading')]]),
     ].filter(Boolean).join('');
     const devices = (e.devices || []).map(d=>{
@@ -3952,14 +4031,14 @@ class AuraDomu extends HTMLElement {
       const row = today || power;
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
     }).join('') + this.energyDeviceTiles(today);
-    const nowFlow = !energy ? this.energyNow() : null;
-    this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : nowFlow?.home != null ? T('Dom pobiera teraz {p}',{p:fmtW(nowFlow.home)}) : T('Zużycie i koszty z liczników');
+    const now = this.energyNow();
+    this.renderEnergyHero(energy,now,e,gasFromStats);
     void this.loadEnergyPrefs();
     // przepływ z panelu Energia: gdy dom ma fotowoltaikę, magazyn albo czujniki mocy w panelu, albo gdy nie ma własnej `energy_page`
     const src = this.energySources();
     const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy)) || this.evList().length > 0;
     const flow = flowWanted ? this.energyFlowTiles(tile) : '';
-    const diagram = flowWanted ? this.energyDiagram(this.energyNow()) : null;
+    const diagram = flowWanted ? this.energyDiagram(now) : null;
     // bez czujnika mocy sieci i domu nie da się pokazać bieżącego zużycia: podpowiedź zamiast samego „—”
     const hint = flow && src && src.grid.length && !src.grid.some(g=>g.power) && !src.home?.power ? `<p class="note-line energy-hint">${T('Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.')}</p>` : '';
     const body = this.block('Przepływ energii','bolt',flow ? `${hint}<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
