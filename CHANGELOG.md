@@ -2,6 +2,12 @@
 
 ## Następna wersja (w przygotowaniu)
 
+**Kosze na Domu**
+- W **Ustawienia → Karty na Domu** włącz kafelek Kosze i ustaw jego pozycję w sekcji „Teraz”. Pokazuje najbliższy odbiór z istniejącego harmonogramu i otwiera zakładkę Kosze.
+
+**Bins on Home (EN)**
+- Go to **Settings → Home screen cards** to enable and reorder the Bins card in Now. It shows the next collection from your existing schedule and opens the Bins tab.
+
 **Poprawki: rozpoznawanie urządzeń**
 - **Samochody** (Tesla, BMW, Volvo, Kia, Skoda i inne) są rozpoznawane po lokalizacji, liczniku przebiegu i integracji. Ich okna, klapki, zamki, klimatyzacja i czujniki nie trafiają już do pokoi, rolet, ochrony ani temperatury domu. Tesla Powerwall i inne urządzenia producentów aut, które nie są autem, zostają.
 - **Rolety a bramy:** zakładka Rolety i przyciski „Otwórz / Zamknij wszystkie” obejmują tylko osłony (roleta, zasłona, żaluzja, okiennica). Brama bez typu urządzenia rozpoznana po nazwie trafia do „Zamki i bramy” z podwójnym stuknięciem. Markizy i okna dachowe zostają w pokoju, ale bez „otwórz wszystkie”. Cover bez typu, nazwy i pozycji nie jest już traktowany jak roleta.
