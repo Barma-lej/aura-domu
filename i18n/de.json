@@ -537,6 +537,7 @@
     "wydarzeń": "Termine",
     "{x} w najbliższych {d} dniach": "{x} in den nächsten {d} Tagen",
     "Brak wydarzeń w najbliższych {d} dniach.": "Keine Termine in den nächsten {d} Tagen.",
+    "Ukryj szczegóły wydarzeń": "Veranstaltungsdetails ausblenden",
     "Wczytuję kalendarz…": "Kalender wird geladen…",
     "Brak odczytu: {n} z {m} kalendarzy": "Keine Daten: {n} von {m} Kalendern",
     "Brak odczytu kalendarza z Home Assistant.": "Der Kalender konnte nicht aus Home Assistant gelesen werden.",

@@ -538,6 +538,7 @@
     "wydarzeń": "evenimente",
     "{x} w najbliższych {d} dniach": "{x} în următoarele {d} zile",
     "Brak wydarzeń w najbliższych {d} dniach.": "Niciun eveniment în următoarele {d} zile.",
+    "Ukryj szczegóły wydarzeń": "Ascunde detaliile evenimentelor",
     "Wczytuję kalendarz…": "Se încarcă calendarul…",
     "Brak odczytu: {n} z {m} kalendarzy": "Fără date pentru {n} dintre cele {m} calendare",
     "Brak odczytu kalendarza z Home Assistant.": "Calendarul nu a putut fi citit din Home Assistant.",
