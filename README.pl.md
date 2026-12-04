@@ -84,7 +84,7 @@ HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była 
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.5`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.6`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -125,7 +125,7 @@ Potem zostaje tylko poprawić nazwy, dopisać urządzenia (pralka, drukarka, kuw
 Na niskim, szerokim ekranie górna część Domu (zegar i kula) zmniejsza się, żeby karty „Teraz” się zmieściły, jeśli jest na to miejsce.
 
 - **Ustawienia → Ten ekran:** wybierz dla górnej części **Dopasuj do ekranu**, **Duża**, **Mała** albo **Ukryta**. Po ukryciu nadal pokazuje się przy zdarzeniu lub alarmie. Możesz też zmienić wielkość wszystkiego od 80% do 120%.
-- **Ustawienia → Karty na Domu:** wybierz karty „Teraz” i ich kolejność.
+- **Ustawienia → Karty na Domu:** wybierz karty „Teraz” i ich kolejność. Włącz **Kosze**, aby zobaczyć najbliższy odbiór z zakładki Kosze. W YAML możesz dopisać `bins` do listy `overview`.
 
 Każde urządzenie ma własne ustawienia, więc zmiany na tablecie nie wpływają na telefon.
 

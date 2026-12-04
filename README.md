@@ -84,7 +84,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.5`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.17.6`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -118,7 +118,7 @@ views:
 On a low, wide screen, the top of Home (clock and orb) shrinks so the *Now* cards fit if there is enough room.
 
 - **Settings → This screen:** choose **Fit to screen**, **Large**, **Compact** or **Hidden** for the top section. When hidden, it still appears for an event or an alarm. You can also set the size of everything from 80% to 120%.
-- **Settings → Home screen cards:** choose which *Now* cards to show and in what order.
+- **Settings → Home screen cards:** choose the cards and their order under *Now*. Turn on **Bins** to show the next collection from your existing Bins tab. To enable it in YAML, add `bins` to your `overview` list.
 
 Each device has its own settings, so changing a tablet does not affect your phone.
 

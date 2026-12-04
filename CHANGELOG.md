@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.6 — opcjonalny kafelek Kosze na Domu
+
+**Kosze na Domu**
+- W **Ustawienia → Karty na Domu** włącz kafelek Kosze i ustaw jego pozycję w sekcji „Teraz”. Pokazuje najbliższy odbiór z istniejącego harmonogramu i otwiera zakładkę Kosze.
+
+**Bins on Home (EN)**
+- Go to **Settings → Home screen cards** to enable and reorder the Bins card in Now. It shows the next collection from your existing schedule and opens the Bins tab.
+
 ## 0.17.5 — poprawka: wykrycia kamery z dzwonkiem
 
 **Poprawka**
