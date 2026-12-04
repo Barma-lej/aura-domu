@@ -182,6 +182,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .tile:hover .tile-art{transform:translate(-3px,-3px) scale(1.06);opacity:.75}
 .tile:hover .drawing{stroke-dasharray:1;animation:ink .7s ease both}
 .tile.active .tile-art{color:var(--hot);opacity:.8}
+.tile[data-card="bins"] .tile-art{width:112px;opacity:.38}
+.tile[data-card="bins"].active .tile-art{opacity:.55}
 .active-mark{fill:transparent;stroke:currentColor}.tile.active .active-mark{fill:var(--hot);stroke:none}
 .card-body{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:9px;flex:1;justify-content:flex-end}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
@@ -899,6 +901,8 @@ const glyphs = {
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
 };
 const art = {
+  bins:'M61 44h29l4 5H57z M68 44v-4h15v4 M61 49l3 24h23l3-24 M70 54v14m9-14v14 M65 76a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
+    + ' M101 31h33l4 6H97z M109 31v-5h16v5 M101 37l4 36h25l4-36 M111 43v25m12-25v25 M123 77a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M54 81h85',
   blinds:'M34 8h80v64H34z M34 16h80 M38 24h72 M38 31h72 M38 38h72 M38 45h72 M74 72v6 M20 78h108 M26 8h96',
   light:'M12 81a61 61 0 0 1 117 0 M26 81a47 47 0 0 1 89 0 M41 81a31 31 0 0 1 60 0 M56 81a16 16 0 0 1 29 0',
   shield:'M16 69 72 38l59 32-57 31z M16 52l56-32 59 33-57 31z M16 35 72 3l59 33-57 31z',
@@ -4699,16 +4703,17 @@ class AuraDomu extends HTMLElement {
   binDots(bins) { return `<span class="bin-dots">${bins.map(b=>`<span class="bin-dot" style="--bin:${b.col}">${icon('bin')}</span>`).join('')}</span>`; }
 
   binHomeCard(next) {
+    const artwork = drawing('bins');
     if (!next) {
       const loading = this.binSource()?.calendar && (this.binBusy || !this.binCalAt);
       const status = T(loading ? 'Wczytuję harmonogram odbiorów…' : 'Kalendarz nie ma żadnych przyszłych odbiorów.');
-      return this.card('bins',false,`<small>${escapeHTML(status)}</small>`,'',true);
+      return this.card('bins',false,`<small>${escapeHTML(status)}</small>`,artwork,true);
     }
     const when = cap(this.binRel(next.n));
     const date = this.binDate(next.k,{day:'numeric',month:'short'});
     const bins = this.binWhat(next.bins);
     const body = `${this.binDots(next.bins)}<span class="value">${escapeHTML(when)}</span><small>${escapeHTML(`${bins} · ${date}`)}</small>`;
-    return this.card('bins',next.n <= 1,body,'',true);
+    return this.card('bins',next.n <= 1,body,artwork,true);
   }
 
   renderBins() {
