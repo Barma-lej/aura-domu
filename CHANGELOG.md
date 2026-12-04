@@ -1,9 +1,16 @@
 # Changelog
 
-## Następna wersja (w przygotowaniu)
+## 0.17.9 — ukrywanie szczegółów w Kalendarzu
 
 **Kalendarz**
-- Przełącznik „Ukryj szczegóły wydarzeń” zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+- W Kalendarzu można teraz włączyć **Ukryj szczegóły wydarzeń**. Na liście zostają nazwa wydarzenia, data i godziny. Aura ukrywa lokalizację oraz nazwę kalendarza, która w niektórych integracjach jest adresem e-mail.
+- Przeglądarka zapamiętuje wybór. Domyślnie nadal widać pełne szczegóły. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Calendar (EN)**
+
+- Turn on **Hide event details** in Calendar to show only the event name, date and time. Aura hides the location and calendar name, which some integrations display as an email address.
+- Your browser remembers the choice. Full details are still shown by default. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
 
 ## 0.17.8 — wygodniejsze Ustawienia
 
