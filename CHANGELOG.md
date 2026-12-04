@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.8 — wygodniejsze Ustawienia
+
+**Ustawienia**
+
+- W zakładce **Ustawienia** karta „Ten ekran” ma więcej miejsca. Na szerokim ekranie krótsze karty „Pulpit” i „Home Assistant” są jedna pod drugą, po jej prawej stronie.
+- Skróty na górze prowadzą bezpośrednio do wyglądu ekranu, kart na Domu, zakładek w menu i gotowej konfiguracji.
+- Ikona koła zębatego obok przełącznika motywu otwiera Ustawienia z każdej zakładki. Dotychczasowe preferencje pozostają zapisane.
+
+**Settings (EN)**
+
+- **Settings** gives the “This screen” card more room. On wider screens, the shorter “Dashboard” and “Home Assistant” cards stack next to it.
+- Shortcuts at the top jump directly to screen preferences, Home screen cards, menu tabs, and the ready-made configuration.
+- The gear next to the theme switch opens Settings from any tab. Your existing preferences are kept.
+
 ## 0.17.7 — poprawka nazw encji
 
 **Poprawka**
