@@ -6,6 +6,27 @@
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
+
+/* Ustawienia i skrót dostępny obok przełącznika motywu. */
+.settings-shortcut{display:grid;place-items:center;width:42px;height:42px;padding:0;flex:none;border-radius:50%}
+.settings-shortcut svg{width:18px;height:18px}
+.settings-shortcut[aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);color:var(--accent)}
+.settings-links{display:flex;gap:8px;flex-wrap:wrap}
+.settings-links button{white-space:nowrap}
+.cards.settings-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+.settings-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.settings-side{display:grid;gap:16px}
+.settings-top .tile{min-height:0}
+.settings-layout [data-settings-section]{scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
+.settings-layout [data-settings-section]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:700px){.settings-top{grid-template-columns:minmax(0,1fr)}.settings-links{gap:6px}}
+@media(max-width:600px){
+  .aura[data-nav=top][data-stuck] .top>.top-right{display:flex;order:3;margin-inline-start:6px}
+  .aura[data-nav=top][data-stuck] .top-right>:not(.settings-shortcut){display:none}
+  .aura[data-nav=top][data-stuck] .nav{flex:1;min-width:0;margin-top:0}
+  .aura[data-nav=top][data-stuck] .settings-shortcut{width:38px;height:38px}
+}
+
 :host{display:block;font:400 14px/1.45 'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
@@ -1608,7 +1629,7 @@ class AuraDomu extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <div class="top-sentinel" aria-hidden="true"></div><header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Aura domu</span></div>
         <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="media" hidden title="${T('Multimedia')}"><span class="nav-ico">${icon('film')}</span><span class="nav-txt">${T('Multimedia')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav>
-        <div class="top-right"><span class="connection" id="connection"></span><button class="theme" data-act="theme"></button></div>
+        <div class="top-right"><span class="connection" id="connection"></span><button class="mini settings-shortcut" data-go="settings" aria-label="${escapeHTML(T('Ustawienia'))}" title="${escapeHTML(T('Ustawienia'))}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
         <div class="orb-zone"><div class="orbit-halo" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
@@ -3193,7 +3214,7 @@ class AuraDomu extends HTMLElement {
     this.$('.theme').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
     this.renderRing();
     const tab = page === 'room' ? 'rooms' : page;
-    this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
+    this.shadowRoot.querySelectorAll('.nav [data-go], .settings-shortcut').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
     for (const section of ['home','rooms','room','climate','heating','covers','media','weather','calendar','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
     {
@@ -4848,7 +4869,15 @@ class AuraDomu extends HTMLElement {
       <div id="dev-list" class="dev-list"></div></div></article>`;
     // tekst wpisany w pola importu i wyszukiwania przeżywa odświeżenie ekranu
     const typed = this.$('.prefs-in')?.value, before = this.signatures['#settings-body'];
-    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${homeTile}${tabs}${roomTile}${energyTile}${aura}${devs}${gen}</div>`);
+    const jump = (key,label,glyph) => `<button class="mini" data-act="settings-jump" data-val="${key}">${icon(glyph)}${escapeHTML(T(label))}</button>`;
+    const section = (key,body) => `<section data-settings-section="${key}" tabindex="-1">${body}</section>`;
+    this.setHTML('#settings-body',`<div class="cards settings-layout">
+      <nav class="settings-links" aria-label="${escapeHTML(T('Ustawienia'))}">
+        ${jump('screen','Ten ekran','sun')}${jump('home','Karty na Domu','home')}${jump('tabs','Zakładki w menu','rooms')}${jump('devices','Urządzenia w Aura','device')}
+      </nav>
+      <div class="settings-top">${section('screen',screen)}<div class="settings-side">${dash}${ha}</div></div>
+      ${section('home',homeTile)}${section('tabs',tabs)}${roomTile}${energyTile}${aura}${section('devices',devs)}${gen}
+    </div>`);
     if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
     if (this.signatures['#settings-body'] !== before) { delete this.signatures['#dev-list']; const box = this.$('.dev-search'); if (box) box.value = this.devQuery || ''; }
     this.renderDevList();
@@ -5178,6 +5207,12 @@ class AuraDomu extends HTMLElement {
     }
     const {go,room,group,index,act,id,step} = button.dataset;
     if (go) this.navigate(go);
+    if (act === 'settings-jump') {
+      const target = this.$(`#settings-body [data-settings-section="${button.dataset.val}"]`);
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'start'});
+      return;
+    }
     if (room) this.navigate('room',room);
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
