@@ -1,12 +1,18 @@
 # Changelog
 
-## Następna wersja (w przygotowaniu)
+## 0.18.1 — build testowy
 
 **Kosze na Domu**
 - W **Ustawienia → Karty na Domu** włącz kafelek Kosze i ustaw jego pozycję w sekcji „Teraz”. Pokazuje najbliższy odbiór z istniejącego harmonogramu i otwiera zakładkę Kosze.
 
 **Bins on Home (EN)**
 - Go to **Settings → Home screen cards** to enable and reorder the Bins card in Now. It shows the next collection from your existing schedule and opens the Bins tab.
+
+**Kalendarz**
+- Przełącznik „Ukryj szczegóły wydarzeń” zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Ustawienia**
+- Nowy układ karty „Ten ekran”, skróty do sekcji i stała ikona Ustawień obok przełącznika motywu. Istniejące preferencje są zachowane.
 
 **Poprawki: rozpoznawanie urządzeń**
 - **Samochody** (Tesla, BMW, Volvo, Kia, Skoda i inne) są rozpoznawane po lokalizacji, liczniku przebiegu i integracji. Ich okna, klapki, zamki, klimatyzacja i czujniki nie trafiają już do pokoi, rolet, ochrony ani temperatury domu. Tesla Powerwall i inne urządzenia producentów aut, które nie są autem, zostają.

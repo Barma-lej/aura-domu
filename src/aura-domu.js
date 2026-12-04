@@ -1,11 +1,34 @@
-// Aura domu — karta Home Assistanta · v0.17.4
+// Aura domu — karta Home Assistanta · v0.18.1
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.17.4 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.1 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
+.calendar-controls{display:flex;justify-content:flex-end;margin:0 0 10px}
+
+
+/* Ustawienia i skrót dostępny obok przełącznika motywu. */
+.settings-shortcut{display:grid;place-items:center;width:42px;height:42px;padding:0;flex:none;border-radius:50%}
+.settings-shortcut svg{width:18px;height:18px}
+.settings-shortcut[aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);color:var(--accent)}
+.settings-links{display:flex;gap:8px;flex-wrap:wrap}
+.settings-links button{white-space:nowrap}
+.cards.settings-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+.settings-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.settings-side{display:grid;gap:16px}
+.settings-top .tile{min-height:0}
+.settings-layout [data-settings-section]{scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
+.settings-layout [data-settings-section]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:700px){.settings-top{grid-template-columns:minmax(0,1fr)}.settings-links{gap:6px}}
+@media(max-width:600px){
+  .aura[data-nav=top][data-stuck] .top>.top-right{display:flex;order:3;margin-inline-start:6px}
+  .aura[data-nav=top][data-stuck] .top-right>:not(.settings-shortcut){display:none}
+  .aura[data-nav=top][data-stuck] .nav{flex:1;min-width:0;margin-top:0}
+  .aura[data-nav=top][data-stuck] .settings-shortcut{width:38px;height:38px}
+}
+
 :host{display:block;font:400 14px/1.45 'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 button,input,select{font:inherit;color:inherit}
@@ -909,6 +932,15 @@ const art = {
   rooms:'M10 82V38h33V11h49v26h48v45 M43 38h49v44 M92 60h48 M10 62h33',
 };
 const roomArt = {
+  printer3d:['M12 78h124 M34 70h82v8H34z M46 70V18h58v52 M46 24h58 M51 39h48 M70 34h14v13H70z M75 47h4l-2 5z M58 64h38v5H58z M67 64l3-9h14l4 9 M104 28h11v13h-11 M39 73h12'],
+  catCorner:['M12 78h124 M49 77c-7-3-9-9-9-15 0-7 4-14 10-19 M50 43l-1-17 12 8q7-3 14 0l11-8-1 16q5 12-7 17l5 18H49 M61 75v-9 M50 75c-17 3-26-4-23-14 M58 43h3m13 0h3 M65 49l3 2 3-2 M51 49l-9-2m41 2 9-2 M96 66h29l-4 11h-21z'],
+  stairs:['M12 78h124 M25 19l89 50 M34 29v9h16v9h16v9h16v9h16v13 M112 78V59h19v19 M112 68h19'],
+  garage:['M12 78h125 M26 78V37l49-28 49 28v41 M41 78V45h69v33 M41 53h69m-69 8h69m-69 8h69 M71 74h9'],
+  wc:['M15 78h123 M45 51h45v5H45z M47 56q6 15 22 15h17v7H63l3-7 M90 54V20h22v34z M97 19v-3h9v3'],
+  yard:['M12 78h126 M105 78V54 M105 55a14 14 0 1 0 0-28 14 14 0 0 0 0 28 M24 77V57l5-5 5 5v20m8 0V57l5-5 5 5v20m8 0V57l5-5 5 5v20 M22 63h51m-51 8h51 M76 78a9 9 0 0 1 18 0'],
+  dining:['M12 78h126 M43 47h65m-58 0v31m51-31v31 M28 35v43m0-23h13v23m81-43v43m0-23h-13v23 M75 6v14m-12 8q12-16 24 0z M72 46v-7q3-7 6 0v7'],
+  entry:['M12 78h126 M34 18h85 M48 18v7l-8 6v21h17V31l-9-6 M73 18v7l-8 6v21h17V31l-9-6 M100 18v7m-6 6h13l-3-6h-7z M35 58h79v5H35z M40 63v15m69-15v15 M54 77q3-9 13 0m12 0q3-9 13 0'],
+  front:['M12 78h126 M45 78V28h57v50 M38 25l36-13 36 13 M54 78V35h39v43 M60 43h27v16H60z M60 64h27v10H60z M57 61h4 M111 32v6m-3 0h6v8h-6z'],
   sofa:['M8 79h132 M22 73V60h102v13 M27 58V43q0-9 9-9h74q9 0 9 9v15 M27 52h-8v20m100-20h8v20 M53 34v26m41-26v26 M87 29V9h36v20z M95 15h20 M95 21h17','M34 45h12v10H34z M55 45h15v10H55z'],
   kitchen:['M12 78h126 M19 72V37h107v35 M19 51h107 M42 52v19m32-19v19m27-19v19 M31 59h6m16 0h9m21 0h9 M20 29V12h48v17z M76 29V12h50v17z M70 38h27m-16-2v-8q0-5 6-5','M20 30h48v5H20z M77 30h49v5H77z'],
   bed:['M10 79h130 M20 72V44h15V30h75v14h15v28 M20 62h105 M20 69h105 M34 47h77l14 15H20z M40 45v-9h27v9m10 0v-9h27v9 M33 23V9h82v14 M74 10v12','M37 52h72l7 8H31z'],
@@ -999,7 +1031,7 @@ const EN = {
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'More dates will appear once the council publishes them.','Najbliższe terminy dla każdego kosza':'Next date for each bin','Nadchodzące odbiory':'Upcoming collections','Źródło':'Source',
   // pogoda
   'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
-  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
+  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
   'Brak encji pogody w Home Assistant.':'No weather entity in Home Assistant.',
   // ogrzewanie
   'brak połączenia':'offline','grzeje – kocioł pracuje':'heating – boiler on','temperatura osiągnięta':'temperature reached','zawór {v}otwarty – grzeje':'valve {v}open – heating','zawór {v}otwarty – czeka na kocioł':'valve {v}open – waiting for the boiler','zawór zamknięty':'valve closed',
@@ -1234,6 +1266,21 @@ const available = row => row && !['unknown','unavailable'].includes(row.state);
 // liczba z jednostką; jednostka pochodzi z atrybutów HA, więc usuwamy z niej znaki HTML
 // (wynik i tak trafia do HTML przez escapeHTML — to dodatkowe zabezpieczenie)
 const format = (value, unit = '') => { const u = String(unit ?? '').replace(/[<>&"'`]/g,''); return value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : `${number.format(Number(value))}${u ? (u === '°' ? '' : ' ') + u : ''}`; };
+const roomTileArtStyles = [
+  [/drukark.*3d|3d[ _-]+print|bambu/,'printer3d'],
+  [/koci|kocia|kuwet|cat[ _-]+(?:corner|zone|room)|litter/,'catCorner'],
+  [/garaz|garage/,'garage'],
+  [/toalet|toilet|\bwc\b/,'wc'],
+  [/jadal|dining/,'dining'],
+  [/front[ _-]+door|drzwi wejsci|wejscie/,'front'],
+  [/przedpok|korytarz|\b(?:entry|hall|hallway)\b/,'entry'],
+  [/piwnic|basement|cellar/,'stairs'],
+  [/ogrod|garden|backyard|outside/,'yard'],
+];
+function roomTileArt(name,glyph) {
+  const plain = fold(name);
+  return roomTileArtStyles.find(([match]) => match.test(plain))?.[1] || glyph;
+}
 function roomIcon(name) {
   const plain = fold(name);
   const styles = [[/salon|living|lounge|family/,'sofa'],[/kuch|kitchen|dining|jadal/,'kitchen'],[/sypial|bed|dziec|kid|child/,'bed'],[/lazien|bath|toilet|(^| )wc( |$)/,'bath'],[/pral|laundry|utility/,'wash'],[/hall|korytar|przedpok/,'door'],[/ogrod|garden|outside/,'tree'],[/garaz|garage/,'home']];
@@ -1883,7 +1930,7 @@ class AuraDomu extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${AURA_CSS}</style><main class="aura">
       <div class="top-sentinel" aria-hidden="true"></div><header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">Aura domu</span></div>
         <nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="media" hidden title="${T('Multimedia')}"><span class="nav-ico">${icon('film')}</span><span class="nav-txt">${T('Multimedia')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav>
-        <div class="top-right"><span class="connection" id="connection"></span><button class="theme" data-act="theme"></button></div>
+        <div class="top-right"><span class="connection" id="connection"></span><button class="mini settings-shortcut" data-go="settings" aria-label="${escapeHTML(T('Ustawienia'))}" title="${escapeHTML(T('Ustawienia'))}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
         <div class="orb-zone"><div class="orbit-halo" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
@@ -1905,7 +1952,7 @@ class AuraDomu extends HTMLElement {
       <section id="heating" class="inner" hidden data-hero-size="${this.pageHeroSize('heating')}">${this.pageHeroHeading('heating','Ogrzewanie')}${pageScene('heating')}<div id="heating-body"></div></section>
       <section id="media" class="inner" hidden data-hero-size="${this.pageHeroSize('media')}">${this.pageHeroHeading('media','Multimedia')}${pageScene('media')}<div id="media-body"></div></section>
       <section id="weather" class="inner" hidden data-hero-size="${this.pageHeroSize('weather')}">${this.pageHeroHeading('weather','Pogoda')}<p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
-      <section id="calendar" class="inner" hidden data-hero-size="${this.pageHeroSize('calendar')}">${this.pageHeroHeading('calendar','Kalendarz')}${pageScene('calendar')}<div id="calendar-body"></div></section>
+      <section id="calendar" class="inner" hidden data-hero-size="${this.pageHeroSize('calendar')}">${this.pageHeroHeading('calendar','Kalendarz')}${pageScene('calendar')}<div class="calendar-controls"><button class="preset" data-act="calendar-details" aria-pressed="false">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div><div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden data-hero-size="${this.pageHeroSize('energy')}">${this.pageHeroHeading('energy','Energia')}<div class="weather-hero illustrated-hero energy-hero sizeable-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${illustrateTab('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
       <section id="bins" class="inner" hidden data-hero-size="${this.pageHeroSize('bins')}">${this.pageHeroHeading('bins','Kosze')}${pageScene('bins')}<div id="bins-body"></div></section>
@@ -2075,8 +2122,9 @@ class AuraDomu extends HTMLElement {
       const own = isObj(E[id]) ? E[id] : null;
       const room = (own?.room != null && areas.get(String(own.room))) || areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
-      const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
-      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      const entityName = entry?.name?.trim() || entry?.original_name?.trim();
+      const name = attrs.friendly_name || entityName || id;
+      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,entityName,search:fold(`${entityName || ''} ${name} ${id} ${room.name} ${labels[domain] || domain}`)};
       if (own?.vehicle === true || own?.vehicle !== false && entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
       if (own?.hidden) row.hidden = true;
       if (typeof own?.name === 'string' && own.name) row.alias = own.name;
@@ -2828,6 +2876,7 @@ class AuraDomu extends HTMLElement {
     const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !row.hidden && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
     const candidates = {};
     const short = (row,area) => {
+      if (row.entityName) return row.entityName;
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
       const f = fold(name);
@@ -3267,7 +3316,7 @@ class AuraDomu extends HTMLElement {
       ? aliases[text] : text;
   }
 
-  // nazwa z konfiguracji (jak w Home Pulse), a dopiero potem friendly_name
+  // nazwa z konfiguracji, potem indywidualna nazwa encji i nazwa zastępcza
   labelFor(row) {
     if (!row) return '';
     if (!this.nameMap) {
@@ -3278,7 +3327,7 @@ class AuraDomu extends HTMLElement {
       for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
-    return this.displayText(row.alias || this.nameMap.get(row.id) || row.name);
+    return this.displayText(row.alias || this.nameMap.get(row.id) || row.entityName || row.name);
   }
 
   card(group,active,body,artwork,clickable) {
@@ -3385,7 +3434,7 @@ class AuraDomu extends HTMLElement {
       const style = ig ? ` style="--cx:${ig.x}px;--cy:${ig.y}px"` : '';
       const id = escapeHTML(room.id), name = escapeHTML(this.displayText(room.name));
       const target = this.roomTarget(room);
-      const inner = `<span class="label">${icon(glyph)}${name}</span><span><span class="value">${escapeHTML(text)}${target != null ? `<small class="room-target"><span class="sep"> · </span>${escapeHTML(T('cel'))} ${escapeHTML(format(target,'°'))}</small>` : ''}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(glyph,true)}`;
+      const inner = `<span class="label">${icon(glyph)}${name}</span><span><span class="value">${escapeHTML(text)}${target != null ? `<small class="room-target"><span class="sep"> · </span>${escapeHTML(T('cel'))} ${escapeHTML(format(target,'°'))}</small>` : ''}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(roomTileArt(room.name,glyph),true)}`;
       // przy żarówce (przytrzymanie = menu świateł) pasek nie powtarza przycisku świateł
       const stripKinds = lights.length ? kinds.filter(k=>k !== 'light') : kinds;
       const strip = stripKinds.length ? `<div class="ring-strip">${stripKinds.map(kind=>`<button data-act="ring" data-ring="${kind}" data-id="${id}" data-on="${this.ringOn(kind,room)}" aria-haspopup="dialog" aria-label="${T('Szybkie menu')} · ${T(RING[kind].label)}: ${name}">${icon(RING[kind].glyph)}</button>`).join('')}</div>` : '';
@@ -3472,7 +3521,7 @@ class AuraDomu extends HTMLElement {
     this.$('.theme').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
     this.renderRing();
     const tab = page === 'room' ? 'rooms' : page;
-    this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
+    this.shadowRoot.querySelectorAll('.nav [data-go], .settings-shortcut').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
     for (const section of ['home','rooms','room','climate','heating','covers','media','weather','calendar','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
     {
@@ -4779,7 +4828,17 @@ class AuraDomu extends HTMLElement {
     }).filter(ev=>(ev.allDay ? ev.ke > today || ev.k === ev.ke && ev.k === today : ev.te > now && Number.isFinite(ev.t)) && this.dayDiff(ev.k) < this.calDays())
       .sort((a,b)=>a.k.localeCompare(b.k) || (a.allDay ? -1 : b.allDay ? 1 : a.t - b.t));
   }
+  hideCalendarDetails() {
+    if (this.calendarDetailsHidden == null) {
+      try { this.calendarDetailsHidden = localStorage.getItem('aura-domu:calendar-details-hidden') === 'true'; }
+      catch { this.calendarDetailsHidden = false; }
+    }
+    return this.calendarDetailsHidden;
+  }
+
   renderCalendar() {
+    const hidden = this.hideCalendarDetails();
+    this.$('[data-act="calendar-details"]')?.setAttribute('aria-pressed',String(hidden));
     const list = this.calEventsSorted(), days = this.calDays();
     if (!list) {
       const loading = T('Wczytuję kalendarz.');
@@ -4804,11 +4863,12 @@ class AuraDomu extends HTMLElement {
       const n = this.dayDiff(k);
       const title = n === 0 ? T('Dziś') : n === 1 ? T('Jutro') : cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}));
       const rows = evs.map(ev=>{
-        const calName = this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
-        const live = !ev.allDay && ev.t <= Date.now();
+        const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
+        const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
+        const live = !hidden && !ev.allDay && ev.t <= Date.now();
         const time = ev.allDay ? `<b>${escapeHTML(T('cały dzień'))}</b>` : `<b>${escapeHTML(this.time(ev.t))}</b><small>${escapeHTML(this.time(ev.te))}</small>`;
         const color = /^#[0-9a-f]{3,8}$/i.test(String(ev.cal.color || '')) ? ev.cal.color : colors[ev.ci % colors.length];
-        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span><i class="cal-dot" style="--c:${color}"></i><div><b>${escapeHTML(ev.summary || '—')}</b><small>${escapeHTML([calName,ev.location].filter(Boolean).join(' · '))}</small></div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
+        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${color}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
       }).join('');
       html += this.block(title,'calendar',`<div class="bin-rows cal-list">${rows}</div>`);
     }
@@ -5235,7 +5295,15 @@ class AuraDomu extends HTMLElement {
       <div id="dev-list" class="dev-list"></div></div></article>`;
     // tekst wpisany w pola importu i wyszukiwania przeżywa odświeżenie ekranu
     const typed = this.$('.prefs-in')?.value, before = this.signatures['#settings-body'];
-    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${homeTile}${tabs}${roomTile}${energyTile}${aura}${devs}${gen}</div>`);
+    const jump = (key,label,glyph) => `<button class="mini" data-act="settings-jump" data-val="${key}">${icon(glyph)}${escapeHTML(T(label))}</button>`;
+    const section = (key,body) => `<section data-settings-section="${key}" tabindex="-1">${body}</section>`;
+    this.setHTML('#settings-body',`<div class="cards settings-layout">
+      <nav class="settings-links" aria-label="${escapeHTML(T('Ustawienia'))}">
+        ${jump('screen','Ten ekran','sun')}${jump('home','Karty na Domu','home')}${jump('tabs','Zakładki w menu','rooms')}${jump('devices','Urządzenia w Aura','device')}
+      </nav>
+      <div class="settings-top">${section('screen',screen)}<div class="settings-side">${dash}${ha}</div></div>
+      ${section('home',homeTile)}${section('tabs',tabs)}${roomTile}${energyTile}${aura}${section('devices',devs)}${gen}
+    </div>`);
     if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
     if (this.signatures['#settings-body'] !== before) { delete this.signatures['#dev-list']; const box = this.$('.dev-search'); if (box) box.value = this.devQuery || ''; }
     this.renderDevList();
@@ -5570,6 +5638,18 @@ class AuraDomu extends HTMLElement {
     }
     const {go,room,group,index,act,id,step} = button.dataset;
     if (go) this.navigate(go);
+    if (act === 'calendar-details') {
+      this.calendarDetailsHidden = !this.hideCalendarDetails();
+      try { localStorage.setItem('aura-domu:calendar-details-hidden',String(this.calendarDetailsHidden)); } catch {}
+      this.queue();
+      return;
+    }
+    if (act === 'settings-jump') {
+      const target = this.$(`#settings-body [data-settings-section="${button.dataset.val}"]`);
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'start'});
+      return;
+    }
     if (room) this.navigate('room',room);
     if (group) this.openGroup(group);
     if (index != null && this.events[index]) this.showEvent(this.events[index]);
@@ -5850,7 +5930,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.18.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
