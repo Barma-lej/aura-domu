@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.7 — poprawka nazw encji
+
+**Poprawka**
+
+- Aura domu używa indywidualnej nazwy encji z rejestru Home Assistant. Lampy wyświetlają się jako „Garage Light” i „Parking Light” bez fragmentu nazwy przełącznika.
+- Nazwy ustawione w YAML mają pierwszeństwo. Poprawka działa automatycznie po aktualizacji.
+
+**Fix (EN)**
+
+- Aura domu uses the individual entity name from the Home Assistant registry. Lights appear as “Garage Light” and “Parking Light” without part of the switch name.
+- Names set in YAML still take priority. The fix applies automatically after updating.
+
 ## 0.17.6 — opcjonalny kafelek Kosze na Domu
 
 **Kosze na Domu**

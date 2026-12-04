@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.17.6
+// Aura domu — karta Home Assistanta · v0.17.7
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -1401,8 +1401,9 @@ class AuraDomu extends HTMLElement {
       const entry = registry[id];
       const room = areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
-      const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
-      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      const entityName = entry?.name?.trim() || entry?.original_name?.trim();
+      const name = attrs.friendly_name || entityName || id;
+      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,entityName,search:fold(`${entityName || ''} ${name} ${id} ${room.name} ${labels[domain] || domain}`)};
       room.rows.push(row);
       byId.set(id,row);
       return row;
@@ -1450,6 +1451,7 @@ class AuraDomu extends HTMLElement {
   buildAuto(areas,registry,byId) {
     const usable = row => { const e = registry[row.id]; return e && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
     const short = (row,area) => {
+      if (row.entityName) return row.entityName;
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
       const f = fold(name);
@@ -1790,7 +1792,7 @@ class AuraDomu extends HTMLElement {
       ? aliases[text] : text;
   }
 
-  // nazwa z konfiguracji (jak w Home Pulse), a dopiero potem friendly_name
+  // nazwa z konfiguracji, potem indywidualna nazwa encji i nazwa zastępcza
   labelFor(row) {
     if (!row) return '';
     if (!this.nameMap) {
@@ -1801,7 +1803,7 @@ class AuraDomu extends HTMLElement {
       for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
-    return this.displayText(this.nameMap.get(row.id) || row.name);
+    return this.displayText(this.nameMap.get(row.id) || row.entityName || row.name);
   }
 
   card(group,active,body,artwork,clickable) {
@@ -3483,7 +3485,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.6 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.7 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
