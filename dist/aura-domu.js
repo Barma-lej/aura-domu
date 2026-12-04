@@ -147,6 +147,20 @@ button svg{flex:none}
 
 /* ---------- kafle ---------- */
 .section{margin-top:26px}
+#security{position:relative}
+.sec-tools{position:absolute;top:13px;right:0;z-index:2}
+#security .page-title{padding-right:130px}
+.sec-edit{margin-bottom:16px}
+.energy-key{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}
+.energy-key:first-child{border-top:0}
+.energy-key > svg{width:20px;height:20px;margin-top:2px;color:var(--symbol)}
+.energy-key b{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+.energy-key > div > small{color:var(--muted)}
+.energy-pick{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+.energy-pick > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.energy-pick small{display:block;color:var(--muted)}
+.energy-pick .round{width:32px;height:32px;font-size:14px}
+.energy-pick .round[aria-pressed=true]{color:var(--accent)}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .section-head h2{font-weight:500;font-size:29px;letter-spacing:-.055em}
 .overview,.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;padding:3px 0 10px}
@@ -176,6 +190,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .mini svg{width:14px;height:14px}
 .climate-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .dial{position:relative;width:118px;height:100px;flex:none}
+.hvac-modes{margin-top:10px;gap:6px}.hvac-modes .preset{padding:6px 10px;font-size:12px;min-height:34px}.hvac-modes .preset:disabled[aria-pressed=true]{opacity:1}
 .dial svg{width:100%;height:100%;overflow:visible}
 .dial .trk{stroke:color-mix(in srgb,var(--muted) 24%,transparent)}
 .dial .val{transition:stroke-dashoffset .6s cubic-bezier(.3,1.2,.5,1)}
@@ -193,6 +208,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .room{min-height:116px;padding:15px 16px}
 .room > span:not(.arrow){position:relative;z-index:1;pointer-events:none}
 .room .value{font-size:15px;letter-spacing:-.025em;font-weight:500}
+.room .room-target{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+@media(max-width:480px){.room .room-target{display:block;margin-top:2px}.room .room-target .sep{display:none}}
 .room .tile-art{width:115px;height:85px;mask-image:linear-gradient(115deg,transparent 3%,#000 48%)}
 .room .architect{opacity:.45}
 .room-glow{fill:currentColor;stroke:none;opacity:0}
@@ -265,6 +282,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 14px 10px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;transition:box-shadow .25s,background .25s}
 .pick:active{box-shadow:var(--sunken-sm)}
 .pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lock-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pick svg{width:16px;height:16px;flex:none;color:var(--accent)}
 .pick.need{outline:2px solid var(--accent);outline-offset:1px}
 .pick-dialog{border:1px solid var(--edge);border-radius:26px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:0;width:min(370px,calc(100vw / var(--aura-zoom,1) - 30px));max-height:calc(100vh / var(--aura-zoom,1) - 40px);overflow:hidden;box-sizing:border-box}
@@ -279,10 +297,36 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .pick-opt svg{width:18px;height:18px;flex:none;visibility:hidden}
 .pick-opt[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
 .pick-opt[aria-pressed=true] svg{visibility:visible}
+.ring-strip{position:relative;z-index:1;align-self:flex-end;display:flex;max-width:100%;border-radius:999px;background:var(--concave);box-shadow:var(--sunken-sm)}
+.ring-strip button{flex:0 1 auto;width:44px;min-width:0;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+.room.has-ring .tile-art{bottom:62px;opacity:.28}
+.ring-strip svg{width:18px;height:18px}
+.ring-strip button[data-on=true]{color:var(--accent)}
+[data-ring]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+[data-ring].holding{animation:ring-hold .42s ease-in both}
+@keyframes ring-hold{to{transform:scale(.86);color:var(--accent);box-shadow:var(--sunken-sm),0 0 0 4px color-mix(in srgb,var(--hot) 45%,transparent)}}
+.ring-dialog{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;overflow:hidden;background:transparent;color:var(--ink);overscroll-behavior:contain;touch-action:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ring-dialog::backdrop{background:transparent}
+.ring-dialog[open]{background:color-mix(in srgb,var(--base) 84%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:ring-veil .18s ease both}
+@keyframes ring-veil{from{background:transparent}}
+.ring-hub{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;padding:0 8px;border-radius:50%;display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;background:var(--concave);box-shadow:var(--sunken)}
+.ring-hub small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2;color:var(--muted)}
+.ring-hub strong{font-size:13.5px;font-weight:500;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
+.ring-hub svg{width:15px;height:15px;color:var(--muted)}
+.ring-item{position:absolute;width:86px;height:94px;margin:-47px 0 0 -43px;display:grid;justify-items:center;align-content:start;gap:5px;border-radius:18px;text-align:center;animation:ring-out .26s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*18ms)}
+@keyframes ring-out{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.4)}}
+.ring-face{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.ring-face svg{width:22px;height:22px}
+.ring-cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:1.25;font-weight:500}
+.ring-item:active .ring-face{box-shadow:var(--sunken-sm)}
+.ring-item[aria-pressed=true] .ring-face{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),0 0 16px -2px color-mix(in srgb,var(--hot) 60%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
+.ring-item[aria-pressed=true] .ring-cap{color:var(--accent)}
 .ed-input.need{outline:2px solid var(--accent);outline-offset:1px}
 .ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .aura[data-edit] #room-body .entity,.aura[data-edit] #room-body .tile{outline:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:3px}
 .edit-tools{margin:0 0 16px}
+.edit-tools .mini span,.aura-dialog .preset span{min-width:0;text-align:left}
+.edit-tools .mini small,.aura-dialog .preset small{display:block;font-size:11px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
 .edit-hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
 .dev-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:4px 0 12px;width:100%}
 .dev-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%}
@@ -296,6 +340,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .room .note{display:block;color:var(--muted);font-size:11px;margin-top:5px;max-width:24ch}
 .room-banner .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .room-banner .back{margin-bottom:6px}
+.room-banner .room-edit{position:absolute;top:16px;right:16px;z-index:2}
+.room-banner:has(.room-edit) .page-title{padding-right:8px}
 .block{margin-top:22px}
 .block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .block-head h2{display:flex;align-items:center;gap:9px;font-weight:500;font-size:21px;letter-spacing:-.04em}
@@ -305,12 +351,17 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity-extra .round{width:34px;height:34px;font-size:13px}
 .entity-extra .round svg{width:14px;height:14px}
 .entity.has-dim{flex-wrap:wrap}
-.dim{flex:1 0 100%;margin:0 14px 12px;accent-color:var(--hot);height:22px}
+.dim{flex:1 0 calc(100% - 28px);min-width:0;box-sizing:border-box;margin:0 14px 12px;accent-color:var(--hot);height:22px}
 .entity[data-warn=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 16%,transparent),transparent 60%),var(--convex)}
 .entity[data-warn=true] .entity-state{color:var(--bad);font-weight:500}
 .entity[data-warn=true] .entity-icon{color:var(--bad)}
+.entity[data-off=true] .entity-state{color:var(--muted);font-style:italic}
+.entity[data-off=true] .entity-icon{color:var(--symbol);opacity:.7}
 .note-line{color:var(--muted);font-size:11px;margin-top:8px;max-width:40ch}
+.energy-hint{max-width:60ch;margin:0 0 12px;font-size:12.5px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.cards.blind-cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.blind .label > span{display:flex;flex-direction:column;min-width:0}.blind .label small{font-size:11px;color:var(--muted);font-weight:400}
 .cards .tile{min-height:180px;justify-content:flex-start}
 .cards .card-body{justify-content:flex-start}
 .device-rows{display:grid;gap:5px;width:100%;position:relative;z-index:1;margin-top:4px}
@@ -487,7 +538,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .track-about img{width:100%;height:auto;filter:brightness(0) saturate(0) opacity(.75)}.track-svg{width:100%;height:auto;overflow:visible;color:var(--ink)}.track-svg .ribbon{stroke:currentColor;stroke-opacity:.09;stroke-linejoin:round}.track-svg .line{stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none}.track-svg .car{fill:var(--hot);stroke:var(--base);filter:drop-shadow(0 0 4px var(--hot))}.track-wait{aspect-ratio:3/2;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm)}.aura[data-still] *:not(.enter *),.aura[data-still] *:not(.enter *)::before,.aura[data-still] *:not(.enter *)::after{animation-play-state:paused!important}
 /* bez animacji (wyłączone, spoczynek, „ogranicz ruch” w systemie): jednorazowe animacje wejścia startują od niewidocznej
    klatki, więc wstrzymane zostawiłyby zakładkę, komunikat czy rysunek niewidoczne — wyłączamy je, element jest od razu w stanie końcowym */
-.aura[data-still] :is(.pick-dialog,.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
+.aura[data-still] :is(.ring-dialog,.ring-item,.holding,.pick-dialog,.inner,.stage-copy.is-event,.toast,.nav-scrim,.room-banner .drawing,.tile .drawing){animation:none!important}
 .aura[data-theme=dark] .track-about img{filter:none;opacity:.85}
 .facts{display:grid;gap:9px}
 .facts div small{display:block;color:var(--muted);font-size:11px}
@@ -560,6 +611,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-room::before{content:'';position:absolute;left:10px;top:20px;bottom:20px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
 .heat-room.flow::before{background:linear-gradient(var(--hot),transparent 45%,var(--hot));background-size:100% 200%;animation:pipe 1.5s linear infinite;box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 .heat-room.wait::before{background:var(--warn)}
+.heat-room.has-valve::before{display:none}
+/* na telefonie kafelek ma mniejszy odstęp: linia zaworu nie może dotykać tekstu */
+.heat-rooms .heat-room{padding-left:26px}
+.valve-bar{position:absolute;left:10px;top:20px;bottom:20px;width:4px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+.valve-bar i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--valve) * 100%);border-radius:4px;background:var(--muted);transition:height .6s ease}
+.heat-room.wait .valve-bar i{background:var(--warn)}
+.heat-room.flow .valve-bar i{background:linear-gradient(0deg,var(--warn),var(--hot));box-shadow:0 0 8px color-mix(in srgb,var(--hot) 60%,transparent)}
 @keyframes pipe{to{background-position:0 -200%}}
 .heat-foot{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:17px;margin-top:17px}
 .heat-foot .tile{min-height:130px;justify-content:flex-start}
@@ -601,7 +659,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes ignite{to{transform:scale(70);opacity:0}}
 
 @media(max-width:950px){.entity-grid,.overview,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.connection{display:none}.nav button{padding-inline:11px}}
-@media(max-width:480px){.cards{grid-template-columns:1fr}.nav{overflow-x:auto;scrollbar-width:none}.nav button{flex:none!important}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.cards.blind-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.blind-cards .blind{padding:12px}.blind-cards .blind-art{max-width:112px}.blind-cards .value{font-size:17px}.blind-cards .blind-ctl{flex-wrap:wrap;justify-content:space-between;gap:6px}.blind-cards .cover-pos{flex:1 1 100%}.blind-cards .blind-ctl .round{width:36px;height:36px}.nav{overflow-x:auto;scrollbar-width:none}.nav button{flex:none!important}}
 @media(max-width:730px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.activity{grid-template-columns:1fr}.stage{min-height:300px}.orb-zone{min-height:298px}.stage-copy{padding-left:24px}.stage-foot{left:24px}.clock{font-size:clamp(54px,12vw,78px)}}
 @media(max-width:480px){
   .aura{padding-inline:13px}.top{flex-wrap:wrap;gap:0;padding:10px 0 6px;min-height:0;margin-bottom:12px}.top-right{order:1}.nav{order:2;width:100%;margin-top:8px}.nav button{flex:1;padding-inline:8px}
@@ -659,11 +717,15 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .card-list .f1-row.done b{opacity:.6}
 .card-list .round{width:38px;height:38px;font-size:13px}
 .card-list .round:disabled{opacity:.35}
+.tab-toggles .round{width:38px;height:38px;font-size:13px;flex:none}
+.tab-toggles .round:disabled{opacity:.35}
 .card-list .toggle{margin-right:0;width:38px;height:38px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.scene svg{opacity:1;transform:none}.scene .beam,.room-banner .drawing{stroke-dashoffset:0}.signal-progress{display:none}}
 `;
 
 const glyphs = {
+  tune:'M4 7h9 M17 7h3 M15 5v4 M4 12h3 M11 12h9 M9 10v4 M4 17h11 M19 17h1 M17 15v4', pylon:'M12 3 7.5 21 M12 3l4.5 18 M9 8h6 M6 6h12 M8.4 13h7.2 M8.4 13l8.1 8 M15.6 13l-8.1 8',
+  chevUp:'M6 14l6-6 6 6', chevDown:'M6 10l6 6 6-6', square:'M7.5 7.5h9v9h-9z', cross:'M7 7l10 10 M17 7 7 17',
   car:'M5 14.5l1.6-4.3A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.2L19 14.5 M4 14.5h16v3.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M7.5 15.8h.01 M16.5 15.8h.01',
   battery:'M4 8h13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M20 10.5v3 M6.5 11v2 M9.5 11v2',
   more:'M6.6 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M13.4 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z M20.2 12a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z',
@@ -713,7 +775,7 @@ const signalScenes = `
   <svg class="scene-laundry" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><path class="beam" pathLength="1" d="M101 187V34q0-10 10-10h118q10 0 10 10v153q0 10-10 10H111q-10 0-10-10z M101 53h138 M115 39h27 m58 0h25" stroke-width="1"/><circle cx="170" cy="110" r="47" stroke-width="1.4"/><circle cx="170" cy="110" r="37" stroke-width=".65" opacity=".5"/><g class="drum" opacity=".63"><path d="M141 121q14-19 29-8t29-9" stroke-width="1.1"/><path d="M141 128q16-17 29-7t29-10" stroke-width=".7" opacity=".65"/></g><path class="beam" pathLength="1" d="m157 171 8 8 18-18" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 73h19m186 0h19m-224 74h19m186 0h19" opacity=".5"/></g></svg>
   <svg class="scene-energy" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><circle cx="170" cy="110" r="64" opacity=".55" stroke-width=".75"/><path class="beam" pathLength="1" d="m177 71-29 42h21l-6 35 32-48h-22z" stroke-width="1.5" stroke-linejoin="round"/><path class="current" d="M27 110h79m128 0h79M111 58l-20-21m138 21 20-21M111 162l-20 21m138-21 20 21" stroke-width=".8"/><circle cx="27" cy="110" r="4"/><circle cx="313" cy="110" r="4"/></g></svg>
   <svg class="scene-alert" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><circle class="bell-wave" cx="170" cy="108" r="94" stroke-width=".7"/><circle cx="170" cy="108" r="64" stroke-width=".7" opacity=".6"/><path class="beam" pathLength="1" d="m170 72 34 64h-68z M170 94v20" stroke-width="1.5" stroke-linejoin="round"/></g><circle cx="170" cy="125" r="1.9" fill="currentColor"/></svg>
-  <svg class="scene-status" viewBox="0 0 340 220"><g fill="none" stroke="currentColor"><path class="beam" pathLength="1" d="m170 27 114 61v53l-114 56-114-56V88z M56 88l114 57 114-57 M170 145v52 M113 57l114 61v50 M227 57l-114 61v50 M56 113l114 57 114-57" stroke-width="1"/><path d="M170 15v11M38 141h17m230 0h17m-132 57v10" stroke-width=".7" opacity=".65"/></g><circle class="status-dot" cx="170" cy="145" r="4" fill="currentColor"/><circle class="status-dot" cx="227" cy="118" r="3" fill="currentColor"/></svg>`;
+  <svg class="scene-status" viewBox="0 0 340 220"><g fill="none" stroke="currentColor" stroke-linejoin="round"><path class="beam" pathLength="1" d="M90 98v55l80 40 80-40V98 M170 138v55 M90 98l80 40 40-66-80-40z M170 138l80-40-40-26 M130 32l40 24" stroke-width="1.1"/><path d="M198 178v-30l16-8v30 M112 126l24 12v20l-24-12z M124 132v20 M112 136l24 12" stroke-width=".9" opacity=".8"/><circle cx="210" cy="104" r="6" stroke-width=".8" opacity=".7"/><path d="M170 16v10M40 152h17m226 0h17m-130 50v10" stroke-width=".7" opacity=".65"/></g><circle class="status-dot" cx="210" cy="160" r="3.4" fill="currentColor"/><circle class="status-dot" cx="124" cy="142" r="2.6" fill="currentColor"/></svg>`;
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
@@ -835,10 +897,40 @@ const EN = {
   'Nie udało się zmienić jasności.':'Could not change the brightness.','Nie udało się zapalić świateł':'Could not turn on the lights','Nie udało się zgasić świateł':'Could not turn off the lights','Nie udało się zgasić świateł.':'Could not turn off the lights.','Zgaszono {n}':'Turned off {n}',
   'Termostat nie przyjął temperatury.':'The thermostat rejected the temperature.','Nie udało się włączyć sceny.':'Could not activate the scene.','Suszenie zakończone':'Drying finished','Pranie zakończone':'Washing finished','Dzwonek do drzwi':'Doorbell',
   'Czujnik wykrył zdarzenie alarmowe':'A sensor detected an alarm event','Zarejestrowano naciśnięcie dzwonka':'The doorbell was pressed','Program dobiegł końca':'The program has finished',
+  'Szybkie menu w pokojach':'Quick menu in rooms','Szybkie menu':'Quick menu','Włączone':'On','Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.':'Adds icons to room tiles. Tap an icon or hold the bulb to open the menu.','Słabo':'Dim','Średnio':'Medium','Jasno':'Bright','Do połowy':'Halfway','Cieplej':'Warmer','Chłodniej':'Cooler',
+  'Odblokuj':'Unlock','Zablokuj':'Lock','Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.':'Add a grid power sensor in the Home Assistant Energy dashboard to see your home\'s current consumption.',
+  'Otwarcie zaworu {v}%':'Valve {v}% open',
+  'Zaryglowane':'Locked',
+  'Alarm':'Alarm',
+  'Pokaż wszystkie ({n})':'Show all ({n})',
+  'Pokaż tylko słabe':'Show only low',
+  'Wszystkie baterie są naładowane.':'All batteries are fine.',
+  'Sekcje ochrony':'Security sections',
+  'Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.':'Choose the sections and their order. This device remembers your choice.',
+  'Kamery na żywo':'Live cameras',
+  'Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.':'Live video uses more data. It only runs while this tab is open.',
+  'Ukryj sekcję: {n}':'Hide section: {n}',
+  'Pokaż sekcję: {n}':'Show section: {n}',
+  'Czujniki energii':'Energy sensors',
+  'Sieć – moc':'Grid power',
+  'Panele – moc':'Solar power',
+  'Magazyn – moc':'Battery power',
+  'Magazyn – naładowanie':'Battery charge',
+  'Dodaj':'Add',
+  'Usuń: {n}':'Remove: {n}',
+  'Odwróć kierunek: {n}':'Flip direction: {n}',
+  'z panelu Energia HA':'from the HA Energy dashboard',
+  'Wybierz czujnik':'Choose a sensor',
+  'Brak pasujących czujników':'No matching sensors',
+  'Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.':'Choose power sensors when the HA Energy dashboard doesn’t have them. You can add several solar systems and batteries. Saved to your HA account.',
+  'Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.':'Battery: plus means discharging. Grid: plus means power from the grid. If a sensor counts the other way, tap ⇅.',
+  'Kolejność pokoi':'Room order',
+  'Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.':'Set the order of rooms on each floor. Saved to your HA account.',
+  'Otwórz drzwi':'Open door',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
-const I18N = {"de":{"name":"Deutsch","locale":"de-DE","and":"und","wind":["N","NO","O","SO","S","SW","W","NW"],"countries":{"Australia":"Australien","China":"China","Japan":"Japan","Bahrain":"Bahrain","Saudi Arabia":"Saudi-Arabien","USA":"USA","United States":"USA","Italy":"Italien","Monaco":"Monaco","Spain":"Spanien","Canada":"Kanada","Austria":"Österreich","UK":"Vereinigtes Königreich","United Kingdom":"Vereinigtes Königreich","Belgium":"Belgien","Hungary":"Ungarn","Netherlands":"Niederlande","Azerbaijan":"Aserbaidschan","Singapore":"Singapur","Mexico":"Mexiko","Brazil":"Brasilien","Qatar":"Katar","UAE":"VAE","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Dashboard-Ansichten","Dom":"Zuhause","Pokoje":"Räume","Klimat":"Raumklima","Ogrzewanie":"Heizung","Pogoda":"Wetter","Energia":"Energie","Ochrona":"Sicherheit","Kosze":"Mülltonnen","Ustawienia":"Einstellungen","Formuła 1":"Formel 1","Status domu":"Status des Zuhauses","Aktualny czas":"Aktuelle Uhrzeit","Pokaż zdarzenie lub stan domu":"Ereignis oder Status des Zuhauses anzeigen","Pobór prądu":"Stromverbrauch","Zamknij podgląd":"Vorschau schließen","Zamknij podgląd zdarzenia":"Ereignisvorschau schließen","Sceny":"Szenen","Teraz":"Jetzt","Wszystkie pokoje":"Alle Räume","Ostatnie zdarzenia":"Letzte Ereignisse","Przełącz pokój":"Raum wechseln","Zamknij":"Schließen","Spokojnej nocy":"Gute Nacht","Dzień dobry":"Guten Morgen","Miłego popołudnia":"Schönen Nachmittag","Dobry wieczór":"Guten Abend","Bez pokoju":"Ohne Raum","Wykryto alarm":"Alarm erkannt","wł.":"an","grzeje":"heizt","Kosze dziś":"Müllabholung heute","Kosze jutro":"Müllabholung morgen","Światła":"Beleuchtung","Ogrzewanie pracuje":"Heizung läuft","Stan urządzeń i pomieszczeń":"Status von Geräten und Räumen","Uwaga":"Achtung","Dom odpoczywa":"Im Haus ist es ruhig","Dom pracuje":"Im Haus ist etwas los","Spokojnie":"Alles ruhig","{n} w pokojach":"{n} in den Räumen","światło":"Licht","światła":"Lichter","świateł":"Lichter","Zgaś wszystkie":"Alle ausschalten","Zapal wszystkie":"Alle einschalten","tanio":"günstig","średnio":"mittel","drogo":"teuer","Brak czujnika mocy":"Kein Leistungssensor","czujnik":"Sensor","czujniki":"Sensoren","czujników":"Sensoren","Okna zamknięte":"Fenster geschlossen","Pozostałe okna zamknięte":"Übrige Fenster geschlossen","Brak odczytu okien":"Keine Fensterdaten","Brak odczytu":"Kein Messwert","i {n} więcej":"und {n} weitere","Pokaż":"Anzeigen","Brak termostatu":"Kein Thermostat","wyłączone":"aus","cel":"Soll","Obniż temperaturę":"Temperatur senken","Podwyższ temperaturę":"Temperatur erhöhen","Zgaszone":"Alle aus","Brak urządzeń":"Keine Geräte","encja":"Entität","encje":"Entitäten","encji":"Entitäten","Otwórz":"Öffnen","Zgaś światła":"Lichter ausschalten","Zapal światła":"Lichter einschalten","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Keine Räume vorhanden. Füge der Kartenkonfiguration eine „rooms“-Liste hinzu.","Dane demonstracyjne":"Demodaten","Połączono z HA":"Mit HA verbunden","Brak połączenia":"Offline","Włącz jasny motyw":"Helles Design aktivieren","Włącz ciemny motyw":"Dunkles Design aktivieren","pomieszczenie":"Raum","pomieszczenia":"Räume","pomieszczeń":"Räume","pomieszczeniu":"Raum","pomieszczeniach":"Räumen","{n} wł. świateł":"{n} Lichter an","wszystkie światła zgaszone":"alle Lichter aus","Brak połączenia z Home Assistantem":"Keine Verbindung zu Home Assistant","Zdarzenie":"Ereignis","Energia · na żywo":"Energie · Live","Stan domu":"Status des Zuhauses","Chwilowy pobór mocy domu":"Aktuelle Leistungsaufnahme des Hauses","Brak encji":"Keine Entität","Brak encji w HA":"Entität in HA nicht gefunden","O":"Um","Ostatnio":"Zuletzt","Wykryto":"Erkannt","Wykryto obecność":"Anwesenheit erkannt","Brak wykrycia":"Nichts erkannt","Brak stanu":"Kein Status","Niedostępne":"Nicht verfügbar","Nieznany stan":"Unbekannter Status","Wł.":"An","Wył.":"Aus","Grzanie":"Heizen","Chłodzenie":"Kühlen","Grzanie i chłodzenie":"Heizen und kühlen","Bezczynne":"Inaktiv","Grzeje":"Heizt","Chłodzi":"Kühlt","Osuszanie":"Entfeuchten","Nawiew":"Nur Lüften","Otwarte":"Offen","Zamknięte":"Geschlossen","Zamknięty":"Verriegelt","Odblokowany":"Entriegelt","Rozbrojony":"Unscharf","Uzbrojony w domu":"Scharf bei Anwesenheit","Uzbrojony poza domem":"Scharf bei Abwesenheit","Tryb nocny":"Scharf im Nachtmodus","Odtwarzanie":"Wiedergabe läuft","Wstrzymane":"Pausiert","W domu":"Zuhause","Poza domem":"Abwesend","W stacji":"In der Ladestation","Sprząta":"Reinigt","Wraca":"Kehrt zurück","Aktywne":"Aktiv","Zakończone":"Abgeschlossen","Czuwanie":"Bereitschaft","Doskonała":"Ausgezeichnet","Dobra":"Gut","Umiarkowana":"Mäßig","Słaba":"Schlecht","Bardzo słaba":"Sehr schlecht","Zakończony":"Abgeschlossen","Błąd":"Fehler","Pracuje":"Läuft","Drukuje":"Druckt","Przygotowanie":"Wird vorbereitet","Pauza":"Pausiert","Gotowe":"Bereit","Noc":"Nacht","Urlop":"Urlaub","Uzbrojony":"Scharf","Uzbrajanie":"Wird scharf geschaltet","Oczekuje":"Ausstehend","Pochmurno":"Bewölkt","Częściowe zachmurzenie":"Teilweise bewölkt","Deszcz":"Regen","Ulewa":"Starkregen","Słonecznie":"Sonnig","Pogodna noc":"Klare Nacht","Śnieg":"Schnee","Mgła":"Nebel","Wietrznie":"Windig","Wyjątkowe warunki":"Außergewöhnliche Wetterlage","Grad":"Hagel","Burza":"Gewitter","Burza z deszczem":"Gewitter mit Regen","Deszcz ze śniegiem":"Schneeregen","Wietrznie, chmury":"Windig und bewölkt","Zasilanie":"Ein/Aus","Jasność":"Helligkeit","{on} z {n} wł.":"{on} von {n} an","Multimedia":"Medien","Czujniki":"Sensoren","Urządzenia":"Geräte","Urządzenie":"Gerät","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Diesem Raum sind in der Kartenkonfiguration noch keine Geräte zugeordnet.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Füge der Kartenkonfiguration eine „rooms“-Liste hinzu, um die Geräte für diesen Raum auszuwählen.","Odtwórz / pauza":"Wiedergabe / Pause","Ciszej":"Leiser","Głośniej":"Lauter","Pełny":"Voll","Tak":"Ja","Nie":"Nein","Stan":"Status","Etap":"Phase","Pozostało":"Verbleibend","Postęp":"Fortschritt","Koniec":"Endet","Warstwa":"Schicht","Warstw":"Schichten","Zadanie":"Auftrag","Dysza":"Düse","Dysza · cel":"Düse · Sollwert","Stół":"Druckbett","Stół · cel":"Druckbett · Sollwert","Filtr":"Filter","Porcje":"Portionen","Wizyty dziś":"Besuche heute","Waga kota":"Gewicht der Katze","Czas wizyty":"Besuchsdauer","Użycia":"Nutzungen","Ostatnia porcja":"Letzte Portion","Bateria":"Batterie","Pojemnik":"Staubbehälter","Zbiornik wody":"Wassertank","Temperatura":"Temperatur","Czyszczenie":"Reinigung","Sprzątaj":"Reinigung starten","Do stacji":"Zur Ladestation","Moc ssania":"Saugleistung","Odkurzacz nie przyjął polecenia.":"Der Saugroboter hat den Befehl abgelehnt.","Pralka":"Waschmaschine","Suszarka":"Trockner","Zmywarka":"Geschirrspüler","Zmywanie zakończone":"Spülgang beendet","Nakarm":"Füttern","Wstrzymaj":"Pausieren","Wznów":"Fortsetzen","Zatrzymaj":"Stoppen","Światło":"Licht","wilgotność":"Luftfeuchtigkeit","okno otwarte":"Fenster offen","Średnio {t} w {n}":"Durchschnittlich {t} in {n}","Brak odczytów temperatury":"Keine Temperaturmesswerte","Na zewnątrz":"Draußen","Pomieszczenia":"Räume","Termostaty i klimatyzacja":"Thermostate und Klimaanlagen","Moc teraz":"Aktuelle Leistung","Prąd dziś":"Strom heute","Koszt":"Kosten","Wczoraj":"Gestern","Opłata stała":"Grundpreis","Cena prądu":"Strompreis","Następna":"Nächster","Tanie grzanie":"Günstig heizen","Gaz dziś":"Gas heute","Objętość":"Volumen","Stawka":"Tarif","Woda wczoraj":"Wasser gestern","Woda":"Wasser","Ścieki":"Abwasser","Odczyt":"Messwert","dziś":"heute","Dom pobiera teraz {p}":"Das Haus verbraucht gerade {p}","Zużycie i koszty z liczników":"Verbrauch und Kosten laut deinen Zählern","Liczniki":"Zähler","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Keine der in „energy_page“ eingetragenen Entitäten wurde in Home Assistant gefunden.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Füge der Kartenkonfiguration den Abschnitt „energy_page“ hinzu.","Wszystko w porządku":"Alles in Ordnung","brak odczytu":"kein Messwert","Niepełne dane":"Unvollständige Daten","Alarm!":"Alarm!","{n} bez odczytu":"{n} ohne Messwert","słaba bateria":"schwache Batterie","słabe baterie":"schwache Batterien","słabych baterii":"schwache Batterien","Czujniki działają, nie ma alarmów":"Sensoren funktionieren, keine Alarme","Tryb ochrony":"Sicherheitsmodus","Okna":"Fenster","Wycieki i czad":"Wasserlecks und CO","Ruch i obecność":"Bewegung und Anwesenheit","Dzwonek":"Türklingel","Osoba":"Person","Ruch":"Bewegung","Kamera wyłączona":"Kamera aus","Spokój":"Ruhig","Kamery":"Kameras","Grzej/chłodź":"Heizen und kühlen","Grzej":"Heizen","Chłodź":"Kühlen","Osusz":"Entfeuchten","Wentylator":"Lüfter","Niski":"Niedrig","Średni":"Mittel","Wysoki":"Hoch","Średnio-niski":"Mittelniedrig","Średnio-wysoki":"Mittelhoch","Cichy":"Leise","Turbo":"Turbo","Mocny":"Stark","Domyślnie":"Standard","Pełny ruch":"Voller Schwenkbereich","Oba kierunki":"Beide Richtungen","Góra–dół":"Oben–unten","Lewo–prawo":"Links–rechts","Stały: góra":"Fest: ganz oben","Stały: wyżej":"Fest: oben","Stały: środek":"Fest: Mitte","Stały: niżej":"Fest: unten","Stały: dół":"Fest: ganz unten","Ruch: góra":"Schwenken: ganz oben","Ruch: wyżej":"Schwenken: oben","Ruch: środek":"Schwenken: Mitte","Ruch: niżej":"Schwenken: unten","Ruch: dół":"Schwenken: ganz unten","Lewo":"Links","Lewo-środek":"Halblinks","Środek":"Mitte","Prawo-środek":"Halbrechts","Prawo":"Rechts","Normalny":"Normal","Sen":"Schlaf","Aktywność":"Aktivität","Siła nawiewu":"Lüfterstufe","Kierunek góra–dół":"Vertikal schwenken","Kierunek lewo–prawo":"Horizontal schwenken","Tryb pracy":"Betriebsprofil","Poprzedni":"Zurück","Następny":"Weiter","Klimatyzacja nie przyjęła polecenia.":"Die Klimaanlage hat den Befehl abgelehnt.","Brama nie przyjęła polecenia.":"Das Tor hat den Befehl abgelehnt.","Pozycja":"Position","roleta":"Rollladen","rolety":"Rollläden","rolet":"Rollläden","Brak rolet w konfiguracji pokoi.":"In der Raumkonfiguration sind keine Rollläden eingetragen.","{x} z {n}":"{x} von {n}","Rolety i bramy":"Rollläden und Tore","Rolety":"Rollläden","zamknięte":"geschlossen","otwarta":"offen","otwarte":"offen","otwartych":"offen","Otwórz wszystkie":"Alle öffnen","Zamknij wszystkie":"Alle schließen","Roleta nie przyjęła polecenia.":"Der Rollladen hat den Befehl abgelehnt.","Rolety nie przyjęły polecenia.":"Die Rollläden haben den Befehl abgelehnt.","Zamki i bramy":"Schlösser und Tore","Stuknij ponownie":"Erneut antippen","Zamek nie przyjął polecenia.":"Das Schloss hat den Befehl abgelehnt.","Odryglowane":"Entriegelt","Domownicy":"Haushaltsmitglieder","W domu {n}/{m}":"Zu Hause {n}/{m}","Pozostałe":"Weitere","Otwiera się":"Öffnet sich","Zamyka się":"Schließt sich","Zamykanie":"Wird verriegelt","Otwieranie":"Wird entriegelt","Zacięty":"Blockiert","{n} wł.":"{n} an","Brak podglądu":"Keine Vorschau","Nagrywa":"Zeichnet auf","Baterie czujników":"Sensorbatterien","Dodaj sekcję „security_page” w konfiguracji karty.":"Füge der Kartenkonfiguration den Abschnitt „security_page“ hinzu.","stan toru":"Streckenstatus","za {x}":"noch {x}","dzień":"Tag","dni":"Tage","za {n} godz.":"in {n} Std.","za {n} min":"in {n} Min.","Sesja":"Session","Na żywo":"Live","{s} trwa":"{s} läuft","Runda":"Runde","z":"von","Tydzień wyścigowy":"Rennwoche","Pierwszy trening już blisko":"Das erste Training beginnt bald","Pierwszy trening za {x}":"Noch {x} bis zum ersten Training","Lider {n} +{p} pkt":"Spitzenreiter {n} +{p} Pkt.","Brak danych":"Keine Daten","czekam na stan toru":"Warte auf Streckenstatus","lider":"führend","Stan toru":"Streckenstatus","Okrążenie":"Runde","Do końca":"Verbleibend","Na torze":"Auf der Strecke","tor":"Strecke","Automatyzacja F1":"F1-Automatisierung","automatyzacja włączona":"Automatisierung an","automatyzacja wyłączona":"Automatisierung aus","otwórz pokój z telewizorem":"Raum mit dem Fernseher öffnen","Sesja zaraz się zacznie":"Die Session beginnt gleich","trwa":"läuft","najbliżej":"als Nächstes","godz.":"Std.","Do wyścigu":"Bis zum Rennen","Wyścig {d} o {h}":"Rennen {d} um {h}","{n} okrążeń":"{n} Runden","weekend ze sprintem":"Sprintwochenende","Następny wyścig":"Nächstes Rennen","zakończona":"beendet","runda":"Runde","po {x}":"nach {x}","rundzie":"Runde","rundach":"Runden","Broni zwycięstwa":"Vorjahressieger","start z":"Startplatz","Ostatni zwycięzcy":"Letzte Sieger","Pole position → zwycięstwo":"Poleposition → Sieg","w ostatnich wyścigach tutaj":"bei den letzten Rennen hier","Nie dojeżdża do mety":"Ausgeschieden","kierowców w ostatnich latach":"der Fahrer in den letzten Jahren","Obrys toru":"Streckenverlauf","deszcz":"Regen","wiatr":"Wind","Kwalifikacje":"Qualifying","Wyścig":"Rennen","Okrążenia":"Runden","Tryb bez spoilerów":"Spoilerschutz","włączony":"an","wyłączony":"aus","wyścig":"Rennen","wyścigi":"Rennen","wyścigów":"Rennen","Trening 1":"1. Training","Trening 2":"2. Training","Trening 3":"3. Training","Kwalifikacje do sprintu":"Sprint-Qualifying","Stan na torze":"Auf der Strecke","Pozycje":"Positionen","Dyrekcja wyścigu":"Rennleitung","Dom w trakcie wyścigu":"Zuhause während des Rennens","tylko podgląd":"nur Ansicht","Plan weekendu":"Wochenendprogramm","Twój czas":"deine Ortszeit","Ostatni wyścig":"Letztes Rennen","Kierowcy":"Fahrer","Zespoły":"Teams","O torze":"Über die Strecke","Pogoda na wyścig":"Rennwetter","Szybko":"Auf einen Blick","Pozycje pojawią się, gdy sesja ruszy.":"Die Positionen werden ab Beginn der Session angezeigt.","Brak komunikatów.":"Keine Meldungen.","Brak planu sesji.":"Kein Zeitplan für die Sessions.","Brak wyników.":"Keine Ergebnisse.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Ergebnisse ausgeblendet: Spoilerschutz ist aktiv.","Brak klasyfikacji.":"Keine Gesamtwertung.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Gesamtwertung ausgeblendet: Spoilerschutz ist aktiv.","Brak danych o torze.":"Keine Streckendaten.","Prognoza pojawi się bliżej wyścigu.":"Die Prognose erscheint kurz vor dem Rennen.","Nie widzę integracji F1 Sensor w Home Assistant.":"Die Integration „F1 Sensor“ wurde in Home Assistant nicht gefunden.","Zielona flaga":"Grüne Flagge","tor czysty, ścigamy się":"Strecke frei, Rennen läuft","Żółta flaga":"Gelbe Flagge","uwaga, zdarzenie na torze":"Vorsicht, Vorfall auf der Strecke","Podwójna żółta":"Doppelt gelb","niebezpieczeństwo na torze":"Gefahr auf der Strecke","Wirtualny SC":"Virtuelles Safety-Car","neutralizacja na całym torze":"Neutralisierung auf der gesamten Strecke","Koniec VSC":"VSC endet","zaraz wracamy do ścigania":"Das Rennen wird in Kürze fortgesetzt","stawka jedzie za samochodem bezpieczeństwa":"Das Feld fährt hinter dem Safety-Car","Czerwona flaga":"Rote Flagge","sesja przerwana":"Session unterbrochen","bezchmurnie":"wolkenlos","małe zachmurzenie":"überwiegend klar","pochmurno":"bewölkt","mgła":"Nebel","mżawka":"Nieselregen","śnieg":"Schnee","przelotny deszcz":"Regenschauer","burza":"Gewitter","czarny":"schwarz","brązowy":"braun","żółty":"gelb","metale i tworzywa":"Metalle und Kunststoffe","Własny harmonogram":"Eigener Abfuhrkalender","zielony":"grün","niebieski":"blau","szary":"grau","fioletowy":"violett","czerwony":"rot","{c} kosz":"{c}e Tonne","recykling":"Wertstoffe","odpady ogrodowe":"Gartenabfälle","odpady spożywcze":"Speiseabfälle","szkło":"Glas","papier":"Papier","odpady zmieszane":"Restmüll","jutro":"morgen","za {n} dni":"in {n} Tagen","Najbliższy odbiór {r}":"Nächste Abholung {r}","Wczytuję harmonogram odbiorów…":"Abfuhrkalender wird geladen…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Im Kalender stehen keine weiteren Abholtermine.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Die Abholung ist heute. Die Tonnen sollten bereits draußen stehen.","Wystaw dziś wieczorem.":"Heute Abend rausstellen.","Co wystawić jako następne":"Was als Nächstes raus muss","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Weitere Termine erscheinen, sobald die Gemeinde sie veröffentlicht.","Najbliższe terminy dla każdego kosza":"Nächster Abholtermin je Tonne","Nadchodzące odbiory":"Anstehende Abholungen","Źródło":"Quelle","z kierunku {d}":"aus {d}","wg prognozy na tę godzinę":"laut Vorhersage für diese Stunde","Wiatr":"Wind","Kierunek":"Richtung","Wilgotność":"Luftfeuchtigkeit","Punkt rosy":"Taupunkt","Ciśnienie":"Luftdruck","Zachmurzenie":"Bewölkung","Indeks UV":"UV-Index","Widoczność":"Sichtweite","Słońce":"Sonne","wschód":"Sonnenaufgang","zachód":"Sonnenuntergang","Wschód":"Sonnenaufgang","Zachód":"Sonnenuntergang","Dziś":"Heute","Jutro":"Morgen","Kalendarz":"Kalender","cały dzień":"ganztägig","teraz":"jetzt","wydarzenie":"Termin","wydarzenia":"Termine","wydarzeń":"Termine","{x} w najbliższych {d} dniach":"{x} in den nächsten {d} Tagen","Brak wydarzeń w najbliższych {d} dniach.":"Keine Termine in den nächsten {d} Tagen.","Wczytuję kalendarz…":"Kalender wird geladen…","Brak odczytu: {n} z {m} kalendarzy":"Keine Daten: {n} von {m} Kalendern","Brak odczytu kalendarza z Home Assistant.":"Der Kalender konnte nicht aus Home Assistant gelesen werden.","Czekam na prognozę z Home Assistant…":"Warte auf die Wettervorhersage von Home Assistant…","Najbliższe godziny":"Nächste Stunden","Kolejne dni":"Nächste Tage","Brak encji pogody w Home Assistant.":"Keine Wetterentität in Home Assistant.","brak połączenia":"offline","grzeje – kocioł pracuje":"Heizung läuft – Kessel in Betrieb","temperatura osiągnięta":"Solltemperatur erreicht","zawór {v}otwarty – grzeje":"Ventil {v}offen – heizt","zawór {v}otwarty – czeka na kocioł":"Ventil {v}offen – wartet auf den Heizkessel","zawór zamknięty":"Ventil geschlossen","Komfort":"Komfort","termostat główny":"Hauptthermostat","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} kehrt zum eigenen Zeitplan zurück. Die Räume behalten ihre Einstellungen.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Komfort: {s} {a}°, übrige Räume {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} im Sparmodus, übrige Räume {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: alle Räume +{b}° über dem aktuellen Sollwert, ohne automatische Rückstellung.","{m} ustawiony":"{m} eingestellt","Termostat nie przyjął zmiany.":"Der Thermostat hat die Änderung abgelehnt.","Termostat":"Thermostat","Wyłączone":"Aus","instalacja na żywo":"Anlagenstatus · Live","Kocioł":"Heizkessel","Czuwa":"Bereitschaft","Żądanie ciepła":"Wärmebedarf","TAK – grzeje":"JA – heizt","Nie – czuwa":"Nein – Bereitschaft","Aktywne obiegi":"Aktive Heizkreise","Pompa obiegowa":"Umwälzpumpe","pracuje":"läuft","stop":"aus","grzejnik":"Heizkörper","Podłogówka":"Fußbodenheizung","włączona":"an","wył.":"aus","Dodaj pokoje w „heating_page → rooms”.":"Füge unter „heating_page → rooms“ Räume hinzu.","Stuknij ponownie, aby ustawić.":"Zum Übernehmen erneut antippen.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Der Modus ändert die Thermostate erst beim zweiten Antippen.","koszt":"Kosten","Tryb ogrzewania":"Heizmodus","Praca kotła dziś":"Kessellaufzeit heute","według kotła":"laut Heizkessel","według żądań termostatu":"laut Wärmeanforderung der Thermostate","pokoje proszą o ciepło":"Räume fordern Wärme an","Pokoje proszą o ciepło":"Räume fordern Wärme an","stan wg: {s}":"Status laut: {s}","Tryb systemu":"Systemmodus","czuwa":"in Bereitschaft","Jasny":"Hell","Ciemny":"Dunkel","Jak w systemie":"Wie im System","Ten ekran":"Dieser Bildschirm","Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.":"Dieses Gerät speichert diese Einstellungen. Andere Bildschirme haben eigene Einstellungen.","Język":"Sprache","Jakość powietrza":"Luftqualität","jakość powietrza":"Luftqualität","Bardzo dobra":"Sehr gut","Dostateczna":"Ausreichend","Zła":"Schlecht","Bardzo zła":"Sehr schlecht","Indeks":"Index","Menu":"Menü","Górne":"Oben","Boczne":"Seitlich","Dolne":"Unten","Więcej":"Mehr","Zwiń":"Einklappen","Animacje":"Animationen","Zawsze":"Immer","Stop po {n} min bez dotyku":"Nach {n} Min. ohne Eingabe anhalten","Stop po {n} s bez dotyku":"Nach {n} Sek. ohne Eingabe anhalten","Jak w Home Assistant":"Wie in Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Räume und Geräte legst du in der Kartenkonfiguration fest (Liste „rooms“).","Pulpit może zmieniać tylko administrator.":"Nur Administratoren können das Dashboard ändern.","Edytuj pulpit":"Dashboard bearbeiten","Pokaż menu HA":"HA-Menü anzeigen","Konto":"Konto","administrator":"Administrator","użytkownik":"Benutzer","Połączenie":"Verbindung","Połączono":"Verbunden","Wersja HA":"HA-Version","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Geräte, Integrationen, Benutzer und weitere Dashboards verwaltest du in Home Assistant.","Otwórz ustawienia Home Assistant":"Home-Assistant-Einstellungen öffnen","widoczna w menu":"im Menü sichtbar","ukryta":"ausgeblendet","brak danych w Home Assistant":"keine Daten in Home Assistant","Ukryj zakładkę {n}":"Tab „{n}“ ausblenden","Pokaż zakładkę {n}":"Tab „{n}“ anzeigen","Zakładki w menu":"Tabs im Menü","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Wähle aus, welche Tabs auf diesem Gerät sichtbar sind. Der Browser merkt sich die Auswahl wie das Design. Für alle Geräte kannst du dies über \u003ccode>hidden_tabs\u003c/code> in der Kartenkonfiguration festlegen. „Zuhause“ und „Einstellungen“ bleiben immer sichtbar.","pokoje":"Räume","ochrona":"Sicherheit","ogrzewanie":"Heizung","pokój":"Raum","pokoi":"Räume","Gotowa konfiguracja":"Vorgefertigte Konfiguration","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Die Karte hat aus deinen Home-Assistant-Bereichen Folgendes ausgewählt: {parts} ({rooms}, {ents}). Kopiere das YAML und ersetze damit diese Karte im Dashboard-Editor (⋮ → Dashboard bearbeiten → ⋮ → Raw-Konfigurationseditor). Passe dann die Namen an und ergänze Geräte.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Das Dashboard verwendet deine Konfiguration. Hier siehst du, was die Karte daraus übernommen hat.","Ukryj YAML":"YAML ausblenden","Pokaż YAML":"YAML anzeigen","Kopiuj":"Kopieren","Skopiowano YAML do schowka":"YAML in die Zwischenablage kopiert","Ustawienia Aura domu":"Einstellungen für Aura domu","Górna część Domu (zegar i kula)":"Oberer Bereich von „Zuhause“ (Uhr und Kugel)","Dopasuj do ekranu":"An Bildschirm anpassen","Duża":"Groß","Mała":"Kompakt","Ukryta":"Ausgeblendet","Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.":"Wenn der Bereich ausgeblendet ist, erscheint er nur bei einem Ereignis oder Alarm.","Wielkość wszystkiego na ekranie":"Größe der Elemente auf dem Bildschirm","Karty na Domu":"Karten auf der Startseite","Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.":"Wähle die Karten unter „Jetzt“ und ihre Reihenfolge. Die Auswahl wird auf diesem Gerät gespeichert.","Brak danych, karta się nie pokaże":"Ohne Daten wird diese Karte ausgeblendet","Przesuń wyżej: {n}":"Nach oben: {n}","Przesuń niżej: {n}":"Nach unten: {n}","Ukryj kartę: {n}":"Karte ausblenden: {n}","Pokaż kartę: {n}":"Karte anzeigen: {n}","Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.":"Aus Sicherheitsgründen schützt Aura dieses Gerät weiterhin wie ein Tor oder eine Tür, weil Home Assistant oder die Kartenkonfiguration es so einstuft. Wenn es sich sicher um einen Rollladen handelt, korrigiere die Geräteklasse in Home Assistant, den Eintrag in „locks“ oder den Wert von „type“.","Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.":"Teile eines Autos sind immer geschützt. Wenn dieses Gerät nicht zu einem Auto gehört, wähle „Kein Auto“.","Wybierz pokój…":"Raum auswählen…","Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.":"Wähle einen Raum, damit dieses Gerät auf dem Dashboard erscheint.","Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.":"Aura konnte das Gerät nicht zuordnen. Wähle „Licht“ oder „Lüfter“, damit es im Raum angezeigt wird.","Przepływ energii":"Energiefluss","Wystaw {d} wieczorem.":"Am {d} abends rausstellen.","Przywróć domyślne":"Standardeinstellungen wiederherstellen","Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.":"Wenn der Bildschirm fehlerhaft aussieht und die Einstellungen nicht erreichbar sind, hänge #reset an die Dashboard-Adresse an.","Stuknij ponownie, aby przywrócić domyślne ustawienia tego ekranu.":"Tippe erneut, um die Standardeinstellungen für diesen Bildschirm wiederherzustellen.","Przywrócono domyślne ustawienia tego ekranu.":"Die Standardeinstellungen für diesen Bildschirm wurden wiederhergestellt.","ładuje":"lädt","Kopia nie zawiera poprawnych ustawień.":"Die Sicherung enthält keine gültigen Einstellungen.","Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.":"Die Sicherung ist leer. Tippe erneut auf „Wiederherstellen“, um {n} zu entfernen.","Wczytano {n}, pominięto błędne: {m}.":"Wiederhergestellt: {n}. Ungültige Einträge übersprungen: {m}.","Cofnij wczytanie":"Wiederherstellung rückgängig machen","Przywrócono ustawienia sprzed wczytania kopii.":"Die Einstellungen vor der Wiederherstellung wurden wieder übernommen.","ustawienie":"Einstellung","ustawienia":"Einstellungen","ustawień":"Einstellungen","Kopia ustawień jest za duża.":"Die Einstellungssicherung ist zu groß.","podłączony":"angeschlossen","podłączony, nie ładuje":"angeschlossen, lädt nicht","nie ładuje":"lädt nicht","Ładowarka":"Ladegerät","Zasięg":"Reichweite","auto":"Auto","Sieć":"Stromnetz","Fotowoltaika":"Photovoltaik","Magazyn energii":"Heimspeicher","Magazyn {n}":"Speicher {n}","pobór z sieci":"Netzbezug","oddawanie do sieci":"Netzeinspeisung","Pobrano dziś":"Heute bezogen","Oddano dziś":"Heute eingespeist","Instalacje":"PV-Anlagen","Moc":"Leistung","rozładowanie":"entlädt","ładowanie":"lädt","Naładowano dziś":"Heute gespeichert","Oddano z magazynu dziś":"Heute aus dem Speicher entnommen","PV":"PV","magazyn":"Speicher","Pobór domu":"Hausverbrauch","Dostosuj":"Anpassen","Zakończ":"Fertig","Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.":"Tippe auf ein Gerät, um es auszublenden oder seinen Namen, seine Kategorie oder seinen Raum zu ändern. Die Änderungen gelten nur in Aura domu.","Czujnik temperatury":"Temperatursensor","Czujnik wilgotności":"Feuchtigkeitssensor","Automatycznie":"Automatisch","Ukryte w tym pokoju":"In diesem Raum ausgeblendet","Ukryj w Aura domu":"In Aura domu ausblenden","Pokaż w Aura domu":"In Aura domu anzeigen","Nazwa w Aura domu":"Name in Aura domu","Kategoria":"Kategorie","Pokój":"Raum","Roleta / zasłona":"Rollladen / Vorhang","Markiza":"Markise","Okno":"Fenster","Brama":"Tor","Drzwi":"Tür","Przepustnica":"Luftklappe","Inne":"Sonstige","Samochód":"Auto","To nie jest samochód":"Kein Auto","To jest samochód":"Ist ein Auto","Strumień kamery":"Kamerastream","Przywróć automat":"Automatische Zuordnung wiederherstellen","Szczegóły w Home Assistant":"Details in Home Assistant","Rozpoznane: {k}":"Erkannt: {k}","Przywrócono ustawienia automatyczne.":"Die automatischen Einstellungen wurden wiederhergestellt.","Urządzenia w Aura":"Geräte in Aura","Wyszukaj urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. W pokoju to samo zrobisz przyciskiem „Dostosuj”.":"Suche ein Gerät, um es auszublenden oder seinen Namen, seine Kategorie oder seinen Raum zu ändern. Im Raum findest du dieselben Optionen unter „Anpassen“.","Szukaj urządzenia…":"Gerät suchen…","Zmienione":"Geändert","Ukryte":"Ausgeblendet","Do sprawdzenia":"Zu prüfen","ukryte":"ausgeblendet","nazwa":"Name","kategoria":"Kategorie","samochód":"Auto","Nic tu jeszcze nie zmieniono.":"Hier wurde noch nichts geändert.","Brak ukrytych urządzeń.":"Keine ausgeblendeten Geräte.","Nic do sprawdzenia.":"Nichts zu prüfen.","{n} więcej — zawęź wyszukiwanie":"{n} weitere – verfeinere die Suche","Zapis":"Speicherort","Twoje konto HA · wszystkie Twoje urządzenia":"Dein HA-Konto · alle deine Geräte","Tylko ta przeglądarka":"Nur dieser Browser","Twoje zmiany":"Deine Änderungen","Domyślne dla domu":"Standardeinstellungen für das Zuhause","Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.":"Ausgeblendete, umbenannte und manuell zugeordnete Geräte werden in deinem Home-Assistant-Konto gespeichert und gelten auf allen deinen Geräten. Mit einer Sicherung kannst du sie in ein anderes Konto übertragen, etwa auf ein Wandtablet. Die Karte verändert keine Geräteeinstellungen in Home Assistant.","Kopia ustawień":"Einstellungen sichern","Wczytaj kopię":"Sicherung wiederherstellen","Wklej kopię ustawień":"Einstellungssicherung einfügen","Wczytaj":"Wiederherstellen","Skopiowano kopię ustawień do schowka":"Einstellungssicherung in die Zwischenablage kopiert","To nie jest kopia ustawień Aura domu.":"Dies ist keine Einstellungssicherung für Aura domu.","Ustawienia wczytane.":"Einstellungen wiederhergestellt.","Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.":"Die Einstellungen konnten nicht in Home Assistant gespeichert werden. Sie sind in diesem Browser gespeichert.","Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.":"Der Browser blockiert den Zugriff auf die Zwischenablage. Markiere den folgenden Text und kopiere ihn manuell.","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Der Browser blockiert den Zugriff auf die Zwischenablage. Markiere das folgende YAML und kopiere es manuell.","Urządzenie nie przyjęło polecenia.":"Das Gerät hat den Befehl abgelehnt.","Odtwarzacz nie przyjął polecenia.":"Der Mediaplayer hat den Befehl abgelehnt.","Nie udało się zmienić trybu.":"Der Modus konnte nicht geändert werden.","Home Assistant nie przyjął polecenia.":"Home Assistant hat den Befehl abgelehnt.","Nie udało się zmienić jasności.":"Die Helligkeit konnte nicht geändert werden.","Nie udało się zapalić świateł":"Die Lichter konnten nicht eingeschaltet werden","Nie udało się zgasić świateł":"Die Lichter konnten nicht ausgeschaltet werden","Nie udało się zgasić świateł.":"Die Lichter konnten nicht ausgeschaltet werden.","Zgaszono {n}":"{n} ausgeschaltet","Termostat nie przyjął temperatury.":"Der Thermostat hat die Temperatur abgelehnt.","Nie udało się włączyć sceny.":"Die Szene konnte nicht aktiviert werden.","Suszenie zakończone":"Trocknen beendet","Pranie zakończone":"Waschgang beendet","Dzwonek do drzwi":"Türklingel","Czujnik wykrył zdarzenie alarmowe":"Ein Sensor hat einen Alarm erkannt","Zarejestrowano naciśnięcie dzwonka":"Die Türklingel wurde gedrückt","Program dobiegł końca":"Das Programm ist beendet"}},"ro":{"name":"Română","locale":"ro-RO","and":"și","wind":["N","NE","E","SE","S","SV","V","NV"],"plural":"ro","countries":{"Australia":"Australia","China":"China","Japan":"Japonia","Bahrain":"Bahrain","Saudi Arabia":"Arabia Saudită","USA":"SUA","United States":"SUA","Italy":"Italia","Monaco":"Monaco","Spain":"Spania","Canada":"Canada","Austria":"Austria","UK":"Marea Britanie","United Kingdom":"Marea Britanie","Belgium":"Belgia","Hungary":"Ungaria","Netherlands":"Țările de Jos","Azerbaijan":"Azerbaidjan","Singapore":"Singapore","Mexico":"Mexic","Brazil":"Brazilia","Qatar":"Qatar","UAE":"EAU","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Secțiuni","Dom":"Acasă","Pokoje":"Camere","Klimat":"Climă","Ogrzewanie":"Încălzire","Pogoda":"Vreme","Energia":"Energie","Ochrona":"Securitate","Kosze":"Coșuri","Ustawienia":"Setări","Formuła 1":"Formula 1","Status domu":"Starea casei","Aktualny czas":"Ora curentă","Pokaż zdarzenie lub stan domu":"Arată evenimentul sau starea casei","Pobór prądu":"Consum de curent","Zamknij podgląd":"Închide previzualizarea","Zamknij podgląd zdarzenia":"Închide previzualizarea evenimentului","Sceny":"Scene","Teraz":"Acum","Wszystkie pokoje":"Toate camerele","Ostatnie zdarzenia":"Evenimente recente","Przełącz pokój":"Schimbă camera","Zamknij":"Închide","Spokojnej nocy":"Noapte bună","Dzień dobry":"Bună dimineața","Miłego popołudnia":"Bună ziua","Dobry wieczór":"Bună seara","Bez pokoju":"Fără cameră","Wykryto alarm":"Alarmă detectată","wł.":"aprinse","grzeje":"încălzește","Kosze dziś":"Coșuri azi","Kosze jutro":"Coșuri mâine","Światła":"Lumini","Ogrzewanie pracuje":"Încălzirea funcționează","Stan urządzeń i pomieszczeń":"Starea dispozitivelor și a camerelor","Uwaga":"Atenție","Dom odpoczywa":"Casa se odihnește","Dom pracuje":"Casa este activă","Spokojnie":"Totul liniștit","{n} w pokojach":"{n} în camere","światło":"lumină","światła":"lumini","świateł":"lumini","Zgaś wszystkie":"Stinge tot","Zapal wszystkie":"Aprinde tot","tanio":"ieftin","średnio":"mediu","drogo":"scump","Brak czujnika mocy":"Fără senzor de putere","czujnik":"senzor","czujniki":"senzori","czujników":"senzori","Okna zamknięte":"Ferestre închise","Pozostałe okna zamknięte":"Celelalte ferestre sunt închise","Brak odczytu okien":"Fără citiri pentru ferestre","Brak odczytu":"Fără citire","i {n} więcej":"și încă {n}","Pokaż":"Arată","Brak termostatu":"Fără termostat","wyłączone":"oprit","cel":"țintă","Obniż temperaturę":"Scade temperatura","Podwyższ temperaturę":"Crește temperatura","Zgaszone":"Stinse","Brak urządzeń":"Fără dispozitive","encja":"entitate","encje":"entități","encji":"entități","Otwórz":"Deschide","Zgaś światła":"Stinge luminile","Zapal światła":"Aprinde luminile","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Nicio cameră. Adaugă o listă „rooms” în configurația cardului.","Dane demonstracyjne":"Date demonstrative","Połączono z HA":"Conectat la HA","Brak połączenia":"Fără conexiune","Włącz jasny motyw":"Comută la tema luminoasă","Włącz ciemny motyw":"Comută la tema întunecată","pomieszczenie":"cameră","pomieszczenia":"camere","pomieszczeń":"camere","pomieszczeniu":"cameră","pomieszczeniach":"camere","{n} wł. świateł":"{n} lumini aprinse","wszystkie światła zgaszone":"toate luminile sunt stinse","Brak połączenia z Home Assistantem":"Fără conexiune la Home Assistant","Zdarzenie":"Eveniment","Energia · na żywo":"Energie · în direct","Stan domu":"Starea casei","Chwilowy pobór mocy domu":"Consumul curent al casei","Brak encji":"Fără entitate","Brak encji w HA":"Entitatea nu a fost găsită în HA","O":"La","Ostatnio":"Ultima dată","Wykryto":"Detectat","Wykryto obecność":"Prezență detectată","Brak wykrycia":"Nimic detectat","Brak stanu":"Fără stare","Niedostępne":"Indisponibil","Nieznany stan":"Stare necunoscută","Wł.":"Pornit","Wył.":"Oprit","Grzanie":"Încălzire","Chłodzenie":"Răcire","Grzanie i chłodzenie":"Încălzire/răcire","Bezczynne":"Inactiv","Grzeje":"Încălzește","Chłodzi":"Răcește","Osuszanie":"Dezumidificare","Nawiew":"Doar ventilator","Otwarte":"Deschis","Zamknięte":"Închis","Zamknięty":"Blocat","Odblokowany":"Deblocat","Rozbrojony":"Dezarmat","Uzbrojony w domu":"Armat – acasă","Uzbrojony poza domem":"Armat – plecat","Tryb nocny":"Armat – noapte","Odtwarzanie":"Redare","Wstrzymane":"În pauză","W domu":"Acasă","Poza domem":"Plecat","W stacji":"În stație","Sprząta":"Curăță","Wraca":"Se întoarce","Aktywne":"Activ","Zakończone":"Finalizat","Czuwanie":"Standby","Doskonała":"Excelentă","Dobra":"Bună","Umiarkowana":"Moderată","Słaba":"Slabă","Bardzo słaba":"Foarte slabă","Zakończony":"Finalizat","Błąd":"Eroare","Pracuje":"Funcționează","Drukuje":"Se imprimă","Przygotowanie":"Se pregătește","Pauza":"Pauză","Gotowe":"Gata","Noc":"Noapte","Urlop":"Vacanță","Uzbrojony":"Armat","Uzbrajanie":"Se armează","Oczekuje":"În așteptare","Pochmurno":"Înnorat","Częściowe zachmurzenie":"Parțial înnorat","Deszcz":"Ploaie","Ulewa":"Ploaie torențială","Słonecznie":"Însorit","Pogodna noc":"Noapte senină","Śnieg":"Ninsoare","Mgła":"Ceață","Wietrznie":"Vânt","Wyjątkowe warunki":"Condiții excepționale","Grad":"Grindină","Burza":"Furtună","Burza z deszczem":"Furtună cu ploaie","Deszcz ze śniegiem":"Lapoviță","Wietrznie, chmury":"Vânt și nori","Zasilanie":"Alimentare","Jasność":"Luminozitate","{on} z {n} wł.":"{on} din {n} aprinse","Multimedia":"Multimedia","Czujniki":"Senzori","Urządzenia":"Dispozitive","Urządzenie":"Dispozitiv","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Această cameră nu are încă dispozitive atribuite în configurația cardului.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Adaugă o listă „rooms” în configurația cardului pentru a alege dispozitivele acestei camere.","Odtwórz / pauza":"Redare / pauză","Ciszej":"Volum mai mic","Głośniej":"Volum mai mare","Pełny":"Plin","Tak":"Da","Nie":"Nu","Stan":"Stare","Etap":"Etapă","Pozostało":"Rămas","Postęp":"Progres","Koniec":"Se termină","Warstwa":"Strat","Warstw":"Straturi","Zadanie":"Lucrare","Dysza":"Duză","Dysza · cel":"Duză · țintă","Stół":"Platformă","Stół · cel":"Platformă · țintă","Filtr":"Filtru","Porcje":"Porții","Wizyty dziś":"Vizite azi","Waga kota":"Greutatea pisicii","Czas wizyty":"Durata vizitei","Użycia":"Utilizări","Ostatnia porcja":"Ultima porție","Bateria":"Baterie","Pojemnik":"Recipient","Zbiornik wody":"Rezervor de apă","Temperatura":"Temperatură","Czyszczenie":"Curățare","Sprzątaj":"Începe curățarea","Do stacji":"La stație","Moc ssania":"Putere de aspirare","Odkurzacz nie przyjął polecenia.":"Aspiratorul a respins comanda.","Pralka":"Mașină de spălat rufe","Suszarka":"Uscător de rufe","Zmywarka":"Mașină de spălat vase","Zmywanie zakończone":"Spălarea vaselor s-a încheiat","Nakarm":"Hrănește","Wstrzymaj":"Pauză","Wznów":"Reia","Zatrzymaj":"Oprește","Światło":"Lumină","wilgotność":"umiditate","okno otwarte":"fereastră deschisă","Średnio {t} w {n}":"Medie {t} în {n}","Brak odczytów temperatury":"Fără citiri de temperatură","Na zewnątrz":"Afară","Pomieszczenia":"Camere","Termostaty i klimatyzacja":"Termostate și aer condiționat","Moc teraz":"Putere acum","Prąd dziś":"Curent azi","Koszt":"Cost","Wczoraj":"Ieri","Opłata stała":"Taxă fixă","Cena prądu":"Prețul curentului","Następna":"Următorul","Tanie grzanie":"Încălzire ieftină","Gaz dziś":"Gaz azi","Objętość":"Volum","Stawka":"Tarif","Woda wczoraj":"Apă ieri","Woda":"Apă","Ścieki":"Canalizare","Odczyt":"Citire","dziś":"azi","Dom pobiera teraz {p}":"Casa consumă acum {p}","Zużycie i koszty z liczników":"Consum și costuri din contoare","Liczniki":"Contoare","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Nu am găsit în Home Assistant entitățile din „energy_page”.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Adaugă o secțiune „energy_page” în configurația cardului.","Wszystko w porządku":"Totul e în regulă","brak odczytu":"fără citire","Niepełne dane":"Date incomplete","Alarm!":"Alarmă!","{n} bez odczytu":"{n} fără citire","słaba bateria":"baterie slabă","słabe baterie":"baterii slabe","słabych baterii":"baterii slabe","Czujniki działają, nie ma alarmów":"Senzorii funcționează, nu sunt alarme","Tryb ochrony":"Mod de securitate","Okna":"Ferestre","Wycieki i czad":"Scurgeri și CO","Ruch i obecność":"Mișcare și prezență","Dzwonek":"Sonerie","Osoba":"Persoană","Ruch":"Mișcare","Kamera wyłączona":"Cameră oprită","Spokój":"Liniște","Kamery":"Camere video","Grzej/chłodź":"Încălzire și răcire","Grzej":"Încălzire","Chłodź":"Răcire","Osusz":"Dezumidificare","Wentylator":"Ventilator","Niski":"Scăzut","Średni":"Mediu","Wysoki":"Ridicat","Średnio-niski":"Mediu-scăzut","Średnio-wysoki":"Mediu-ridicat","Cichy":"Silențios","Turbo":"Turbo","Mocny":"Puternic","Domyślnie":"Implicit","Pełny ruch":"Oscilație completă","Oba kierunki":"Ambele direcții","Góra–dół":"Sus–jos","Lewo–prawo":"Stânga–dreapta","Stały: góra":"Fix: sus de tot","Stały: wyżej":"Fix: sus","Stały: środek":"Fix: la mijloc","Stały: niżej":"Fix: jos","Stały: dół":"Fix: jos de tot","Ruch: góra":"Oscilație: sus de tot","Ruch: wyżej":"Oscilație: sus","Ruch: środek":"Oscilație: la mijloc","Ruch: niżej":"Oscilație: jos","Ruch: dół":"Oscilație: jos de tot","Lewo":"Stânga","Lewo-środek":"Centru-stânga","Środek":"Centru","Prawo-środek":"Centru-dreapta","Prawo":"Dreapta","Normalny":"Normal","Sen":"Somn","Aktywność":"Activitate","Siła nawiewu":"Viteza ventilatorului","Kierunek góra–dół":"Oscilație verticală","Kierunek lewo–prawo":"Oscilație orizontală","Tryb pracy":"Mod de funcționare","Poprzedni":"Anterior","Następny":"Următor","Klimatyzacja nie przyjęła polecenia.":"Aparatul de aer condiționat a respins comanda.","Brama nie przyjęła polecenia.":"Poarta a respins comanda.","Pozycja":"Poziție","roleta":"rulou","rolety":"rulouri","rolet":"rulouri","Brak rolet w konfiguracji pokoi.":"Nu sunt configurate rulouri în camere.","{x} z {n}":"{x} din {n}","Rolety i bramy":"Rulouri și porți","Rolety":"Rulouri","zamknięte":"închise","otwarta":"deschis","otwarte":"deschise","otwartych":"deschise","Otwórz wszystkie":"Deschide toate","Zamknij wszystkie":"Închide toate","Roleta nie przyjęła polecenia.":"Ruloul a respins comanda.","Rolety nie przyjęły polecenia.":"Rulourile au respins comanda.","Zamki i bramy":"Încuietori și porți","Stuknij ponownie":"Atinge din nou","Zamek nie przyjął polecenia.":"Încuietoarea a respins comanda.","Odryglowane":"Deblocate","Domownicy":"Membrii gospodăriei","W domu {n}/{m}":"Acasă {n}/{m}","Pozostałe":"Altele","Otwiera się":"Se deschide","Zamyka się":"Se închide","Zamykanie":"Se încuie","Otwieranie":"Se descuie","Zacięty":"Înțepenit","{n} wł.":"{n} pornite","Brak podglądu":"Fără previzualizare","Nagrywa":"Înregistrează","Baterie czujników":"Bateriile senzorilor","Dodaj sekcję „security_page” w konfiguracji karty.":"Adaugă o secțiune „security_page” în configurația cardului.","stan toru":"starea pistei","za {x}":"peste {x}","dzień":"zi","dni":"zile","za {n} godz.":"peste {n} h","za {n} min":"peste {n} min","Sesja":"Sesiune","Na żywo":"În direct","{s} trwa":"{s} este în desfășurare","Runda":"Runda","z":"din","Tydzień wyścigowy":"Săptămâna cursei","Pierwszy trening już blisko":"Primele antrenamente sunt aproape","Pierwszy trening za {x}":"Primele antrenamente peste {x}","Lider {n} +{p} pkt":"Lider {n} +{p} pct","Brak danych":"Fără date","czekam na stan toru":"se așteaptă starea pistei","lider":"lider","Stan toru":"Starea pistei","Okrążenie":"Tur","Do końca":"Până la final","Na torze":"Pe pistă","tor":"pistă","Automatyzacja F1":"Automatizare F1","automatyzacja włączona":"automatizare pornită","automatyzacja wyłączona":"automatizare oprită","otwórz pokój z telewizorem":"deschide camera cu televizorul","Sesja zaraz się zacznie":"Sesiunea începe în curând","trwa":"acum","najbliżej":"următoarea","godz.":"ore","Do wyścigu":"Până la cursă","Wyścig {d} o {h}":"Cursa {d} la {h}","{n} okrążeń":"{n} ture","weekend ze sprintem":"weekend cu sprint","Następny wyścig":"Următoarea cursă","zakończona":"încheiată","runda":"rundă","po {x}":"după {x}","rundzie":"rundă","rundach":"runde","Broni zwycięstwa":"Câștigător en-titre","start z":"start de pe","Ostatni zwycięzcy":"Ultimii câștigători","Pole position → zwycięstwo":"Pole position → victorie","w ostatnich wyścigach tutaj":"în ultimele curse de aici","Nie dojeżdża do mety":"Nu termină cursa","kierowców w ostatnich latach":"dintre piloți în ultimii ani","Obrys toru":"Conturul pistei","deszcz":"ploaie","wiatr":"vânt","Kwalifikacje":"Calificări","Wyścig":"Cursă","Okrążenia":"Ture","Tryb bez spoilerów":"Mod fără spoilere","włączony":"pornit","wyłączony":"oprit","wyścig":"cursă","wyścigi":"curse","wyścigów":"curse","Trening 1":"Antrenament 1","Trening 2":"Antrenament 2","Trening 3":"Antrenament 3","Kwalifikacje do sprintu":"Calificări sprint","Stan na torze":"Situația pe pistă","Pozycje":"Poziții","Dyrekcja wyścigu":"Direcția cursei","Dom w trakcie wyścigu":"Casa în timpul cursei","tylko podgląd":"doar vizualizare","Plan weekendu":"Programul weekendului","Twój czas":"ora ta","Ostatni wyścig":"Ultima cursă","Kierowcy":"Piloți","Zespoły":"Echipe","O torze":"Despre circuit","Pogoda na wyścig":"Vremea la cursă","Szybko":"Pe scurt","Pozycje pojawią się, gdy sesja ruszy.":"Pozițiile apar când pornește sesiunea.","Brak komunikatów.":"Fără mesaje.","Brak planu sesji.":"Fără program de sesiuni.","Brak wyników.":"Fără rezultate.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Rezultatele sunt ascunse, deoarece modul fără spoilere este activ.","Brak klasyfikacji.":"Fără clasament.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Clasamentul este ascuns, deoarece modul fără spoilere este activ.","Brak danych o torze.":"Fără date despre circuit.","Prognoza pojawi się bliżej wyścigu.":"Prognoza apare mai aproape de cursă.","Nie widzę integracji F1 Sensor w Home Assistant.":"Integrarea F1 Sensor nu a fost găsită în Home Assistant.","Zielona flaga":"Steag verde","tor czysty, ścigamy się":"pistă liberă, se concurează","Żółta flaga":"Steag galben","uwaga, zdarzenie na torze":"atenție, incident pe pistă","Podwójna żółta":"Steag galben dublu","niebezpieczeństwo na torze":"pericol pe pistă","Wirtualny SC":"SC virtual","neutralizacja na całym torze":"neutralizare pe toată pista","Koniec VSC":"Sfârșit VSC","zaraz wracamy do ścigania":"în curând se reia cursa","stawka jedzie za samochodem bezpieczeństwa":"plutonul merge în spatele mașinii de siguranță","Czerwona flaga":"Steag roșu","sesja przerwana":"sesiune întreruptă","bezchmurnie":"senin","małe zachmurzenie":"parțial senin","pochmurno":"înnorat","mgła":"ceață","mżawka":"burniță","śnieg":"ninsoare","przelotny deszcz":"averse","burza":"furtună","czarny":"negru","brązowy":"maro","żółty":"galben","metale i tworzywa":"metale și plastic","Własny harmonogram":"Program propriu","zielony":"verde","niebieski":"albastru","szary":"gri","fioletowy":"violet","czerwony":"roșu","{c} kosz":"Coș: {c}","recykling":"reciclabile","odpady ogrodowe":"deșeuri de grădină","odpady spożywcze":"deșeuri alimentare","szkło":"sticlă","papier":"hârtie","odpady zmieszane":"deșeuri menajere","jutro":"mâine","za {n} dni":"peste {n} zile","Najbliższy odbiór {r}":"Următoarea ridicare {r}","Wczytuję harmonogram odbiorów…":"Se încarcă programul de ridicare…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Calendarul nu are ridicări viitoare.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Ridicarea este azi. Coșurile ar trebui să fie deja la drum.","Wystaw dziś wieczorem.":"Scoate-le în seara asta.","Co wystawić jako następne":"Ce se scoate următorul","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Următoarele date vor apărea când le publică primăria.","Najbliższe terminy dla każdego kosza":"Următoarea dată pentru fiecare coș","Nadchodzące odbiory":"Ridicări viitoare","Źródło":"Sursă","z kierunku {d}":"dinspre {d}","wg prognozy na tę godzinę":"conform prognozei pentru această oră","Wiatr":"Vânt","Kierunek":"Direcție","Wilgotność":"Umiditate","Punkt rosy":"Punct de rouă","Ciśnienie":"Presiune","Zachmurzenie":"Nebulozitate","Indeks UV":"Indice UV","Widoczność":"Vizibilitate","Słońce":"Soare","wschód":"răsărit","zachód":"apus","Wschód":"Răsărit","Zachód":"Apus","Dziś":"Azi","Jutro":"Mâine","Kalendarz":"Calendar","cały dzień":"toată ziua","teraz":"acum","wydarzenie":"eveniment","wydarzenia":"evenimente","wydarzeń":"evenimente","{x} w najbliższych {d} dniach":"{x} în următoarele {d} zile","Brak wydarzeń w najbliższych {d} dniach.":"Niciun eveniment în următoarele {d} zile.","Wczytuję kalendarz…":"Se încarcă calendarul…","Brak odczytu: {n} z {m} kalendarzy":"Fără date pentru {n} dintre cele {m} calendare","Brak odczytu kalendarza z Home Assistant.":"Calendarul nu a putut fi citit din Home Assistant.","Czekam na prognozę z Home Assistant…":"Se așteaptă prognoza de la Home Assistant…","Najbliższe godziny":"Orele următoare","Kolejne dni":"Zilele următoare","Brak encji pogody w Home Assistant.":"Nicio entitate meteo în Home Assistant.","brak połączenia":"fără conexiune","grzeje – kocioł pracuje":"încălzește – centrala funcționează","temperatura osiągnięta":"temperatură atinsă","zawór {v}otwarty – grzeje":"supapă {v}deschisă – încălzește","zawór {v}otwarty – czeka na kocioł":"supapă {v}deschisă – așteaptă centrala","zawór zamknięty":"supapă închisă","Komfort":"Confort","termostat główny":"termostat principal","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} revine la programul propriu. Camerele rămân neschimbate.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Confort: {s} {a}°, celelalte camere {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} economic, celelalte camere {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: toate camerele +{b}° peste ținta curentă, fără revenire automată.","{m} ustawiony":"{m} setat","Termostat nie przyjął zmiany.":"Termostatul nu a acceptat schimbarea.","Termostat":"Termostat","Wyłączone":"Oprit","instalacja na żywo":"instalație în direct","Kocioł":"Centrală","Czuwa":"Standby","Żądanie ciepła":"Cerere de căldură","TAK – grzeje":"DA – încălzește","Nie – czuwa":"Nu – standby","Aktywne obiegi":"Circuite active","Pompa obiegowa":"Pompă de circulație","pracuje":"funcționează","stop":"oprită","grzejnik":"calorifer","Podłogówka":"Încălzire în pardoseală","włączona":"pornită","wył.":"oprită","Dodaj pokoje w „heating_page → rooms”.":"Adaugă camere în „heating_page → rooms”.","Stuknij ponownie, aby ustawić.":"Atinge din nou pentru a aplica.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Un mod schimbă termostatele abia la a doua atingere.","koszt":"cost","Tryb ogrzewania":"Mod de încălzire","Praca kotła dziś":"Funcționarea centralei azi","według kotła":"după centrală","według żądań termostatu":"după cererea termostatelor","pokoje proszą o ciepło":"camere care cer căldură","Pokoje proszą o ciepło":"Camere care cer căldură","stan wg: {s}":"stare după: {s}","Tryb systemu":"Mod sistem","czuwa":"standby","Jasny":"Luminos","Ciemny":"Întunecat","Jak w systemie":"Ca în sistem","Ten ekran":"Acest ecran","Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.":"Acest dispozitiv salvează aceste setări. Celelalte ecrane au propriile setări.","Język":"Limbă","Jakość powietrza":"Calitatea aerului","jakość powietrza":"calitatea aerului","Bardzo dobra":"Foarte bună","Dostateczna":"Acceptabilă","Zła":"Slabă","Bardzo zła":"Foarte slabă","Indeks":"Indice","Menu":"Meniu","Górne":"Sus","Boczne":"Lateral","Dolne":"Jos","Więcej":"Mai multe","Zwiń":"Restrânge","Animacje":"Animații","Zawsze":"Întotdeauna","Stop po {n} min bez dotyku":"Oprește după {n} min fără atingere","Stop po {n} s bez dotyku":"Oprește după {n} s fără atingere","Jak w Home Assistant":"Ca în Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Camerele și dispozitivele se schimbă în configurația cardului (lista „rooms”).","Pulpit może zmieniać tylko administrator.":"Dashboardul poate fi modificat doar de un administrator.","Edytuj pulpit":"Editează dashboardul","Pokaż menu HA":"Arată meniul HA","Konto":"Cont","administrator":"administrator","użytkownik":"utilizator","Połączenie":"Conexiune","Połączono":"Conectat","Wersja HA":"Versiune HA","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Dispozitivele, integrările, utilizatorii și celelalte dashboarduri se gestionează în Home Assistant.","Otwórz ustawienia Home Assistant":"Deschide setările Home Assistant","widoczna w menu":"afișat în meniu","ukryta":"ascuns","brak danych w Home Assistant":"fără date în Home Assistant","Ukryj zakładkę {n}":"Ascunde fila {n}","Pokaż zakładkę {n}":"Arată fila {n}","Zakładki w menu":"File din meniu","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Alege ce file să fie vizibile pe acest dispozitiv. Alegerea este reținută de browser, ca și tema. Pentru toate dispozitivele, setează în configurația cardului (\u003ccode>hidden_tabs\u003c/code>). Acasă și Setări sunt mereu vizibile.","pokoje":"camere","ochrona":"securitate","ogrzewanie":"încălzire","pokój":"cameră","pokoi":"camere","Gotowa konfiguracja":"Configurație gata făcută","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Cardul a ales din zonele Home Assistant: {parts} ({rooms}, {ents}). Copiază YAML-ul, lipește-l în editorul dashboardului (⋮ → Editează dashboardul → ⋮ → Editor de cod) în locul acestui card, apoi corectează numele și adaugă dispozitivele.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Dashboardul folosește configurația ta. Mai jos este ce a citit cardul din ea.","Ukryj YAML":"Ascunde YAML","Pokaż YAML":"Arată YAML","Kopiuj":"Copiază","Skopiowano YAML do schowka":"YAML copiat în clipboard","Ustawienia Aura domu":"Setări Aura domu","Górna część Domu (zegar i kula)":"Partea de sus a ecranului Acasă (ceas și sferă)","Dopasuj do ekranu":"Adaptează la ecran","Duża":"Mare","Mała":"Compactă","Ukryta":"Ascunsă","Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.":"Dacă este ascunsă, apare doar la un eveniment sau la o alarmă.","Wielkość wszystkiego na ekranie":"Dimensiunea elementelor de pe ecran","Karty na Domu":"Carduri pe ecranul Acasă","Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.":"Alege cardurile din secțiunea „Acum” și ordinea lor. Alegerea se salvează pe acest dispozitiv.","Brak danych, karta się nie pokaże":"Cardul este ascuns când nu există date","Przesuń wyżej: {n}":"Mută mai sus: {n}","Przesuń niżej: {n}":"Mută mai jos: {n}","Ukryj kartę: {n}":"Ascunde cardul: {n}","Pokaż kartę: {n}":"Arată cardul: {n}","Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.":"Din motive de siguranță, Aura tratează în continuare acest dispozitiv ca pe o poartă sau o ușă, conform datelor din Home Assistant sau din configurarea cardului. Dacă este sigur un rulou, corectează clasa în Home Assistant, lista „locks” sau valoarea „type”.","Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.":"Componentele mașinii sunt întotdeauna protejate. Dacă nu este o componentă a mașinii, alege „Nu este o mașină”.","Wybierz pokój…":"Alege o cameră…","Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.":"Alege o cameră pentru a afișa dispozitivul pe panou.","Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.":"Aura nu a putut identifica tipul dispozitivului. Alege categoria „Lumină” sau „Ventilator” pentru a-l afișa în cameră.","Przepływ energii":"Flux de energie","Wystaw {d} wieczorem.":"Scoate-le în seara zilei de {d}.","Przywróć domyślne":"Restabilește valorile implicite","Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.":"Dacă ecranul se afișează incorect și nu poți accesa Setările, adaugă #reset la finalul adresei panoului.","Stuknij ponownie, aby przywrócić domyślne ustawienia tego ekranu.":"Atinge din nou pentru a reveni la setările implicite ale acestui ecran.","Przywrócono domyślne ustawienia tego ekranu.":"Au fost restabilite setările implicite ale acestui ecran.","ładuje":"se încarcă","Kopia nie zawiera poprawnych ustawień.":"Copia de rezervă nu conține setări valide.","Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.":"Copia de rezervă este goală. Atinge din nou „Restabilește” pentru a șterge {n}.","Wczytano {n}, pominięto błędne: {m}.":"S-au restabilit {n}. S-au omis {m} nevalide.","Cofnij wczytanie":"Anulează restabilirea","Przywrócono ustawienia sprzed wczytania kopii.":"S-a revenit la setările de dinaintea restabilirii.","ustawienie":"setare","ustawienia":"setări","ustawień":"setări","Kopia ustawień jest za duża.":"Copia de rezervă a setărilor este prea mare.","podłączony":"conectat","podłączony, nie ładuje":"conectat, nu se încarcă","nie ładuje":"nu se încarcă","Ładowarka":"Încărcător","Zasięg":"Autonomie","auto":"mașină","Sieć":"Rețea electrică","Fotowoltaika":"Panouri solare","Magazyn energii":"Baterie de stocare","Magazyn {n}":"Baterie {n}","pobór z sieci":"consum din rețea","oddawanie do sieci":"livrare în rețea","Pobrano dziś":"Preluat astăzi din rețea","Oddano dziś":"Livrat astăzi în rețea","Instalacje":"Instalații fotovoltaice","Moc":"Putere","rozładowanie":"descărcare","ładowanie":"încărcare","Naładowano dziś":"Stocat astăzi","Oddano z magazynu dziś":"Furnizat astăzi din baterie","PV":"Fotovoltaic","magazyn":"baterie","Pobór domu":"Consumul casei","Dostosuj":"Personalizează","Zakończ":"Gata","Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.":"Atinge un dispozitiv pentru a-l ascunde sau pentru a-i schimba numele, categoria sau camera. Modificările se aplică doar în Aura domu.","Czujnik temperatury":"Senzor de temperatură","Czujnik wilgotności":"Senzor de umiditate","Automatycznie":"Automat","Ukryte w tym pokoju":"Ascuns în această cameră","Ukryj w Aura domu":"Ascunde în Aura domu","Pokaż w Aura domu":"Arată în Aura domu","Nazwa w Aura domu":"Nume în Aura domu","Kategoria":"Categorie","Pokój":"Cameră","Roleta / zasłona":"Rulou / perdea","Markiza":"Copertină","Okno":"Fereastră","Brama":"Poartă","Drzwi":"Ușă","Przepustnica":"Clapetă de aer","Inne":"Altele","Samochód":"Mașină","To nie jest samochód":"Nu este o mașină","To jest samochód":"Este o mașină","Strumień kamery":"Flux video al camerei","Przywróć automat":"Revino la modul automat","Szczegóły w Home Assistant":"Detalii în Home Assistant","Rozpoznane: {k}":"Detectat: {k}","Przywrócono ustawienia automatyczne.":"Au fost restabilite setările automate.","Urządzenia w Aura":"Dispozitive în Aura","Wyszukaj urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. W pokoju to samo zrobisz przyciskiem „Dostosuj”.":"Caută un dispozitiv pentru a-l ascunde sau pentru a-i schimba numele, categoria sau camera. În cameră poți folosi butonul „Personalizează”.","Szukaj urządzenia…":"Caută dispozitive…","Zmienione":"Modificate","Ukryte":"Ascunse","Do sprawdzenia":"De verificat","ukryte":"ascuns","nazwa":"nume","kategoria":"categorie","samochód":"mașină","Nic tu jeszcze nie zmieniono.":"Încă nu s-a modificat nimic aici.","Brak ukrytych urządzeń.":"Nu există dispozitive ascunse.","Nic do sprawdzenia.":"Nimic de verificat.","{n} więcej — zawęź wyszukiwanie":"Încă {n} rezultate — restrânge căutarea","Zapis":"Loc de salvare","Twoje konto HA · wszystkie Twoje urządzenia":"Contul tău HA · toate dispozitivele tale","Tylko ta przeglądarka":"Doar acest browser","Twoje zmiany":"Modificările tale","Domyślne dla domu":"Setări implicite ale casei","Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.":"Dispozitivele ascunse, redenumite și alese manual sunt salvate în contul tău Home Assistant și apar pe toate dispozitivele tale. Le poți transfera în alt cont, de exemplu cel al unei tablete de perete, cu o copie de rezervă. Cardul nu modifică setările dispozitivelor în Home Assistant.","Kopia ustawień":"Creează o copie de rezervă","Wczytaj kopię":"Restabilește din copie","Wklej kopię ustawień":"Lipește copia de rezervă a setărilor","Wczytaj":"Restabilește","Skopiowano kopię ustawień do schowka":"Copia de rezervă a setărilor a fost copiată în clipboard","To nie jest kopia ustawień Aura domu.":"Aceasta nu este o copie de rezervă a setărilor Aura domu.","Ustawienia wczytane.":"Setările au fost restabilite.","Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.":"Setările nu au putut fi salvate în Home Assistant. Au rămas în acest browser.","Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.":"Browserul blochează accesul la clipboard. Selectează textul de mai jos și copiază-l manual.","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Browserul blochează clipboardul. Selectează YAML-ul de mai jos și copiază-l manual.","Urządzenie nie przyjęło polecenia.":"Dispozitivul nu a acceptat comanda.","Odtwarzacz nie przyjął polecenia.":"Playerul nu a acceptat comanda.","Nie udało się zmienić trybu.":"Nu s-a putut schimba modul.","Home Assistant nie przyjął polecenia.":"Home Assistant nu a acceptat comanda.","Nie udało się zmienić jasności.":"Nu s-a putut schimba luminozitatea.","Nie udało się zapalić świateł":"Nu s-au putut aprinde luminile","Nie udało się zgasić świateł":"Nu s-au putut stinge luminile","Nie udało się zgasić świateł.":"Nu s-au putut stinge luminile.","Zgaszono {n}":"Stinse {n}","Termostat nie przyjął temperatury.":"Termostatul nu a acceptat temperatura.","Nie udało się włączyć sceny.":"Nu s-a putut activa scena.","Suszenie zakończone":"Uscare terminată","Pranie zakończone":"Spălare terminată","Dzwonek do drzwi":"Sonerie la ușă","Czujnik wykrył zdarzenie alarmowe":"Un senzor a detectat un eveniment de alarmă","Zarejestrowano naciśnięcie dzwonka":"S-a înregistrat apăsarea soneriei","Program dobiegł końca":"Programul s-a încheiat"}}};
+const I18N = {"de":{"name":"Deutsch","locale":"de-DE","and":"und","wind":["N","NO","O","SO","S","SW","W","NW"],"countries":{"Australia":"Australien","China":"China","Japan":"Japan","Bahrain":"Bahrain","Saudi Arabia":"Saudi-Arabien","USA":"USA","United States":"USA","Italy":"Italien","Monaco":"Monaco","Spain":"Spanien","Canada":"Kanada","Austria":"Österreich","UK":"Vereinigtes Königreich","United Kingdom":"Vereinigtes Königreich","Belgium":"Belgien","Hungary":"Ungarn","Netherlands":"Niederlande","Azerbaijan":"Aserbaidschan","Singapore":"Singapur","Mexico":"Mexiko","Brazil":"Brasilien","Qatar":"Katar","UAE":"VAE","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Dashboard-Ansichten","Dom":"Zuhause","Pokoje":"Räume","Klimat":"Raumklima","Ogrzewanie":"Heizung","Pogoda":"Wetter","Energia":"Energie","Ochrona":"Sicherheit","Kosze":"Mülltonnen","Ustawienia":"Einstellungen","Formuła 1":"Formel 1","Status domu":"Status des Zuhauses","Aktualny czas":"Aktuelle Uhrzeit","Pokaż zdarzenie lub stan domu":"Ereignis oder Status des Zuhauses anzeigen","Pobór prądu":"Stromverbrauch","Zamknij podgląd":"Vorschau schließen","Zamknij podgląd zdarzenia":"Ereignisvorschau schließen","Sceny":"Szenen","Teraz":"Jetzt","Wszystkie pokoje":"Alle Räume","Ostatnie zdarzenia":"Letzte Ereignisse","Przełącz pokój":"Raum wechseln","Zamknij":"Schließen","Spokojnej nocy":"Gute Nacht","Dzień dobry":"Guten Morgen","Miłego popołudnia":"Schönen Nachmittag","Dobry wieczór":"Guten Abend","Bez pokoju":"Ohne Raum","Wykryto alarm":"Alarm erkannt","wł.":"an","grzeje":"heizt","Kosze dziś":"Müllabholung heute","Kosze jutro":"Müllabholung morgen","Światła":"Beleuchtung","Ogrzewanie pracuje":"Heizung läuft","Stan urządzeń i pomieszczeń":"Status von Geräten und Räumen","Uwaga":"Achtung","Dom odpoczywa":"Im Haus ist es ruhig","Dom pracuje":"Im Haus ist etwas los","Spokojnie":"Alles ruhig","{n} w pokojach":"{n} in den Räumen","światło":"Licht","światła":"Lichter","świateł":"Lichter","Zgaś wszystkie":"Alle ausschalten","Zapal wszystkie":"Alle einschalten","tanio":"günstig","średnio":"mittel","drogo":"teuer","Brak czujnika mocy":"Kein Leistungssensor","czujnik":"Sensor","czujniki":"Sensoren","czujników":"Sensoren","Okna zamknięte":"Fenster geschlossen","Pozostałe okna zamknięte":"Übrige Fenster geschlossen","Brak odczytu okien":"Keine Fensterdaten","Brak odczytu":"Kein Messwert","i {n} więcej":"und {n} weitere","Pokaż":"Anzeigen","Brak termostatu":"Kein Thermostat","wyłączone":"aus","cel":"Soll","Obniż temperaturę":"Temperatur senken","Podwyższ temperaturę":"Temperatur erhöhen","Zgaszone":"Alle aus","Brak urządzeń":"Keine Geräte","encja":"Entität","encje":"Entitäten","encji":"Entitäten","Otwórz":"Öffnen","Zgaś światła":"Lichter ausschalten","Zapal światła":"Lichter einschalten","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Keine Räume vorhanden. Füge der Kartenkonfiguration eine „rooms“-Liste hinzu.","Dane demonstracyjne":"Demodaten","Połączono z HA":"Mit HA verbunden","Brak połączenia":"Offline","Włącz jasny motyw":"Helles Design aktivieren","Włącz ciemny motyw":"Dunkles Design aktivieren","pomieszczenie":"Raum","pomieszczenia":"Räume","pomieszczeń":"Räume","pomieszczeniu":"Raum","pomieszczeniach":"Räumen","{n} wł. świateł":"{n} Lichter an","wszystkie światła zgaszone":"alle Lichter aus","Brak połączenia z Home Assistantem":"Keine Verbindung zu Home Assistant","Zdarzenie":"Ereignis","Energia · na żywo":"Energie · Live","Stan domu":"Status des Zuhauses","Chwilowy pobór mocy domu":"Aktuelle Leistungsaufnahme des Hauses","Brak encji":"Keine Entität","Brak encji w HA":"Entität in HA nicht gefunden","O":"Um","Ostatnio":"Zuletzt","Wykryto":"Erkannt","Wykryto obecność":"Anwesenheit erkannt","Brak wykrycia":"Nichts erkannt","Brak stanu":"Kein Status","Niedostępne":"Nicht verfügbar","Nieznany stan":"Unbekannter Status","Wł.":"An","Wył.":"Aus","Grzanie":"Heizen","Chłodzenie":"Kühlen","Grzanie i chłodzenie":"Heizen und kühlen","Bezczynne":"Inaktiv","Grzeje":"Heizt","Chłodzi":"Kühlt","Osuszanie":"Entfeuchten","Nawiew":"Nur Lüften","Otwarte":"Offen","Zamknięte":"Geschlossen","Zamknięty":"Verriegelt","Odblokowany":"Entriegelt","Rozbrojony":"Unscharf","Uzbrojony w domu":"Scharf bei Anwesenheit","Uzbrojony poza domem":"Scharf bei Abwesenheit","Tryb nocny":"Scharf im Nachtmodus","Odtwarzanie":"Wiedergabe läuft","Wstrzymane":"Pausiert","W domu":"Zuhause","Poza domem":"Abwesend","W stacji":"In der Ladestation","Sprząta":"Reinigt","Wraca":"Kehrt zurück","Aktywne":"Aktiv","Zakończone":"Abgeschlossen","Czuwanie":"Bereitschaft","Doskonała":"Ausgezeichnet","Dobra":"Gut","Umiarkowana":"Mäßig","Słaba":"Schlecht","Bardzo słaba":"Sehr schlecht","Zakończony":"Abgeschlossen","Błąd":"Fehler","Pracuje":"Läuft","Drukuje":"Druckt","Przygotowanie":"Wird vorbereitet","Pauza":"Pausiert","Gotowe":"Bereit","Noc":"Nacht","Urlop":"Urlaub","Uzbrojony":"Scharf","Uzbrajanie":"Wird scharf geschaltet","Oczekuje":"Ausstehend","Pochmurno":"Bewölkt","Częściowe zachmurzenie":"Teilweise bewölkt","Deszcz":"Regen","Ulewa":"Starkregen","Słonecznie":"Sonnig","Pogodna noc":"Klare Nacht","Śnieg":"Schnee","Mgła":"Nebel","Wietrznie":"Windig","Wyjątkowe warunki":"Außergewöhnliche Wetterlage","Grad":"Hagel","Burza":"Gewitter","Burza z deszczem":"Gewitter mit Regen","Deszcz ze śniegiem":"Schneeregen","Wietrznie, chmury":"Windig und bewölkt","Zasilanie":"Ein/Aus","Jasność":"Helligkeit","{on} z {n} wł.":"{on} von {n} an","Multimedia":"Medien","Czujniki":"Sensoren","Urządzenia":"Geräte","Urządzenie":"Gerät","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Diesem Raum sind in der Kartenkonfiguration noch keine Geräte zugeordnet.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Füge der Kartenkonfiguration eine „rooms“-Liste hinzu, um die Geräte für diesen Raum auszuwählen.","Odtwórz / pauza":"Wiedergabe / Pause","Ciszej":"Leiser","Głośniej":"Lauter","Pełny":"Voll","Tak":"Ja","Nie":"Nein","Stan":"Status","Etap":"Phase","Pozostało":"Verbleibend","Postęp":"Fortschritt","Koniec":"Endet","Warstwa":"Schicht","Warstw":"Schichten","Zadanie":"Auftrag","Dysza":"Düse","Dysza · cel":"Düse · Sollwert","Stół":"Druckbett","Stół · cel":"Druckbett · Sollwert","Filtr":"Filter","Porcje":"Portionen","Wizyty dziś":"Besuche heute","Waga kota":"Gewicht der Katze","Czas wizyty":"Besuchsdauer","Użycia":"Nutzungen","Ostatnia porcja":"Letzte Portion","Bateria":"Batterie","Pojemnik":"Staubbehälter","Zbiornik wody":"Wassertank","Temperatura":"Temperatur","Czyszczenie":"Reinigung","Sprzątaj":"Reinigung starten","Do stacji":"Zur Ladestation","Moc ssania":"Saugleistung","Odkurzacz nie przyjął polecenia.":"Der Saugroboter hat den Befehl abgelehnt.","Pralka":"Waschmaschine","Suszarka":"Trockner","Zmywarka":"Geschirrspüler","Zmywanie zakończone":"Spülgang beendet","Nakarm":"Füttern","Wstrzymaj":"Pausieren","Wznów":"Fortsetzen","Zatrzymaj":"Stoppen","Światło":"Licht","wilgotność":"Luftfeuchtigkeit","okno otwarte":"Fenster offen","Średnio {t} w {n}":"Durchschnittlich {t} in {n}","Brak odczytów temperatury":"Keine Temperaturmesswerte","Na zewnątrz":"Draußen","Pomieszczenia":"Räume","Termostaty i klimatyzacja":"Thermostate und Klimaanlagen","Moc teraz":"Aktuelle Leistung","Prąd dziś":"Strom heute","Koszt":"Kosten","Wczoraj":"Gestern","Opłata stała":"Grundpreis","Cena prądu":"Strompreis","Następna":"Nächster","Tanie grzanie":"Günstig heizen","Gaz dziś":"Gas heute","Objętość":"Volumen","Stawka":"Tarif","Woda wczoraj":"Wasser gestern","Woda":"Wasser","Ścieki":"Abwasser","Odczyt":"Messwert","dziś":"heute","Dom pobiera teraz {p}":"Das Haus verbraucht gerade {p}","Zużycie i koszty z liczników":"Verbrauch und Kosten laut deinen Zählern","Liczniki":"Zähler","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Keine der in „energy_page“ eingetragenen Entitäten wurde in Home Assistant gefunden.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Füge der Kartenkonfiguration den Abschnitt „energy_page“ hinzu.","Wszystko w porządku":"Alles in Ordnung","brak odczytu":"kein Messwert","Niepełne dane":"Unvollständige Daten","Alarm!":"Alarm!","{n} bez odczytu":"{n} ohne Messwert","słaba bateria":"schwache Batterie","słabe baterie":"schwache Batterien","słabych baterii":"schwache Batterien","Czujniki działają, nie ma alarmów":"Sensoren funktionieren, keine Alarme","Tryb ochrony":"Sicherheitsmodus","Okna":"Fenster","Wycieki i czad":"Wasserlecks und CO","Ruch i obecność":"Bewegung und Anwesenheit","Dzwonek":"Türklingel","Osoba":"Person","Ruch":"Bewegung","Kamera wyłączona":"Kamera aus","Spokój":"Ruhig","Kamery":"Kameras","Grzej/chłodź":"Heizen und kühlen","Grzej":"Heizen","Chłodź":"Kühlen","Osusz":"Entfeuchten","Wentylator":"Lüfter","Niski":"Niedrig","Średni":"Mittel","Wysoki":"Hoch","Średnio-niski":"Mittelniedrig","Średnio-wysoki":"Mittelhoch","Cichy":"Leise","Turbo":"Turbo","Mocny":"Stark","Domyślnie":"Standard","Pełny ruch":"Voller Schwenkbereich","Oba kierunki":"Beide Richtungen","Góra–dół":"Oben–unten","Lewo–prawo":"Links–rechts","Stały: góra":"Fest: ganz oben","Stały: wyżej":"Fest: oben","Stały: środek":"Fest: Mitte","Stały: niżej":"Fest: unten","Stały: dół":"Fest: ganz unten","Ruch: góra":"Schwenken: ganz oben","Ruch: wyżej":"Schwenken: oben","Ruch: środek":"Schwenken: Mitte","Ruch: niżej":"Schwenken: unten","Ruch: dół":"Schwenken: ganz unten","Lewo":"Links","Lewo-środek":"Halblinks","Środek":"Mitte","Prawo-środek":"Halbrechts","Prawo":"Rechts","Normalny":"Normal","Sen":"Schlaf","Aktywność":"Aktivität","Siła nawiewu":"Lüfterstufe","Kierunek góra–dół":"Vertikal schwenken","Kierunek lewo–prawo":"Horizontal schwenken","Tryb pracy":"Betriebsprofil","Poprzedni":"Zurück","Następny":"Weiter","Klimatyzacja nie przyjęła polecenia.":"Die Klimaanlage hat den Befehl abgelehnt.","Brama nie przyjęła polecenia.":"Das Tor hat den Befehl abgelehnt.","Pozycja":"Position","roleta":"Rollladen","rolety":"Rollläden","rolet":"Rollläden","Brak rolet w konfiguracji pokoi.":"In der Raumkonfiguration sind keine Rollläden eingetragen.","{x} z {n}":"{x} von {n}","Rolety i bramy":"Rollläden und Tore","Rolety":"Rollläden","zamknięte":"geschlossen","otwarta":"offen","otwarte":"offen","otwartych":"offen","Otwórz wszystkie":"Alle öffnen","Zamknij wszystkie":"Alle schließen","Roleta nie przyjęła polecenia.":"Der Rollladen hat den Befehl abgelehnt.","Rolety nie przyjęły polecenia.":"Die Rollläden haben den Befehl abgelehnt.","Zamki i bramy":"Schlösser und Tore","Stuknij ponownie":"Erneut antippen","Zamek nie przyjął polecenia.":"Das Schloss hat den Befehl abgelehnt.","Odryglowane":"Entriegelt","Domownicy":"Haushaltsmitglieder","W domu {n}/{m}":"Zu Hause {n}/{m}","Pozostałe":"Weitere","Otwiera się":"Öffnet sich","Zamyka się":"Schließt sich","Zamykanie":"Wird verriegelt","Otwieranie":"Wird entriegelt","Zacięty":"Blockiert","{n} wł.":"{n} an","Brak podglądu":"Keine Vorschau","Nagrywa":"Zeichnet auf","Baterie czujników":"Sensorbatterien","Dodaj sekcję „security_page” w konfiguracji karty.":"Füge der Kartenkonfiguration den Abschnitt „security_page“ hinzu.","stan toru":"Streckenstatus","za {x}":"noch {x}","dzień":"Tag","dni":"Tage","za {n} godz.":"in {n} Std.","za {n} min":"in {n} Min.","Sesja":"Session","Na żywo":"Live","{s} trwa":"{s} läuft","Runda":"Runde","z":"von","Tydzień wyścigowy":"Rennwoche","Pierwszy trening już blisko":"Das erste Training beginnt bald","Pierwszy trening za {x}":"Noch {x} bis zum ersten Training","Lider {n} +{p} pkt":"Spitzenreiter {n} +{p} Pkt.","Brak danych":"Keine Daten","czekam na stan toru":"Warte auf Streckenstatus","lider":"führend","Stan toru":"Streckenstatus","Okrążenie":"Runde","Do końca":"Verbleibend","Na torze":"Auf der Strecke","tor":"Strecke","Automatyzacja F1":"F1-Automatisierung","automatyzacja włączona":"Automatisierung an","automatyzacja wyłączona":"Automatisierung aus","otwórz pokój z telewizorem":"Raum mit dem Fernseher öffnen","Sesja zaraz się zacznie":"Die Session beginnt gleich","trwa":"läuft","najbliżej":"als Nächstes","godz.":"Std.","Do wyścigu":"Bis zum Rennen","Wyścig {d} o {h}":"Rennen {d} um {h}","{n} okrążeń":"{n} Runden","weekend ze sprintem":"Sprintwochenende","Następny wyścig":"Nächstes Rennen","zakończona":"beendet","runda":"Runde","po {x}":"nach {x}","rundzie":"Runde","rundach":"Runden","Broni zwycięstwa":"Vorjahressieger","start z":"Startplatz","Ostatni zwycięzcy":"Letzte Sieger","Pole position → zwycięstwo":"Poleposition → Sieg","w ostatnich wyścigach tutaj":"bei den letzten Rennen hier","Nie dojeżdża do mety":"Ausgeschieden","kierowców w ostatnich latach":"der Fahrer in den letzten Jahren","Obrys toru":"Streckenverlauf","deszcz":"Regen","wiatr":"Wind","Kwalifikacje":"Qualifying","Wyścig":"Rennen","Okrążenia":"Runden","Tryb bez spoilerów":"Spoilerschutz","włączony":"an","wyłączony":"aus","wyścig":"Rennen","wyścigi":"Rennen","wyścigów":"Rennen","Trening 1":"1. Training","Trening 2":"2. Training","Trening 3":"3. Training","Kwalifikacje do sprintu":"Sprint-Qualifying","Stan na torze":"Auf der Strecke","Pozycje":"Positionen","Dyrekcja wyścigu":"Rennleitung","Dom w trakcie wyścigu":"Zuhause während des Rennens","tylko podgląd":"nur Ansicht","Plan weekendu":"Wochenendprogramm","Twój czas":"deine Ortszeit","Ostatni wyścig":"Letztes Rennen","Kierowcy":"Fahrer","Zespoły":"Teams","O torze":"Über die Strecke","Pogoda na wyścig":"Rennwetter","Szybko":"Auf einen Blick","Pozycje pojawią się, gdy sesja ruszy.":"Die Positionen werden ab Beginn der Session angezeigt.","Brak komunikatów.":"Keine Meldungen.","Brak planu sesji.":"Kein Zeitplan für die Sessions.","Brak wyników.":"Keine Ergebnisse.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Ergebnisse ausgeblendet: Spoilerschutz ist aktiv.","Brak klasyfikacji.":"Keine Gesamtwertung.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Gesamtwertung ausgeblendet: Spoilerschutz ist aktiv.","Brak danych o torze.":"Keine Streckendaten.","Prognoza pojawi się bliżej wyścigu.":"Die Prognose erscheint kurz vor dem Rennen.","Nie widzę integracji F1 Sensor w Home Assistant.":"Die Integration „F1 Sensor“ wurde in Home Assistant nicht gefunden.","Zielona flaga":"Grüne Flagge","tor czysty, ścigamy się":"Strecke frei, Rennen läuft","Żółta flaga":"Gelbe Flagge","uwaga, zdarzenie na torze":"Vorsicht, Vorfall auf der Strecke","Podwójna żółta":"Doppelt gelb","niebezpieczeństwo na torze":"Gefahr auf der Strecke","Wirtualny SC":"Virtuelles Safety-Car","neutralizacja na całym torze":"Neutralisierung auf der gesamten Strecke","Koniec VSC":"VSC endet","zaraz wracamy do ścigania":"Das Rennen wird in Kürze fortgesetzt","stawka jedzie za samochodem bezpieczeństwa":"Das Feld fährt hinter dem Safety-Car","Czerwona flaga":"Rote Flagge","sesja przerwana":"Session unterbrochen","bezchmurnie":"wolkenlos","małe zachmurzenie":"überwiegend klar","pochmurno":"bewölkt","mgła":"Nebel","mżawka":"Nieselregen","śnieg":"Schnee","przelotny deszcz":"Regenschauer","burza":"Gewitter","czarny":"schwarz","brązowy":"braun","żółty":"gelb","metale i tworzywa":"Metalle und Kunststoffe","Własny harmonogram":"Eigener Abfuhrkalender","zielony":"grün","niebieski":"blau","szary":"grau","fioletowy":"violett","czerwony":"rot","{c} kosz":"{c}e Tonne","recykling":"Wertstoffe","odpady ogrodowe":"Gartenabfälle","odpady spożywcze":"Speiseabfälle","szkło":"Glas","papier":"Papier","odpady zmieszane":"Restmüll","jutro":"morgen","za {n} dni":"in {n} Tagen","Najbliższy odbiór {r}":"Nächste Abholung {r}","Wczytuję harmonogram odbiorów…":"Abfuhrkalender wird geladen…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Im Kalender stehen keine weiteren Abholtermine.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Die Abholung ist heute. Die Tonnen sollten bereits draußen stehen.","Wystaw dziś wieczorem.":"Heute Abend rausstellen.","Co wystawić jako następne":"Was als Nächstes raus muss","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Weitere Termine erscheinen, sobald die Gemeinde sie veröffentlicht.","Najbliższe terminy dla każdego kosza":"Nächster Abholtermin je Tonne","Nadchodzące odbiory":"Anstehende Abholungen","Źródło":"Quelle","z kierunku {d}":"aus {d}","wg prognozy na tę godzinę":"laut Vorhersage für diese Stunde","Wiatr":"Wind","Kierunek":"Richtung","Wilgotność":"Luftfeuchtigkeit","Punkt rosy":"Taupunkt","Ciśnienie":"Luftdruck","Zachmurzenie":"Bewölkung","Indeks UV":"UV-Index","Widoczność":"Sichtweite","Słońce":"Sonne","wschód":"Sonnenaufgang","zachód":"Sonnenuntergang","Wschód":"Sonnenaufgang","Zachód":"Sonnenuntergang","Dziś":"Heute","Jutro":"Morgen","Kalendarz":"Kalender","cały dzień":"ganztägig","teraz":"jetzt","wydarzenie":"Termin","wydarzenia":"Termine","wydarzeń":"Termine","{x} w najbliższych {d} dniach":"{x} in den nächsten {d} Tagen","Brak wydarzeń w najbliższych {d} dniach.":"Keine Termine in den nächsten {d} Tagen.","Wczytuję kalendarz…":"Kalender wird geladen…","Brak odczytu: {n} z {m} kalendarzy":"Keine Daten: {n} von {m} Kalendern","Brak odczytu kalendarza z Home Assistant.":"Der Kalender konnte nicht aus Home Assistant gelesen werden.","Czekam na prognozę z Home Assistant…":"Warte auf die Wettervorhersage von Home Assistant…","Najbliższe godziny":"Nächste Stunden","Kolejne dni":"Nächste Tage","Brak encji pogody w Home Assistant.":"Keine Wetterentität in Home Assistant.","brak połączenia":"offline","grzeje – kocioł pracuje":"Heizung läuft – Kessel in Betrieb","temperatura osiągnięta":"Solltemperatur erreicht","zawór {v}otwarty – grzeje":"Ventil {v}offen – heizt","zawór {v}otwarty – czeka na kocioł":"Ventil {v}offen – wartet auf den Heizkessel","zawór zamknięty":"Ventil geschlossen","Komfort":"Komfort","termostat główny":"Hauptthermostat","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} kehrt zum eigenen Zeitplan zurück. Die Räume behalten ihre Einstellungen.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Komfort: {s} {a}°, übrige Räume {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} im Sparmodus, übrige Räume {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: alle Räume +{b}° über dem aktuellen Sollwert, ohne automatische Rückstellung.","{m} ustawiony":"{m} eingestellt","Termostat nie przyjął zmiany.":"Der Thermostat hat die Änderung abgelehnt.","Termostat":"Thermostat","Wyłączone":"Aus","instalacja na żywo":"Anlagenstatus · Live","Kocioł":"Heizkessel","Czuwa":"Bereitschaft","Żądanie ciepła":"Wärmebedarf","TAK – grzeje":"JA – heizt","Nie – czuwa":"Nein – Bereitschaft","Aktywne obiegi":"Aktive Heizkreise","Pompa obiegowa":"Umwälzpumpe","pracuje":"läuft","stop":"aus","grzejnik":"Heizkörper","Podłogówka":"Fußbodenheizung","włączona":"an","wył.":"aus","Dodaj pokoje w „heating_page → rooms”.":"Füge unter „heating_page → rooms“ Räume hinzu.","Stuknij ponownie, aby ustawić.":"Zum Übernehmen erneut antippen.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Der Modus ändert die Thermostate erst beim zweiten Antippen.","koszt":"Kosten","Tryb ogrzewania":"Heizmodus","Praca kotła dziś":"Kessellaufzeit heute","według kotła":"laut Heizkessel","według żądań termostatu":"laut Wärmeanforderung der Thermostate","pokoje proszą o ciepło":"Räume fordern Wärme an","Pokoje proszą o ciepło":"Räume fordern Wärme an","stan wg: {s}":"Status laut: {s}","Tryb systemu":"Systemmodus","czuwa":"in Bereitschaft","Jasny":"Hell","Ciemny":"Dunkel","Jak w systemie":"Wie im System","Ten ekran":"Dieser Bildschirm","Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.":"Dieses Gerät speichert diese Einstellungen. Andere Bildschirme haben eigene Einstellungen.","Język":"Sprache","Jakość powietrza":"Luftqualität","jakość powietrza":"Luftqualität","Bardzo dobra":"Sehr gut","Dostateczna":"Ausreichend","Zła":"Schlecht","Bardzo zła":"Sehr schlecht","Indeks":"Index","Menu":"Menü","Górne":"Oben","Boczne":"Seitlich","Dolne":"Unten","Więcej":"Mehr","Zwiń":"Einklappen","Animacje":"Animationen","Zawsze":"Immer","Stop po {n} min bez dotyku":"Nach {n} Min. ohne Eingabe anhalten","Stop po {n} s bez dotyku":"Nach {n} Sek. ohne Eingabe anhalten","Jak w Home Assistant":"Wie in Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Räume und Geräte legst du in der Kartenkonfiguration fest (Liste „rooms“).","Pulpit może zmieniać tylko administrator.":"Nur Administratoren können das Dashboard ändern.","Edytuj pulpit":"Dashboard bearbeiten","Pokaż menu HA":"HA-Menü anzeigen","Konto":"Konto","administrator":"Administrator","użytkownik":"Benutzer","Połączenie":"Verbindung","Połączono":"Verbunden","Wersja HA":"HA-Version","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Geräte, Integrationen, Benutzer und weitere Dashboards verwaltest du in Home Assistant.","Otwórz ustawienia Home Assistant":"Home-Assistant-Einstellungen öffnen","widoczna w menu":"im Menü sichtbar","ukryta":"ausgeblendet","brak danych w Home Assistant":"keine Daten in Home Assistant","Ukryj zakładkę {n}":"Tab „{n}“ ausblenden","Pokaż zakładkę {n}":"Tab „{n}“ anzeigen","Zakładki w menu":"Tabs im Menü","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Wähle aus, welche Tabs auf diesem Gerät sichtbar sind. Der Browser merkt sich die Auswahl wie das Design. Für alle Geräte kannst du dies über \u003ccode>hidden_tabs\u003c/code> in der Kartenkonfiguration festlegen. „Zuhause“ und „Einstellungen“ bleiben immer sichtbar.","pokoje":"Räume","ochrona":"Sicherheit","ogrzewanie":"Heizung","pokój":"Raum","pokoi":"Räume","Gotowa konfiguracja":"Vorgefertigte Konfiguration","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Die Karte hat aus deinen Home-Assistant-Bereichen Folgendes ausgewählt: {parts} ({rooms}, {ents}). Kopiere das YAML und ersetze damit diese Karte im Dashboard-Editor (⋮ → Dashboard bearbeiten → ⋮ → Raw-Konfigurationseditor). Passe dann die Namen an und ergänze Geräte.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Das Dashboard verwendet deine Konfiguration. Hier siehst du, was die Karte daraus übernommen hat.","Ukryj YAML":"YAML ausblenden","Pokaż YAML":"YAML anzeigen","Kopiuj":"Kopieren","Skopiowano YAML do schowka":"YAML in die Zwischenablage kopiert","Ustawienia Aura domu":"Einstellungen für Aura domu","Górna część Domu (zegar i kula)":"Oberer Bereich von „Zuhause“ (Uhr und Kugel)","Dopasuj do ekranu":"An Bildschirm anpassen","Duża":"Groß","Mała":"Kompakt","Ukryta":"Ausgeblendet","Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.":"Wenn der Bereich ausgeblendet ist, erscheint er nur bei einem Ereignis oder Alarm.","Wielkość wszystkiego na ekranie":"Größe der Elemente auf dem Bildschirm","Karty na Domu":"Karten auf der Startseite","Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.":"Wähle die Karten unter „Jetzt“ und ihre Reihenfolge. Die Auswahl wird auf diesem Gerät gespeichert.","Brak danych, karta się nie pokaże":"Ohne Daten wird diese Karte ausgeblendet","Przesuń wyżej: {n}":"Nach oben: {n}","Przesuń niżej: {n}":"Nach unten: {n}","Ukryj kartę: {n}":"Karte ausblenden: {n}","Pokaż kartę: {n}":"Karte anzeigen: {n}","Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.":"Aus Sicherheitsgründen schützt Aura dieses Gerät weiterhin wie ein Tor oder eine Tür, weil Home Assistant oder die Kartenkonfiguration es so einstuft. Wenn es sich sicher um einen Rollladen handelt, korrigiere die Geräteklasse in Home Assistant, den Eintrag in „locks“ oder den Wert von „type“.","Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.":"Teile eines Autos sind immer geschützt. Wenn dieses Gerät nicht zu einem Auto gehört, wähle „Kein Auto“.","Wybierz pokój…":"Raum auswählen…","Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.":"Wähle einen Raum, damit dieses Gerät auf dem Dashboard erscheint.","Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.":"Aura konnte das Gerät nicht zuordnen. Wähle „Licht“ oder „Lüfter“, damit es im Raum angezeigt wird.","Przepływ energii":"Energiefluss","Wystaw {d} wieczorem.":"Am {d} abends rausstellen.","Przywróć domyślne":"Standardeinstellungen wiederherstellen","Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.":"Wenn der Bildschirm fehlerhaft aussieht und die Einstellungen nicht erreichbar sind, hänge #reset an die Dashboard-Adresse an.","Stuknij ponownie, aby przywrócić domyślne ustawienia tego ekranu.":"Tippe erneut, um die Standardeinstellungen für diesen Bildschirm wiederherzustellen.","Przywrócono domyślne ustawienia tego ekranu.":"Die Standardeinstellungen für diesen Bildschirm wurden wiederhergestellt.","ładuje":"lädt","Kopia nie zawiera poprawnych ustawień.":"Die Sicherung enthält keine gültigen Einstellungen.","Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.":"Die Sicherung ist leer. Tippe erneut auf „Wiederherstellen“, um {n} zu entfernen.","Wczytano {n}, pominięto błędne: {m}.":"Wiederhergestellt: {n}. Ungültige Einträge übersprungen: {m}.","Cofnij wczytanie":"Wiederherstellung rückgängig machen","Przywrócono ustawienia sprzed wczytania kopii.":"Die Einstellungen vor der Wiederherstellung wurden wieder übernommen.","ustawienie":"Einstellung","ustawienia":"Einstellungen","ustawień":"Einstellungen","Kopia ustawień jest za duża.":"Die Einstellungssicherung ist zu groß.","podłączony":"angeschlossen","podłączony, nie ładuje":"angeschlossen, lädt nicht","nie ładuje":"lädt nicht","Ładowarka":"Ladegerät","Zasięg":"Reichweite","auto":"Auto","Sieć":"Stromnetz","Fotowoltaika":"Photovoltaik","Magazyn energii":"Heimspeicher","Magazyn {n}":"Speicher {n}","pobór z sieci":"Netzbezug","oddawanie do sieci":"Netzeinspeisung","Pobrano dziś":"Heute bezogen","Oddano dziś":"Heute eingespeist","Instalacje":"PV-Anlagen","Moc":"Leistung","rozładowanie":"entlädt","ładowanie":"lädt","Naładowano dziś":"Heute gespeichert","Oddano z magazynu dziś":"Heute aus dem Speicher entnommen","PV":"PV","magazyn":"Speicher","Pobór domu":"Hausverbrauch","Dostosuj":"Anpassen","Zakończ":"Fertig","Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.":"Tippe auf ein Gerät, um es auszublenden oder seinen Namen, seine Kategorie oder seinen Raum zu ändern. Die Änderungen gelten nur in Aura domu.","Czujnik temperatury":"Temperatursensor","Czujnik wilgotności":"Feuchtigkeitssensor","Automatycznie":"Automatisch","Ukryte w tym pokoju":"In diesem Raum ausgeblendet","Ukryj w Aura domu":"In Aura domu ausblenden","Pokaż w Aura domu":"In Aura domu anzeigen","Nazwa w Aura domu":"Name in Aura domu","Kategoria":"Kategorie","Pokój":"Raum","Roleta / zasłona":"Rollladen / Vorhang","Markiza":"Markise","Okno":"Fenster","Brama":"Tor","Drzwi":"Tür","Przepustnica":"Luftklappe","Inne":"Sonstige","Samochód":"Auto","To nie jest samochód":"Kein Auto","To jest samochód":"Ist ein Auto","Strumień kamery":"Kamerastream","Przywróć automat":"Automatische Zuordnung wiederherstellen","Szczegóły w Home Assistant":"Details in Home Assistant","Rozpoznane: {k}":"Erkannt: {k}","Przywrócono ustawienia automatyczne.":"Die automatischen Einstellungen wurden wiederhergestellt.","Urządzenia w Aura":"Geräte in Aura","Wyszukaj urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. W pokoju to samo zrobisz przyciskiem „Dostosuj”.":"Suche ein Gerät, um es auszublenden oder seinen Namen, seine Kategorie oder seinen Raum zu ändern. Im Raum findest du dieselben Optionen unter „Anpassen“.","Szukaj urządzenia…":"Gerät suchen…","Zmienione":"Geändert","Ukryte":"Ausgeblendet","Do sprawdzenia":"Zu prüfen","ukryte":"ausgeblendet","nazwa":"Name","kategoria":"Kategorie","samochód":"Auto","Nic tu jeszcze nie zmieniono.":"Hier wurde noch nichts geändert.","Brak ukrytych urządzeń.":"Keine ausgeblendeten Geräte.","Nic do sprawdzenia.":"Nichts zu prüfen.","{n} więcej — zawęź wyszukiwanie":"{n} weitere – verfeinere die Suche","Zapis":"Speicherort","Twoje konto HA · wszystkie Twoje urządzenia":"Dein HA-Konto · alle deine Geräte","Tylko ta przeglądarka":"Nur dieser Browser","Twoje zmiany":"Deine Änderungen","Domyślne dla domu":"Standardeinstellungen für das Zuhause","Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.":"Ausgeblendete, umbenannte und manuell zugeordnete Geräte werden in deinem Home-Assistant-Konto gespeichert und gelten auf allen deinen Geräten. Mit einer Sicherung kannst du sie in ein anderes Konto übertragen, etwa auf ein Wandtablet. Die Karte verändert keine Geräteeinstellungen in Home Assistant.","Kopia ustawień":"Einstellungen sichern","Wczytaj kopię":"Sicherung wiederherstellen","Wklej kopię ustawień":"Einstellungssicherung einfügen","Wczytaj":"Wiederherstellen","Skopiowano kopię ustawień do schowka":"Einstellungssicherung in die Zwischenablage kopiert","To nie jest kopia ustawień Aura domu.":"Dies ist keine Einstellungssicherung für Aura domu.","Ustawienia wczytane.":"Einstellungen wiederhergestellt.","Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.":"Die Einstellungen konnten nicht in Home Assistant gespeichert werden. Sie sind in diesem Browser gespeichert.","Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.":"Der Browser blockiert den Zugriff auf die Zwischenablage. Markiere den folgenden Text und kopiere ihn manuell.","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Der Browser blockiert den Zugriff auf die Zwischenablage. Markiere das folgende YAML und kopiere es manuell.","Urządzenie nie przyjęło polecenia.":"Das Gerät hat den Befehl abgelehnt.","Odtwarzacz nie przyjął polecenia.":"Der Mediaplayer hat den Befehl abgelehnt.","Nie udało się zmienić trybu.":"Der Modus konnte nicht geändert werden.","Home Assistant nie przyjął polecenia.":"Home Assistant hat den Befehl abgelehnt.","Nie udało się zmienić jasności.":"Die Helligkeit konnte nicht geändert werden.","Nie udało się zapalić świateł":"Die Lichter konnten nicht eingeschaltet werden","Nie udało się zgasić świateł":"Die Lichter konnten nicht ausgeschaltet werden","Nie udało się zgasić świateł.":"Die Lichter konnten nicht ausgeschaltet werden.","Zgaszono {n}":"{n} ausgeschaltet","Termostat nie przyjął temperatury.":"Der Thermostat hat die Temperatur abgelehnt.","Nie udało się włączyć sceny.":"Die Szene konnte nicht aktiviert werden.","Suszenie zakończone":"Trocknen beendet","Pranie zakończone":"Waschgang beendet","Dzwonek do drzwi":"Türklingel","Czujnik wykrył zdarzenie alarmowe":"Ein Sensor hat einen Alarm erkannt","Zarejestrowano naciśnięcie dzwonka":"Die Türklingel wurde gedrückt","Program dobiegł końca":"Das Programm ist beendet","Szybkie menu w pokojach":"Schnellmenü in Räumen","Szybkie menu":"Schnellmenü","Włączone":"Ein","Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.":"Fügt den Raumkacheln Symbole hinzu. Tippe auf ein Symbol oder halte die Glühbirne gedrückt, um das Menü zu öffnen.","Słabo":"Schwach","Średnio":"Mittel","Jasno":"Hell","Do połowy":"Halb","Cieplej":"Wärmer","Chłodniej":"Kühler","Odblokuj":"Entriegeln","Zablokuj":"Verriegeln","Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.":"Füge im Energie-Dashboard von Home Assistant einen Leistungssensor für das Netz hinzu, um den aktuellen Verbrauch des Hauses zu sehen.","Otwarcie zaworu {v}%":"Ventil zu {v} % geöffnet","Zaryglowane":"Verriegelt","Alarm":"Alarm","Pokaż wszystkie ({n})":"Alle anzeigen ({n})","Pokaż tylko słabe":"Nur schwache anzeigen","Wszystkie baterie są naładowane.":"Alle Batterien sind in Ordnung.","Sekcje ochrony":"Bereiche der Sicherheit","Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.":"Wähle die Bereiche und ihre Reihenfolge. Dieses Gerät merkt sich deine Auswahl.","Kamery na żywo":"Kameras live","Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.":"Live-Bild braucht mehr Daten. Es läuft nur, solange dieser Tab offen ist.","Ukryj sekcję: {n}":"Bereich ausblenden: {n}","Pokaż sekcję: {n}":"Bereich anzeigen: {n}","Czujniki energii":"Energiesensoren","Sieć – moc":"Netzleistung","Panele – moc":"Solarleistung","Magazyn – moc":"Batterieleistung","Magazyn – naładowanie":"Batterieladung","Dodaj":"Hinzufügen","Usuń: {n}":"Entfernen: {n}","Odwróć kierunek: {n}":"Richtung umkehren: {n}","z panelu Energia HA":"aus dem HA-Energie-Dashboard","Wybierz czujnik":"Sensor wählen","Brak pasujących czujników":"Keine passenden Sensoren","Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.":"Wähle Leistungssensoren, wenn das HA-Energie-Dashboard sie nicht hat. Du kannst mehrere Solaranlagen und Batterien hinzufügen. Gespeichert in deinem HA-Konto.","Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.":"Batterie: Plus heißt Entladen. Netz: Plus heißt Bezug aus dem Netz. Zählt ein Sensor andersherum, tippe auf ⇅.","Kolejność pokoi":"Reihenfolge der Räume","Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.":"Lege die Reihenfolge der Räume auf jeder Etage fest. Gespeichert in deinem HA-Konto.","Otwórz drzwi":"Tür öffnen"}},"ro":{"name":"Română","locale":"ro-RO","and":"și","wind":["N","NE","E","SE","S","SV","V","NV"],"plural":"ro","countries":{"Australia":"Australia","China":"China","Japan":"Japonia","Bahrain":"Bahrain","Saudi Arabia":"Arabia Saudită","USA":"SUA","United States":"SUA","Italy":"Italia","Monaco":"Monaco","Spain":"Spania","Canada":"Canada","Austria":"Austria","UK":"Marea Britanie","United Kingdom":"Marea Britanie","Belgium":"Belgia","Hungary":"Ungaria","Netherlands":"Țările de Jos","Azerbaijan":"Azerbaidjan","Singapore":"Singapore","Mexico":"Mexic","Brazil":"Brazilia","Qatar":"Qatar","UAE":"EAU","Abu Dhabi":"Abu Dhabi"},"strings":{"Widoki dashboardu":"Secțiuni","Dom":"Acasă","Pokoje":"Camere","Klimat":"Climă","Ogrzewanie":"Încălzire","Pogoda":"Vreme","Energia":"Energie","Ochrona":"Securitate","Kosze":"Coșuri","Ustawienia":"Setări","Formuła 1":"Formula 1","Status domu":"Starea casei","Aktualny czas":"Ora curentă","Pokaż zdarzenie lub stan domu":"Arată evenimentul sau starea casei","Pobór prądu":"Consum de curent","Zamknij podgląd":"Închide previzualizarea","Zamknij podgląd zdarzenia":"Închide previzualizarea evenimentului","Sceny":"Scene","Teraz":"Acum","Wszystkie pokoje":"Toate camerele","Ostatnie zdarzenia":"Evenimente recente","Przełącz pokój":"Schimbă camera","Zamknij":"Închide","Spokojnej nocy":"Noapte bună","Dzień dobry":"Bună dimineața","Miłego popołudnia":"Bună ziua","Dobry wieczór":"Bună seara","Bez pokoju":"Fără cameră","Wykryto alarm":"Alarmă detectată","wł.":"aprinse","grzeje":"încălzește","Kosze dziś":"Coșuri azi","Kosze jutro":"Coșuri mâine","Światła":"Lumini","Ogrzewanie pracuje":"Încălzirea funcționează","Stan urządzeń i pomieszczeń":"Starea dispozitivelor și a camerelor","Uwaga":"Atenție","Dom odpoczywa":"Casa se odihnește","Dom pracuje":"Casa este activă","Spokojnie":"Totul liniștit","{n} w pokojach":"{n} în camere","światło":"lumină","światła":"lumini","świateł":"lumini","Zgaś wszystkie":"Stinge tot","Zapal wszystkie":"Aprinde tot","tanio":"ieftin","średnio":"mediu","drogo":"scump","Brak czujnika mocy":"Fără senzor de putere","czujnik":"senzor","czujniki":"senzori","czujników":"senzori","Okna zamknięte":"Ferestre închise","Pozostałe okna zamknięte":"Celelalte ferestre sunt închise","Brak odczytu okien":"Fără citiri pentru ferestre","Brak odczytu":"Fără citire","i {n} więcej":"și încă {n}","Pokaż":"Arată","Brak termostatu":"Fără termostat","wyłączone":"oprit","cel":"țintă","Obniż temperaturę":"Scade temperatura","Podwyższ temperaturę":"Crește temperatura","Zgaszone":"Stinse","Brak urządzeń":"Fără dispozitive","encja":"entitate","encje":"entități","encji":"entități","Otwórz":"Deschide","Zgaś światła":"Stinge luminile","Zapal światła":"Aprinde luminile","Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.":"Nicio cameră. Adaugă o listă „rooms” în configurația cardului.","Dane demonstracyjne":"Date demonstrative","Połączono z HA":"Conectat la HA","Brak połączenia":"Fără conexiune","Włącz jasny motyw":"Comută la tema luminoasă","Włącz ciemny motyw":"Comută la tema întunecată","pomieszczenie":"cameră","pomieszczenia":"camere","pomieszczeń":"camere","pomieszczeniu":"cameră","pomieszczeniach":"camere","{n} wł. świateł":"{n} lumini aprinse","wszystkie światła zgaszone":"toate luminile sunt stinse","Brak połączenia z Home Assistantem":"Fără conexiune la Home Assistant","Zdarzenie":"Eveniment","Energia · na żywo":"Energie · în direct","Stan domu":"Starea casei","Chwilowy pobór mocy domu":"Consumul curent al casei","Brak encji":"Fără entitate","Brak encji w HA":"Entitatea nu a fost găsită în HA","O":"La","Ostatnio":"Ultima dată","Wykryto":"Detectat","Wykryto obecność":"Prezență detectată","Brak wykrycia":"Nimic detectat","Brak stanu":"Fără stare","Niedostępne":"Indisponibil","Nieznany stan":"Stare necunoscută","Wł.":"Pornit","Wył.":"Oprit","Grzanie":"Încălzire","Chłodzenie":"Răcire","Grzanie i chłodzenie":"Încălzire/răcire","Bezczynne":"Inactiv","Grzeje":"Încălzește","Chłodzi":"Răcește","Osuszanie":"Dezumidificare","Nawiew":"Doar ventilator","Otwarte":"Deschis","Zamknięte":"Închis","Zamknięty":"Blocat","Odblokowany":"Deblocat","Rozbrojony":"Dezarmat","Uzbrojony w domu":"Armat – acasă","Uzbrojony poza domem":"Armat – plecat","Tryb nocny":"Armat – noapte","Odtwarzanie":"Redare","Wstrzymane":"În pauză","W domu":"Acasă","Poza domem":"Plecat","W stacji":"În stație","Sprząta":"Curăță","Wraca":"Se întoarce","Aktywne":"Activ","Zakończone":"Finalizat","Czuwanie":"Standby","Doskonała":"Excelentă","Dobra":"Bună","Umiarkowana":"Moderată","Słaba":"Slabă","Bardzo słaba":"Foarte slabă","Zakończony":"Finalizat","Błąd":"Eroare","Pracuje":"Funcționează","Drukuje":"Se imprimă","Przygotowanie":"Se pregătește","Pauza":"Pauză","Gotowe":"Gata","Noc":"Noapte","Urlop":"Vacanță","Uzbrojony":"Armat","Uzbrajanie":"Se armează","Oczekuje":"În așteptare","Pochmurno":"Înnorat","Częściowe zachmurzenie":"Parțial înnorat","Deszcz":"Ploaie","Ulewa":"Ploaie torențială","Słonecznie":"Însorit","Pogodna noc":"Noapte senină","Śnieg":"Ninsoare","Mgła":"Ceață","Wietrznie":"Vânt","Wyjątkowe warunki":"Condiții excepționale","Grad":"Grindină","Burza":"Furtună","Burza z deszczem":"Furtună cu ploaie","Deszcz ze śniegiem":"Lapoviță","Wietrznie, chmury":"Vânt și nori","Zasilanie":"Alimentare","Jasność":"Luminozitate","{on} z {n} wł.":"{on} din {n} aprinse","Multimedia":"Multimedia","Czujniki":"Senzori","Urządzenia":"Dispozitive","Urządzenie":"Dispozitiv","Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.":"Această cameră nu are încă dispozitive atribuite în configurația cardului.","Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.":"Adaugă o listă „rooms” în configurația cardului pentru a alege dispozitivele acestei camere.","Odtwórz / pauza":"Redare / pauză","Ciszej":"Volum mai mic","Głośniej":"Volum mai mare","Pełny":"Plin","Tak":"Da","Nie":"Nu","Stan":"Stare","Etap":"Etapă","Pozostało":"Rămas","Postęp":"Progres","Koniec":"Se termină","Warstwa":"Strat","Warstw":"Straturi","Zadanie":"Lucrare","Dysza":"Duză","Dysza · cel":"Duză · țintă","Stół":"Platformă","Stół · cel":"Platformă · țintă","Filtr":"Filtru","Porcje":"Porții","Wizyty dziś":"Vizite azi","Waga kota":"Greutatea pisicii","Czas wizyty":"Durata vizitei","Użycia":"Utilizări","Ostatnia porcja":"Ultima porție","Bateria":"Baterie","Pojemnik":"Recipient","Zbiornik wody":"Rezervor de apă","Temperatura":"Temperatură","Czyszczenie":"Curățare","Sprzątaj":"Începe curățarea","Do stacji":"La stație","Moc ssania":"Putere de aspirare","Odkurzacz nie przyjął polecenia.":"Aspiratorul a respins comanda.","Pralka":"Mașină de spălat rufe","Suszarka":"Uscător de rufe","Zmywarka":"Mașină de spălat vase","Zmywanie zakończone":"Spălarea vaselor s-a încheiat","Nakarm":"Hrănește","Wstrzymaj":"Pauză","Wznów":"Reia","Zatrzymaj":"Oprește","Światło":"Lumină","wilgotność":"umiditate","okno otwarte":"fereastră deschisă","Średnio {t} w {n}":"Medie {t} în {n}","Brak odczytów temperatury":"Fără citiri de temperatură","Na zewnątrz":"Afară","Pomieszczenia":"Camere","Termostaty i klimatyzacja":"Termostate și aer condiționat","Moc teraz":"Putere acum","Prąd dziś":"Curent azi","Koszt":"Cost","Wczoraj":"Ieri","Opłata stała":"Taxă fixă","Cena prądu":"Prețul curentului","Następna":"Următorul","Tanie grzanie":"Încălzire ieftină","Gaz dziś":"Gaz azi","Objętość":"Volum","Stawka":"Tarif","Woda wczoraj":"Apă ieri","Woda":"Apă","Ścieki":"Canalizare","Odczyt":"Citire","dziś":"azi","Dom pobiera teraz {p}":"Casa consumă acum {p}","Zużycie i koszty z liczników":"Consum și costuri din contoare","Liczniki":"Contoare","Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.":"Nu am găsit în Home Assistant entitățile din „energy_page”.","Dodaj sekcję „energy_page” w konfiguracji karty.":"Adaugă o secțiune „energy_page” în configurația cardului.","Wszystko w porządku":"Totul e în regulă","brak odczytu":"fără citire","Niepełne dane":"Date incomplete","Alarm!":"Alarmă!","{n} bez odczytu":"{n} fără citire","słaba bateria":"baterie slabă","słabe baterie":"baterii slabe","słabych baterii":"baterii slabe","Czujniki działają, nie ma alarmów":"Senzorii funcționează, nu sunt alarme","Tryb ochrony":"Mod de securitate","Okna":"Ferestre","Wycieki i czad":"Scurgeri și CO","Ruch i obecność":"Mișcare și prezență","Dzwonek":"Sonerie","Osoba":"Persoană","Ruch":"Mișcare","Kamera wyłączona":"Cameră oprită","Spokój":"Liniște","Kamery":"Camere video","Grzej/chłodź":"Încălzire și răcire","Grzej":"Încălzire","Chłodź":"Răcire","Osusz":"Dezumidificare","Wentylator":"Ventilator","Niski":"Scăzut","Średni":"Mediu","Wysoki":"Ridicat","Średnio-niski":"Mediu-scăzut","Średnio-wysoki":"Mediu-ridicat","Cichy":"Silențios","Turbo":"Turbo","Mocny":"Puternic","Domyślnie":"Implicit","Pełny ruch":"Oscilație completă","Oba kierunki":"Ambele direcții","Góra–dół":"Sus–jos","Lewo–prawo":"Stânga–dreapta","Stały: góra":"Fix: sus de tot","Stały: wyżej":"Fix: sus","Stały: środek":"Fix: la mijloc","Stały: niżej":"Fix: jos","Stały: dół":"Fix: jos de tot","Ruch: góra":"Oscilație: sus de tot","Ruch: wyżej":"Oscilație: sus","Ruch: środek":"Oscilație: la mijloc","Ruch: niżej":"Oscilație: jos","Ruch: dół":"Oscilație: jos de tot","Lewo":"Stânga","Lewo-środek":"Centru-stânga","Środek":"Centru","Prawo-środek":"Centru-dreapta","Prawo":"Dreapta","Normalny":"Normal","Sen":"Somn","Aktywność":"Activitate","Siła nawiewu":"Viteza ventilatorului","Kierunek góra–dół":"Oscilație verticală","Kierunek lewo–prawo":"Oscilație orizontală","Tryb pracy":"Mod de funcționare","Poprzedni":"Anterior","Następny":"Următor","Klimatyzacja nie przyjęła polecenia.":"Aparatul de aer condiționat a respins comanda.","Brama nie przyjęła polecenia.":"Poarta a respins comanda.","Pozycja":"Poziție","roleta":"rulou","rolety":"rulouri","rolet":"rulouri","Brak rolet w konfiguracji pokoi.":"Nu sunt configurate rulouri în camere.","{x} z {n}":"{x} din {n}","Rolety i bramy":"Rulouri și porți","Rolety":"Rulouri","zamknięte":"închise","otwarta":"deschis","otwarte":"deschise","otwartych":"deschise","Otwórz wszystkie":"Deschide toate","Zamknij wszystkie":"Închide toate","Roleta nie przyjęła polecenia.":"Ruloul a respins comanda.","Rolety nie przyjęły polecenia.":"Rulourile au respins comanda.","Zamki i bramy":"Încuietori și porți","Stuknij ponownie":"Atinge din nou","Zamek nie przyjął polecenia.":"Încuietoarea a respins comanda.","Odryglowane":"Deblocate","Domownicy":"Membrii gospodăriei","W domu {n}/{m}":"Acasă {n}/{m}","Pozostałe":"Altele","Otwiera się":"Se deschide","Zamyka się":"Se închide","Zamykanie":"Se încuie","Otwieranie":"Se descuie","Zacięty":"Înțepenit","{n} wł.":"{n} pornite","Brak podglądu":"Fără previzualizare","Nagrywa":"Înregistrează","Baterie czujników":"Bateriile senzorilor","Dodaj sekcję „security_page” w konfiguracji karty.":"Adaugă o secțiune „security_page” în configurația cardului.","stan toru":"starea pistei","za {x}":"peste {x}","dzień":"zi","dni":"zile","za {n} godz.":"peste {n} h","za {n} min":"peste {n} min","Sesja":"Sesiune","Na żywo":"În direct","{s} trwa":"{s} este în desfășurare","Runda":"Runda","z":"din","Tydzień wyścigowy":"Săptămâna cursei","Pierwszy trening już blisko":"Primele antrenamente sunt aproape","Pierwszy trening za {x}":"Primele antrenamente peste {x}","Lider {n} +{p} pkt":"Lider {n} +{p} pct","Brak danych":"Fără date","czekam na stan toru":"se așteaptă starea pistei","lider":"lider","Stan toru":"Starea pistei","Okrążenie":"Tur","Do końca":"Până la final","Na torze":"Pe pistă","tor":"pistă","Automatyzacja F1":"Automatizare F1","automatyzacja włączona":"automatizare pornită","automatyzacja wyłączona":"automatizare oprită","otwórz pokój z telewizorem":"deschide camera cu televizorul","Sesja zaraz się zacznie":"Sesiunea începe în curând","trwa":"acum","najbliżej":"următoarea","godz.":"ore","Do wyścigu":"Până la cursă","Wyścig {d} o {h}":"Cursa {d} la {h}","{n} okrążeń":"{n} ture","weekend ze sprintem":"weekend cu sprint","Następny wyścig":"Următoarea cursă","zakończona":"încheiată","runda":"rundă","po {x}":"după {x}","rundzie":"rundă","rundach":"runde","Broni zwycięstwa":"Câștigător en-titre","start z":"start de pe","Ostatni zwycięzcy":"Ultimii câștigători","Pole position → zwycięstwo":"Pole position → victorie","w ostatnich wyścigach tutaj":"în ultimele curse de aici","Nie dojeżdża do mety":"Nu termină cursa","kierowców w ostatnich latach":"dintre piloți în ultimii ani","Obrys toru":"Conturul pistei","deszcz":"ploaie","wiatr":"vânt","Kwalifikacje":"Calificări","Wyścig":"Cursă","Okrążenia":"Ture","Tryb bez spoilerów":"Mod fără spoilere","włączony":"pornit","wyłączony":"oprit","wyścig":"cursă","wyścigi":"curse","wyścigów":"curse","Trening 1":"Antrenament 1","Trening 2":"Antrenament 2","Trening 3":"Antrenament 3","Kwalifikacje do sprintu":"Calificări sprint","Stan na torze":"Situația pe pistă","Pozycje":"Poziții","Dyrekcja wyścigu":"Direcția cursei","Dom w trakcie wyścigu":"Casa în timpul cursei","tylko podgląd":"doar vizualizare","Plan weekendu":"Programul weekendului","Twój czas":"ora ta","Ostatni wyścig":"Ultima cursă","Kierowcy":"Piloți","Zespoły":"Echipe","O torze":"Despre circuit","Pogoda na wyścig":"Vremea la cursă","Szybko":"Pe scurt","Pozycje pojawią się, gdy sesja ruszy.":"Pozițiile apar când pornește sesiunea.","Brak komunikatów.":"Fără mesaje.","Brak planu sesji.":"Fără program de sesiuni.","Brak wyników.":"Fără rezultate.","Wyniki ukryte, bo tryb bez spoilerów jest włączony.":"Rezultatele sunt ascunse, deoarece modul fără spoilere este activ.","Brak klasyfikacji.":"Fără clasament.","Klasyfikacja ukryta, bo tryb bez spoilerów jest włączony.":"Clasamentul este ascuns, deoarece modul fără spoilere este activ.","Brak danych o torze.":"Fără date despre circuit.","Prognoza pojawi się bliżej wyścigu.":"Prognoza apare mai aproape de cursă.","Nie widzę integracji F1 Sensor w Home Assistant.":"Integrarea F1 Sensor nu a fost găsită în Home Assistant.","Zielona flaga":"Steag verde","tor czysty, ścigamy się":"pistă liberă, se concurează","Żółta flaga":"Steag galben","uwaga, zdarzenie na torze":"atenție, incident pe pistă","Podwójna żółta":"Steag galben dublu","niebezpieczeństwo na torze":"pericol pe pistă","Wirtualny SC":"SC virtual","neutralizacja na całym torze":"neutralizare pe toată pista","Koniec VSC":"Sfârșit VSC","zaraz wracamy do ścigania":"în curând se reia cursa","stawka jedzie za samochodem bezpieczeństwa":"plutonul merge în spatele mașinii de siguranță","Czerwona flaga":"Steag roșu","sesja przerwana":"sesiune întreruptă","bezchmurnie":"senin","małe zachmurzenie":"parțial senin","pochmurno":"înnorat","mgła":"ceață","mżawka":"burniță","śnieg":"ninsoare","przelotny deszcz":"averse","burza":"furtună","czarny":"negru","brązowy":"maro","żółty":"galben","metale i tworzywa":"metale și plastic","Własny harmonogram":"Program propriu","zielony":"verde","niebieski":"albastru","szary":"gri","fioletowy":"violet","czerwony":"roșu","{c} kosz":"Coș: {c}","recykling":"reciclabile","odpady ogrodowe":"deșeuri de grădină","odpady spożywcze":"deșeuri alimentare","szkło":"sticlă","papier":"hârtie","odpady zmieszane":"deșeuri menajere","jutro":"mâine","za {n} dni":"peste {n} zile","Najbliższy odbiór {r}":"Următoarea ridicare {r}","Wczytuję harmonogram odbiorów…":"Se încarcă programul de ridicare…","Kalendarz nie ma żadnych przyszłych odbiorów.":"Calendarul nu are ridicări viitoare.","Odbiór jest dziś. Kosze powinny już stać przy drodze.":"Ridicarea este azi. Coșurile ar trebui să fie deja la drum.","Wystaw dziś wieczorem.":"Scoate-le în seara asta.","Co wystawić jako następne":"Ce se scoate următorul","Kolejne terminy pojawią się, gdy rada je opublikuje.":"Următoarele date vor apărea când le publică primăria.","Najbliższe terminy dla każdego kosza":"Următoarea dată pentru fiecare coș","Nadchodzące odbiory":"Ridicări viitoare","Źródło":"Sursă","z kierunku {d}":"dinspre {d}","wg prognozy na tę godzinę":"conform prognozei pentru această oră","Wiatr":"Vânt","Kierunek":"Direcție","Wilgotność":"Umiditate","Punkt rosy":"Punct de rouă","Ciśnienie":"Presiune","Zachmurzenie":"Nebulozitate","Indeks UV":"Indice UV","Widoczność":"Vizibilitate","Słońce":"Soare","wschód":"răsărit","zachód":"apus","Wschód":"Răsărit","Zachód":"Apus","Dziś":"Azi","Jutro":"Mâine","Kalendarz":"Calendar","cały dzień":"toată ziua","teraz":"acum","wydarzenie":"eveniment","wydarzenia":"evenimente","wydarzeń":"evenimente","{x} w najbliższych {d} dniach":"{x} în următoarele {d} zile","Brak wydarzeń w najbliższych {d} dniach.":"Niciun eveniment în următoarele {d} zile.","Wczytuję kalendarz…":"Se încarcă calendarul…","Brak odczytu: {n} z {m} kalendarzy":"Fără date pentru {n} dintre cele {m} calendare","Brak odczytu kalendarza z Home Assistant.":"Calendarul nu a putut fi citit din Home Assistant.","Czekam na prognozę z Home Assistant…":"Se așteaptă prognoza de la Home Assistant…","Najbliższe godziny":"Orele următoare","Kolejne dni":"Zilele următoare","Brak encji pogody w Home Assistant.":"Nicio entitate meteo în Home Assistant.","brak połączenia":"fără conexiune","grzeje – kocioł pracuje":"încălzește – centrala funcționează","temperatura osiągnięta":"temperatură atinsă","zawór {v}otwarty – grzeje":"supapă {v}deschisă – încălzește","zawór {v}otwarty – czeka na kocioł":"supapă {v}deschisă – așteaptă centrala","zawór zamknięty":"supapă închisă","Komfort":"Confort","termostat główny":"termostat principal","Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.":"Auto: {s} revine la programul propriu. Camerele rămân neschimbate.","Komfort: {s} {a}°, pozostałe pokoje {b}°.":"Confort: {s} {a}°, celelalte camere {b}°.","Eco: {s} oszczędnie, pozostałe pokoje {b}°.":"Eco: {s} economic, celelalte camere {b}°.","Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.":"Boost: toate camerele +{b}° peste ținta curentă, fără revenire automată.","{m} ustawiony":"{m} setat","Termostat nie przyjął zmiany.":"Termostatul nu a acceptat schimbarea.","Termostat":"Termostat","Wyłączone":"Oprit","instalacja na żywo":"instalație în direct","Kocioł":"Centrală","Czuwa":"Standby","Żądanie ciepła":"Cerere de căldură","TAK – grzeje":"DA – încălzește","Nie – czuwa":"Nu – standby","Aktywne obiegi":"Circuite active","Pompa obiegowa":"Pompă de circulație","pracuje":"funcționează","stop":"oprită","grzejnik":"calorifer","Podłogówka":"Încălzire în pardoseală","włączona":"pornită","wył.":"oprită","Dodaj pokoje w „heating_page → rooms”.":"Adaugă camere în „heating_page → rooms”.","Stuknij ponownie, aby ustawić.":"Atinge din nou pentru a aplica.","Tryb zmienia termostaty dopiero po drugim stuknięciu.":"Un mod schimbă termostatele abia la a doua atingere.","koszt":"cost","Tryb ogrzewania":"Mod de încălzire","Praca kotła dziś":"Funcționarea centralei azi","według kotła":"după centrală","według żądań termostatu":"după cererea termostatelor","pokoje proszą o ciepło":"camere care cer căldură","Pokoje proszą o ciepło":"Camere care cer căldură","stan wg: {s}":"stare după: {s}","Tryb systemu":"Mod sistem","czuwa":"standby","Jasny":"Luminos","Ciemny":"Întunecat","Jak w systemie":"Ca în sistem","Ten ekran":"Acest ecran","Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.":"Acest dispozitiv salvează aceste setări. Celelalte ecrane au propriile setări.","Język":"Limbă","Jakość powietrza":"Calitatea aerului","jakość powietrza":"calitatea aerului","Bardzo dobra":"Foarte bună","Dostateczna":"Acceptabilă","Zła":"Slabă","Bardzo zła":"Foarte slabă","Indeks":"Indice","Menu":"Meniu","Górne":"Sus","Boczne":"Lateral","Dolne":"Jos","Więcej":"Mai multe","Zwiń":"Restrânge","Animacje":"Animații","Zawsze":"Întotdeauna","Stop po {n} min bez dotyku":"Oprește după {n} min fără atingere","Stop po {n} s bez dotyku":"Oprește după {n} s fără atingere","Jak w Home Assistant":"Ca în Home Assistant","Pulpit":"Dashboard","Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).":"Camerele și dispozitivele se schimbă în configurația cardului (lista „rooms”).","Pulpit może zmieniać tylko administrator.":"Dashboardul poate fi modificat doar de un administrator.","Edytuj pulpit":"Editează dashboardul","Pokaż menu HA":"Arată meniul HA","Konto":"Cont","administrator":"administrator","użytkownik":"utilizator","Połączenie":"Conexiune","Połączono":"Conectat","Wersja HA":"Versiune HA","Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.":"Dispozitivele, integrările, utilizatorii și celelalte dashboarduri se gestionează în Home Assistant.","Otwórz ustawienia Home Assistant":"Deschide setările Home Assistant","widoczna w menu":"afișat în meniu","ukryta":"ascuns","brak danych w Home Assistant":"fără date în Home Assistant","Ukryj zakładkę {n}":"Ascunde fila {n}","Pokaż zakładkę {n}":"Arată fila {n}","Zakładki w menu":"File din meniu","Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (\u003ccode>hidden_tabs\u003c/code>). Dom i Ustawienia są zawsze widoczne.":"Alege ce file să fie vizibile pe acest dispozitiv. Alegerea este reținută de browser, ca și tema. Pentru toate dispozitivele, setează în configurația cardului (\u003ccode>hidden_tabs\u003c/code>). Acasă și Setări sunt mereu vizibile.","pokoje":"camere","ochrona":"securitate","ogrzewanie":"încălzire","pokój":"cameră","pokoi":"camere","Gotowa konfiguracja":"Configurație gata făcută","Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.":"Cardul a ales din zonele Home Assistant: {parts} ({rooms}, {ents}). Copiază YAML-ul, lipește-l în editorul dashboardului (⋮ → Editează dashboardul → ⋮ → Editor de cod) în locul acestui card, apoi corectează numele și adaugă dispozitivele.","Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.":"Dashboardul folosește configurația ta. Mai jos este ce a citit cardul din ea.","Ukryj YAML":"Ascunde YAML","Pokaż YAML":"Arată YAML","Kopiuj":"Copiază","Skopiowano YAML do schowka":"YAML copiat în clipboard","Ustawienia Aura domu":"Setări Aura domu","Górna część Domu (zegar i kula)":"Partea de sus a ecranului Acasă (ceas și sferă)","Dopasuj do ekranu":"Adaptează la ecran","Duża":"Mare","Mała":"Compactă","Ukryta":"Ascunsă","Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.":"Dacă este ascunsă, apare doar la un eveniment sau la o alarmă.","Wielkość wszystkiego na ekranie":"Dimensiunea elementelor de pe ecran","Karty na Domu":"Carduri pe ecranul Acasă","Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.":"Alege cardurile din secțiunea „Acum” și ordinea lor. Alegerea se salvează pe acest dispozitiv.","Brak danych, karta się nie pokaże":"Cardul este ascuns când nu există date","Przesuń wyżej: {n}":"Mută mai sus: {n}","Przesuń niżej: {n}":"Mută mai jos: {n}","Ukryj kartę: {n}":"Ascunde cardul: {n}","Pokaż kartę: {n}":"Arată cardul: {n}","Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.":"Din motive de siguranță, Aura tratează în continuare acest dispozitiv ca pe o poartă sau o ușă, conform datelor din Home Assistant sau din configurarea cardului. Dacă este sigur un rulou, corectează clasa în Home Assistant, lista „locks” sau valoarea „type”.","Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.":"Componentele mașinii sunt întotdeauna protejate. Dacă nu este o componentă a mașinii, alege „Nu este o mașină”.","Wybierz pokój…":"Alege o cameră…","Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.":"Alege o cameră pentru a afișa dispozitivul pe panou.","Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.":"Aura nu a putut identifica tipul dispozitivului. Alege categoria „Lumină” sau „Ventilator” pentru a-l afișa în cameră.","Przepływ energii":"Flux de energie","Wystaw {d} wieczorem.":"Scoate-le în seara zilei de {d}.","Przywróć domyślne":"Restabilește valorile implicite","Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.":"Dacă ecranul se afișează incorect și nu poți accesa Setările, adaugă #reset la finalul adresei panoului.","Stuknij ponownie, aby przywrócić domyślne ustawienia tego ekranu.":"Atinge din nou pentru a reveni la setările implicite ale acestui ecran.","Przywrócono domyślne ustawienia tego ekranu.":"Au fost restabilite setările implicite ale acestui ecran.","ładuje":"se încarcă","Kopia nie zawiera poprawnych ustawień.":"Copia de rezervă nu conține setări valide.","Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.":"Copia de rezervă este goală. Atinge din nou „Restabilește” pentru a șterge {n}.","Wczytano {n}, pominięto błędne: {m}.":"S-au restabilit {n}. S-au omis {m} nevalide.","Cofnij wczytanie":"Anulează restabilirea","Przywrócono ustawienia sprzed wczytania kopii.":"S-a revenit la setările de dinaintea restabilirii.","ustawienie":"setare","ustawienia":"setări","ustawień":"setări","Kopia ustawień jest za duża.":"Copia de rezervă a setărilor este prea mare.","podłączony":"conectat","podłączony, nie ładuje":"conectat, nu se încarcă","nie ładuje":"nu se încarcă","Ładowarka":"Încărcător","Zasięg":"Autonomie","auto":"mașină","Sieć":"Rețea electrică","Fotowoltaika":"Panouri solare","Magazyn energii":"Baterie de stocare","Magazyn {n}":"Baterie {n}","pobór z sieci":"consum din rețea","oddawanie do sieci":"livrare în rețea","Pobrano dziś":"Preluat astăzi din rețea","Oddano dziś":"Livrat astăzi în rețea","Instalacje":"Instalații fotovoltaice","Moc":"Putere","rozładowanie":"descărcare","ładowanie":"încărcare","Naładowano dziś":"Stocat astăzi","Oddano z magazynu dziś":"Furnizat astăzi din baterie","PV":"Fotovoltaic","magazyn":"baterie","Pobór domu":"Consumul casei","Dostosuj":"Personalizează","Zakończ":"Gata","Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.":"Atinge un dispozitiv pentru a-l ascunde sau pentru a-i schimba numele, categoria sau camera. Modificările se aplică doar în Aura domu.","Czujnik temperatury":"Senzor de temperatură","Czujnik wilgotności":"Senzor de umiditate","Automatycznie":"Automat","Ukryte w tym pokoju":"Ascuns în această cameră","Ukryj w Aura domu":"Ascunde în Aura domu","Pokaż w Aura domu":"Arată în Aura domu","Nazwa w Aura domu":"Nume în Aura domu","Kategoria":"Categorie","Pokój":"Cameră","Roleta / zasłona":"Rulou / perdea","Markiza":"Copertină","Okno":"Fereastră","Brama":"Poartă","Drzwi":"Ușă","Przepustnica":"Clapetă de aer","Inne":"Altele","Samochód":"Mașină","To nie jest samochód":"Nu este o mașină","To jest samochód":"Este o mașină","Strumień kamery":"Flux video al camerei","Przywróć automat":"Revino la modul automat","Szczegóły w Home Assistant":"Detalii în Home Assistant","Rozpoznane: {k}":"Detectat: {k}","Przywrócono ustawienia automatyczne.":"Au fost restabilite setările automate.","Urządzenia w Aura":"Dispozitive în Aura","Wyszukaj urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. W pokoju to samo zrobisz przyciskiem „Dostosuj”.":"Caută un dispozitiv pentru a-l ascunde sau pentru a-i schimba numele, categoria sau camera. În cameră poți folosi butonul „Personalizează”.","Szukaj urządzenia…":"Caută dispozitive…","Zmienione":"Modificate","Ukryte":"Ascunse","Do sprawdzenia":"De verificat","ukryte":"ascuns","nazwa":"nume","kategoria":"categorie","samochód":"mașină","Nic tu jeszcze nie zmieniono.":"Încă nu s-a modificat nimic aici.","Brak ukrytych urządzeń.":"Nu există dispozitive ascunse.","Nic do sprawdzenia.":"Nimic de verificat.","{n} więcej — zawęź wyszukiwanie":"Încă {n} rezultate — restrânge căutarea","Zapis":"Loc de salvare","Twoje konto HA · wszystkie Twoje urządzenia":"Contul tău HA · toate dispozitivele tale","Tylko ta przeglądarka":"Doar acest browser","Twoje zmiany":"Modificările tale","Domyślne dla domu":"Setări implicite ale casei","Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.":"Dispozitivele ascunse, redenumite și alese manual sunt salvate în contul tău Home Assistant și apar pe toate dispozitivele tale. Le poți transfera în alt cont, de exemplu cel al unei tablete de perete, cu o copie de rezervă. Cardul nu modifică setările dispozitivelor în Home Assistant.","Kopia ustawień":"Creează o copie de rezervă","Wczytaj kopię":"Restabilește din copie","Wklej kopię ustawień":"Lipește copia de rezervă a setărilor","Wczytaj":"Restabilește","Skopiowano kopię ustawień do schowka":"Copia de rezervă a setărilor a fost copiată în clipboard","To nie jest kopia ustawień Aura domu.":"Aceasta nu este o copie de rezervă a setărilor Aura domu.","Ustawienia wczytane.":"Setările au fost restabilite.","Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.":"Setările nu au putut fi salvate în Home Assistant. Au rămas în acest browser.","Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.":"Browserul blochează accesul la clipboard. Selectează textul de mai jos și copiază-l manual.","Przeglądarka nie pozwala na schowek. Zaznacz YAML poniżej i skopiuj ręcznie.":"Browserul blochează clipboardul. Selectează YAML-ul de mai jos și copiază-l manual.","Urządzenie nie przyjęło polecenia.":"Dispozitivul nu a acceptat comanda.","Odtwarzacz nie przyjął polecenia.":"Playerul nu a acceptat comanda.","Nie udało się zmienić trybu.":"Nu s-a putut schimba modul.","Home Assistant nie przyjął polecenia.":"Home Assistant nu a acceptat comanda.","Nie udało się zmienić jasności.":"Nu s-a putut schimba luminozitatea.","Nie udało się zapalić świateł":"Nu s-au putut aprinde luminile","Nie udało się zgasić świateł":"Nu s-au putut stinge luminile","Nie udało się zgasić świateł.":"Nu s-au putut stinge luminile.","Zgaszono {n}":"Stinse {n}","Termostat nie przyjął temperatury.":"Termostatul nu a acceptat temperatura.","Nie udało się włączyć sceny.":"Nu s-a putut activa scena.","Suszenie zakończone":"Uscare terminată","Pranie zakończone":"Spălare terminată","Dzwonek do drzwi":"Sonerie la ușă","Czujnik wykrył zdarzenie alarmowe":"Un senzor a detectat un eveniment de alarmă","Zarejestrowano naciśnięcie dzwonka":"S-a înregistrat apăsarea soneriei","Program dobiegł końca":"Programul s-a încheiat","Szybkie menu w pokojach":"Meniu rapid în camere","Szybkie menu":"Meniu rapid","Włączone":"Activat","Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.":"Adaugă pictograme pe dalele camerelor. Atinge o pictogramă sau ține apăsat becul pentru a deschide meniul.","Słabo":"Slab","Średnio":"Mediu","Jasno":"Puternic","Do połowy":"La jumătate","Cieplej":"Mai cald","Chłodniej":"Mai rece","Odblokuj":"Deblochează","Zablokuj":"Blochează","Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.":"Adaugă un senzor de putere pentru rețea în panoul Energie din Home Assistant pentru a vedea consumul curent al casei.","Otwarcie zaworu {v}%":"Supapă deschisă {v}%","Zaryglowane":"Încuiat","Alarm":"Alarmă","Pokaż wszystkie ({n})":"Arată toate ({n})","Pokaż tylko słabe":"Arată doar cele slabe","Wszystkie baterie są naładowane.":"Toate bateriile sunt în regulă.","Sekcje ochrony":"Secțiuni de securitate","Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.":"Alege secțiunile și ordinea lor. Acest dispozitiv îți reține alegerea.","Kamery na żywo":"Camere live","Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.":"Imaginea live folosește mai multe date. Funcționează doar cât timp această filă este deschisă.","Ukryj sekcję: {n}":"Ascunde secțiunea: {n}","Pokaż sekcję: {n}":"Arată secțiunea: {n}","Czujniki energii":"Senzori de energie","Sieć – moc":"Putere rețea","Panele – moc":"Putere solară","Magazyn – moc":"Putere baterie","Magazyn – naładowanie":"Încărcare baterie","Dodaj":"Adaugă","Usuń: {n}":"Elimină: {n}","Odwróć kierunek: {n}":"Inversează direcția: {n}","z panelu Energia HA":"din panoul Energie HA","Wybierz czujnik":"Alege un senzor","Brak pasujących czujników":"Niciun senzor potrivit","Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.":"Alege senzori de putere când panoul Energie din HA nu îi are. Poți adăuga mai multe sisteme solare și baterii. Salvat în contul tău HA.","Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.":"Baterie: plus înseamnă descărcare. Rețea: plus înseamnă consum din rețea. Dacă un senzor numără invers, atinge ⇅.","Kolejność pokoi":"Ordinea camerelor","Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.":"Stabilește ordinea camerelor pe fiecare etaj. Salvat în contul tău HA.","Otwórz drzwi":"Deschide ușa"}}};
 const LANG_LOCALE = {pl:'pl-PL',en:'en-GB'};
 const langCodes = () => ['pl','en',...Object.keys(I18N)];
 const langName = code => ({pl:'Polski',en:'English'})[code] || I18N[code]?.name || code;
@@ -872,8 +964,16 @@ const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','m
   boost:'Turbo',eco:'Eco',comfort:'Komfort',away:'Poza domem',none:'Normalny',sleep:'Sen',home:'W domu',activity:'Aktywność'};
 const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
+// słowa wykryć kamery (UniFi Protect, Reolink, Nest, Frigate, Dahua): takie encje nie są naciśnięciem dzwonka
+const DOORBELL_NOT = ['motion','person','people','human','vehicle','car','animal','pet','dog','cat','package','parcel','face','license','licence','plate','smart','sound','audio','noise','speaking','speech','baby','cry','crossline','intrusion','linger','loitering','fence','object','occupancy','presence','detection','detected','detect','glass','ruch','osoba','osoby','pojazd','samochod','zwierze','paczka','dzwiek'];
 const criticalClasses = new Set(['moisture','smoke','gas','carbon_monoxide','safety','tamper']);
 const openingClasses = new Set(['door','window','opening','garage_door']);
+// drzwi AGD (pralka, ekspres) nie są drzwiami domu. Pewność daje integracja wyłącznie do AGD albo nazwa AGD razem z danymi
+// programu lub cyklu z tego samego urządzenia. W razie wątpliwości czujnik zostaje w Ochronie.
+const APPLIANCE_PLATFORMS = /^(miele|home_connect|home_connect_alt|whirlpool|hon|smartthinq_sensors|lg_thinq)$/;
+const APPLIANCE_NAME = /washing machine|(^|[\s_.-])(dish)?washer([\s_.-]|$)|(^|[\s_.-])(tumble )?dryer([\s_.-]|$)|coffee (maker|machine)|espresso|(^|[\s_.-])oven([\s_.-]|$)|microwave|fridge|refrigerator|freezer|pralka|suszarka|zmywarka|ekspres do kawy|piekarnik|mikrofal|lodowka|zamrazarka|waschmaschine|trockner|geschirrspuler|backofen|kuhlschrank/;
+const APPLIANCE_PLACE = /room|pokoj|pomieszczen|laundry|pralnia|utility|garage|garaz|gate|brama|entry|entrance|front|wejsci|cellar|piwnic|basement|keller|raum/;
+const APPLIANCE_DATA = /(^|_)(operation_state|machine_state|job_state|program|cycle|remaining_time|time_remaining|completion_time|spin_speed)(_|$)/;
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 const oid = row => row.id.split('.').slice(1).join('.');
 const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t) && !notLight(row); };
@@ -890,6 +990,7 @@ const PREF_FIELD = {
   hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
   kind:v=>['shade','awning','window','gate','door','damper','other','light','fan'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
+  pos:v=>Number.isInteger(v) && v >= 0 && v < 1000,
 };
 const cleanFields = (o,keys) => {
   if (!isObj(o)) return undefined;
@@ -900,9 +1001,9 @@ const cleanFields = (o,keys) => {
 const refList = v => (Array.isArray(v) ? v : [v]).every(x=>typeof x === 'string' && ENTITY_REF.test(x)) && (!Array.isArray(v) || v.length <= 10);
 const PREF_CLEAN = {
   entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room']) : undefined,
-  rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity']) : undefined,
+  rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
-  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power'].includes(id) ? (refList(v) ? v : undefined)
+  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','invert'].includes(id) ? (refList(v) ? v : undefined)
     : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
 };
@@ -950,7 +1051,7 @@ const CAR_MAKERS = /^(tesla|bmw|mini|mercedes|volvo|kia|hyundai|renault|dacia|sk
 // temperatura i wilgotność pokoju: integracje systemowe i słowa w nazwie encji lub urządzenia (nie pokoju!), które oznaczają
 // elektronikę, wodę, podłogę, zewnątrz albo wartość zadaną
 const SYSTEM_PLATFORMS = /^(systemmonitor|synology_dsm|unifi|unifiprotect|glances|nut|apcupsd|proxmoxve|hassio|unraid|opnsense|pfsense|fritz|fritzbox_callmonitor|asuswrt|netgear|tplink_omada|qnap|ipmi|snmp|octoprint|prusalink|bambu_lab|roborock|ecovacs|androidtv|androidtv_remote|webostv|samsungtv|braviatv|denonavr|sonos|plex|nvidia|hddtemp|rpi_power|raspberry_pi|cpuspeed|mobile_app)$/;
-const NOT_ROOM = /battery|bateri|cpu|mcu|gpu|(^|[\s_.])soc([\s_.]|$)|process|nozzle|dysz|bed temp|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|(^|[\s_.])wod[ay]|boiler|bojler|kociol|outdoor|outside|zewn|exterior|external|floor|podlog|radiator|grzejnik|pipe|(^|[\s_.])rur|(^|[\s_.])flow|return|powrot|zasilani|inlet|outlet|_in_|_out_|setpoint|target|zadan|forecast|prognoz|(^|[\s_.])ema([\s_.]|$)|slope|internal|device temp|(^|[\s_.])chip|board|(^|[\s_.])nas([\s_.]|$)|router|(^|[\s_.])ups([\s_.]|$)|inverter|falownik|charger|ladowar|wall_connector|wall connector|(^|[\s_.])handle|pcba?([\s_.]|$)|printer|drukar|(^|[\s_.])ams([\s_.]|$)|(^|[\s_.])plug|socket|gniazd|relay|przekaz|(^|[\s_.])fan([\s_.]|$)|wentyl|(^|[\s_.])tv([\s_.]|$)|telewiz|konsol|console|amplitun|amplifier|receiver/;
+const NOT_ROOM = /battery|bateri|cpu|mcu|gpu|(^|[\s_.])soc([\s_.]|$)|process|nozzle|dysz|bed temp|chamber|komor|fridge|lodow|freezer|zamraz|oven|piekarn|water|(^|[\s_.])wod[ay]|boiler|bojler|kociol|outdoor|outside|zewn|exterior|external|floor|podlog|radiator|grzejnik|pipe|(^|[\s_.])rur|(^|[\s_.])flow|return|powrot|zasilani|inlet|outlet|_in_|_out_|setpoint|target|zadan|forecast|prognoz|(^|[\s_.])ema([\s_.]|$)|slope|offset|calibrat|kalibr|correction|korekt|internal|device temp|(^|[\s_.])chip|board|(^|[\s_.])nas([\s_.]|$)|router|(^|[\s_.])ups([\s_.]|$)|inverter|falownik|charger|ladowar|wall_connector|wall connector|(^|[\s_.])handle|pcba?([\s_.]|$)|printer|drukar|(^|[\s_.])ams([\s_.]|$)|(^|[\s_.])plug|socket|gniazd|relay|przekaz|(^|[\s_.])fan([\s_.]|$)|wentyl|(^|[\s_.])tv([\s_.]|$)|telewiz|konsol|console|amplitun|amplifier|receiver/;
 // rodzaje coverów: tylko „shade” (roleta, zasłona, żaluzja, okiennica) trafia do zakładki Rolety i „otwórz wszystkie”
 const CHARGER_PLATFORMS = /^(easee|wallbox|myenergi|ohme|goecharger|go_e|tesla_wall_connector|openevse|ocpp|zaptec|pod_point|alfen_wallbox|keba|evse_wifi|peblar|blue_current|nrgkick|smappee|chargepoint|webasto)$/;
 const COVER_KINDS = ['shade','awning','window','gate','door','damper','other'];
@@ -1018,6 +1119,8 @@ const notLight = row => {
   if (/^(?:[0-9a-f]{8,}[\s_.-]+)?panel[\s_.-]?light$/.test(fold(row.name))) return true;
   return NOT_LIGHT.test(t) || FUNCTION_SWITCH.test(t);
 };
+// lista samych identyfikatorów encji (bez zamiany na obiekty)
+const strList = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x === 'string');
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
 const tabNames = {rooms:'Pokoje',climate:'Klimat',heating:'Ogrzewanie',covers:'Rolety',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',bins:'Kosze',f1:'F1'};
@@ -1107,7 +1210,14 @@ const deviceLabels = {status:'Stan',stage:'Etap',remaining:'Pozostało',progress
 const deviceActions = {clean:'Czyszczenie',feed:'Nakarm',pause:'Wstrzymaj',resume:'Wznów',stop:'Zatrzymaj',power:'Zasilanie',light:'Światło'};
 const HEADER_MODES = ['auto','full','compact','hidden'];
 const SCALES = [80,90,100,110,120];
+// szybkie menu pokoju: rodzaje, ich ikony i nazwy
+const RING = {light:{glyph:'tune',label:'Światła'},climate:{glyph:'thermo',label:'Temperatura'},blinds:{glyph:'blinds',label:'Rolety'}};
 const STAGE_MAX = 379, STAGE_SHORT = 345, STAGE_MINI = 250, STAGE_MIN = 164, FIT_GAP = 8;
+// czujniki mocy wybierane w Ustawieniach (Twoje konto HA); kilka paneli i magazynów, jeden dom
+const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:4},solar_power:{label:'Panele – moc',glyph:'sun',max:6},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:6},
+  battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:6,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:1}};
+// sekcje zakładki Ochrona: kolejność i ukrycie zapamiętuje urządzenie (jak karty na Domu)
+const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style']);
 const money = (row) => {
@@ -1222,12 +1332,18 @@ class AuraDomu extends HTMLElement {
     this.onResize ||= () => {
       const nav = this.$('.nav');
       if (nav.clientWidth !== this.navWidth) this.revealTab();
-      clearTimeout(this.topTimer); this.topTimer = setTimeout(()=>{ this.observeTop(); this.fitHome(true); },250);
+      clearTimeout(this.topTimer); this.topTimer = setTimeout(()=>{ this.observeTop(); this.fitHome(true); this.placeRing(); },250);
     };
     window.addEventListener('resize',this.onResize);
     this.darkQuery.addEventListener?.('change',this.onScheme);
     this.onPointerEnd ||= () => { this.dragging = false; };
     for (const type of ['pointerup','pointercancel']) window.addEventListener(type,this.onPointerEnd);
+    this.onRingMove ||= ev => this.ringMove(ev);
+    this.onRingEnd ||= ev => this.ringEnd(ev);
+    this.onRingBlur ||= () => this.cancelHold();
+    window.addEventListener('pointermove',this.onRingMove,{passive:true});
+    for (const type of ['pointerup','pointercancel']) window.addEventListener(type,this.onRingEnd);
+    window.addEventListener('blur',this.onRingBlur);
     // spoczynek animacji: po chwili bez dotyku pętle animacji stają (tablet na ścianie nie liczy klatek całą dobę)
     this.onActivity ||= () => { if (!this.idle && Date.now() - (this.lastActivity || 0) < 1500) return; this.lastActivity = Date.now(); this.wake(); };
     this.onVisibility ||= () => document.hidden ? this.setIdle(true) : this.wake();
@@ -1252,6 +1368,13 @@ class AuraDomu extends HTMLElement {
     window.removeEventListener('resize',this.onResize);
     this.darkQuery.removeEventListener?.('change',this.onScheme);
     for (const type of ['pointerup','pointercancel']) window.removeEventListener(type,this.onPointerEnd);
+    window.removeEventListener('pointermove',this.onRingMove);
+    for (const type of ['pointerup','pointercancel']) window.removeEventListener(type,this.onRingEnd);
+    window.removeEventListener('blur',this.onRingBlur);
+    clearTimeout(this.ringEndTimer);
+    this.cancelHold();
+    this.ringPointer = null; this.ringSkip = false;
+    this.closeRing();
     clearInterval(this.clockTimer);
     clearTimeout(this.eventTimer);
     clearTimeout(this.toastTimer);
@@ -1400,11 +1523,11 @@ class AuraDomu extends HTMLElement {
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
-      <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
+      <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden><h1 class="page-title">${T('Formuła 1')}</h1><div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
       <section id="settings" class="inner" hidden><h1 class="page-title">${T('Ustawienia')}</h1><div id="settings-body"></div></section>
-      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
+      <div class="nav-scrim" hidden></div><div class="toast" role="status" hidden></div><dialog class="aura-dialog" aria-label="Aura"></dialog><dialog class="pick-dialog" aria-labelledby="pick-title"></dialog><dialog class="ring-dialog"></dialog><dialog class="demo-dialog"><h2></h2><p></p><form method="dialog"><button class="quiet">${T('Zamknij')}</button></form></dialog>
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
@@ -1427,6 +1550,26 @@ class AuraDomu extends HTMLElement {
       if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) this.closePicker();
     });
     pick.addEventListener('keydown', ev => this.pickerKey(ev));
+    this.ring = null; this.ringSig = null;
+    const ring = this.$('.ring-dialog');
+    ring.addEventListener('close', () => {
+      if (ring.open) return;
+      const from = this.ring && this.ringAnchor();
+      this.ring = null; this.ringSig = null; ring.innerHTML = '';
+      from?.focus({preventScroll:true});
+    });
+    ring.addEventListener('click', ev => { if (ev.target === ring && this.ring?.ready) this.closeRing(); });
+    // nowe dotknięcie menu oznacza, że poprzednie już się skończyło
+    ring.addEventListener('pointerdown', ev => { if (this.ring && ev.isPrimary) this.ring.ready = true; });
+    ring.addEventListener('keydown', ev => this.ringKey(ev));
+    this.root.addEventListener('pointerdown', ev => this.ringDown(ev));
+    this.root.addEventListener('contextmenu', ev => {
+      const btn = ev.target.closest?.('[data-ring]');
+      if (!btn && !ev.target.closest?.('.ring-dialog')) return;
+      ev.preventDefault();
+      // prawy przycisk myszy; przy dotyku menu otwiera samo przytrzymanie
+      if (btn && !this.press && (!ev.pointerType || ev.pointerType === 'mouse')) this.openRing(btn.dataset.ring,btn.dataset.id,btn.dataset.act === 'room');
+    });
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.ed-name')) { const v = ev.target.value.trim(); this.editEntity(ev.target.dataset.id,o=>{ if (v) o.name = v; else delete o.name; }); return; }
       if (this.editMode && this.ui.page === 'room') return;
@@ -1508,7 +1651,7 @@ class AuraDomu extends HTMLElement {
     if (this.litTile && container.contains(this.litTile)) this.resetTileLight();
     this.signatures[selector] = value;
     container.innerHTML = value;
-    if (key) [...container.querySelectorAll('[data-id]')].find(el => el.dataset.id === key && el.dataset.act === focus.dataset.act && el.dataset.step === focus.dataset.step)?.focus({preventScroll:true});
+    if (key) [...container.querySelectorAll('[data-id]')].find(el => el.dataset.id === key && el.dataset.act === focus.dataset.act && el.dataset.step === focus.dataset.step && el.dataset.ring === focus.dataset.ring)?.focus({preventScroll:true});
     else if (act) [...container.querySelectorAll('[data-act]')].find(el => el.dataset.act === act && el.dataset.val === val && el.dataset.mode === focus.dataset.mode && el.dataset.tab === focus.dataset.tab)?.focus({preventScroll:true});
   }
 
@@ -1534,7 +1677,7 @@ class AuraDomu extends HTMLElement {
     const hass = this._hass || {};
     const registry = hass.entities || {};
     const devices = hass.devices || {};
-    const areas = new Map(Object.values(hass.areas || {}).filter(a=>a.area_id).map(a=>[a.area_id,{id:a.area_id,name:a.name || a.area_id,floor:a.floor_id || null,rows:[]}]));
+    const areas = new Map(Object.values(hass.areas || {}).filter(a=>a.area_id).map(a=>[a.area_id,{id:a.area_id,name:a.name || a.area_id,floor:a.floor_id || null,tempRef:a.temperature_entity_id || null,humRef:a.humidity_entity_id || null,rows:[]}]));
     const unassigned = {id:'__unassigned',name:T('Bez pokoju'),rows:[]};
     const byId = new Map();
     const vehicles = this.vehicleDevices(registry,devices);
@@ -1548,8 +1691,9 @@ class AuraDomu extends HTMLElement {
       const own = isObj(E[id]) ? E[id] : null;
       const room = (own?.room != null && areas.get(String(own.room))) || areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
-      const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
-      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      const entityName = entry?.name?.trim() || entry?.original_name?.trim();
+      const name = attrs.friendly_name || entityName || id;
+      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,entityName,search:fold(`${entityName || ''} ${name} ${id} ${room.name} ${labels[domain] || domain}`)};
       if (own?.vehicle === true || own?.vehicle !== false && entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
       if (own?.hidden) row.hidden = true;
       if (typeof own?.name === 'string' && own.name) row.alias = own.name;
@@ -1561,11 +1705,16 @@ class AuraDomu extends HTMLElement {
 
     const hosts = new Set(rows.filter(r=>HOST_DOMAINS.has(r.domain)).map(r=>registry[r.id]?.device_id).filter(Boolean));
     for (const r of rows) if (r.domain === 'switch' && hosts.has(registry[r.id]?.device_id)) r.hosted = true;
+    const cycles = new Set(rows.filter(r=>['sensor','select','button'].includes(r.domain) && APPLIANCE_DATA.test(r.id.split('.')[1])).map(r=>registry[r.id]?.device_id).filter(Boolean));
+    for (const r of rows) if (r.domain === 'binary_sensor' && ['door','window','opening'].includes(r.attrs.device_class)) {
+      const e = registry[r.id], d = devices[e?.device_id], label = fold(`${r.name} ${d?.name_by_user || ''} ${d?.name || ''}`);
+      if (APPLIANCE_PLATFORMS.test(e?.platform || '') || cycles.has(e?.device_id) && APPLIANCE_NAME.test(label) && !APPLIANCE_PLACE.test(label)) r.appliance = true;
+    }
     // bez własnej konfiguracji karta sama dobiera pokoje, ochronę i ogrzewanie z obszarów HA
     this.auto = this.buildAuto(areas,registry,byId);
     const own = Array.isArray(this.config?.rooms);
     const roomsCfg = own ? this.config.rooms : this.auto.rooms;
-    const configured = roomsCfg.length ? this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId) : null;
+    const configured = roomsCfg.length ? this.sortRooms(this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId)) : null;
     let rooms;
     if (configured) {
       this.lightIds = new Set();
@@ -1671,6 +1820,16 @@ class AuraDomu extends HTMLElement {
   // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
   pickOptions(kind,id) {
     if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
+    if (kind === 'energy') {
+      const def = ENERGY_KEYS[id];
+      if (!def) return null;
+      const taken = new Set(strList(this.prefs().energy[id]));
+      const fit = def.soc ? r=>/%/.test(r.attrs.unit_of_measurement || '') && (r.attrs.device_class === 'battery' || /soc|batter|bater|akku|charge|naladow/.test(fold(`${r.id} ${r.name}`)))
+        : r=>fold(r.attrs.unit_of_measurement || '') in POWER_UNIT;
+      const opts = this.getModel().rows.filter(r=>r.domain === 'sensor' && !r.hidden && !taken.has(r.id) && fit(r))
+        .sort((a,b)=>collator.compare(a.name,b.name)).slice(0,300).map(r=>[r.id,`${r.name} · ${available(r) ? def.soc ? `${format(r.state)}%` : fmtW(this.watts(r.id)) : T('Brak odczytu')}`]);
+      return {title:T(def.label),value:'',options:[['',T(opts.length ? 'Wybierz czujnik' : 'Brak pasujących czujników')],...opts]};
+    }
     const row = kind === 'room' ? this.row(id) : null;
     if (!row) return null;
     const own = this.prefs().entities[id], rooms = this.getModel().roomsCfg;
@@ -1682,7 +1841,7 @@ class AuraDomu extends HTMLElement {
     const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
     if (!p || !dlg || dlg.open) return;
     this.picking = {kind,id};
-    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : '.ed-room';
+    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>`;
     dlg.showModal();
@@ -1710,6 +1869,191 @@ class AuraDomu extends HTMLElement {
       setTimeout(()=>{ if (this.isConnected && this.ui.page === 'settings' && !this.shadowRoot.activeElement) this.$('.lang-pick')?.focus({preventScroll:true}); },120);
     }
     if (pick.kind === 'room') this.editEntity(pick.id,o=>{ if (val) o.room = val; else delete o.room; });
+    if (pick.kind === 'energy' && val) this.setPrefs(p=>{ p.energy[pick.id] = [...strList(p.energy[pick.id]).filter(x=>x !== val),val].slice(0,ENERGY_KEYS[pick.id].max); });
+  }
+  /* ---------- szybkie menu pokoju (koło): światła, temperatura, rolety; domyślnie wyłączone ---------- */
+  // Nie ma tu bram, drzwi, zamków ani nierozpoznanych napędów. Opcje powstają od nowa przy każdym stuknięciu.
+  roomMenu() {
+    let v = null;
+    try { v = localStorage.getItem('aura-domu:roommenu'); } catch {}
+    return v === 'on' || v === 'off' ? v === 'on' : this.config?.room_menu === true;
+  }
+  canDim(row) {
+    const modes = row.attrs.supported_color_modes;
+    return row.domain === 'light' && (Array.isArray(modes) && modes.length ? modes.some(m=>m !== 'onoff' && m !== 'unknown') : row.attrs.brightness != null);
+  }
+  ringShades(room) {
+    const seen = new Set();
+    return listOf(room.cfg?.covers).map(item=>({item,row:this.row(item.entity)}))
+      .filter(({item,row})=>available(row) && !row.hidden && !seen.has(row.id) && this.coverKindOf(row,item) === 'shade' && seen.add(row.id)).map(({row})=>row);
+  }
+  // termostaty, którym można teraz zmienić temperaturę; zwykły termostat ma pierwszeństwo przed klimatyzacją
+  ringClimates(room) {
+    const rows = room.cfg ? listOf(room.cfg.climate).map(i=>this.row(i.entity)) : room.rows.filter(r=>r.domain === 'climate');
+    const list = rows.filter(r=>{
+      const sf = Number(r?.attrs.supported_features);
+      return available(r) && !r.hidden && r.domain === 'climate' && r.state !== 'off' && r.attrs.temperature != null && Number.isFinite(Number(r.attrs.temperature)) && (!sf || (sf & 1) > 0);
+    });
+    return [...list.filter(r=>!this.isAC(r)),...list.filter(r=>this.isAC(r))];
+  }
+  ringOn(kind,room) {
+    if (kind === 'light') return this.roomLights(room).some(r=>r.state === 'on');
+    if (kind === 'blinds') return this.ringShades(room).some(r=>r.state !== 'closed');
+    return this.ringClimates(room).slice(0,1).some(r=>['heating','cooling'].includes(r.attrs.hvac_action));
+  }
+  // najwyżej 6 opcji: {key, cap, glyph albo text, on?, run}
+  ringOptions(kind,room) {
+    if (kind === 'light') {
+      const lights = this.roomLights(room), dims = lights.filter(r=>this.canDim(r)), lit = list=>list.filter(r=>r.state === 'on');
+      if (!dims.length && lights.length < 2) return [];
+      const levels = !dims.length ? [] : lights.length < 3 ? [25,50,100] : [50,100];
+      const extra = levels.length ? levels.length + 1 : 2, more = lights.length > 6 - extra;
+      const lamps = lights.length < 2 ? [] : lights.filter(r=>toggleDomains.has(r.domain)).slice(0,6 - extra - (more ? 1 : 0));
+      const send = (service,list)=>this.call(`room:${room.id}`,'homeassistant',service,{entity_id:list.map(r=>r.id)},`${T(service === 'turn_on' ? 'Nie udało się zapalić świateł' : 'Nie udało się zgasić świateł')}: ${this.displayText(room.name)}.`);
+      return [
+        ...lamps.map(r=>({key:r.id,cap:this.labelFor(r),glyph:'light',on:r.state === 'on',run:()=>this.toggle(r.id)})),
+        // jasność zmieniają zapalone lampy ze ściemnianiem, a gdy żadna się nie świeci, zapalają się wszystkie takie lampy
+        ...levels.map(v=>({key:`level-${v}`,cap:T({25:'Słabo',50:'Średnio',100:'Jasno'}[v]),text:`${v}%`,
+          on:lit(dims).length > 0 && lit(dims).every(r=>Math.abs(Number(r.attrs.brightness) / 2.55 - v) < 1.5),
+          run:()=>this.call(`ring:${room.id}:level`,'light','turn_on',{entity_id:(lit(dims).length ? lit(dims) : dims).map(r=>r.id),brightness_pct:v},'Nie udało się zmienić jasności.')})),
+        ...(more ? [{key:'more',cap:T('Więcej'),glyph:'more',run:()=>{ this.closeRing(); this.navigate('room',room.id); }}] : []),
+        ...(levels.length ? [] : [{key:'all-on',cap:T('Zapal wszystkie'),glyph:'sun',run:()=>send('turn_on',lights)}]),
+        {key:'all-off',cap:T('Zgaś wszystkie'),glyph:'power',run:()=>{ if (lit(lights).length) return send('turn_off',lit(lights)); }},
+      ];
+    }
+    if (kind === 'blinds') {
+      const all = this.ringShades(room);
+      const can = bit=>all.filter(r=>{ const sf = Number(r.attrs.supported_features); return !Number.isFinite(sf) || (sf & bit) > 0; });
+      const opt = (key,cap,look,bit,cmd,data = {})=>{
+        const list = can(bit);
+        return list.length ? [{key,cap:T(cap),...look,run:()=>this.call(`ring:${room.id}:${cmd}`,'cover',cmd,{entity_id:list.map(r=>r.id),...data},'Rolety nie przyjęły polecenia.')}] : [];
+      };
+      return [...opt('open','Otwórz',{glyph:'chevUp'},1,'open_cover'),...opt('half','Do połowy',{text:'50%'},4,'set_cover_position',{position:50}),
+        ...opt('close','Zamknij',{glyph:'chevDown'},2,'close_cover'),...opt('stop','Zatrzymaj',{glyph:'square'},8,'stop_cover')];
+    }
+    const row = kind === 'climate' ? this.ringClimates(room)[0] : null;
+    if (!row) return [];
+    return [{key:`up:${row.id}`,cap:T('Cieplej'),glyph:'chevUp',run:()=>this.stepTemp(row.id,1)},{key:`down:${row.id}`,cap:T('Chłodniej'),glyph:'chevDown',run:()=>this.stepTemp(row.id,-1)}];
+  }
+  ringState(kind,room) {
+    const title = this.displayText(room.name);
+    if (kind === 'light') {
+      const lights = this.roomLights(room), on = lights.filter(r=>r.state === 'on');
+      if (!on.length) return {title,text:T('Zgaszone')};
+      if (on.every(r=>this.canDim(r) && r.attrs.brightness != null)) return {title,text:`${Math.round(on.reduce((sum,r)=>sum + Number(r.attrs.brightness) / 2.55,0) / on.length)}%`};
+      return {title,text:lights.length > 1 ? T('{on} z {n} wł.',{on:on.length,n:lights.length}) : T('Wł.')};
+    }
+    if (kind === 'blinds') { const list = this.ringShades(room); return {title,text:list.length === 1 ? this.stateText(list[0]) : this.shadesText(list)}; }
+    const list = this.ringClimates(room), row = list[0];
+    return {title:list.length > 1 ? this.labelFor(row) : title,text:row ? format(this.targets.get(row.id)?.value ?? row.attrs.temperature,this.tempUnit()) : '—'};
+  }
+  ringRoom(id) { return this.getModel().rooms.find(r=>r.id === id); }
+  // przycisk, z którego otwarto menu (kafelek mógł się w międzyczasie odświeżyć, więc szukamy go od nowa)
+  ringAnchor(at = this.ring) {
+    return at ? [...this.shadowRoot.querySelectorAll('[data-ring]')].find(b=>b.dataset.ring === at.kind && b.dataset.id === at.id && (b.dataset.act === 'room') === at.bulb && b.getClientRects().length) : null;
+  }
+  openRing(kind,id,bulb = false,held = false) {
+    const dlg = this.$('.ring-dialog'), room = this.ringRoom(id);
+    if (!dlg || dlg.open || !this.roomMenu() || !RING[kind] || !room || !this.ringOptions(kind,room).length) return false;
+    this.ring = {kind,id,bulb,page:this.ui.page,ready:!held};
+    this.ringSig = null;
+    dlg.showModal();
+    this.renderRing();
+    dlg.querySelector('.ring-item')?.focus({preventScroll:true});
+    return true;
+  }
+  closeRing() { const dlg = this.$('.ring-dialog'); if (dlg?.open) dlg.close(); }
+  renderRing() {
+    const ring = this.ring, dlg = this.$('.ring-dialog');
+    if (!ring || !dlg?.open) return;
+    const room = this.ringRoom(ring.id), list = room && this.roomMenu() && ring.page === this.ui.page ? this.ringOptions(ring.kind,room) : [];
+    if (!list.length) return this.closeRing();
+    const sig = JSON.stringify([this.lang,list.map(o=>[o.key,o.cap])]);
+    if (sig !== this.ringSig) {
+      const keep = this.shadowRoot.activeElement?.dataset?.val;
+      this.ringSig = sig;
+      dlg.innerHTML = `<button class="ring-hub" data-act="ring-close"><small></small><strong></strong>${icon('cross')}</button>${list.map((o,i)=>`<button class="ring-item" data-act="ring-run" data-val="${escapeHTML(o.key)}" style="--i:${i}"><span class="ring-face">${o.text ? escapeHTML(o.text) : icon(o.glyph)}</span><span class="ring-cap">${escapeHTML(o.cap)}</span></button>`).join('')}`;
+      this.placeRing();
+      if (keep) [...dlg.querySelectorAll('.ring-item')].find(b=>b.dataset.val === keep)?.focus({preventScroll:true});
+    }
+    const {title,text} = this.ringState(ring.kind,room), hub = dlg.querySelector('.ring-hub');
+    dlg.setAttribute('aria-label',`${T(RING[ring.kind].label)}: ${this.displayText(room.name)}`);
+    hub.querySelector('small').textContent = title;
+    hub.querySelector('strong').textContent = text;
+    hub.setAttribute('aria-label',`${title}: ${text}. ${T('Zamknij')}`);
+    dlg.querySelectorAll('.ring-item').forEach((b,i)=>{ if (typeof list[i].on === 'boolean') b.setAttribute('aria-pressed',String(list[i].on)); });
+  }
+  // całe koło mieści się na ekranie: przy brzegu przesuwa się w stronę środka, a na bardzo małym ekranie jest mniejsze
+  placeRing() {
+    const dlg = this.$('.ring-dialog');
+    if (!this.ring || !dlg?.open) return;
+    const items = [...dlg.querySelectorAll('.ring-item')], hub = dlg.querySelector('.ring-hub'), style = getComputedStyle(dlg), box = dlg.getBoundingClientRect();
+    if (!items.length || !box.width || !box.height) return;
+    // przeliczenie przez proporcje działa przy każdej skali karty, także w starszych przeglądarkach
+    const W = parseFloat(style.width), H = parseFloat(style.height), a = this.ringAnchor()?.getBoundingClientRect();
+    const ax = a ? (a.left + a.width / 2 - box.left) / box.width * W : W / 2, ay = a ? (a.top + a.height / 2 - box.top) / box.height * H : H / 2;
+    const raw = items.map((_,i)=>{ const t = -Math.PI / 2 + i * 2 * Math.PI / items.length; return [106 * Math.cos(t),106 * Math.sin(t)]; });
+    const span = (k,half)=>Math.max(48,half - Math.min(...raw.map(p=>p[k]))) + Math.max(48,half + Math.max(...raw.map(p=>p[k])));
+    const px0 = v=>parseFloat(v) || 0;
+    const k = Math.min(1,(W - px0(style.paddingLeft) - px0(style.paddingRight) - 16) / span(0,43),(H - px0(style.paddingTop) - px0(style.paddingBottom) - 16) / span(1,47));
+    const pts = raw.map(p=>p.map(v=>v * k));
+    const fit = (v,size,before,after,axis,half)=>{
+      const all = pts.map(p=>p[axis]), lo = px0(before) + 8 + Math.max(48 * k,half * k - Math.min(...all)), hi = size - px0(after) - 8 - Math.max(48 * k,half * k + Math.max(...all));
+      return lo > hi ? (lo + hi) / 2 : Math.min(hi,Math.max(lo,v));
+    };
+    const x = fit(ax,W,style.paddingLeft,style.paddingRight,0,43), y = fit(ay,H,style.paddingTop,style.paddingBottom,1,47);
+    hub.style.left = `${x}px`; hub.style.top = `${y}px`;
+    for (const el of [hub,...items]) el.style.scale = k < 1 ? String(k) : '';
+    items.forEach((el,i)=>{
+      const px = x + pts[i][0], py = y + pts[i][1];
+      el.style.left = `${px}px`; el.style.top = `${py}px`;
+      el.style.setProperty('--fx',`${ax - px}px`); el.style.setProperty('--fy',`${ay - py}px`);
+    });
+  }
+  ringRun(key) {
+    const ring = this.ring;
+    // puszczenie palca po przytrzymaniu nie może nic nacisnąć
+    if (!ring?.ready) return;
+    const room = this.ringRoom(ring.id), opt = room && this.ringOptions(ring.kind,room).find(o=>o.key === key);
+    if (!opt) { this.queue(); return; }
+    void opt.run();
+  }
+  ringKey(ev) {
+    const step = {ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[ev.key];
+    if (!step) return;
+    const list = [...this.$('.ring-dialog').querySelectorAll('.ring-item')], i = list.indexOf(this.shadowRoot.activeElement);
+    if (!list.length) return;
+    ev.preventDefault();
+    list[i < 0 ? 0 : (i + step + list.length) % list.length].focus();
+  }
+  // przytrzymanie: liczy się tylko palec albo kursor, który je zaczął
+  ringDown(ev) {
+    if (this.press && ev.pointerId !== this.ringPointer) return;
+    this.ringSkip = false;
+    this.cancelHold();
+    const btn = ev.target.closest?.('[data-ring]');
+    if (!btn || btn.disabled || ev.button !== 0 || !ev.isPrimary) return;
+    const at = {kind:btn.dataset.ring,id:btn.dataset.id,bulb:btn.dataset.act === 'room'};
+    this.ringPointer = ev.pointerId;
+    btn.classList.add('holding');
+    this.press = {btn,x:ev.clientX,y:ev.clientY,timer:setTimeout(()=>{
+      this.cancelHold();
+      this.ringSkip = this.openRing(at.kind,at.id,at.bulb,true);
+    },420)};
+  }
+  ringMove(ev) { if (this.press && ev.pointerId === this.ringPointer && Math.hypot(ev.clientX - this.press.x,ev.clientY - this.press.y) > 10) this.cancelHold(); }
+  ringEnd(ev) {
+    if (this.ringPointer == null || ev.pointerId !== this.ringPointer) return;
+    this.ringPointer = null;
+    this.cancelHold();
+    clearTimeout(this.ringEndTimer);
+    this.ringEndTimer = setTimeout(()=>{ this.ringSkip = false; if (this.ring) this.ring.ready = true; },80);
+  }
+  cancelHold() {
+    if (!this.press) return;
+    clearTimeout(this.press.timer);
+    this.press.btn.classList.remove('holding');
+    this.press = null;
   }
   openEditor(what) {
     this.editing = what;
@@ -1759,8 +2103,11 @@ class AuraDomu extends HTMLElement {
       others.filter(r=>r.roomName === room?.name).forEach(push);
       others.forEach(r=>{ if (list.length < 30) push(r); });
       const title = T(ed.kind === 'temperature' ? 'Czujnik temperatury' : 'Czujnik wilgotności');
+      const glyph = ed.kind === 'temperature' ? 'thermo' : 'water';
+      const base = this.roomSensorBase(ed.room,ed.kind), baseRow = this.row(base.split('#')[0]), used = this.row(String(room?.[ed.kind] || '').split('#')[0]);
+      const option = (label,sub,val,pressed,ico) => `<button class="preset" data-act="ed-pick" data-val="${escapeHTML(val)}" aria-pressed="${pressed}">${icon(ico)}<span>${escapeHTML(label)}<small>${escapeHTML(sub)}</small></span></button>`;
       this.setHTML('.aura-dialog',`<h2>${escapeHTML(title)}</h2><p class="ed-sub">${escapeHTML(this.displayText(room?.name || ed.room))}</p>
-        <div class="modes">${btn('ed-pick',T('Automatycznie'),'',!cur,'spark')}${list.map(r=>btn('ed-pick',`${this.labelFor(r)} · ${this.stateText(r)} · ${this.displayText(r.roomName)}`,r.id,cur === r.id,ed.kind === 'temperature' ? 'thermo' : 'water')).join('')}</div>${foot('')}`);
+        <div class="modes">${option(T('Automatycznie'),base ? `${baseRow ? `${this.labelFor(baseRow)} · ` : ''}${base}` : '—','',!cur,'spark')}${list.map(r=>option(`${this.labelFor(r)} · ${this.stateText(r)} · ${this.displayText(r.roomName)}`,r.id,r.id,cur === r.id,glyph)).join('')}</div>${foot(used ? `<button class="mini" data-act="ed-ha" data-val="${escapeHTML(used.id)}">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>` : '')}`);
       return;
     }
     const row = this.row(ed.id);
@@ -1780,9 +2127,14 @@ class AuraDomu extends HTMLElement {
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
       ${foot(`<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
   }
+  // czujnik pokoju przed wyborem z „Dostosuj”: z własnej listy `rooms` albo z automatu
+  roomSensorBase(id,kind) {
+    const list = Array.isArray(this.config?.rooms) ? this.config.rooms : this.auto?.rooms || [];
+    return String(list.find(r=>r && String(r.id) === String(id))?.[kind] || '');
+  }
   roomEditTools(room) {
     const cfg = room.cfg || {}, E = this.prefs().entities;
-    const sensor = (kind,label,glyph) => { const r = this.row(String(cfg[kind] || '').split('#')[0]); return `<button class="mini" data-act="edit-room-sensor" data-kind="${kind}">${icon(glyph)}${escapeHTML(T(label))}: ${escapeHTML(r ? this.labelFor(r) : '—')}</button>`; };
+    const sensor = (kind,label,glyph) => { const ref = String(cfg[kind] || ''), r = this.row(ref.split('#')[0]); return `<button class="mini" data-act="edit-room-sensor" data-kind="${kind}">${icon(glyph)}<span>${escapeHTML(T(label))}: ${escapeHTML(r ? this.labelFor(r) : '—')}${ref ? `<small>${escapeHTML(ref)}</small>` : ''}</span></button>`; };
     const listed = new Set(this.hiddenByRoom?.get(String(room.id)) || []);
     const hidden = this.getModel().rows.filter(r=>r.hidden && (listed.has(r.id) || String(E[r.id]?.room ?? r.room) === String(room.id)));
     return `<div class="edit-tools"><p class="edit-hint">${T('Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.')}</p>
@@ -1819,6 +2171,18 @@ class AuraDomu extends HTMLElement {
     });
   }
   // pokoje: ukrycia, nazwy, kategorie, wybrany czujnik temperatury / wilgotności, przeniesienie albo dodanie encji
+  // kolejność z Ustawień („Kolejność pokoi”): pokoje bez zapisanej pozycji zostają na swoich miejscach
+  sortRooms(list) {
+    const R = this.prefs().rooms, pos = r => isObj(R[String(r.id)]) && Number.isInteger(R[String(r.id)].pos) ? R[String(r.id)].pos : null;
+    if (!list.some(r=>pos(r) != null)) return list;
+    return list.map((r,i)=>({r,i,p:pos(r) ?? i})).sort((a,b)=>a.p - b.p || a.i - b.i).map(x=>x.r);
+  }
+  moveRoom(act,id) {
+    const list = this.getModel().rooms.filter(r=>r.id !== '__unassigned').map(r=>r.id), i = list.indexOf(id), j = act === 'room-up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i],list[j]] = [list[j],list[i]];
+    this.setPrefs(p=>{ list.forEach((rid,k)=>{ p.rooms[rid] = {...(isObj(p.rooms[rid]) ? p.rooms[rid] : {}),pos:k}; }); });
+  }
   applyRoomPrefs(rooms,byId) {
     const P = this.prefs(), E = P.entities, live = id => byId.has(String(id).split('#')[0]);
     this.hiddenByRoom = new Map();
@@ -1963,6 +2327,7 @@ class AuraDomu extends HTMLElement {
     const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !row.hidden && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
     const candidates = {};
     const short = (row,area) => {
+      if (row.entityName) return row.entityName;
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
       const f = fold(name);
@@ -1984,14 +2349,20 @@ class AuraDomu extends HTMLElement {
     const devCount = new Map(), measures = {temperature:new Set(),humidity:new Set()};
     // urządzenia, które nie są czujnikiem pokoju ani kamerą: odkurzacz / kosiarka (mapa jako „kamera”, czujniki stacji),
     // multimedia, ładowarki samochodów
-    const machines = new Set();
+    const machines = new Set(), cleaners = new Set(), camDevs = new Set();
+    // czujniki drzwi i okien stoją w chłodnym miejscu, więc ich temperatura jest używana dopiero po czujnikach pokojowych
+    const openings = new Set();
+    for (const row of byId.values()) { const dev = registry[row.id]?.device_id; if (dev && row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class)) openings.add(dev); }
     for (const e of Object.values(registry)) {
       if (!e?.device_id) continue;
       if (!e.entity_category) devCount.set(e.device_id,(devCount.get(e.device_id) || 0) + 1);
       if (/^(vacuum|lawn_mower|media_player)\./.test(e.entity_id) || CHARGER_PLATFORMS.test(e.platform || '')) machines.add(e.device_id);
+      // kamera z głośnikiem (UniFi Protect, Reolink) ma też odtwarzacz: pozostaje kamerą, a jej głośnik nie jest multimediami
+      if (/^(vacuum|lawn_mower)\./.test(e.entity_id) || CHARGER_PLATFORMS.test(e.platform || '')) cleaners.add(e.device_id);
+      if (e.entity_id.startsWith('camera.')) camDevs.add(e.device_id);
     }
     for (const row of byId.values()) { const dev = registry[row.id]?.device_id, dc = row.attrs.device_class; if (dev && row.domain === 'sensor' && measures[dc]) measures[dc].add(dev); }
-    const ctx = {registry,devices,devCount,measures,machines};
+    const ctx = {registry,devices,devCount,measures,machines,openings};
     const ranked = (rows,kind) => rows.map(row=>[row,this.climateSensorScore(row,kind,ctx)]).filter(([,s])=>s != null)
       .sort((a,b)=>b[1] - a[1] || (a[0].id < b[0].id ? -1 : 1)).map(([row])=>row);
     for (const area of list) {
@@ -2011,7 +2382,7 @@ class AuraDomu extends HTMLElement {
           cfg.climate.push(item);
           if ((row.attrs.hvac_modes || []).includes('heat') && !isAC(row)) heat.push({row,area});
         }
-        else if (row.domain === 'media_player') cfg.media.push(item);
+        else if (row.domain === 'media_player') { if (!camDevs.has(registry[row.id]?.device_id)) cfg.media.push(item); }
         else if (row.domain === 'vacuum') (cfg.devices ||= []).push({type:'vacuum',name:item.name,entity:row.id});
         else if (row.domain === 'cover') {
           const kind = this.coverKind(row,{type:row.kind});
@@ -2020,7 +2391,9 @@ class AuraDomu extends HTMLElement {
         }
         else if (row.domain === 'lock') locks.push({entity:row.id,name:`${item.name} · ${area.name}`});
         // mapa odkurzacza (Dreame / Mova / Roborock: camera.…_map) to nie kamera
-        else if (row.domain === 'camera') { if (!machines.has(registry[row.id]?.device_id) && !/(^|_)(map|mapa|karte|lidar)(_|$)/.test(row.id.split('.')[1])) areaCams.push(row); }
+        else if (row.domain === 'camera') { if (!cleaners.has(registry[row.id]?.device_id) && !/(^|_)(map|mapa|karte|lidar)(_|$)/.test(row.id.split('.')[1])) areaCams.push(row); }
+        // drzwi AGD zostają w pokoju, ale nie są oknem (Ochrona, „okno otwarte” w Klimacie)
+        else if (row.appliance) cfg.sensors.push({...item,type:'door'});
         else if (row.domain === 'binary_sensor' && SEC[dc]) {
           cfg.sensors.push({...item,type:SEC[dc]});
           const key = {window:'windows',leak:'leaks',co:'co',motion:'motion'}[SEC[dc]];
@@ -2051,13 +2424,16 @@ class AuraDomu extends HTMLElement {
       // temperatura pokoju: ranking czujników (czujnik pokojowy z wilgotnością > mały czujnik > elektronika), wybór nie zależy
       // od chwilowej dostępności — niedostępny czujnik daje „—”, a nie przeskok na inny; bez czujnika: termostat pokoju
       const devOf = row => registry[row.id]?.device_id;
-      const temps = ranked(area.rows,'temperature'), t = temps[0];
+      // najpierw czujnik, który użytkownik sam ustawił dla obszaru w Home Assistant
+      const chosen = id => { const r = byId.get(id); return r?.domain === 'sensor' ? r : null; };
+      const temps = ranked(area.rows,'temperature'), t = chosen(area.tempRef) || temps[0];
       if (t) cfg.temperature = t.id;
       else { const c = cfg.climate.map(x=>byId.get(x.entity)).find(row=>row?.attrs.current_temperature != null); if (c) cfg.temperature = c.id; }
       const hums = ranked(area.rows,'humidity');
-      const h = hums.find(row=>t && devOf(t) && devOf(row) === devOf(t)) || hums[0];
+      const h = chosen(area.humRef) || hums.find(row=>t && devOf(t) && devOf(row) === devOf(t)) || hums[0];
       if (h) cfg.humidity = h.id;
-      candidates[area.id] = {temperature:temps.slice(0,12).map(r=>r.id),humidity:hums.slice(0,12).map(r=>r.id)};
+      const best = (first,list) => [...new Set([first,...list].filter(Boolean).map(r=>r.id))].slice(0,12);
+      candidates[area.id] = {temperature:best(t,temps),humidity:best(h,hums)};
       for (const key of ['lights','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
       if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
     }
@@ -2133,7 +2509,8 @@ class AuraDomu extends HTMLElement {
     if (n && n <= 6) score += 20; else if (n > 12) score -= 30;
     if (e.area_id) score += 10;
     if (row.attrs.state_class === 'measurement') score += 5;
-    return score;
+    // zawsze po zwykłym czujniku (0 i więcej), ale przed elektroniką (poniżej −1)
+    return e.device_id && ctx.openings?.has(e.device_id) ? score / 100 - 1 : score;
   }
 
   // zapas dla pokoju bez konfiguracji: pierwszy działający czujnik, który nie jest elektroniką ani wartością spoza pokoju
@@ -2195,6 +2572,14 @@ class AuraDomu extends HTMLElement {
     });
   }
 
+  // słabe baterie czujników: lista z Ochrony, a bez niej czujniki baterii w % całego domu (bez telefonów i aut)
+  batteryLow() { const v = Number(this.securityConfig()?.battery_low); return Number.isFinite(v) && v > 0 ? v : 20; }
+  lowBatteries(rows) {
+    const cfg = this.securityConfig(), reg = this._hass?.entities || {}, low = this.batteryLow();
+    const list = cfg?.batteries ? listOf(cfg.batteries).map(i=>this.row(i.entity)).filter(Boolean)
+      : rows.filter(r=>r.domain === 'sensor' && r.attrs.device_class === 'battery' && /%/.test(r.attrs.unit_of_measurement || '') && !r.vehicle && !r.hidden && reg[r.id]?.platform !== 'mobile_app' && !reg[r.id]?.hidden);
+    return list.filter(r=>available(r) && Number.isFinite(Number(r.state)) && Number(r.state) < low).sort((a,b)=>Number(a.state) - Number(b.state));
+  }
   // dym, czad, gaz i zalanie w całym domu (bez encji ukrytych w HA albo w Aurze), także spoza sekcji Ochrona
   lifeAlarms(rows) {
     const reg = this._hass?.entities || {};
@@ -2202,7 +2587,7 @@ class AuraDomu extends HTMLElement {
   }
   securityRows(rows) {
     const cfg = this.securityConfig();
-    if (!cfg) return rows.filter(row=>!row.vehicle && !row.hidden && (['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class)));
+    if (!cfg) return rows.filter(row=>!row.vehicle && !row.hidden && !row.appliance && (['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class)));
     const ids = new Set([cfg.alarm,...['windows','motion','leaks','co'].flatMap(key=>listOf(cfg[key]).map(item=>item.entity))].filter(Boolean));
     return [...ids].map(id=>this.row(id)).filter(Boolean);
   }
@@ -2318,7 +2703,12 @@ class AuraDomu extends HTMLElement {
     if (calNext) chips.push(['calendar',`${calNext.t <= Date.now() ? T('Teraz') : this.time(calNext.t)} · ${calNext.summary || ''}`]);
     const binNext = this.tabVisible('bins') ? this.binCollections()[0] : null;
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
-    const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm')].filter(Boolean).join(' / ');
+    const weak = this.lowBatteries(rows), deaf = [...new Set([...security.filter(row=>!available(row)),...listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(r=>r && !available(r))])];
+    const few = list => `${list.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
+    if (weak.length) chips.push(['bolt',plN(weak.length,'słaba bateria','słabe baterie','słabych baterii')]);
+    if (deaf.length) chips.push(['sensor',T('{n} bez odczytu',{n:deaf.length})]);
+    const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm'),
+      weak.length && `${cap(plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'))}: ${few(weak)}`,deaf.length && `${T('Brak odczytu')}: ${few(deaf)}`].filter(Boolean).join(' / ');
     this.snapshot = {
       brief:brief || T('Stan urządzeń i pomieszczeń'), weather:weather ? [this.stateText(weather),(()=>{ const a = this.airSummary(); return a?.level != null ? `${T('jakość powietrza')}: ${T(AQ_LEVELS[a.level]).toLowerCase()}` : ''; })()].filter(Boolean).join(' · ') : '', power, chips, mood,
       hue:mood === 'alert' ? 6 : Math.round(210 + Math.min(1,Math.max(0,(avg - 16) / 6)) * 175) % 360,
@@ -2346,11 +2736,13 @@ class AuraDomu extends HTMLElement {
     const missingNote = missing.length ? `<small class="warn">${T('Brak odczytu')}: ${escapeHTML(missing.slice(0,3).map(nameOf).join(', '))}${missing.length > 3 ? ` ${T('i {n} więcej',{n:missing.length - 3})}` : ''}</small>` : '';
     const guard = this.row(this.securityConfig()?.guard);
     const guardName = guard && available(guard) ? this.displayText(this.securityConfig()?.guard_options?.[guard.state]?.name || guard.state) : '';
-    const securityValue = urgent.length ? 'Alarm!' : guardName || (alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
     const unlocked = entrances.filter(r=>r.domain === 'lock' ? ['unlocked','open','jammed'].includes(r.state) : ['open','opening'].includes(r.state));
+    const lockedAll = entrances.length > 0 && entrances.every(r=>r.domain === 'lock' ? r.state === 'locked' : r.state === 'closed');
+    const securityValue = urgent.length ? 'Alarm!' : guardName || ((!alarm || alarm.state === 'disarmed') && lockedAll ? T('Zaryglowane') : alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
     const lockNote = !unlocked.length || urgent.length ? '' : [[unlocked.filter(r=>r.domain === 'lock'),'Odryglowane'],[unlocked.filter(r=>r.domain !== 'lock'),'Otwarte']]
       .filter(([list])=>list.length).map(([list,label])=>`<small class="warn">${T(label)}: ${escapeHTML(list.map(nameOf).join(', '))}</small>`).join('');
-    const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${lockNote}${missingNote}`;
+    const alarmNote = alarm && lockedAll && alarm.state === 'disarmed' && !urgent.length && !guardName ? `<small>${escapeHTML(`${T('Alarm')}: ${T(alarmShort.disarmed).toLowerCase()}`)}</small>` : '';
+    const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${alarmNote}${lockNote}${missingNote}`;
 
     const shadesOpen = cs ? cs.list.filter(r=>r.state !== 'closed').length : 0;
     const coversBody = cs ? `<span class="value">${escapeHTML(cs.text.split(' · ').slice(1).join(' · ') || '—')}</span><small>${escapeHTML(T('{x} z {n}',{x:plN(shadesOpen,'otwarta','otwarte','otwartych'),n:cs.list.length}))}</small>
@@ -2373,7 +2765,7 @@ class AuraDomu extends HTMLElement {
       ? aliases[text] : text;
   }
 
-  // nazwa z konfiguracji (jak w Home Pulse), a dopiero potem friendly_name
+  // nazwa z konfiguracji, potem indywidualna nazwa encji i nazwa zastępcza
   labelFor(row) {
     if (!row) return '';
     if (!this.nameMap) {
@@ -2384,7 +2776,7 @@ class AuraDomu extends HTMLElement {
       for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
-    return this.displayText(row.alias || this.nameMap.get(row.id) || row.name);
+    return this.displayText(row.alias || this.nameMap.get(row.id) || row.entityName || row.name);
   }
 
   card(group,active,body,artwork,clickable) {
@@ -2408,7 +2800,7 @@ class AuraDomu extends HTMLElement {
     return `<div class="climate-row">
       <button class="round" data-act="temp" data-step="-1" data-id="${id}" aria-label="${T('Obniż temperaturę')}" ${off ? 'disabled' : ''}>−</button>
       <div class="dial"><svg viewBox="0 0 118 100" fill="none" stroke-linecap="round" aria-hidden="true">
-        <defs><linearGradient id="dial-heat" x1="0" x2="1"><stop offset="0" stop-color="#7aa7e0"/><stop offset=".55" stop-color="#e9a56b"/><stop offset="1" stop-color="#e9643f"/></linearGradient></defs>
+        <defs><linearGradient id="dial-heat" x1="0" x2="1" gradientTransform="rotate(-135 .5 .5)"><stop offset="0" stop-color="#7aa7e0"/><stop offset=".55" stop-color="#e9a56b"/><stop offset="1" stop-color="#e9643f"/></linearGradient></defs>
         <circle cx="59" cy="59" r="48" class="trk" stroke-width="8" stroke-dasharray="${len.toFixed(1)} 999" transform="rotate(135 59 59)"/>
         <circle cx="59" cy="59" r="48" class="val" stroke="url(#dial-heat)" stroke-width="8" stroke-dasharray="${len.toFixed(1)} 999" stroke-dashoffset="${(len * (1 - f(current))).toFixed(1)}" transform="rotate(135 59 59)"/>
         ${off ? '' : `<circle cx="107" cy="59" r="6" class="knob" style="transform:rotate(${(135 + f(target) * 270).toFixed(1)}deg)"/>`}
@@ -2417,6 +2809,13 @@ class AuraDomu extends HTMLElement {
     </div><small>${escapeHTML(this.labelFor(row))} · ${escapeHTML(action)}</small>`;
   }
 
+  // tryby zwykłego termostatu (nie klimatyzacji): przyciski z `hvac_modes`, np. Wył. / Grzanie / Auto
+  hvacModes(row) {
+    const modes = Array.isArray(row?.attrs.hvac_modes) ? row.attrs.hvac_modes.filter(m=>typeof m === 'string' && stateLabels[m]).slice(0,5) : [];
+    if (!available(row) || modes.length < 2) return '';
+    const id = escapeHTML(row.id), busy = this.pending.has(`${row.id}:set_hvac_mode`);
+    return `<div class="modes hvac-modes">${modes.map(m=>`<button class="preset" data-act="hvac" data-val="${escapeHTML(m)}" data-id="${id}" aria-pressed="${row.state === m}" ${busy || row.state === m ? 'disabled' : ''}>${icon(m === 'off' ? 'power' : acModeGlyph[m] || 'thermo')}${escapeHTML(stl(m))}</button>`).join('')}</div>`;
+  }
   presets(rows) {
     const configured = Array.isArray(this.config?.scenes) ? this.config.scenes.map(item=>typeof item === 'string' ? {entity:item} : item) : rows.filter(row=>row.domain === 'scene').slice(0,6).map(row=>({entity:row.id}));
     const list = configured.map(item=>{
@@ -2430,6 +2829,13 @@ class AuraDomu extends HTMLElement {
     return list.map(item=>`<button class="preset" data-act="scene" data-id="${escapeHTML(item.id)}" aria-pressed="${item.id === active}">${icon(item.glyph)}${escapeHTML(this.displayText(item.name))}</button>`).join('');
   }
 
+  // temperatura zadana włączonego termostatu pokoju (zwykły termostat przed klimatyzacją); null, gdy nie ma jednej wartości
+  roomTarget(room) {
+    const row = this.ringClimates(room)[0];
+    if (!row) return null;
+    const v = this.targets.get(row.id)?.value ?? row.attrs.temperature;
+    return Number.isFinite(Number(v)) ? Number(v) : null;
+  }
   roomStatus(room) {
     const lights = this.roomLights(room);
     const on = lights.filter(row=>row.state === 'on').length;
@@ -2443,7 +2849,9 @@ class AuraDomu extends HTMLElement {
       const name = this.displayText(device.name || T('Urządzenie'));
       status.push(st ? `${name}: ${this.stateText(st)}` : name);
     }
-    return {lights,on,text:status.join(' · ') || (room.cfg ? T('Brak urządzeń') : plN(room.rows.length,'encja','encje','encji'))};
+    // pokój ma urządzenia, ale chwilowo nic nie odpowiada (np. bramka po aktualizacji): „brak odczytu”, a nie „brak urządzeń”
+    const silent = room.cfg && (room.cfg.temperature || room.cfg.humidity || listOf(room.cfg.lights).length || listOf(room.cfg.covers).length || listOf(room.cfg.climate).length);
+    return {lights,on,text:status.join(' · ') || (room.cfg ? T(silent ? 'Brak odczytu' : 'Brak urządzeń') : plN(room.rows.length,'encja','encje','encji'))};
   }
 
   // piętra: z obszarów HA (Ustawienia → Obszary → piętra) albo `floor:` w konfiguracji pokoju
@@ -2470,12 +2878,18 @@ class AuraDomu extends HTMLElement {
       const glyph = roomIcon(room.name);
       const ig = this.igniteAt?.id === room.id && on > 0 ? this.igniteAt : null;
       if (ig) this.igniteAt = null;
-      const cls = `tile room${on ? ' active' : ''}${ig ? ' ignite' : ''}`;
+      const kinds = this.roomMenu() ? Object.keys(RING).filter(kind=>this.ringOptions(kind,room).length) : [];
+      const cls = `tile room${on ? ' active' : ''}${ig ? ' ignite' : ''}${kinds.length ? ' has-ring' : ''}`;
       const style = ig ? ` style="--cx:${ig.x}px;--cy:${ig.y}px"` : '';
       const id = escapeHTML(room.id), name = escapeHTML(this.displayText(room.name));
-      const inner = `<span class="label">${icon(glyph)}${name}</span><span><span class="value">${escapeHTML(text)}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(glyph,true)}`;
+      const target = this.roomTarget(room);
+      const inner = `<span class="label">${icon(glyph)}${name}</span><span><span class="value">${escapeHTML(text)}${target != null ? `<small class="room-target"><span class="sep"> · </span>${escapeHTML(T('cel'))} ${escapeHTML(format(target,'°'))}</small>` : ''}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(glyph,true)}`;
+      // przy żarówce (przytrzymanie = menu świateł) pasek nie powtarza przycisku świateł
+      const stripKinds = lights.length ? kinds.filter(k=>k !== 'light') : kinds;
+      const strip = stripKinds.length ? `<div class="ring-strip">${stripKinds.map(kind=>`<button data-act="ring" data-ring="${kind}" data-id="${id}" data-on="${this.ringOn(kind,room)}" aria-haspopup="dialog" aria-label="${T('Szybkie menu')} · ${T(RING[kind].label)}: ${name}">${icon(RING[kind].glyph)}</button>`).join('')}</div>` : '';
+      if (!lights.length && strip) return `<article class="${cls}"><button class="room-hit" data-room="${id}" aria-label="${T('Otwórz')}: ${name}"></button>${inner}${strip}</article>`;
       if (!lights.length) return `<button class="${cls}" data-room="${id}">${inner}<span class="arrow">${icon('arrow')}</span></button>`;
-      return `<article class="${cls}"${style}><button class="room-hit" data-room="${id}" aria-label="${T('Otwórz')}: ${name}"></button>${inner}<button class="bulb" data-act="room" data-id="${id}" aria-pressed="${on > 0}" aria-label="${T(on ? 'Zgaś światła' : 'Zapal światła')}: ${name}" ${this.pending.has(`room:${room.id}`) ? 'disabled' : ''}>${icon('light')}</button></article>`;
+      return `<article class="${cls}"${style}><button class="room-hit" data-room="${id}" aria-label="${T('Otwórz')}: ${name}"></button>${inner}${strip}<button class="bulb" data-act="room" data-id="${id}" ${kinds.includes('light') ? 'data-ring="light" ' : ''}aria-pressed="${on > 0}" aria-label="${T(on ? 'Zgaś światła' : 'Zapal światła')}: ${name}" ${this.pending.has(`room:${room.id}`) ? 'disabled' : ''}>${icon('light')}</button></article>`;
     }).join('');
   }
 
@@ -2498,13 +2912,27 @@ class AuraDomu extends HTMLElement {
       case 'bins': return Boolean(this.binSource());
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'security': return Boolean(this.securityConfig());
-      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources() || this.evList().length);
+      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources() || this.evList().length || this.energyExtras().gas.length || this.energyExtras().devices.length);
       default: return true;
     }
   }
   // ukryte zakładki: `hidden_tabs` z konfiguracji to ustawienie domyślne, a przełączniki w Ustawieniach
   // zapisują wybór tego urządzenia w localStorage (jak motyw) — karta nigdy nie zapisuje konfiguracji pulpitu
   tabPrefs() { try { return JSON.parse(localStorage.getItem('aura-domu:tabs') || '{}') || {}; } catch { return {}; } }
+  // kolejność zakładek: wybór tego ekranu, potem `tab_order` z konfiguracji; Dom zawsze pierwszy, Ustawienia ostatnie
+  tabOrder() {
+    const known = Object.keys(tabNames), list = v => Array.isArray(v) ? v.filter(k=>typeof k === 'string' && known.includes(k)) : [];
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('aura-domu:taborder') || 'null'); } catch {}
+    return [...new Set([...list(v),...list(this.config?.tab_order),...known])];
+  }
+  moveTab(act,key) {
+    const list = this.tabOrder(), i = list.indexOf(key), j = act === 'tab-up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i],list[j]] = [list[j],list[i]];
+    try { localStorage.setItem('aura-domu:taborder',JSON.stringify(list)); } catch {}
+    this.queue();
+  }
   hiddenTabs() {
     const base = Array.isArray(this.config?.hidden_tabs) ? this.config.hidden_tabs : [], prefs = this.tabPrefs();
     return Object.keys(tabNames).filter(key=>typeof prefs[key] === 'boolean' ? prefs[key] : base.includes(key));
@@ -2539,13 +2967,21 @@ class AuraDomu extends HTMLElement {
     this.setHTML('#connection',`<span class="led"></span>${T(this.config?.demo ? 'Dane demonstracyjne' : online ? 'Połączono z HA' : 'Brak połączenia')}`);
     this.setHTML('.theme',icon(this.theme === 'dark' ? 'sun' : 'moon'));
     this.$('.theme').setAttribute('aria-label',T(this.theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'));
+    this.renderRing();
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go]').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
     for (const section of ['home','rooms','room','climate','heating','covers','weather','calendar','energy','security','bins','f1','settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) this.$(`.nav [data-go=${key}]`).hidden = !this.tabVisible(key);
     {
-      const navEl = this.$('.nav'), bottom = this.navMode() === 'bottom';
-      const visible = ['home',...Object.keys(tabNames).filter(k=>this.tabVisible(k)),'settings'];
+      const navEl = this.$('.nav'), bottom = this.navMode() === 'bottom', order = this.tabOrder();
+      // przyciski menu w wybranej kolejności (przestawiamy tylko po zmianie, żeby nie ruszać fokusu przy każdym odświeżeniu)
+      if (this.navOrder !== order.join()) {
+        this.navOrder = order.join();
+        const end = navEl.querySelector('[data-go=settings]');
+        for (const key of order) { const b = navEl.querySelector(`[data-go=${key}]`); if (b && end) navEl.insertBefore(b,end); }
+        this.revealedTab = null;
+      }
+      const visible = ['home',...order.filter(k=>this.tabVisible(k)),'settings'];
       const want = [...new Set(Array.isArray(this.config?.nav_bottom) ? this.config.nav_bottom : ['home','rooms','climate','security'])].filter(k=>visible.includes(k));
       const main = [...want,...visible.filter(k=>!want.includes(k))].slice(0,4);
       navEl.querySelectorAll('[data-go]').forEach(b=>{ b.dataset.slot = main.includes(b.dataset.go) ? 'main' : 'more'; });
@@ -2598,6 +3034,8 @@ class AuraDomu extends HTMLElement {
     if (page === 'climate') this.renderClimate(named);
     if (page === 'energy') this.renderEnergy(rows);
     if (page === 'security') this.renderSecurity();
+    // obraz na żywo tylko na otwartej zakładce Ochrona
+    else if (this.signatures['#security-cams']?.includes('camera_proxy_stream')) this.setHTML('#security-cams','');
     if (page === 'weather') this.renderWeather();
     if (page === 'calendar') this.renderCalendar();
     if (page === 'bins') this.renderBins();
@@ -2677,19 +3115,21 @@ class AuraDomu extends HTMLElement {
     const dimmable = row.domain === 'light' && row.state === 'on' && row.attrs.brightness != null && !(row.attrs.supported_color_modes || []).every(mode=>mode === 'onoff');
     const warn = item.warn ?? (!available(row) || (row.domain === 'binary_sensor' && row.state === 'on' && (criticalClasses.has(row.attrs.device_class) || row.attrs.device_class === 'problem')));
     const glyph = item.glyph || (item.type && sensorGlyph[item.type]) || glyphFor[row.domain];
-    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn)}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
+    const off = !available(row);
+    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn) && !off}" data-off="${off}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
       <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span></span></button>
       ${extra}${canToggle ? `<button class="toggle" data-act="toggle" data-id="${id}" aria-label="${T('Zasilanie')} · ${label}" aria-pressed="${row.state === 'on'}" ${this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}</button>` : ''}
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
 
   // podgląd odświeżany co 30 s (token z entity_picture HA zmienia się sam); stuknięcie = okno HA z obrazem na żywo
-  cameraTile(item,note = '',alert = false) {
+  cameraTile(item,note = '',alert = false,live = false) {
     const row = this.row(item.entity);
     if (!row) return this.entityTile(null,item);
     const name = escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row));
     const src = available(row) ? safePic(row.attrs.entity_picture) : '';
-    const pic = src ? `${src}${src.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 30000)}` : '';
+    // na żywo: strumień MJPEG z HA (camera_proxy_stream) ze stałym adresem, żeby odświeżenie ekranu go nie przerywało
+    const pic = !src ? '' : live && src.includes('/api/camera_proxy/') ? src.replace('/api/camera_proxy/','/api/camera_proxy_stream/') : `${src}${src.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 30000)}`;
     const off = !available(row) || row.state === 'off';
     return `<button class="tile cam" data-act="details" data-id="${escapeHTML(row.id)}" data-alert="${alert}">${pic && !off ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="cam-off">${icon('shield')}${escapeHTML(T(off ? 'Kamera wyłączona' : 'Brak podglądu'))}</span>`}<span class="cam-label">${icon('shield')}${name}<small>${escapeHTML(note || (row.state === 'idle' ? '' : this.stateText(row)))}</small></span></button>`;
   }
@@ -2713,11 +3153,15 @@ class AuraDomu extends HTMLElement {
     const row = this.row(item.entity);
     if (!row) return this.entityTile(null,item);
     if (row.domain === 'cover') return this.coverTile(item);
-    const id = escapeHTML(row.id), locked = row.state === 'locked', armed = this.lockArm === row.id;
-    const btn = !available(row) || ['locking','unlocking'].includes(row.state) ? ''
-      : locked ? `<button class="mini${armed ? ' arm' : ''}" data-act="lock" data-cmd="unlock" data-id="${id}" ${this.pending.has(`${row.id}:unlock`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}</button>`
-      : `<button class="mini" data-act="lock" data-cmd="lock" data-id="${id}" ${this.pending.has(`${row.id}:lock`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T('Zamknij'))}</button>`;
-    return this.entityTile(row,{...item,glyph:'lock',toggle:false,warn:!available(row) || ['unlocked','open','jammed'].includes(row.state)},`<span class="entity-extra">${btn}</span>`);
+    // oba przyciski zawsze widoczne; nieaktywny jest ten, który odpowiada obecnemu stanowi. Odblokowanie: drugie stuknięcie
+    const id = escapeHTML(row.id), st = row.state, armed = this.lockArm === row.id, armedOpen = this.lockArm === `${row.id}#open`, busy = ['locking','unlocking','opening'].includes(st);
+    // LockEntityFeature.OPEN (1): zamek umie otworzyć drzwi (zwolnić zapadkę), np. Aqara, Nuki
+    const canOpen = (Number(row.attrs.supported_features) & 1) > 0;
+    const lockBtn = (cmd,label,off,cls = '') => `<button class="mini${cls}" data-act="lock" data-cmd="${cmd}" data-id="${id}" ${off || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${icon('lock')}${escapeHTML(T(label))}</button>`;
+    const btn = !available(row) || busy ? ''
+      : lockBtn('unlock',armed ? 'Stuknij ponownie' : 'Odblokuj',['unlocked','open'].includes(st),armed ? ' arm' : '') + lockBtn('lock','Zablokuj',st === 'locked')
+        + (canOpen ? lockBtn('open',armedOpen ? 'Stuknij ponownie' : 'Otwórz drzwi',st === 'open',armedOpen ? ' arm' : '') : '');
+    return this.entityTile(row,{...item,glyph:'lock',toggle:false,warn:['unlocked','open','jammed'].includes(row.state)},`<span class="entity-extra lock-btns">${btn}</span>`);
   }
   // domownicy: encje person.* (albo lista `people`), zdjęcie z profilu HA, stan: w domu / poza domem / strefa
   peopleRows() {
@@ -2741,7 +3185,7 @@ class AuraDomu extends HTMLElement {
       .filter(({i,r})=>r && !seen.has(r.id) && this.coverKindOf(r,i) === 'shade' && seen.add(r.id)).map(({r})=>r);
   }
   // rysowane okno z roletą opuszczoną do prawdziwej pozycji, suwak i ▲ ■ ▼
-  blindTile(item) {
+  blindTile(item,room = '') {
     const row = this.row(item.entity);
     if (!row) return '';
     const a = row.attrs, id = escapeHTML(row.id), sf = Number(a.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
@@ -2757,7 +3201,7 @@ class AuraDomu extends HTMLElement {
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
     const slider = can(4) && on ? `<input class="cover-pos" type="range" min="0" max="100" step="5" value="${Math.round(pos)}" data-id="${id}" aria-label="${escapeHTML(T('Pozycja'))} · ${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}">` : '<span style="flex:1"></span>';
     const moving = ['opening','closing'].includes(row.state);
-    return `<article class="tile blind${on && pos > 0 ? ' active' : ''}${moving ? ' moving' : ''}${on ? '' : ' off'}"><span class="label">${icon('blinds')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span>
+    return `<article class="tile blind${on && pos > 0 ? ' active' : ''}${moving ? ' moving' : ''}${on ? '' : ' off'}"><span class="label">${icon('blinds')}<span>${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}${room ? `<small>${escapeHTML(room)}</small>` : ''}</span></span>
       <div class="card-body">${art}<span class="value">${escapeHTML(this.stateText(row))}</span><div class="blind-ctl">${slider}${can(1) ? b('open_cover','Otwórz','▲',!(row.state === 'open' && pos >= 100)) : ''}${can(8) ? b('stop_cover','Zatrzymaj','■',moving || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</div></div></article>`;
   }
   renderCovers() {
@@ -2769,17 +3213,23 @@ class AuraDomu extends HTMLElement {
     const levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
     const rooms = this.getModel().rooms.filter(r=>listOf(r.cfg?.covers).some(i=>shades.has(i.entity)))
       .sort((x,y)=>(levels[x.cfg?.floor] ?? 99) - (levels[y.cfg?.floor] ?? 99));
-    const body = rooms.map(r=>this.block(this.displayText(r.name),roomIcon(r.name) === 'rooms' ? 'blinds' : 'blinds',`<div class="cards">${listOf(r.cfg.covers).filter(i=>shades.has(i.entity)).map(i=>this.blindTile(i)).join('')}</div>`,r.cfg?.floor ? `<span class="floor-sum">${escapeHTML(this.displayText(String(r.cfg.floor)))}</span>` : '')).join('');
+    // jedna siatka na piętro (bez pustych miejsc przy pokoju z jedną roletą), pokój podpisany na kafelku
+    const floors = [...new Set(rooms.map(r=>r.cfg?.floor ? String(r.cfg.floor) : ''))];
+    const tiles = list => `<div class="cards blind-cards">${list.flatMap(r=>listOf(r.cfg.covers).filter(i=>shades.has(i.entity)).map(i=>this.blindTile(i,this.displayText(r.name)))).join('')}</div>`;
+    const body = floors.length === 1 && !floors[0] ? tiles(rooms) : floors.map(f=>this.block(f ? this.displayText(f) : T('Pozostałe'),'blinds',tiles(rooms.filter(r=>(r.cfg?.floor ? String(r.cfg.floor) : '') === f)))).join('');
     this.setHTML('#covers-body',head + (body || `<p class="empty">${T('Brak rolet w konfiguracji pokoi.')}</p>`));
   }
 
   coverSummary() {
     const list = this.shadeRows().filter(available);
     if (!list.length) return null;
+    return {list,text:`${T('Rolety')} · ${this.shadesText(list)}`};
+  }
+  shadesText(list) {
     const pos = list.map(r=>r.attrs.current_position).filter(v=>v != null).map(Number);
     const avg = pos.length === list.length ? Math.round(pos.reduce((a,b)=>a + b,0) / pos.length) : null;
     const open = list.filter(r=>r.state !== 'closed').length;
-    return {list,text:`${T('Rolety')} · ${!open ? T('zamknięte') : avg === 100 && open === list.length ? T('otwarte') : avg != null ? `${avg}%` : plN(open,'otwarta','otwarte','otwartych')}`};
+    return !open ? T('zamknięte') : avg === 100 && open === list.length ? T('otwarte') : avg != null ? `${avg}%` : plN(open,'otwarta','otwarte','otwartych');
   }
 
   cams(items) { const html = items.map(item=>this.cameraTile(item)).join(''); return html ? `<div class="cams">${html}</div>` : ''; }
@@ -2799,7 +3249,7 @@ class AuraDomu extends HTMLElement {
       humidity != null && ['water',`${format(humidity)}%`],
       lights.length && ['light',on ? T('{on} z {n} wł.',{on,n:lights.length}) : T('Zgaszone')],
     ].filter(Boolean).map(([g,t])=>`<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`).join('');
-    this.setHTML('.room-banner',`<button class="quiet back" data-go="rooms">← ${T('Pokoje')}</button><h1 class="page-title">${escapeHTML(this.displayText(room.name))}</h1><p>${escapeHTML(this.displayText(cfg.subtitle || ''))}</p><div class="chips">${chips}${room.cfg ? `<button class="mini" data-act="edit-mode" aria-pressed="${Boolean(this.editMode)}">${icon('settings')}${T(this.editMode ? 'Zakończ' : 'Dostosuj')}</button>` : ''}</div>${drawing(roomIcon(room.name),true)}`);
+    this.setHTML('.room-banner',`${room.cfg ? `<button class="mini room-edit" data-act="edit-mode" aria-pressed="${Boolean(this.editMode)}">${icon('settings')}${T(this.editMode ? 'Zakończ' : 'Dostosuj')}</button>` : ''}<button class="quiet back" data-go="rooms">← ${T('Pokoje')}</button><h1 class="page-title">${escapeHTML(this.displayText(room.name))}</h1><p>${escapeHTML(this.displayText(cfg.subtitle || ''))}</p><div class="chips">${chips}</div>${drawing(roomIcon(room.name),true)}`);
 
     let body = '';
     if (room.cfg) {
@@ -2885,7 +3335,7 @@ class AuraDomu extends HTMLElement {
       if (!row) return '';
       const heating = row.attrs.hvac_action === 'heating' || row.attrs.hvac_action === 'cooling';
       const ac = this.isAC(row) && available(row);
-      return `<article class="tile${ac ? ' ac-tile' : ''}${heating || ac && row.state !== 'off' ? ' active' : ''}"><span class="label">${icon('thermo')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span><div class="card-body">${available(row) ? this.climateBody(row) : `<span class="value">—</span><small>${T('Niedostępne')}</small>`}${ac ? this.acControls(row) : ''}${item.note ? `<p class="note-line">${escapeHTML(this.displayText(item.note))}</p>` : ''}</div></article>`;
+      return `<article class="tile${ac ? ' ac-tile' : ''}${heating || ac && row.state !== 'off' ? ' active' : ''}"><span class="label">${icon('thermo')}${escapeHTML(item.name ? this.displayText(item.name) : this.labelFor(row))}</span><div class="card-body">${available(row) ? this.climateBody(row) : `<span class="value">—</span><small>${T('Niedostępne')}</small>`}${ac ? this.acControls(row) : this.hvacModes(row)}${item.note ? `<p class="note-line">${escapeHTML(this.displayText(item.note))}</p>` : ''}</div></article>`;
     }).join('');
     return html ? `<div class="cards">${html}</div>` : '';
   }
@@ -2954,12 +3404,14 @@ class AuraDomu extends HTMLElement {
     const tiles = rooms.map(room=>{
       const temp = this.roomTemp(room);
       const humidity = this.reading(room.cfg?.humidity);
-      if (temp == null && humidity == null) return '';
+      // pokój z czujnikiem bez wartości zostaje na liście z „—”, żeby było widać, że czujnik nie odpowiada
+      if (temp == null && humidity == null && !room.cfg?.temperature && !room.cfg?.humidity) return '';
       const windows = listOf(room.cfg?.sensors).filter(item=>item.type === 'window').map(item=>this.row(item.entity)).filter(Boolean);
       const open = windows.filter(row=>row.state === 'on');
       const climates = listOf(room.cfg?.climate).map(item=>this.row(item.entity)).filter(available);
       const heating = climates.some(row=>row.attrs.hvac_action === 'heating');
-      const note = [humidity != null && `${T('wilgotność')} ${format(humidity)}%`,heating && T('grzeje'),open.length && T('okno otwarte')].filter(Boolean).join(' · ');
+      const target = this.roomTarget(room);
+      const note = [temp == null && humidity == null && T('Brak odczytu'),target != null && `${T('cel')} ${format(target,'°')}`,humidity != null && `${T('wilgotność')} ${format(humidity)}%`,heating && T('grzeje'),open.length && T('okno otwarte')].filter(Boolean).join(' · ');
       return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}"><span class="label">${icon(roomIcon(room.name))}${escapeHTML(this.displayText(room.name))}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span><span class="arrow">${icon('arrow')}</span></button>`;
     }).join('');
     const seen = new Set();
@@ -2978,7 +3430,17 @@ class AuraDomu extends HTMLElement {
   async loadEnergyPrefs(force = false) {
     if (!this._hass?.callWS || this.energyBusy || !force && this.energyAt && Date.now() - this.energyAt < 30 * 60e3) return;
     this.energyBusy = true;
-    try { this.energyPrefs = await this._hass.callWS({type:'energy/get_prefs'}); } catch { this.energyPrefs ||= null; }
+    try {
+      // tylko prawidłowe listy: nietypowa odpowiedź nie może zatrzymać wczytywania Energii
+      const p = await this._hass.callWS({type:'energy/get_prefs'}), list = v => (Array.isArray(v) ? v : []).filter(isObj);
+      this.energyPrefs = isObj(p) ? {...p,energy_sources:list(p.energy_sources),device_consumption:list(p.device_consumption)} : null;
+    } catch { this.energyPrefs ||= null; }
+    // gaz bywa liczony w kWh albo w m³: jednostkę podają metadane statystyki (także bez encji w HA)
+    const gas = (this.energyPrefs?.energy_sources || []).filter(x=>x.type === 'gas' && typeof x.stat_energy_from === 'string').map(x=>x.stat_energy_from);
+    if (gas.length) try {
+      const meta = await this._hass.callWS({type:'recorder/get_statistics_metadata',statistic_ids:gas});
+      if (Array.isArray(meta)) this.gasUnits = Object.fromEntries(meta.filter(isObj).map(x=>[x.statistic_id,x.statistics_unit_of_measurement]));
+    } catch {}
     this.energyAt = Date.now(); this.energyBusy = false;
     this.invalidate(); this.queue();
   }
@@ -2992,7 +3454,7 @@ class AuraDomu extends HTMLElement {
         if (src.type === 'grid') out.grid.push({import:Array.isArray(src.flow_from) ? src.flow_from.map(f=>f.stat_energy_from).filter(Boolean) : [src.stat_energy_from].filter(Boolean),
           export:Array.isArray(src.flow_to) ? src.flow_to.map(f=>f.stat_energy_to).filter(Boolean) : [src.stat_energy_to].filter(Boolean),power:rate(src)});
         if (src.type === 'solar') out.solar.push({stat:src.stat_energy_from,power:rate(src)});
-        if (src.type === 'battery') out.battery.push({discharge:src.stat_energy_from,charge:src.stat_energy_to,power:rate(src),soc:src.stat_soc || null,capacity:Number(src.capacity) > 0 ? Number(src.capacity) : null});
+        if (src.type === 'battery') out.battery.push({discharge:src.stat_energy_from,charge:src.stat_energy_to,power:rate(src),soc:src.stat_soc || null,capacity:Number(src.capacity) > 0 ? Number(src.capacity) : null,capEntity:typeof src.entity_capacity === 'string' ? src.entity_capacity : null});
         if (src.type === 'home') out.home = {stat:src.stat_energy_to,power:rate(src)};
       }
       const own = {...(isObj(this.config?.energy_page) ? this.config.energy_page : {}),...this.prefs().energy};
@@ -3003,8 +3465,44 @@ class AuraDomu extends HTMLElement {
       const bpw = ids(own.battery_power), bsoc = ids(own.battery_soc);
       for (let i = 0; i < Math.max(bpw.length,bsoc.length); i++) out.battery[i] = {charge:null,discharge:null,capacity:null,...(out.battery[i] || {}),power:bpw[i] ? {rate:bpw[i]} : out.battery[i]?.power || null,soc:bsoc[i] || out.battery[i]?.soc || null};
       if (ids(own.home_power).length) out.home = {...(out.home || {}),power:{rate:ids(own.home_power)[0]}};
+      // czujniki liczące odwrotnie (np. Huawei EMMA: plus = ładowanie): `energy_page.invert` i przycisk ⇅ w Ustawieniach
+      const flip = new Set([...ids(this.config?.energy_page?.invert),...ids(this.prefs().energy.invert)]);
+      for (const p of [...out.grid,...out.solar,...out.battery,out.home].map(x=>x?.power)) if (p?.rate && flip.has(p.rate)) { p.inv = !p.inv; }
       return out.grid.length || out.solar.length || out.battery.length || out.home ? out : null;
     });
+  }
+  // gaz i urządzenia z panelu Energia. Gaz albo lista `devices` w `energy_page` mają pierwszeństwo (pusta lista wyłącza urządzenia)
+  energyExtras() {
+    return this.memo('energyExtras',()=>{
+      const e = this.config?.energy_page || this.config?.energy || {}, P = this.energyPrefs || {}, text = v => typeof v === 'string' && v ? v : null, seen = new Set();
+      const gas = e.gas_today_kwh || e.gas_today_m3 ? [] : [...new Set((Array.isArray(P.energy_sources) ? P.energy_sources : []).filter(x=>x?.type === 'gas').map(x=>text(x.stat_energy_from)).filter(Boolean))];
+      const devices = Array.isArray(e.devices) ? [] : (Array.isArray(P.device_consumption) ? P.device_consumption : [])
+        .map(x=>({stat:text(x?.stat_consumption),name:text(x?.name),rate:text(x?.stat_rate)}))
+        .filter(x=>x.stat && !this.row(x.stat)?.hidden && !seen.has(x.stat) && seen.add(x.stat));
+      return {gas,devices};
+    });
+  }
+  gasVolume() { return this._hass?.config?.unit_system?.length === 'mi' ? 'ft³' : 'm³'; }
+  // zużycie gazu dziś, osobno dla kWh i objętości; brak jednego odczytu daje „—”, a nie zaniżoną sumę
+  gasToday(day) {
+    const sums = {};
+    for (const id of this.energyExtras().gas) {
+      const unit = String(this.gasUnits?.[id] || this.row(id)?.attrs.unit_of_measurement || '');
+      const key = /^[kMGT]?(Wh|J|cal)$/.test(unit) ? 'kWh' : /^(m³|ft³|CCF|MCF|L|gal)$/.test(unit) ? this.gasVolume() : null;
+      if (!key || day[id] == null) return '—';
+      sums[key] = (sums[key] || 0) + day[id];
+    }
+    return Object.entries(sums).map(([unit,v])=>format(v,unit)).join(' · ') || '—';
+  }
+  energyDeviceTiles(day) {
+    const list = this.energyExtras().devices.map(d=>({...d,row:this.row(d.stat),today:day[d.stat] ?? null,now:d.rate ? this.watts(d.rate) : undefined}));
+    // najpierw urządzenia z największym zużyciem, na końcu te bez odczytu
+    list.sort((a,b)=>(b.today ?? -Infinity) === (a.today ?? -Infinity) ? 0 : (b.today ?? -Infinity) - (a.today ?? -Infinity));
+    return list.slice(0,40).map(d=>{
+      const state = [`${T('dziś')} ${d.today == null ? '—' : format(d.today,'kWh')}`,d.now !== undefined && fmtW(d.now)].filter(Boolean).join(' · ');
+      if (d.row) return this.entityTile(d.row,{name:d.name || undefined,glyph:'bolt',toggle:false,state});
+      return `<article class="entity"><div class="entity-main"><span class="entity-icon">${icon('bolt')}</span><span class="entity-text"><span class="entity-name">${escapeHTML(d.name || d.stat)}</span><span class="entity-state">${escapeHTML(state)}</span></span></div></article>`;
+    }).join('');
   }
   watts(id) {
     const row = this.row(id), unit = fold(row?.attrs.unit_of_measurement || 'W');
@@ -3073,14 +3571,19 @@ class AuraDomu extends HTMLElement {
     const total = list => { if (!list.length || list.every(v=>v === undefined)) return undefined; let t = 0; for (const v of list) { if (v == null) return null; t += v; } return t; };
     const grid = total(src.grid.map(g=>this.powerOf(g.power)));
     const solarAll = src.solar.map(x=>this.powerOf(x.power)), solar = total(solarAll);
-    const batteries = src.battery.map(b=>{ const soc = this.row(b.soc); return {power:this.powerOf(b.power),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,capacity:b.capacity,name:soc ? this.labelFor(soc) : ''}; });
+    const batteries = src.battery.map(b=>{ const soc = this.row(b.soc); return {power:this.powerOf(b.power),soc:available(soc) && Number.isFinite(Number(soc.state)) ? Number(soc.state) : null,capacity:b.capacity ?? (Number(this.row(b.capEntity)?.state) > 0 ? Number(this.row(b.capEntity).state) : null),name:soc ? this.labelFor(soc) : ''}; });
     const battery = total(batteries.map(b=>b.power));
     let home = src.home?.power ? this.powerOf(src.home.power) : undefined;
     if (home === undefined && grid != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) home = grid + (solar || 0) + (battery || 0);
+    // odwrotnie: znane zużycie domu (np. Huawei EMMA) bez czujnika mocy sieci — sieć tylko wtedy, gdy znamy też PV i magazyn
+    let gridNow = grid;
+    if (grid === undefined && src.grid.length && home != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) gridNow = home - (solar || 0) - (battery || 0);
     const withSoc = batteries.filter(b=>b.soc != null);
-    const soc = !withSoc.length || withSoc.length < batteries.length ? (batteries.length === 1 ? null : undefined)
-      : withSoc.every(b=>b.capacity) ? withSoc.reduce((a,b)=>a + b.soc * b.capacity,0) / withSoc.reduce((a,b)=>a + b.capacity,0)
-      : withSoc.length === 1 ? withSoc[0].soc : undefined;
+    // jak w panelu Energia HA: średnia z magazynów, które podają stan naładowania, ważona pojemnością;
+    // magazyn bez pojemności liczy się ze średnią pojemnością pozostałych (albo 1, gdy żaden jej nie ma)
+    const caps = withSoc.map(b=>b.capacity).filter(c=>c > 0), fill = caps.length ? caps.reduce((a,c)=>a + c,0) / caps.length : 1;
+    const soc = !withSoc.length ? (batteries.length === 1 ? null : undefined)
+      : withSoc.reduce((a,b)=>a + b.soc * (b.capacity > 0 ? b.capacity : fill),0) / withSoc.reduce((a,b)=>a + (b.capacity > 0 ? b.capacity : fill),0);
     // ładowanie aut na diagramie: suma tylko wtedy, gdy nie ma ryzyka podwójnego liczenia — same ładowarki, same auta
     // albo ręczna lista `energy_page.ev` (każda pozycja to jedno źródło). Auta i ładowarki z czujnikiem mocy naraz, bez
     // wskazania, co czym jest ładowane = suma nieznana („—”); kafle pokazują każde urządzenie osobno
@@ -3090,19 +3593,18 @@ class AuraDomu extends HTMLElement {
       const mixed = withPower.some(e=>e.charger) && withPower.some(e=>!e.charger);
       ev = mixed || withPower.some(e=>e.power == null) ? null : withPower.reduce((a,e)=>a + e.power,0);
     }
-    return {grid,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
+    return {grid:gridNow,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
   }
   // energia dziś: zmiana statystyk HA od północy (recorder/statistic_during_period), odświeżana co 5 min
   async loadEnergyDay() {
-    const src = this.energySources();
-    if (!src || !this._hass?.callWS || this.energyDayBusy) return;
+    const src = this.energySources() || {grid:[],solar:[],battery:[]}, extras = this.energyExtras();
+    if (!this._hass?.callWS || this.energyDayBusy) return;
     const day = this.dayKey(Date.now());
-    if (this.energyDayFor === day && Date.now() - this.energyDayAt < 5 * 60e3) return;
-    const stats = [...new Set([...src.grid.flatMap(g=>[...g.import,...g.export]),...src.solar.map(x=>x.stat),...src.battery.flatMap(b=>[b.charge,b.discharge]),src.home?.stat].filter(Boolean))];
-    if (!stats.length) return;
+    const stats = [...new Set([...extras.gas,...extras.devices.map(d=>d.stat),...src.grid.flatMap(g=>[...g.import,...g.export]),...src.solar.map(x=>x.stat),...src.battery.flatMap(b=>[b.charge,b.discharge]),src.home?.stat].filter(Boolean))];
+    if (!stats.length || this.energyDayFor === day && Date.now() - this.energyDayAt < 5 * 60e3 && stats.every(id=>id in (this.energyDay || {}))) return;
     this.energyDayBusy = true;
     const res = {};
-    await Promise.all(stats.map(id=>Promise.resolve(this._hass.callWS({type:'recorder/statistic_during_period',statistic_id:id,calendar:{period:'day'},types:['change'],units:{energy:'kWh'}}))
+    await Promise.all(stats.map(id=>Promise.resolve(this._hass.callWS({type:'recorder/statistic_during_period',statistic_id:id,calendar:{period:'day'},types:['change'],units:{energy:'kWh',volume:this.gasVolume()}}))
       .then(r=>{ res[id] = Number.isFinite(Number(r?.change)) && r?.change != null ? Number(r.change) : null; }).catch(()=>{ res[id] = null; })));
     this.energyDay = res; this.energyDayFor = day; this.energyDayAt = Date.now(); this.energyDayBusy = false;
     this.queue();
@@ -3147,7 +3649,7 @@ class AuraDomu extends HTMLElement {
       const dots = [0,1,2].map(i=>`<circle r="3.3" fill="${C[key]}"><animateMotion dur="${d}s" begin="${(-i * d / 3).toFixed(2)}s" repeatCount="indefinite" keyPoints="${pts}" keyTimes="0;1" calcMode="linear" path="${seg[key]}"/></circle>`).join('');
       return `<path class="ln" d="${seg[key]}" style="stroke:${C[key]};stroke-opacity:.35"/>${dots}`;
     };
-    const glyph = {grid:'power',home:'home',solar:'sun',battery:'battery',ev:'car'};
+    const glyph = {grid:'pylon',home:'home',solar:'sun',battery:'battery',ev:'car'};
     const node = key => { const [x,y] = pos[key]; return `<circle class="nd" cx="${x}" cy="${y}" r="21"/><g transform="translate(${x - 10.8} ${y - 10.8}) scale(.9)" style="color:${C[key]}"><path class="ic" d="${glyphs[glyph[key]]}"/></g>`; };
     const keys = Object.keys(flows);
     const labelAt = {grid:[52,156],home:hasEv ? [288,74] : [288,156],solar:[226,30],battery:[226,198],ev:[288,244]};
@@ -3179,7 +3681,7 @@ class AuraDomu extends HTMLElement {
     const out = [];
     const hasHome = now.home != null || day.home != null;
     if (hasHome) out.push(tile('home','Dom',fmtW(now.home),[day.home !== undefined && ['Dziś',kwh(day.home)]],now.home > 0));
-    if (src.grid.length) out.push(tile('power','Sieć',now.grid == null ? '—' : fmtW(Math.abs(now.grid)),[
+    if (src.grid.length) out.push(tile('pylon','Sieć',now.grid == null ? '—' : fmtW(Math.abs(now.grid)),[
       now.grid != null && now.grid !== 0 && ['Teraz',T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci')],
       day.gridIn !== undefined && ['Pobrano dziś',kwh(day.gridIn)],day.gridOut !== undefined && ['Oddano dziś',kwh(day.gridOut)]],now.grid > 0));
     if (src.solar.length) out.push(tile('sun','Fotowoltaika',fmtW(now.solar),[day.solar !== undefined && ['Dziś',kwh(day.solar)],src.solar.length > 1 && ['Instalacje',String(src.solar.length)]],now.solar > 0));
@@ -3209,11 +3711,15 @@ class AuraDomu extends HTMLElement {
     const pence = this.priceInPence(price), next = this.priceInPence(r('el_next'));
     const tile = (glyph,label,value,lines,active = false,extra = '') => `<article class="tile${active ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(T(label))}</span><div class="card-body"><span class="big-value">${escapeHTML(value)}</span>${extra}${lines.filter(Boolean).length ? `<div class="device-rows">${lines.filter(Boolean).map(([k,v])=>`<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`).join('')}</div>` : ''}</div></article>`;
     const val = key => r(key) ? this.stateText(r(key)) : null;
+    const extras = this.energyExtras();
+    if (extras.gas.length || extras.devices.length) void this.loadEnergyDay();
+    const today = this.energyDayFor === this.dayKey(Date.now()) ? this.energyDay || {} : {};
     const cards = [
       energy && tile('bolt','Moc teraz',available(energy) ? this.stateText(energy) : '—',[],available(energy),this.spark()),
       r('el_today') && tile('power','Prąd dziś',val('el_today'),[r('el_cost') && ['Koszt',money(r('el_cost'))],r('el_yday_cost') && ['Wczoraj',money(r('el_yday_cost'))],r('el_standing') && ['Opłata stała',money(r('el_standing'))]]),
       price && tile('spark','Cena prądu',pence != null ? format(pence,'p/kWh') : '—',[next != null && ['Następna',format(next,'p/kWh')],r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]]),
       r('gas_today_kwh') && tile('thermo','Gaz dziś',val('gas_today_kwh'),[r('gas_today_m3') && ['Objętość',val('gas_today_m3')],r('gas_cost') && ['Koszt',money(r('gas_cost'))],r('gas_rate') && ['Stawka',(()=>{ const p = this.priceInPence(r('gas_rate')); return p != null ? format(p,'p/kWh') : '—'; })()]]),
+      extras.gas.length && tile('thermo','Gaz dziś',this.gasToday(today),[]),
       r('water_yday') && tile('water','Woda wczoraj',val('water_yday'),[r('water_cost') && ['Woda',money(r('water_cost'))],r('sewer_cost') && ['Ścieki',money(r('sewer_cost'))],r('water_reading') && ['Odczyt',val('water_reading')]]),
     ].filter(Boolean).join('');
     const devices = (e.devices || []).map(d=>{
@@ -3221,7 +3727,7 @@ class AuraDomu extends HTMLElement {
       if (!today && !power) return '';
       const row = today || power;
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
-    }).join('');
+    }).join('') + this.energyDeviceTiles(today);
     const nowFlow = !energy ? this.energyNow() : null;
     this.$('#energy-intro').textContent = energy && available(energy) ? T('Dom pobiera teraz {p}',{p:this.stateText(energy)}) : nowFlow?.home != null ? T('Dom pobiera teraz {p}',{p:fmtW(nowFlow.home)}) : T('Zużycie i koszty z liczników');
     void this.loadEnergyPrefs();
@@ -3230,7 +3736,9 @@ class AuraDomu extends HTMLElement {
     const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy)) || this.evList().length > 0;
     const flow = flowWanted ? this.energyFlowTiles(tile) : '';
     const diagram = flowWanted ? this.energyDiagram(this.energyNow()) : null;
-    const body = this.block('Przepływ energii','bolt',flow ? `<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
+    // bez czujnika mocy sieci i domu nie da się pokazać bieżącego zużycia: podpowiedź zamiast samego „—”
+    const hint = flow && src && src.grid.length && !src.grid.some(g=>g.power) && !src.home?.power ? `<p class="note-line energy-hint">${T('Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.')}</p>` : '';
+    const body = this.block('Przepływ energii','bolt',flow ? `${hint}<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
     // diagram w osobnym miejscu: odświeżenie kafli nie restartuje animacji, a liczby wpisujemy w istniejący rysunek
     this.$('#energy-flow').hidden = !diagram;
@@ -3238,6 +3746,25 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ochrona ---------- */
+  secPrefs() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('aura-domu:secsections') || 'null'); } catch {}
+    return {order:isObj(v) && Array.isArray(v.order) ? v.order : [],off:isObj(v) && isObj(v.off) ? v.off : {}};
+  }
+  secSections() {
+    const known = Object.keys(SEC_SECTIONS), p = this.secPrefs();
+    return [...new Set([...p.order.filter(k=>known.includes(k)),...known])].map(key=>({key,on:p.off[key] !== true}));
+  }
+  editSec(act,key) {
+    const list = this.secSections(), i = list.findIndex(c=>c.key === key), j = act === 'sec-up' ? i - 1 : i + 1;
+    if (i < 0) return;
+    if (act === 'sec-toggle') list[i].on = !list[i].on;
+    else if (j < 0 || j >= list.length) return;
+    else [list[i],list[j]] = [list[j],list[i]];
+    try { localStorage.setItem('aura-domu:secsections',JSON.stringify({order:list.map(c=>c.key),off:Object.fromEntries(list.filter(c=>!c.on).map(c=>[c.key,true]))})); } catch {}
+    this.queue();
+  }
+  camLive() { try { return localStorage.getItem('aura-domu:camlive') === 'on'; } catch { return false; } }
   renderSecurity() {
     const cfg = this.securityConfig() || {};
     const groupOf = key => listOf(cfg[key]).map(item=>({item,row:this.row(item.entity)}));
@@ -3246,7 +3773,7 @@ class AuraDomu extends HTMLElement {
     const extra = this.lifeAlarms(this.getModel().rows).filter(r=>!listed.has(r.id)).map(row=>({item:{entity:row.id},row}));
     const alerts = [...[...leaks,...co].filter(({row})=>row?.state === 'on'),...extra];
     const open = windows.filter(({row})=>row?.state === 'on');
-    const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < (cfg.battery_low ?? 20));
+    const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < this.batteryLow());
     const panel = this.row(cfg.alarm), triggered = panel?.state === 'triggered';
     const offline = [...windows,...motion,...leaks,...co,...groupOf('locks'),...(cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [])].filter(({row})=>!available(row));
     const bad = triggered || alerts.length > 0;
@@ -3257,7 +3784,18 @@ class AuraDomu extends HTMLElement {
     const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
     const sub = [offline.length && T('{n} bez odczytu',{n:offline.length}),lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
       || (bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
-    let body = `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
+    const order = this.secSections(), editing = Boolean(this.secEdit), live = this.camLive();
+    const secRows = order.map(({key,on},i)=>{
+      const [glyph,label] = SEC_SECTIONS[key], btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:T(label)}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
+      return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${escapeHTML(T(label))}</b></div>${btn('sec-up','Przesuń wyżej: {n}','▲',i === 0)}${btn('sec-down','Przesuń niżej: {n}','▼',i === order.length - 1)}
+        <button class="toggle" data-act="sec-toggle" data-val="${key}" aria-pressed="${on}" aria-label="${escapeHTML(T(on ? 'Ukryj sekcję: {n}' : 'Pokaż sekcję: {n}',{n:T(label)}))}">${icon('power')}</button></div>`;
+    }).join('');
+    const tools = `<div class="sec-tools"><button class="mini" data-act="sec-edit" aria-pressed="${editing}">${icon('settings')}${T(editing ? 'Zakończ' : 'Dostosuj')}</button></div>`
+      + (editing ? `<article class="tile wide-tile sec-edit"><span class="label">${icon('shield')}${T('Sekcje ochrony')}</span><div class="card-body"><p class="note-line">${T('Wybierz sekcje i ich kolejność. Wybór zapamiętuje to urządzenie.')}</p><div class="card-list">${secRows}</div>
+        <p class="note-line">${T('Kamery na żywo')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="cam-live" data-mode="${k}" aria-pressed="${live === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
+        <p class="note-line">${T('Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.')}</p></div></article>` : '');
+    const parts = {};
+    let body = `${tools}<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
     const guard = this.row(cfg.guard);
     if (guard) {
       const options = cfg.guard_options ? Object.keys(cfg.guard_options) : guard.attrs.options || [];
@@ -3265,29 +3803,38 @@ class AuraDomu extends HTMLElement {
         const meta = cfg.guard_options?.[option] || {};
         return `<button class="preset" data-act="select" data-id="${escapeHTML(guard.id)}" data-option="${escapeHTML(option)}" aria-pressed="${guard.state === option}" ${this.pending.has(guard.id) ? 'disabled' : ''}>${icon(option === 'Disarmed' ? 'power' : 'shield')}<span>${escapeHTML(this.displayText(meta.name || option))}${meta.desc ? `<small>${escapeHTML(this.displayText(meta.desc))}</small>` : ''}</span></button>`;
       }).join('');
-      body += this.block('Tryb ochrony','shield',`<div class="modes">${modes}</div>`);
+      parts.guard = this.block('Tryb ochrony','shield',`<div class="modes">${modes}</div>`);
     }
     const sensorGrid = list => this.grid(list,({item,row,type})=>this.entityTile(row,{...item,type}));
     const typed = (list,type) => list.map(x=>({...x,type}));
     const people = this.peopleRows();
-    body += this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length}))}</span>` : '');
-    body += this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
-    body += this.block('Okna','door',sensorGrid(typed(windows,'window')));
-    body += this.block('Wycieki i czad','water',sensorGrid([...extra.map(x=>({...x,type:x.row.attrs.device_class === 'moisture' ? 'leak' : 'co'})),...typed(leaks,'leak'),...typed(co,'co')]));
-    body += this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
+    parts.people = this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>r.state === 'home').length,m:people.length}))}</span>` : '');
+    parts.locks = this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
+    parts.windows = this.block('Okna','door',sensorGrid(typed(windows,'window')));
+    parts.leaks = this.block('Wycieki i czad','water',sensorGrid([...extra.map(x=>({...x,type:x.row.attrs.device_class === 'moisture' ? 'leak' : 'co'})),...typed(leaks,'leak'),...typed(co,'co')]));
+    parts.motion = this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
     const cams = (cfg.cameras || []).map(cam=>{
       const states = [['ring','Dzwonek'],['person','Osoba'],['motion','Ruch']].map(([key,label])=>{ const row = this.row(cam[key]); return row?.state === 'on' ? T(label) : null; }).filter(Boolean);
       const enabled = this.row(cam.enabled);
       const note = states.length ? `${T('Wykryto')}: ${states.join(', ')}` : enabled?.state === 'off' ? T('Kamera wyłączona') : '';
-      if (this.row(cam.entity)) return this.cameraTile({entity:cam.entity,name:cam.name},note,states.length > 0);
+      if (this.row(cam.entity)) return this.cameraTile({entity:cam.entity,name:cam.name},note,states.length > 0,live);
       const row = this.row(cam.motion) || this.row(cam.person) || enabled;
       if (!row) return '';
       return this.entityTile(row,{name:cam.name,glyph:'shield',toggle:false,state:states.length ? `${T('Wykryto')}: ${states.join(', ')}` : T(enabled?.state === 'off' ? 'Kamera wyłączona' : 'Spokój')});
     }).join('');
-    body += this.block('Kamery','shield',cams ? `<div class="${(cfg.cameras || []).some(c=>this.row(c.entity)) ? 'cams' : 'entity-grid'}">${cams}</div>` : '');
-    body += this.block('Baterie czujników','bolt',this.grid(batteries.sort((a,b)=>Number(a.row?.state ?? 999) - Number(b.row?.state ?? 999)),({item,row})=>this.entityTile(row,{...item,type:'battery',warn:!available(row) || Number(row?.state) < (cfg.battery_low ?? 20)})));
+    parts.cameras = this.block('Kamery','shield',cams ? `<div class="${(cfg.cameras || []).some(c=>this.row(c.entity)) ? 'cams' : 'entity-grid'}">${cams}</div>` : '');
+    // baterie: domyślnie tylko słabe i bez odczytu; „Pokaż wszystkie” rozwija pełną listę
+    const sorted = batteries.sort((a,b)=>Number(a.row?.state ?? 999) - Number(b.row?.state ?? 999));
+    const needs = sorted.filter(({row})=>!available(row) || Number(row?.state) < this.batteryLow()), shown = this.batAll ? sorted : needs;
+    const batHead = sorted.length > needs.length ? `<button class="quiet" data-act="bat-all" aria-pressed="${Boolean(this.batAll)}">${escapeHTML(this.batAll ? T('Pokaż tylko słabe') : T('Pokaż wszystkie ({n})',{n:sorted.length}))}</button>` : '';
+    parts.batteries = sorted.length ? this.block('Baterie czujników','bolt',shown.length ? this.grid(shown,({item,row})=>this.entityTile(row,{...item,type:'battery',warn:!available(row) || Number(row?.state) < this.batteryLow()})) : `<p class="note-line">${T('Wszystkie baterie są naładowane.')}</p>`,batHead) : '';
     if (!this.securityConfig()) body += `<p class="empty">${T('Dodaj sekcję „security_page” w konfiguracji karty.')}</p>`;
-    this.setHTML('#security-body',body);
+    // kamery w osobnym miejscu: zmiana czujnika obok nie przerywa obrazu na żywo
+    const visible = order.filter(x=>x.on).map(x=>x.key), at = visible.indexOf('cameras');
+    const before = at < 0 ? visible : visible.slice(0,at), after = at < 0 ? [] : visible.slice(at + 1);
+    this.setHTML('#security-body',body + before.map(k=>parts[k] || '').join(''));
+    this.setHTML('#security-cams',at < 0 ? '' : parts.cameras || '');
+    this.setHTML('#security-rest',after.map(k=>parts[k] || '').join(''));
   }
 
   /* ---------- zakładka F1 (integracja F1 Sensor, jak w Home Pulse; tylko odczyt) ---------- */
@@ -3804,22 +4351,48 @@ class AuraDomu extends HTMLElement {
   heatCfg() { const p = this.config?.heating_page || (this.getModel() && this.auto?.heating_page); return p && p.source ? p : null; }
   heatRooms() { return Array.isArray(this.heatCfg()?.rooms) ? this.heatCfg().rooms : []; }
   heatBoilerId() { const p = this.heatCfg(); return p.boiler && this.row(p.boiler) ? p.boiler : p.source; }
+  // czujnik mocy (W, kW) liczy się jako „grzeje” dopiero od progu (`boiler_on_power`, domyślnie 30 W): kocioł
+  // w spoczynku pobiera kilka watów na elektronikę
   heatOnState(domain,state,attrs = {}) {
     if (['unknown','unavailable','',undefined,null].includes(state)) return false;
     if (domain === 'climate' || domain === 'water_heater') return attrs.hvac_action === 'heating';
-    if (domain === 'sensor' || domain === 'number') { const n = Number(state); return Number.isFinite(n) ? n > 0 : /^(on|heating|burning|true)$/i.test(state); }
+    if (domain === 'sensor' || domain === 'number') {
+      const n = Number(state), unit = fold(attrs.unit_of_measurement || '');
+      if (Number.isFinite(n) && unit in POWER_UNIT) { const t = Number(this.heatCfg()?.boiler_on_power); return n * POWER_UNIT[unit] > (Number.isFinite(t) && t >= 0 ? t : 30); }
+      return Number.isFinite(n) ? n > 0 : /^(on|heating|burning|true)$/i.test(state);
+    }
     return state === 'on';
   }
   heatOn() { const r = this.row(this.heatBoilerId()); return Boolean(r) && this.heatOnState(r.domain,r.state,r.attrs); }
   heatUnknown() { const r = this.row(this.heatBoilerId()); return !available(r); }
+  // otwarcie zaworu w % (0–100) albo null: `valve` pokoju z konfiguracji, atrybut termostatu, encja zaworu tego samego
+  // urządzenia (np. Shelly BLU TRV: number.…_valve_position), a dla grupy termostatów (climate_group_helper) najbardziej
+  // otwarty zawór termostatów w grupie
+  heatValve(r,row) {
+    const pct = v => { const n = Number(v); return v != null && v !== '' && typeof v !== 'boolean' && Number.isFinite(n) ? Math.max(0,Math.min(100,n)) : null; };
+    if (r?.valve) return pct(this.reading(r.valve));
+    const own = id => {
+      const x = this.row(id), a = x?.attrs || {};
+      const attr = pct(a.valve_open_percent ?? a.valve_position ?? a.pi_heating_demand);
+      if (attr != null) return attr;
+      const reg = this._hass?.entities || {}, dev = reg[id]?.device_id;
+      if (!dev) return null;
+      const e = Object.values(reg).find(e=>e?.device_id === dev && /^(sensor|number)\./.test(e.entity_id) && /valve|ventil|zawor|heating_demand/.test(fold(`${e.entity_id} ${e.translation_key || ''} ${this.row(e.entity_id)?.name || ''}`)) && /%/.test(this.row(e.entity_id)?.attrs.unit_of_measurement || '') && available(this.row(e.entity_id)));
+      return e ? pct(this.row(e.entity_id).state) : null;
+    };
+    const direct = own(row?.id);
+    if (direct != null || !Array.isArray(row?.attrs.entity_id)) return direct;
+    const all = row.attrs.entity_id.filter(id=>typeof id === 'string' && id !== row.id).map(own).filter(v=>v != null);
+    return all.length ? Math.max(...all) : null;
+  }
   heatRoomState(r) {
     const p = this.heatCfg(), row = this.row(r.climate), a = row?.attrs || {}, main = r.climate === p.source;
-    const valve = a.valve_open_percent != null ? Number(a.valve_open_percent) : null;
+    const valve = this.heatValve(r,row);
     const wants = Boolean(row) && row.state !== 'off' && (main ? a.hvac_action === 'heating' : a.hvac_action === 'heating' || valve > 0);
     const boiler = this.heatOn(), flow = boiler && (main || wants), v = valve != null ? `${valve}% ` : '';
     const note = !available(row) ? T('brak połączenia') : row.state === 'off' ? T('wyłączone') : main ? T(boiler ? 'grzeje – kocioł pracuje' : 'temperatura osiągnięta')
       : wants && boiler ? T('zawór {v}otwarty – grzeje',{v}) : wants ? T('zawór {v}otwarty – czeka na kocioł',{v}) : T('zawór zamknięty');
-    return {row,main,wants,flow,note};
+    return {row,main,wants,flow,note,valve};
   }
   heatModesCfg() { const p = this.heatCfg(); return {comfort:{main:22,rooms:21,...p.comfort},eco:{main:18,rooms:18,...p.eco},boost:Number(p.boost) || 1}; }
   heatPresets(id) { return this.row(id)?.attrs.preset_modes || []; }
@@ -3897,15 +4470,16 @@ class AuraDomu extends HTMLElement {
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
     const boiler = `<article class="tile boiler${on ? ' heating active' : ''}"><span class="label">${icon('fire')}${escapeHTML(this.displayText(p.boiler_name || T('Kocioł')))}</span><div class="card-body">
       ${boilerArt}<span class="big-value">${T(unk ? 'Brak odczytu' : on ? 'Grzeje' : 'Czuwa')}</span>${p.boiler && this.row(p.boiler) ? '' : `<small>${escapeHTML(T('stan wg: {s}',{s:srcN}))}</small>`}
-      <div class="device-rows">${row(srcN,`${src ? format(sa.current_temperature,'°') : '—'} → ${src && sa.temperature != null ? format(sa.temperature,'°') : '—'}`)}${row(T('Żądanie ciepła'),unk ? '—' : T(on ? 'TAK – grzeje' : 'Nie – czuwa'))}${row(T('Aktywne obiegi'),`${open} / ${rooms.length}`)}${row(T('Pokoje proszą o ciepło'),`${states.filter(x=>x.wants).length} / ${rooms.length}`)}${(()=>{ const pump = this.row(p.pump); return pump ? row(T('Pompa obiegowa'),available(pump) ? T(this.heatOnState(pump.domain,pump.state,pump.attrs) ? 'pracuje' : 'stop') : '—') : row(T('Pompa obiegowa'),unk ? '—' : T(on ? 'pracuje' : 'stop')); })()}</div></div></article>`;
+      <div class="device-rows">${row(srcN,`${src ? format(sa.current_temperature,'°') : '—'} → ${src && sa.temperature != null ? format(sa.temperature,'°') : '—'}`)}${row(T('Żądanie ciepła'),unk ? '—' : T(on ? 'TAK – grzeje' : 'Nie – czuwa'))}${row(T('Aktywne obiegi'),`${open} / ${rooms.length}`)}${row(T('Pokoje proszą o ciepło'),`${states.filter(x=>x.wants).length} / ${rooms.length}`)}${(()=>{ const pump = this.row(p.pump), pumpName = p.pump_name ? this.displayText(p.pump_name) : T('Pompa obiegowa'); return pump ? row(pumpName,available(pump) ? T(this.heatOnState(pump.domain,pump.state,pump.attrs) ? 'pracuje' : 'stop') : '—') : row(T('Pompa obiegowa'),unk ? '—' : T(on ? 'pracuje' : 'stop')); })()}</div></div></article>`;
     const roomTiles = rooms.map((r,i)=>{
       const x = states[i], fl = this.row(r.floor_climate), flOn = Boolean(fl) && available(fl) && fl.state !== 'off';
       const ft = r.floor ? this.reading(r.floor) : fl?.attrs.current_temperature != null ? Number(fl.attrs.current_temperature) : null;
       const hum = this.reading(r.humidity) ?? (x.row?.attrs.current_humidity != null ? Number(x.row.attrs.current_humidity) : null);
       const sub = this.displayText(r.sub ?? (x.main ? p.source_name || T('termostat główny') : T('grzejnik')));
-      return `<article class="tile heat-room${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}"><span class="label">${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}<small>${escapeHTML(sub)}</small></span><div class="card-body">
+      const bar = x.valve != null && !x.main ? `<span class="valve-bar" style="--valve:${(x.valve / 100).toFixed(2)}" role="img" aria-label="${escapeHTML(T('Otwarcie zaworu {v}%',{v:Math.round(x.valve)}))}"><i></i></span>` : '';
+      return `<article class="tile heat-room${x.flow ? ' flow active' : ''}${x.wants && !x.flow ? ' wait' : ''}${bar ? ' has-valve' : ''}">${bar}<span class="label">${icon(roomIcon(r.name))}${escapeHTML(this.displayText(r.name))}<small>${escapeHTML(sub)}</small></span><div class="card-body">
         ${available(x.row) ? this.climateBody(x.row) : '<span class="value">—</span>'}
-        <span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
+        ${x.main ? '' : this.hvacModes(x.row)}<span class="heat-note">${escapeHTML(x.note)}${hum != null ? ` · ${T('wilgotność')} ${format(hum)}%` : ''}</span>
         ${ft != null || fl ? `<span class="floor${flOn ? ' on' : ''}">${icon('thermo')}${T('Podłogówka')}${ft != null ? ` ${escapeHTML(format(ft,unit))}` : ''} · ${T(flOn ? 'włączona' : 'wył.')}</span>` : ''}</div></article>`;
     }).join('') || `<p class="empty">${T('Dodaj pokoje w „heating_page → rooms”.')}</p>`;
     const gasKwh = this.row(p.gas_kwh || this.config?.energy_page?.gas_today_kwh), gasCost = this.row(p.gas_cost || this.config?.energy_page?.gas_cost);
@@ -3943,6 +4517,8 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
+      <p class="note-line">${T('Szybkie menu w pokojach')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="room-menu" data-mode="${k}" aria-pressed="${this.roomMenu() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
+      <p class="note-line">${T('Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.')}</p>
       <p class="note-line">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
       <p class="note-line">${T('Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.')}</p>
       ${zoomable ? `<p class="note-line">${T('Wielkość wszystkiego na ekranie')}</p><div class="modes">${SCALES.map(n=>`<button class="preset" data-act="screen-scale" data-mode="${n}" aria-pressed="${scaleNow === n}">${n}%</button>`).join('')}</div>` : ''}
@@ -3955,9 +4531,11 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.')}</p>
       <div class="device-actions"><button class="mini" data-act="ha-nav" data-to="/config/dashboard">${icon('settings')}${T('Otwórz ustawienia Home Assistant')}</button></div>`);
     const hidden = this.hiddenTabs();
-    const toggles = Object.entries(tabNames).map(([key,name])=>{
+    const order = this.tabOrder();
+    const toggles = order.map((key,i)=>[key,tabNames[key],i]).map(([key,name,i])=>{
       const avail = this.tabAvailable(key), on = avail && !hidden.includes(key);
       return `<div class="f1-row${on ? '' : ' done'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',bins:'bin',f1:'flag'}[key]]}"/></svg><div><b>${escapeHTML(T(name))}</b><small>${T(avail ? (on ? 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')}</small></div>
+        <button class="round" data-act="tab-up" data-val="${key}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:T(name)}))}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="round" data-act="tab-down" data-val="${key}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:T(name)}))}" ${i === order.length - 1 ? 'disabled' : ''}>▼</button>
         <button class="toggle" data-act="tab-toggle" data-tab="${key}" aria-pressed="${on}" aria-label="${T(on ? 'Ukryj zakładkę {n}' : 'Pokaż zakładkę {n}',{n:escapeHTML(T(name))})}" ${!avail ? 'disabled' : ''}>${icon('power')}</button></div>`;
     }).join('');
     const tabs = `<article class="tile wide-tile"><span class="label">${icon('rooms')}${T('Zakładki w menu')}</span><div class="card-body"><p class="note-line">${T('Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (<code>hidden_tabs</code>). Dom i Ustawienia są zawsze widoczne.')}</p><div class="tab-toggles">${toggles}</div></div></article>`;
@@ -3970,6 +4548,26 @@ class AuraDomu extends HTMLElement {
         <button class="toggle" data-act="card-toggle" data-val="${key}" aria-pressed="${on}" aria-label="${escapeHTML(T(on ? 'Ukryj kartę: {n}' : 'Pokaż kartę: {n}',{n:T(label)}))}">${icon('power')}</button></div>`;
     }).join('');
     const homeTile = `<article class="tile wide-tile"><span class="label">${icon('rooms')}${T('Karty na Domu')}</span><div class="card-body"><p class="note-line">${T('Wybierz karty w części „Teraz” i ich kolejność. Wybór zapamiętuje to urządzenie.')}</p><div class="card-list">${homeRows}</div></div></article>`;
+    // czujniki energii: własne z Ustawień, a bez nich te z panelu Energia HA (do odwrócenia kierunku)
+    const E = this.prefs().energy, src = this.energySources() || {grid:[],solar:[],battery:[],home:null};
+    const flipped = new Set([...strList(this.config?.energy_page?.invert),...strList(E.invert)]);
+    const fromHA = {grid_power:src.grid.map(g=>g.power?.rate),solar_power:src.solar.map(x=>x.power?.rate),battery_power:src.battery.map(b=>b.power?.rate),battery_soc:src.battery.map(b=>b.soc),home_power:[src.home?.power?.rate]};
+    const energyRows = Object.entries(ENERGY_KEYS).map(([key,def])=>{
+      const own = strList(E[key]), list = own.length ? own : fromHA[key].filter(Boolean);
+      const items = list.map(id=>{
+        const r = this.row(id), name = escapeHTML(r ? this.labelFor(r) : id), val = !available(r) ? T('Brak odczytu') : def.soc ? `${format(r.state)}%` : fmtW(this.powerOf({rate:id,inv:flipped.has(id)}));
+        return `<span class="energy-pick"><span>${name}<small>${escapeHTML(val)}${own.length ? '' : ` · ${escapeHTML(T('z panelu Energia HA'))}`}</small></span>${def.soc ? '' : `<button class="round" data-act="energy-flip" data-id="${escapeHTML(id)}" aria-pressed="${flipped.has(id)}" aria-label="${escapeHTML(T('Odwróć kierunek: {n}',{n:r ? this.labelFor(r) : id}))}">⇅</button>`}${own.length ? `<button class="round" data-act="energy-del" data-key="${key}" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(T('Usuń: {n}',{n:r ? this.labelFor(r) : id}))}">×</button>` : ''}</span>`;
+      }).join('');
+      return `<div class="energy-key">${icon(def.glyph)}<div><b>${escapeHTML(T(def.label))}</b>${items || `<small>—</small>`}</div>${own.length < def.max ? `<button class="mini" data-act="energy-add" data-key="${key}" aria-haspopup="dialog">+ ${T('Dodaj')}</button>` : ''}</div>`;
+    }).join('');
+    const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p><p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p><div class="card-list">${energyRows}</div></div></article>`;
+    const roomList = rooms.filter(r=>r.id !== '__unassigned');
+    const roomRows = roomList.map((r,i)=>{
+      const name = escapeHTML(this.displayText(r.name)), floor = r.cfg?.floor ? escapeHTML(this.displayText(String(r.cfg.floor))) : '';
+      return `<div class="f1-row">${icon(roomIcon(r.name))}<div><b>${name}</b>${floor ? `<small>${floor}</small>` : ''}</div>
+        <button class="round" data-act="room-up" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:this.displayText(r.name)}))}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="round" data-act="room-down" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:this.displayText(r.name)}))}" ${i === roomList.length - 1 ? 'disabled' : ''}>▼</button></div>`;
+    }).join('');
+    const roomTile = roomList.length > 1 ? `<article class="tile wide-tile"><span class="label">${icon('rooms')}${T('Kolejność pokoi')}</span><div class="card-body"><p class="note-line">${T('Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.')}</p><div class="card-list">${roomRows}</div></div></article>` : '';
     // gotowa konfiguracja: to, co karta teraz pokazuje, jako YAML do skopiowania (karta nie zapisuje pulpitu sama)
     const eff = this.effective(), m = this.getModel();
     const yaml = `type: custom:aura-domu\n${toYaml(eff)}`;
@@ -3998,7 +4596,7 @@ class AuraDomu extends HTMLElement {
       <div id="dev-list" class="dev-list"></div></div></article>`;
     // tekst wpisany w pola importu i wyszukiwania przeżywa odświeżenie ekranu
     const typed = this.$('.prefs-in')?.value, before = this.signatures['#settings-body'];
-    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${homeTile}${tabs}${aura}${devs}${gen}</div>`);
+    this.setHTML('#settings-body',`<div class="cards">${screen}${dash}${ha}${homeTile}${tabs}${roomTile}${energyTile}${aura}${devs}${gen}</div>`);
     if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
     if (this.signatures['#settings-body'] !== before) { delete this.signatures['#dev-list']; const box = this.$('.dev-search'); if (box) box.value = this.devQuery || ''; }
     this.renderDevList();
@@ -4244,7 +4842,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','header','scale','cards']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.themeMode = 'auto';
     this.navOpen = false;
     this.applyLang();
@@ -4301,6 +4899,8 @@ class AuraDomu extends HTMLElement {
   }
 
   click(ev) {
+    // kliknięcie po puszczeniu przytrzymanego przycisku nie przełącza świateł
+    if (this.ringSkip) { this.ringSkip = false; ev.preventDefault(); return; }
     if (this.navOpen && !ev.target.closest?.('.nav')) { ev.preventDefault(); ev.stopPropagation(); this.navOpen = false; this.queue(); return; }
     // tryb „Dostosuj” w pokoju: stuknięcie w urządzenie otwiera ustawienia Aura zamiast go przełączać
     // cel ustalamy tak samo jak dalej (także przycisk trafiony w trakcie animacji wejścia), dopiero potem blokujemy
@@ -4355,18 +4955,31 @@ class AuraDomu extends HTMLElement {
     if (act === 'edit') this.openEditor({type:'entity',id:button.dataset.id});
     if (act === 'edit-room-sensor') this.openEditor({type:'room',room:this.ui.area,kind:button.dataset.kind});
     if (act === 'dev-filter') { this.devFilter = button.dataset.mode; this.queue(); }
+    if (act === 'ring') this.openRing(button.dataset.ring,id);
+    if (act === 'ring-run') this.ringRun(button.dataset.val);
+    if (act === 'ring-close' && this.ring?.ready) this.closeRing();
+    if (act === 'room-menu') { try { localStorage.setItem('aura-domu:roommenu',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'pick') this.openPicker(button.dataset.pick,button.dataset.id);
     if (act === 'pick-set') this.choosePicked(button.dataset.val);
     if (act === 'pick-close') this.closePicker();
     if (act === 'ed-close') this.$('.aura-dialog').close();
-    if (act === 'ed-ha') { const id = this.editing?.id; this.$('.aura-dialog').close(); if (id) this.details(id); }
+    if (act === 'ed-ha') { const id = button.dataset.val || this.editing?.id; this.$('.aura-dialog').close(); if (id) this.details(id); }
     if (act && act.startsWith('ed-') && this.editing) this.editorAction(act,button.dataset.val);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
+    if (act === 'tab-up' || act === 'tab-down') this.moveTab(act,button.dataset.val);
     if (act === 'header-mode' || act === 'screen-scale') {
       try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : 'aura-domu:scale',button.dataset.mode); } catch {}
       this.queue();
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
+    if (['sec-up','sec-down','sec-toggle'].includes(act)) this.editSec(act,button.dataset.val);
+    if (act === 'sec-edit') { this.secEdit = !this.secEdit; this.queue(); }
+    if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
+    if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
+    if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
+    if (act === 'energy-add') this.openPicker('energy',button.dataset.key);
+    if (act === 'energy-del') { const key = button.dataset.key, eid = button.dataset.id; this.setPrefs(p=>{ const rest = strList(p.energy[key]).filter(x=>x !== eid); if (rest.length) p.energy[key] = rest; else delete p.energy[key]; }); }
+    if (act === 'energy-flip') { const eid = button.dataset.id; this.setPrefs(p=>{ const now = strList(p.energy.invert), on = now.includes(eid); const next = on ? now.filter(x=>x !== eid) : [...now,eid].slice(-10); if (next.length) p.energy.invert = next; else delete p.energy.invert; }); }
     if (act === 'orb') this.ui.event ? this.showEvent(null) : this.showEvent(this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'});
     if (act === 'power' && this.snapshot.power) this.showEvent({text:T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
     if (act === 'close-event') this.showEvent(null);
@@ -4377,6 +4990,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'temp') this.stepTemp(id,Number(step));
     if (act === 'scene') void this.activateScene(id);
     if (act === 'press') void this.call(id,'button','press',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
+    if (act === 'hvac') void this.call(`${id}:set_hvac_mode`,'climate','set_hvac_mode',{entity_id:id,hvac_mode:button.dataset.val},'Termostat nie przyjął zmiany.');
     if (act === 'ac') { const data = {entity_id:id}; if (button.dataset.field) data[button.dataset.field] = button.dataset.val; void this.call(`${id}:${button.dataset.cmd}`,'climate',button.dataset.cmd,data,'Klimatyzacja nie przyjęła polecenia.'); }
     if (act === 'cover') {
       // brama, drzwi i nieznane urządzenie: otwarcie zawsze po drugim stuknięciu, także gdy przycisk powstał przed zmianą rodzaju
@@ -4417,8 +5031,9 @@ class AuraDomu extends HTMLElement {
     return false;
   }
   async lockCmd(id,cmd) {
-    if (cmd === 'unlock' && this.lockArm !== id) {
-      this.lockArm = id;
+    const key = cmd === 'open' ? `${id}#open` : id;
+    if ((cmd === 'unlock' || cmd === 'open') && this.lockArm !== key) {
+      this.lockArm = key;
       clearTimeout(this.lockArmTimer);
       this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000);
       this.stopSectionEnter();
@@ -4532,6 +5147,19 @@ class AuraDomu extends HTMLElement {
     if (event) this.eventTimer = setTimeout(()=>this.showEvent(null),12000);
   }
 
+  // naciśnięcie dzwonka. Pewne: typ `doorbell` albo zdarzenie `ring` (UniFi Protect, Ring, Nest, DoorBird, Axis, HomeKit).
+  // Nazwa („doorbell”, „dzwonek”, „visitor” z Reolinka) wystarcza tylko wtedy, gdy żadna encja w HA nie ma typu `doorbell`.
+  // Wykrycia kamery z dzwonkiem (osoba, pojazd, ruch, paczka, dźwięk) nigdy nie są naciśnięciem.
+  isDoorbellPress(id,state,current) {
+    const a = state.attributes || {}, dc = a.device_class;
+    if (dc === 'doorbell' || id.startsWith('event.') && a.event_type === 'ring') return true;
+    if (dc && !['occupancy','sound'].includes(dc)) return false;
+    const words = new Set(fold(`${id} ${a.friendly_name || ''}`).split(/[^a-z0-9]+/));
+    if (!['doorbell','dzwonek','visitor'].some(w=>words.has(w)) || DOORBELL_NOT.some(w=>words.has(w))) return false;
+    if (this.bellFor !== current) { this.bellFor = current; this.bellClass = Object.values(current).some(x=>x?.attributes?.device_class === 'doorbell'); }
+    return !this.bellClass;
+  }
+
   observeEvents(previous,current) {
     const next = [];
     for (const [id,state] of Object.entries(current)) {
@@ -4542,7 +5170,7 @@ class AuraDomu extends HTMLElement {
       const custom = this.config?.event_entities?.[id];
       const detected = domain === 'binary_sensor' && state.state === 'on';
       const priority = (detected && criticalClasses.has(deviceClass)) || domain === 'alarm_control_panel' && state.state === 'triggered';
-      const doorbell = (deviceClass === 'doorbell' || /doorbell|dzwonek/.test(fold(id))) && (domain === 'event' || detected);
+      const doorbell = (domain === 'event' || detected) && this.isDoorbellPress(id,state,current);
       const matched = typeof custom?.to === 'string' && fold(state.state) === fold(custom.to);
       const laundry = domain === 'sensor' && /pralka|washer|suszarka|dryer|zmywarka|dishwasher/.test(fold(`${id} ${name}`)) && /(?:^|[_. ])(?:status|state|stan|phase|faza|job_state)(?:[_. ]|$)/.test(fold(`${id} ${name}`)) && /^(finished|complete|completed|program_finished|end|ended|zakonczono|koniec)$/.test(fold(state.state));
       if ((!available(before) && !priority && !(domain === 'event' && doorbell)) || (!priority && !doorbell && !matched && !laundry)) continue;
@@ -4556,6 +5184,7 @@ class AuraDomu extends HTMLElement {
     if (!next.length) return;
     next.sort((a,b)=>b.at-a.at);
     this.events = [...next,...this.events].slice(0,24);
+    if (next.some(event=>event.priority)) this.closeRing();
     if (this.ui.page === 'home') this.showEvent(next.find(event=>event.priority) || next[0]);
   }
 }

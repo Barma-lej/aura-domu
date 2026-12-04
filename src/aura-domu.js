@@ -1691,8 +1691,9 @@ class AuraDomu extends HTMLElement {
       const own = isObj(E[id]) ? E[id] : null;
       const room = (own?.room != null && areas.get(String(own.room))) || areas.get(entry?.area_id || devices[entry?.device_id]?.area_id) || unassigned;
       const attrs = entity.attributes || {};
-      const name = attrs.friendly_name || entry?.name || entry?.original_name || id;
-      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,search:fold(`${name} ${id} ${room.name} ${labels[domain] || domain}`)};
+      const entityName = entry?.name?.trim() || entry?.original_name?.trim();
+      const name = attrs.friendly_name || entityName || id;
+      const row = {id,domain,state:entity.state,attrs,room:room.id,roomName:room.name,name,entityName,search:fold(`${entityName || ''} ${name} ${id} ${room.name} ${labels[domain] || domain}`)};
       if (own?.vehicle === true || own?.vehicle !== false && entry?.device_id && vehicles.has(entry.device_id)) row.vehicle = true;
       if (own?.hidden) row.hidden = true;
       if (typeof own?.name === 'string' && own.name) row.alias = own.name;
@@ -2326,6 +2327,7 @@ class AuraDomu extends HTMLElement {
     const usable = row => { const e = registry[row.id]; return e && !row.vehicle && !row.hidden && !e.entity_category && !e.hidden && !e.hidden_by && !e.disabled_by; };
     const candidates = {};
     const short = (row,area) => {
+      if (row.entityName) return row.entityName;
       const name = String(row.name || row.id), a = fold(area || '');
       if (!a) return name;
       const f = fold(name);
@@ -2763,7 +2765,7 @@ class AuraDomu extends HTMLElement {
       ? aliases[text] : text;
   }
 
-  // nazwa z konfiguracji (jak w Home Pulse), a dopiero potem friendly_name
+  // nazwa z konfiguracji, potem indywidualna nazwa encji i nazwa zastępcza
   labelFor(row) {
     if (!row) return '';
     if (!this.nameMap) {
@@ -2774,7 +2776,7 @@ class AuraDomu extends HTMLElement {
       for (const key of ['windows','motion','leaks','co','batteries','locks']) put(sec[key]);
       put(this.config?.climate);
     }
-    return this.displayText(row.alias || this.nameMap.get(row.id) || row.name);
+    return this.displayText(row.alias || this.nameMap.get(row.id) || row.entityName || row.name);
   }
 
   card(group,active,body,artwork,clickable) {
