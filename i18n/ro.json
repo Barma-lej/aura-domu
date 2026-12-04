@@ -527,6 +527,7 @@
     "ogrzewanie": "încălzire",
     "pokój": "cameră",
     "pokoi": "camere",
+    "Ukryj szczegóły wydarzeń": "Ascunde detaliile evenimentelor",
     "Gotowa konfiguracja": "Configurație gata făcută",
     "Karta sama dobrała z obszarów Home Assistanta: {parts} ({rooms}, {ents}). Skopiuj YAML, wklej go w edytorze pulpitu (⋮ → Edytuj pulpit → ⋮ → Edytor kodu) w miejsce tej karty, popraw nazwy i dopisz urządzenia.": "Cardul a ales din zonele Home Assistant: {parts} ({rooms}, {ents}). Copiază YAML-ul, lipește-l în editorul dashboardului (⋮ → Editează dashboardul → ⋮ → Editor de cod) în locul acestui card, apoi corectează numele și adaugă dispozitivele.",
     "Pulpit używa Twojej konfiguracji. Poniżej to, co karta z niej odczytała.": "Dashboardul folosește configurația ta. Mai jos este ce a citit cardul din ea.",

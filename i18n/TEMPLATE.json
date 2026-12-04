@@ -533,6 +533,7 @@
     "wydarzeń": "events",
     "{x} w najbliższych {d} dniach": "{x} in the next {d} days",
     "Brak wydarzeń w najbliższych {d} dniach.": "No events in the next {d} days.",
+    "Ukryj szczegóły wydarzeń": "Hide event details",
     "Wczytuję kalendarz…": "Loading the calendar…",
     "Brak odczytu: {n} z {m} kalendarzy": "No reading: {n} of {m} calendars",
     "Brak odczytu kalendarza z Home Assistant.": "Could not read the calendar from Home Assistant.",

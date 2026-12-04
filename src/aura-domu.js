@@ -6,6 +6,9 @@
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
+.calendar-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px}
+.calendar-heading .page-title{margin:0}
+
 
 /* Ustawienia i skrót dostępny obok przełącznika motywu. */
 .settings-shortcut{display:grid;place-items:center;width:42px;height:42px;padding:0;flex:none;border-radius:50%}
@@ -774,7 +777,7 @@ const EN = {
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'More dates will appear once the council publishes them.','Najbliższe terminy dla każdego kosza':'Next date for each bin','Nadchodzące odbiory':'Upcoming collections','Źródło':'Source',
   // pogoda
   'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
-  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
+  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
   'Brak encji pogody w Home Assistant.':'No weather entity in Home Assistant.',
   // ogrzewanie
   'brak połączenia':'offline','grzeje – kocioł pracuje':'heating – boiler on','temperatura osiągnięta':'temperature reached','zawór {v}otwarty – grzeje':'valve {v}open – heating','zawór {v}otwarty – czeka na kocioł':'valve {v}open – waiting for the boiler','zawór zamknięty':'valve closed',
@@ -1294,7 +1297,7 @@ class AuraDomu extends HTMLElement {
       <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1><p class="intro" id="covers-intro"></p><div id="covers-body"></div></section>
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
-      <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
+      <section id="calendar" class="inner" hidden><div class="calendar-heading"><h1 class="page-title">${T('Kalendarz')}</h1><button class="preset" data-act="calendar-details" aria-pressed="false">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
@@ -2835,7 +2838,17 @@ class AuraDomu extends HTMLElement {
     }).filter(ev=>(ev.allDay ? ev.ke > today || ev.k === ev.ke && ev.k === today : ev.te > now && Number.isFinite(ev.t)) && this.dayDiff(ev.k) < this.calDays())
       .sort((a,b)=>a.k.localeCompare(b.k) || (a.allDay ? -1 : b.allDay ? 1 : a.t - b.t));
   }
+  hideCalendarDetails() {
+    if (this.calendarDetailsHidden == null) {
+      try { this.calendarDetailsHidden = localStorage.getItem('aura-domu:calendar-details-hidden') === 'true'; }
+      catch { this.calendarDetailsHidden = false; }
+    }
+    return this.calendarDetailsHidden;
+  }
+
   renderCalendar() {
+    const hidden = this.hideCalendarDetails();
+    this.$('[data-act="calendar-details"]')?.setAttribute('aria-pressed',String(hidden));
     const list = this.calEventsSorted(), days = this.calDays();
     if (!list) { this.$('#calendar-intro').textContent = ''; this.setHTML('#calendar-body',`<p class="empty">${T('Wczytuję kalendarz…')}</p>`); return; }
     const total = this.calIds().length, failed = this.calFailed || 0;
@@ -2850,11 +2863,12 @@ class AuraDomu extends HTMLElement {
       const n = this.dayDiff(k);
       const title = n === 0 ? T('Dziś') : n === 1 ? T('Jutro') : cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}));
       const rows = evs.map(ev=>{
-        const calName = this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
-        const live = !ev.allDay && ev.t <= Date.now();
+        const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
+        const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
+        const live = !hidden && !ev.allDay && ev.t <= Date.now();
         const time = ev.allDay ? `<b>${escapeHTML(T('cały dzień'))}</b>` : `<b>${escapeHTML(this.time(ev.t))}</b><small>${escapeHTML(this.time(ev.te))}</small>`;
         const color = /^#[0-9a-f]{3,8}$/i.test(String(ev.cal.color || '')) ? ev.cal.color : colors[ev.ci % colors.length];
-        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span><i class="cal-dot" style="--c:${color}"></i><div><b>${escapeHTML(ev.summary || '—')}</b><small>${escapeHTML([calName,ev.location].filter(Boolean).join(' · '))}</small></div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
+        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${color}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
       }).join('');
       html += this.block(title,'calendar',`<div class="bin-rows cal-list">${rows}</div>`);
     }
@@ -3279,6 +3293,12 @@ class AuraDomu extends HTMLElement {
     }
     const {go,room,group,index,act,id,step} = button.dataset;
     if (go) this.navigate(go);
+    if (act === 'calendar-details') {
+      this.calendarDetailsHidden = !this.hideCalendarDetails();
+      try { localStorage.setItem('aura-domu:calendar-details-hidden',String(this.calendarDetailsHidden)); } catch {}
+      this.queue();
+      return;
+    }
     if (act === 'settings-jump') {
       const target = this.$(`#settings-body [data-settings-section="${button.dataset.val}"]`);
       target?.focus({preventScroll:true});

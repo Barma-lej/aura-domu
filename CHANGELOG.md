@@ -1,5 +1,10 @@
 # Changelog
 
+## Następna wersja (w przygotowaniu)
+
+**Kalendarz**
+- Przełącznik „Ukryj szczegóły wydarzeń” zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
 ## 0.17.8 — wygodniejsze Ustawienia
 
 **Ustawienia**
