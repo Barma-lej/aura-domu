@@ -3,7 +3,7 @@
 ## Następna wersja (w przygotowaniu)
 
 **Kalendarz**
-- Przełącznik „Ukryj szczegóły wydarzeń” zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+- Przełącznik **Ustawienia → Kalendarz → Ukryj szczegóły wydarzeń** zostawia nazwę, datę i godziny wydarzenia. Wybór jest zapamiętywany w przeglądarce. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
 
 **Ustawienia**
 - Nowy układ karty „Ten ekran”, skróty do sekcji i stała ikona Ustawień obok przełącznika motywu. Istniejące preferencje są zachowane.
