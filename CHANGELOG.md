@@ -1,5 +1,9 @@
 # Changelog
 
+## Następna wersja (w przygotowaniu)
+
+- Opcja „Ukryj szczegóły wydarzeń” jest teraz w **Ustawienia → Kalendarz**. Zapisany wybór pozostaje aktywny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
 ## 0.17.9 — ukrywanie szczegółów w Kalendarzu
 
 **Kalendarz**

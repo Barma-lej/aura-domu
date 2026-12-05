@@ -6,8 +6,6 @@
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
-.calendar-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px}
-.calendar-heading .page-title{margin:0}
 
 
 /* Ustawienia i skrót dostępny obok przełącznika motywu. */
@@ -1297,7 +1295,7 @@ class AuraDomu extends HTMLElement {
       <section id="covers" class="inner" hidden><h1 class="page-title">${T('Rolety')}</h1><p class="intro" id="covers-intro"></p><div id="covers-body"></div></section>
       <section id="heating" class="inner" hidden><h1 class="page-title">${T('Ogrzewanie')}</h1><p class="intro" id="heating-intro"></p><div id="heating-body"></div></section>
       <section id="weather" class="inner" hidden><h1 class="page-title">${T('Pogoda')}</h1><p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
-      <section id="calendar" class="inner" hidden><div class="calendar-heading"><h1 class="page-title">${T('Kalendarz')}</h1><button class="preset" data-act="calendar-details" aria-pressed="false">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
+      <section id="calendar" class="inner" hidden><h1 class="page-title">${T('Kalendarz')}</h1><p class="intro" id="calendar-intro"></p><div id="calendar-body"></div></section>
       <section id="energy" class="inner" hidden><h1 class="page-title">${T('Energia')}</h1><p class="intro" id="energy-intro"></p><div id="energy-body"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div></section>
       <section id="bins" class="inner" hidden><h1 class="page-title">${T('Kosze')}</h1><p class="intro" id="bins-intro"></p><div id="bins-body"></div></section>
@@ -2848,7 +2846,6 @@ class AuraDomu extends HTMLElement {
 
   renderCalendar() {
     const hidden = this.hideCalendarDetails();
-    this.$('[data-act="calendar-details"]')?.setAttribute('aria-pressed',String(hidden));
     const list = this.calEventsSorted(), days = this.calDays();
     if (!list) { this.$('#calendar-intro').textContent = ''; this.setHTML('#calendar-body',`<p class="empty">${T('Wczytuję kalendarz…')}</p>`); return; }
     const total = this.calIds().length, failed = this.calFailed || 0;
@@ -3185,6 +3182,7 @@ class AuraDomu extends HTMLElement {
     const ha = tile('settings','Home Assistant',`<div class="device-rows">${row('Konto',`${user?.name || '—'} · ${T(admin ? 'administrator' : 'użytkownik')}`)}${row('Połączenie',T(online ? 'Połączono' : 'Brak połączenia'))}${row('Wersja HA',this._hass?.config?.version || '—')}</div>
       <p class="note-line">${T('Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.')}</p>
       <div class="device-actions"><button class="mini" data-act="ha-nav" data-to="/config/dashboard">${icon('settings')}${T('Otwórz ustawienia Home Assistant')}</button></div>`);
+    const calendarTile = this.calIds().length ? tile('calendar','Kalendarz',`<div class="modes"><button class="preset" data-act="calendar-details" aria-pressed="${this.hideCalendarDetails()}">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div>`) : '';
     const hidden = this.hiddenTabs();
     const toggles = Object.entries(tabNames).map(([key,name])=>{
       const avail = this.tabAvailable(key), on = avail && !hidden.includes(key);
@@ -3219,7 +3217,7 @@ class AuraDomu extends HTMLElement {
       <nav class="settings-links" aria-label="${escapeHTML(T('Ustawienia'))}">
         ${jump('screen','Ten ekran','sun')}${jump('home','Karty na Domu','home')}${jump('tabs','Zakładki w menu','rooms')}${jump('devices','Gotowa konfiguracja','spark')}
       </nav>
-      <div class="settings-top">${section('screen',screen)}<div class="settings-side">${dash}${ha}</div></div>
+      <div class="settings-top">${section('screen',screen)}<div class="settings-side">${dash}${ha}${calendarTile}</div></div>
       ${section('home',homeTile)}${section('tabs',tabs)}${section('devices',gen)}
     </div>`);
   }
@@ -3296,7 +3294,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'calendar-details') {
       this.calendarDetailsHidden = !this.hideCalendarDetails();
       try { localStorage.setItem('aura-domu:calendar-details-hidden',String(this.calendarDetailsHidden)); } catch {}
-      this.queue();
+      button.setAttribute('aria-pressed',String(this.calendarDetailsHidden));
       return;
     }
     if (act === 'settings-jump') {
