@@ -1404,7 +1404,7 @@ class AuraDomu extends HTMLElement {
   greeting() {
     const h = this.hour();
     const word = T(h < 5 || h >= 23 ? 'Spokojnej nocy' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Miłego popołudnia' : 'Dobry wieczór');
-    const name = String(this.config?.name ?? this._hass?.user?.name ?? '').trim().split(/\s+/)[0];
+    const name = String(this.config?.name ?? this._hass?.user?.name ?? '').trim();
     return name ? `${word}, ${name}` : word;
   }
 

@@ -2,6 +2,8 @@
 
 ## Następna wersja (w przygotowaniu)
 
+- Powitanie na Domu wyświetla pełną nazwę z konta HA albo pełną nazwę ustawioną w konfiguracji karty.
+
 - Opcja „Ukryj szczegóły wydarzeń” jest teraz w **Ustawienia → Kalendarz**. Zapisany wybór pozostaje aktywny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
 
 ## 0.17.9 — ukrywanie szczegółów w Kalendarzu
