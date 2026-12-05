@@ -2771,7 +2771,7 @@ class AuraDomu extends HTMLElement {
       <div class="device-actions"><button class="mini" data-act="covers" data-cmd="open_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▲ ${T('Otwórz')}</button><button class="mini" data-act="covers" data-cmd="close_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▼ ${T('Zamknij')}</button></div>` : '';
     const cards = {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
-      climate:this.card('climate',heating,this.climateBody(climateRow),'',false),
+      climate:this.card('climate',heating,this.climateBody(climateRow),'',true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
       security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
