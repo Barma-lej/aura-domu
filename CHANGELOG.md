@@ -6,6 +6,20 @@
 
 - Opcja „Ukryj szczegóły wydarzeń” jest teraz w **Ustawienia → Kalendarz**. Zapisany wybór pozostaje aktywny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
 
+## 0.17.10 — ustawienia Kalendarza i pełna nazwa w powitaniu
+
+**Kalendarz**
+- Opcję **Ukryj szczegóły wydarzeń** znajdziesz teraz w **Ustawienia → Kalendarz**. Przeglądarka zachowuje poprzedni wybór. Po ukryciu szczegółów nadal widać nazwę wydarzenia, datę i godziny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Dom**
+- Powitanie pokazuje pełną nazwę z profilu Home Assistant, również gdy składa się z kilku słów. Ręczna nazwa w konfiguracji nadal ma pierwszeństwo.
+
+**Calendar (EN)**
+- **Hide event details** is now under **Settings → Calendar**. Your browser keeps your previous choice. With details hidden, the calendar shows the event name, date and time. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Home (EN)**
+- The greeting shows the full Home Assistant profile name, including multi-part names. A manually configured name still takes precedence.
+
 ## 0.17.9 — ukrywanie szczegółów w Kalendarzu
 
 **Kalendarz**
