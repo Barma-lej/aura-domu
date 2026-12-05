@@ -10,7 +10,7 @@ test('calendar details are visible by default and can be hidden on this screen',
     location:'Studio 4',
   };
   const allDay = {...event, summary:'School holiday', allDay:true};
-  let html, pressed;
+  let html;
   const prepare = card => {
     card.config = {};
     card.calEventsSorted = () => [event,allDay];
@@ -18,25 +18,24 @@ test('calendar details are visible by default and can be hidden on this screen',
     card.dayDiff = () => 0;
     card.time = value => value === event.t ? '18:00' : '19:00';
     card.setHTML = (_target, value) => { html = value; };
-    card.$ = selector => selector === '[data-act="calendar-details"]'
-      ? {setAttribute(_key,value) { pressed = value; }}
-      : {};
+    card.$ = () => ({});
     card.queue = () => {};
     return card;
   };
-  const toggle = card => card.click({target:{closest:() => ({dataset:{act:'calendar-details'}})}});
+  const toggle = card => card.click({target:{closest:() => ({dataset:{act:'calendar-details'}, setAttribute() {}})}});
   const card = prepare(new AuraDomu());
 
   card.renderCalendar();
-  assert.equal(pressed,'false');
+  assert.equal(card.hideCalendarDetails(),false);
   assert.match(html,/tester@example\.com · Studio 4/);
 
   toggle(card);
   const reloaded = prepare(new AuraDomu());
   reloaded.renderCalendar();
-  assert.equal(pressed,'true');
+  assert.equal(reloaded.hideCalendarDetails(),true);
   assert.doesNotMatch(html,/tester@example\.com|Studio 4|cal-dot|class="when"/);
   assert.match(html,/Evening rehearsal/);
+  assert.doesNotMatch(html,/data-act="calendar-details"/);
   assert.match(html,/School holiday/);
   assert.match(html,/18:00/);
   assert.match(html,/19:00/);
@@ -45,6 +44,6 @@ test('calendar details are visible by default and can be hidden on this screen',
 
   toggle(reloaded);
   reloaded.renderCalendar();
-  assert.equal(pressed,'false');
+  assert.equal(reloaded.hideCalendarDetails(),false);
   assert.match(html,/tester@example\.com · Studio 4/);
 });
