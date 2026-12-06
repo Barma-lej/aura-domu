@@ -101,3 +101,10 @@ test('kafelek na Domu jest do włączenia, domyślnie wyłączony', () => {
   assert.equal(c.homeCards().find(x=>x.key === 'football').on, false);
   assert.match(c.footballHomeCard(), /NCL – HBR/);
 });
+
+test('szary kolor zastępczy z ESPN (#D3D3D3) daje kolory Aury: ulubiona ciepła, przeciwnik zielononiebieski', () => {
+  const {c, html} = card([team('PRE', {team_colors:['#D3D3D3','#D3D3D3'], opponent_colors:['#A9A9A9','#A9A9A9']})]);
+  c.renderFootball();
+  assert.match(html['#football-body'], /--tc:var\(--hot\)/);
+  assert.match(html['#football-body'], /--tc:var\(--aqua\)/);
+});

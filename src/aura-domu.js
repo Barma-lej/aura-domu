@@ -5234,9 +5234,11 @@ class AuraDomu extends HTMLElement {
   }
   footballTeam() { const list = this.footballTeams(), want = this.footballPrefs().team; return list.find(r=>r.id === want) || list[0] || null; }
   fbSide(a,who) {
-    const color = [a[`${who}_colors`]].flat().map(c=>String(c || '').trim()).map(c=>/^#?[0-9a-f]{6}$/i.test(c) ? `#${c.replace('#','')}` : '').find(Boolean) || '';
+    // ESPN podaje czasem szary kolor zastępczy (#D3D3D3, #A9A9A9): wtedy kolor Aury zamiast bladej tarczy
+    const grey = c => { const [r,g,b] = [1,3,5].map(i=>parseInt(c.slice(i,i + 2),16)); return Math.max(r,g,b) - Math.min(r,g,b) < 18; };
+    const color = [a[`${who}_colors`]].flat().map(c=>String(c || '').trim()).map(c=>/^#?[0-9a-f]{6}$/i.test(c) ? `#${c.replace('#','')}` : '').find(c=>c && !grey(c)) || '';
     const name = String(a[`${who}_name`] || a[`${who}_abbr`] || ''), abbr = String(a[`${who}_abbr`] || name.slice(0,3)).toUpperCase().slice(0,4);
-    return {name,abbr,color,logo:safePic(a[`${who}_logo`])};
+    return {name,abbr,color,logo:safePic(a[`${who}_logo`]),fallback:who === 'team' ? 'var(--hot)' : 'var(--aqua)'};
   }
   fbMatch(row) {
     const a = row?.attrs || {}, t = Date.parse(a.date), num = v => v === '' || v == null || !Number.isFinite(Number(v)) ? null : Number(v);
@@ -5246,7 +5248,7 @@ class AuraDomu extends HTMLElement {
   // tarcza Aury z inicjałami i kolorem drużyny; logo z integracji tylko po wybraniu w Ustawieniach
   fbCrest(side,size = 58) {
     if (this.footballPrefs().crest === 'logo' && side.logo) return `<img class="fb-logo" src="${escapeHTML(side.logo)}" alt="" width="${size}" height="${size}" loading="lazy" onerror="this.remove()">`;
-    return `<svg class="fb-shield" viewBox="0 0 40 46" width="${size}" style="--tc:${side.color || 'var(--hot)'}" aria-hidden="true"><path d="M20 3 36 8v14c0 11-8 17-16 21C12 39 4 33 4 22V8z"/><path d="M20 8 31 11.5v10c0 7.5-5 12-11 15" opacity=".45"/><text x="20" y="27" text-anchor="middle">${escapeHTML(side.abbr.slice(0,3))}</text></svg>`;
+    return `<svg class="fb-shield" viewBox="0 0 40 46" width="${size}" style="--tc:${side.color || side.fallback || 'var(--hot)'}" aria-hidden="true"><path d="M20 3 36 8v14c0 11-8 17-16 21C12 39 4 33 4 22V8z"/><path d="M20 8 31 11.5v10c0 7.5-5 12-11 15" opacity=".45"/><text x="20" y="27" text-anchor="middle">${escapeHTML(side.abbr.slice(0,3))}</text></svg>`;
   }
   fbSpoil() { return this.footballPrefs().spoil === true; }
   fbResult(ts,os) { return ts == null || os == null ? '' : ts > os ? 'w' : ts < os ? 'l' : 'd'; }
