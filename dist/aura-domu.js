@@ -3229,8 +3229,9 @@ class AuraDomu extends HTMLElement {
     const security = this.securityRows(rows);
     const urgent = [...new Set([...security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered'),...this.lifeAlarms(rows)])];
     const alarm = security.find(row=>row.domain === 'alarm_control_panel' && available(row));
-    const openings = security.filter(row=>row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class));
-    const open = openings.filter(row=>row.state === 'on');
+    const configuredOpenings = listOf(this.securityConfig()?.windows).map(item=>this.row(item.entity));
+    const openings = configuredOpenings.length ? configuredOpenings : security.filter(row=>row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class));
+    const open = openings.filter(row=>openingReading(row) === 'open');
     const weather = rows.find(row=>row.id === this.config?.weather_entity && row.domain === 'weather' && available(row)) || rows.find(row=>row.domain === 'weather' && available(row));
     const heating = climate.some(row=>row.attrs.hvac_action === 'heating');
     const unit = this.tempUnit();
@@ -3295,7 +3296,7 @@ class AuraDomu extends HTMLElement {
     const openingsMissing = openings.filter(row=>['unknown','unavailable'].includes(openingReading(row))).length;
     const nameOf = row => this.labelFor(row);
     const securityNote = urgent.length ? urgent.map(nameOf).join(', ') : open.length ? `${T('Otwarte')}: ${open.map(nameOf).join(', ')}`
-      : !openings.length ? plN(security.length,'czujnik','czujniki','czujników') : T(!openingsMissing ? 'Okna zamknięte' : openingsMissing < openings.length ? 'Pozostałe okna zamknięte' : 'Brak odczytu okien');
+      : !openings.length ? plN(security.length,'czujnik','czujniki','czujników') : T(openingsMissing ? 'Brak odczytu okien' : 'Okna zamknięte');
     const missingNote = missing.length ? `<small class="warn">${T('Brak odczytu')}: ${escapeHTML(missing.slice(0,3).map(nameOf).join(', '))}${missing.length > 3 ? ` ${T('i {n} więcej',{n:missing.length - 3})}` : ''}</small>` : '';
     const guard = this.row(this.securityConfig()?.guard);
     const guardName = guard && available(guard) ? this.displayText(this.securityConfig()?.guard_options?.[guard.state]?.name || guard.state) : '';
@@ -3314,7 +3315,7 @@ class AuraDomu extends HTMLElement {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       climate:this.card('climate',heating,this.climateBody(climateRow),'',true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
-      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
+      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
     };

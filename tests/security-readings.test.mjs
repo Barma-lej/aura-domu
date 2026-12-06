@@ -55,3 +55,11 @@ test('Home does not show Locked if a configured entrance is absent', () => {
   assert.match(html,/Incomplete data/);
   assert.doesNotMatch(html,/<span class="value">Locked/);
 });
+
+test('Home includes missing configured window sensors in the assessment', () => {
+  const hass = makeHass({entities:[{id:'binary_sensor.a',state:'off',attrs:{device_class:'window'}}]});
+  const card = cardWith(hass,{security_page:{windows:['binary_sensor.a','binary_sensor.b']},language:'en',overview:['security']});
+  const html = card.overview(card.getModel().rows,[]);
+  assert.match(html,/No window readings/);
+  assert.doesNotMatch(html,/Windows closed/);
+});
