@@ -894,5 +894,8 @@
   "Brak kolejnych wydarzeń": "Keine weiteren Termine",
   "Najbliższy odbiór": "Nächste Abholung",
   "Brak nadchodzących odbiorów": "Keine anstehenden Abholungen",
-  "Wygląd Aury": "Aura-Design"
+  "Wygląd Aury": "Aura-Design",
+  "Prognoza niedostępna w Home Assistant.": "Wettervorhersage in Home Assistant nicht verfügbar.",
+  "Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.": "Wähle den Summensensor oder seine Teilsensoren, um Leistung nicht doppelt zu zählen.",
+  "Wybrane czujniki mocy": "Ausgewählte Leistungssensoren"
 }

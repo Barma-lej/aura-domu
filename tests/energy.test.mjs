@@ -148,3 +148,51 @@ test('diagram: drobna zmiana mocy nie zmienia struktury SVG (animacja nie startu
   const c = pvBattery(600, 2400, -650);
   assert.notEqual(a.energyDiagram(a.energyNow()).html, c.energyDiagram(c.energyNow()).html);
 });
+
+const inverterSensors = [
+  pw('sensor.inverter_pv_power', 2500),
+  pw('sensor.inverter_battery_power', -700),
+  pct('sensor.inverter_battery', 65),
+  pw('sensor.inverter_grid_power', -300),
+  pw('sensor.inverter_load_power', 1500),
+];
+
+test('minimal card detects inverter power and SOC, using signed grid and battery power', () => {
+  const c = card(inverterSensors, null, {type:'custom:aura-domu'});
+  assert.equal(c.tabAvailable('energy'), true);
+  const n = c.energyNow();
+  assert.deepEqual([n.grid,n.solar,n.battery,n.home,n.soc],[-300,2500,-700,1500,65]);
+  c._hass.states['sensor.inverter_grid_power'].state = '300';
+  c._hass.states['sensor.inverter_battery_power'].state = '700';
+  c.invalidate();
+  assert.deepEqual([c.energyNow().grid,c.energyNow().battery],[300,700]);
+});
+
+test('detection uses registry metadata, units and device grouping with unrelated entity IDs', () => {
+  const c = card([
+    {...pw('sensor.source_a', 1.2, 'kW'),device:'plant',tkey:'solar_power'},
+    {...pw('sensor.source_b', 200),device:'plant',tkey:'mains_power'},
+    {...pw('sensor.source_c', 'unavailable'),device:'plant',tkey:'battery_power'},
+    {...pct('sensor.source_d', 49),device:'plant',tkey:'state_of_charge'},
+    {...pw('sensor.source_e', 900),device:'plant',tkey:'grid_power',category:'diagnostic'},
+    pw('sensor.other_load_power', 900),
+    pct('sensor.phone_battery', 90),
+  ], null);
+  const n = c.energyNow();
+  assert.deepEqual([n.grid,n.solar,n.battery,n.home,n.soc],[200,1200,null,null,49]);
+});
+
+test('detection skips ambiguous sites and unrelated domestic load or battery sensors', () => {
+  assert.equal(card([pw('sensor.kettle_load_power', 800),pct('sensor.kettle_battery', 80)], null).tabAvailable('energy'), false);
+  const other = inverterSensors.map(e=>({...e,id:e.id.replace('inverter','second')}));
+  assert.equal(card([...inverterSensors,...other], null).energySources(),null);
+});
+
+test('automatic sensing keeps HA and YAML priorities and honours direction overrides', () => {
+  const c = card([...inverterSensors,pw('sensor.custom_pv', 998),pw('sensor.ha_grid', 600)], [
+    {type:'grid', stat_energy_from:'sensor.grid_import',power_config:{stat_rate_inverted:'sensor.ha_grid'}},
+  ], {energy_page:{solar_power:'sensor.custom_pv',invert:['sensor.inverter_battery_power']}});
+  const n = c.energyNow();
+  assert.deepEqual([n.grid,n.solar,n.battery,n.home,n.soc],[-600,998,700,1500,65]);
+  assert.equal(n.src.grid[0].import[0],'sensor.grid_import');
+});

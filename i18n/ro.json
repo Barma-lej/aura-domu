@@ -895,5 +895,8 @@
   "Brak kolejnych wydarzeń": "Nu sunt evenimente viitoare",
   "Najbliższy odbiór": "Următoarea colectare",
   "Brak nadchodzących odbiorów": "Nu sunt colectări viitoare",
-  "Wygląd Aury": "Aspectul Aura"
+  "Wygląd Aury": "Aspectul Aura",
+  "Prognoza niedostępna w Home Assistant.": "Prognoza nu este disponibilă în Home Assistant.",
+  "Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.": "Alege senzorul total sau componentele lui ca să eviți numărarea dublă.",
+  "Wybrane czujniki mocy": "Senzori de putere selectați"
 }

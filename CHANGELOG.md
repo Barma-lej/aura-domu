@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.2
+
+- PL: Energia wykrywa spójny zestaw czujników mocy i naładowania falownika bez konfiguracji panelu Energia w HA, m.in. Deye przez Solarman. Zachowuje ręczne przypisania i odwracanie kierunku.
+- EN: Energy detects a coherent set of inverter power and battery level sensors without a configured HA Energy dashboard, including Deye via Solarman. Manual sensor assignments and direction overrides still take precedence.
+
 ## 0.18.1 — pełna aktualizacja / full update
 
 ### Najważniejsze zmiany od 0.17.10 (PL)
