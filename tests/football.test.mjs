@@ -22,14 +22,17 @@ test('drużyna z Team Tracker włącza zakładkę; inne czujniki nie', () => {
   assert.equal(card([{id:'sensor.x', state:'1', attrs:{team_abbr:'X', sport:'basketball'}}]).c.tabAvailable('football'), false);
 });
 
-test('przed meczem: tarcze z inicjałami i kolorami, godzina i odliczanie; bez herbów klubów', () => {
+test('przed meczem: monochromatyczne tarcze Aury ze skrótem, „Dzisiaj/Jutro”, godzina i odliczanie z sekundami; bez herbów klubów', () => {
   const {c, html} = card([team('PRE')]);
   c.renderFootball();
   const body = html['#football-body'];
-  assert.match(body, /class="fb-shield" viewBox="0 0 40 46" width="58" style="--tc:#d4553f"/);
-  assert.match(body, /style="--tc:#5b8fd6"/);
+  assert.match(body, /class="fb-shield" viewBox="0 0 40 46" width="64" aria-hidden="true"/);
+  assert.doesNotMatch(body, /--tc:/);
   assert.match(body, />NCL<\/text>/);
-  assert.match(body, /class="f1-cd"/);
+  assert.match(body, />HBR<\/text>/);
+  assert.match(body, /<small>(Dzisiaj|Jutro)<\/small><b class="fb-big">/);
+  assert.match(body, /data-k="s"/);
+  assert.match(body, /class="f1-cd fb-cd"/);
   assert.match(body, /class="fb-scene"/);
   assert.doesNotMatch(body, /<img/);
 });
@@ -63,9 +66,10 @@ test('forma z historii HA: ostatnie wyniki bez powtórzeń, W/R/P', async () => 
   c.renderFootball();
   const body = html['#football-body'];
   assert.match(body, /Ostatni wynik/);
-  assert.equal((body.match(/fb-res w/g) || []).length, 1);
-  assert.equal((body.match(/fb-res d/g) || []).length, 1);
-  assert.equal((body.match(/fb-res l/g) || []).length, 1);
+  const form = body.match(/<div class="fb-form">.*?<\/div><\/div>/s)[0];
+  assert.equal((form.match(/<div class="w">/g) || []).length, 1);
+  assert.equal((form.match(/<div class="d">/g) || []).length, 1);
+  assert.equal((form.match(/<div class="l">/g) || []).length, 1);
 });
 
 test('tabela i terminarz z innej encji; bez nich podpowiedź', () => {
@@ -75,10 +79,12 @@ test('tabela i terminarz z innej encji; bez nich podpowiedź', () => {
     {id:'sensor.fix', state:'2', attrs:{fixtures:[{date:soon(7), home:'Northfield', away:'Kingsbridge'}, {date:soon(14), home:'Ashford', away:'Northfield'}, {date:soon(-3), home:'Northfield', away:'Old'}]}}]);
   c.renderFootball();
   const body = html['#football-body'];
-  assert.equal((body.match(/class="fb-row/g) || []).length, 3);
+  assert.equal((body.match(/class="fb-row(?: me)?"/g) || []).length, 3);
+  assert.match(body, /fb-row head/);
   assert.match(body, /fb-row me/);
-  assert.match(body, /Kingsbridge<\/span><small>dom/);
-  assert.match(body, /Ashford<\/span><small>wyjazd/);
+  assert.match(body, /Kingsbridge<\/span><span class="fb-where" title="u siebie"/);
+  assert.match(body, /Ashford<\/span><span class="fb-where" title="na wyjeździe"/);
+  assert.match(body, /Kolejny mecz/);
   assert.doesNotMatch(body, /Old/);
   const bare = card([team('PRE')]);
   bare.c.renderFootball();
@@ -102,9 +108,11 @@ test('kafelek na Domu jest do włączenia, domyślnie wyłączony', () => {
   assert.match(c.footballHomeCard(), /NCL – HBR/);
 });
 
-test('szary kolor zastępczy z ESPN (#D3D3D3) daje kolory Aury: ulubiona ciepła, przeciwnik zielononiebieski', () => {
-  const {c, html} = card([team('PRE', {team_colors:['#D3D3D3','#D3D3D3'], opponent_colors:['#A9A9A9','#A9A9A9']})]);
+test('herby: domyślnie tarcze Aury; logo z integracji tylko po wybraniu w Ustawieniach', () => {
+  const {c, html, storage} = card([team('PRE', {team_logo:'https://a.espncdn.com/i/teamlogos/soccer/500/1.png'})]);
   c.renderFootball();
-  assert.match(html['#football-body'], /--tc:var\(--hot\)/);
-  assert.match(html['#football-body'], /--tc:var\(--aqua\)/);
+  assert.doesNotMatch(html['#football-body'], /<img/);
+  storage.set('aura-domu:football', JSON.stringify({crest:'logo'}));
+  c.renderFootball();
+  assert.match(html['#football-body'], /<img class="fb-logo" src="https:\/\/a\.espncdn\.com/);
 });

@@ -937,6 +937,17 @@
     "średnia": "average",
     "Temperatura: {n}": "Temperature: {n}",
     "Edytuj": "Edit",
-    "Wczytuję kalendarz.": "Loading the calendar."
+    "Wczytuję kalendarz.": "Loading the calendar.",
+    "Dzisiaj": "Today",
+    "sek.": "s",
+    "Kolejka {n}": "Matchday {n}",
+    "Ulubione: {n}": "Favourite: {n}",
+    "Mecz trwa": "Match in progress",
+    "Kolejny mecz": "Next match",
+    "M": "P",
+    "Pkt": "Pts",
+    "Ostatnie mecze – {n}": "Recent matches – {n}",
+    "Liga": "League",
+    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Add leagues and teams in the Team Tracker integration, for example Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal."
   }
 }

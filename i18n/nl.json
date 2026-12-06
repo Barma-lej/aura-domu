@@ -955,6 +955,17 @@
     "średnia": "gemiddeld",
     "Temperatura: {n}": "Temperatuur: {n}",
     "Edytuj": "Bewerken",
-    "Wczytuję kalendarz.": "Agenda laden."
+    "Wczytuję kalendarz.": "Agenda laden.",
+    "Dzisiaj": "Vandaag",
+    "sek.": "s",
+    "Kolejka {n}": "Speelronde {n}",
+    "Ulubione: {n}": "Favoriet: {n}",
+    "Mecz trwa": "Wedstrijd bezig",
+    "Kolejny mecz": "Volgende wedstrijd",
+    "M": "G",
+    "Pkt": "Ptn",
+    "Ostatnie mecze – {n}": "Laatste wedstrijden – {n}",
+    "Liga": "Competitie",
+    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Competities en teams voeg je toe in de integratie Team Tracker, bijvoorbeeld Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 of Liga Portugal."
   }
 }
