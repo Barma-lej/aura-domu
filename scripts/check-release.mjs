@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
-import {englishStrings, inject, languages} from './i18n.mjs';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const root = fileURLToPath(new URL('..',import.meta.url));
 const [version, baseline, devPath, devVersion] = process.argv.slice(2);
@@ -18,13 +17,14 @@ const previous = git(root,'rev-parse',baseline+'^{commit}');
 assert.equal(git(root,'rev-parse','origin/main'), previous, 'Refresh origin/main and review the current public tag');
 assert.notEqual(git(root,'rev-parse','HEAD'),git(dev,'rev-parse','HEAD'),'Use a separate development checkout');
 
-function verify(cwd,expected) {
+async function verify(cwd,expected) {
   assert.equal(git(cwd,'status','--porcelain'),'','Commit and review the exact tree before verification');
   git(cwd,'merge-base','--is-ancestor',previous,'HEAD');
   const src = read(cwd,'src/aura-domu.js');
+  const {englishStrings, inject, languages} = await import(pathToFileURL(path.join(cwd,'scripts/i18n.mjs')).href);
   const ver = expected.replaceAll('.','\\.');
-  assert.match(src,new RegExp('^// .* · v'+ver+'(?:\\r?\\n)'));
-  assert.match(src,new RegExp('AURA-DOMU %c v'+ver+' '));
+  assert.match(src.split(/\r?\n/,1)[0],new RegExp('^// .* · v'+ver+'$'),'Wrong source version');
+  assert(new RegExp('AURA-DOMU %c v'+ver+' ').test(src),'Wrong console version');
   for (const file of ['src/aura-domu.js','README.md','README.pl.md','demo/index.html']) {
     const refs = [...read(cwd,file).matchAll(/aura-domu\.js\?v=(\d+\.\d+\.\d+)/g)];
     assert(refs.length && refs.every(ref=>ref[1] === expected),file+' has a missing or stale resource version');
@@ -36,7 +36,7 @@ function verify(cwd,expected) {
   const manifest = JSON.parse(read(cwd,'hacs.json'));
   assert.equal(manifest.filename,'aura-domu.js');
   const dictionaries = languages(path.join(cwd,'i18n'));
-  assert.equal(read(cwd,'dist/aura-domu.js'),inject(src,dictionaries),'dist differs from the build input');
+  assert(read(cwd,'dist/aura-domu.js') === inject(src,dictionaries),'dist differs from the build input');
   for (const key of tests.translationKeys) {
     assert(englishStrings(src)[key], 'Missing English string: '+key);
     for (const [locale,dictionary] of Object.entries(dictionaries)) {
@@ -53,5 +53,5 @@ function verify(cwd,expected) {
   console.log('Verified',expected,git(cwd,'rev-parse','HEAD'));
 }
 
-verify(root,version);
-verify(dev,devVersion);
+await verify(root,version);
+await verify(dev,devVersion);
