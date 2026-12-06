@@ -217,6 +217,11 @@ Więcej przykładów:
 | `labels` | Opcjonalne tłumaczenia własnych nazw i opisów, np. `labels: {en: {Salon: Living room}}`. Kluczem jest dokładny oryginalny napis. Bez wpisu karta pokazuje oryginał. |
 | `load_font` | `false` wyłącza font Inter Tight z Google Fonts. |
 
+### Ilustracje zakładek i piktogramy pokojów
+Kołem zębatym obok tytułu zakładki wybierz **Duży**, **Mały** lub **Ukryty**. Wybór zapisuje się na tym ekranie osobno dla każdej zakładki. **Ochrona → Dostosuj** ma osobną opcję ilustracji. Brak odczytu w Ochronie jest oznaczony jako niepełne dane. Piktogram pokoju dobierany jest według nazwy.
+
+Przy instalacji przez HACS zaktualizuj Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.18.1`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
+
 ### Pokój (`rooms[]`)
 | Opcja | Opis |
 |---|---|

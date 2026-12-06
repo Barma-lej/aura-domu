@@ -207,6 +207,11 @@ rooms:
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
 
+### Illustrated tabs and room pictograms
+Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. The choice is saved per screen and tab. **Security → Customise** has a separate illustration control. A missing Security reading is shown as incomplete data. Room pictograms depend on the room name.
+
+Existing HACS users can update Aura Domu and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.1`. Keep the existing dashboard YAML and browser settings.
+
 ### Room (`rooms[]`)
 | Option | Description |
 |---|---|

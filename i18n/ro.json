@@ -40,6 +40,18 @@
     "Abu Dhabi": "Abu Dhabi"
   },
   "strings": {
+    "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
+    "Średnia temperatura": "Temperatură medie",
+    "Nic nie gra": "Nu se redă nimic",
+    "Gra: {n}": "Redări active: {n}",
+    "Następne wydarzenie": "Evenimentul următor",
+    "Brak kolejnych wydarzeń": "Nu sunt alte evenimente",
+    "Najbliższy odbiór": "Următoarea colectare",
+    "Brak nadchodzących odbiorów": "Nu sunt colectări programate",
+    "Wygląd Aury": "Aspectul Aura",
+    "Brak skonfigurowanych czujników ochrony": "Nu sunt configurați senzori de securitate",
+    "Nieznane odczyty: {n}": "Citiri necunoscute: {n}",
+    "Niedostępne odczyty: {n}": "Citiri indisponibile: {n}",
     "Widoki dashboardu": "Secțiuni",
     "Dom": "Acasă",
     "Pokoje": "Camere",

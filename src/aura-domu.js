@@ -1004,6 +1004,7 @@ const EN = {
   'Woda wczoraj':'Water yesterday','Woda':'Water','Ścieki':'Sewerage','Odczyt':'Reading','dziś':'today','Dom pobiera teraz {p}':'The house is drawing {p}','Zużycie i koszty z liczników':'Usage and costs from your meters','Liczniki':'Meters',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
+  'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
   'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
@@ -1263,6 +1264,11 @@ function drawing(key,room=false) {
 }
 const fold = value => String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
 const available = row => row && !['unknown','unavailable'].includes(row.state);
+const securityReading = (row, closed, opened) => !row || row.state === 'unavailable' ? 'unavailable'
+  : row.state === closed ? 'closed' : opened.includes(row.state) ? 'open' : 'unknown';
+const openingReading = row => securityReading(row,'off',['on']);
+const entranceReading = row => row?.domain === 'lock' ? securityReading(row,'locked',['unlocked','open','opening','jammed'])
+  : row?.domain === 'binary_sensor' ? openingReading(row) : securityReading(row,'closed',['open','opening']);
 // liczba z jednostką; jednostka pochodzi z atrybutów HA, więc usuwamy z niej znaki HTML
 // (wynik i tak trafia do HTML przez escapeHTML — to dodatkowe zabezpieczenie)
 const format = (value, unit = '') => { const u = String(unit ?? '').replace(/[<>&"'`]/g,''); return value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : `${number.format(Number(value))}${u ? (u === '°' ? '' : ' ') + u : ''}`; };
@@ -3281,9 +3287,12 @@ class AuraDomu extends HTMLElement {
     const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${rate ? `<span class="price"${pence == null ? '' : ` style="color:${priceLevel[0]}"`}>${pence == null ? '' : '<i></i>'}${escapeHTML(rate.text)}${pence == null ? '' : ` · ${priceLevel[1]}`}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : flowHome != null ? T('Pobór domu') : T('Brak czujnika mocy'))}</small>`}${flowNote ? `<small>${escapeHTML(flowNote)}</small>` : ''}`;
 
     const missing = security.filter(row=>!available(row));
-    const entrances = listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(Boolean);
-    missing.push(...entrances.filter(r=>!available(r) && !missing.includes(r)));
-    const openingsMissing = openings.filter(row=>!available(row)).length;
+    const configuredEntrances = listOf(this.securityConfig()?.locks);
+    const entranceRows = configuredEntrances.map(item=>this.row(item.entity));
+    const entrances = entranceRows.filter(Boolean);
+    const entrancesMissing = entranceRows.some(row=>['unknown','unavailable'].includes(entranceReading(row)));
+    missing.push(...entrances.filter(r=>['unknown','unavailable'].includes(entranceReading(r)) && !missing.includes(r)));
+    const openingsMissing = openings.filter(row=>['unknown','unavailable'].includes(openingReading(row))).length;
     const nameOf = row => this.labelFor(row);
     const securityNote = urgent.length ? urgent.map(nameOf).join(', ') : open.length ? `${T('Otwarte')}: ${open.map(nameOf).join(', ')}`
       : !openings.length ? plN(security.length,'czujnik','czujniki','czujników') : T(!openingsMissing ? 'Okna zamknięte' : openingsMissing < openings.length ? 'Pozostałe okna zamknięte' : 'Brak odczytu okien');
@@ -3291,8 +3300,8 @@ class AuraDomu extends HTMLElement {
     const guard = this.row(this.securityConfig()?.guard);
     const guardName = guard && available(guard) ? this.displayText(this.securityConfig()?.guard_options?.[guard.state]?.name || guard.state) : '';
     const unlocked = entrances.filter(r=>r.domain === 'lock' ? ['unlocked','open','jammed'].includes(r.state) : ['open','opening'].includes(r.state));
-    const lockedAll = entrances.length > 0 && entrances.every(r=>r.domain === 'lock' ? r.state === 'locked' : r.state === 'closed');
-    const securityValue = urgent.length ? 'Alarm!' : guardName || ((!alarm || alarm.state === 'disarmed') && lockedAll ? T('Zaryglowane') : alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
+    const lockedAll = entranceRows.length > 0 && entranceRows.every(row=>entranceReading(row) === 'closed');
+    const securityValue = urgent.length ? 'Alarm!' : entrancesMissing ? T('Niepełne dane') : guardName || ((!alarm || alarm.state === 'disarmed') && lockedAll ? T('Zaryglowane') : alarm ? (alarmShort[alarm.state] ? T(alarmShort[alarm.state]) : this.stateText(alarm)) : security.length ? T('Ochrona') : '—');
     const lockNote = !unlocked.length || urgent.length ? '' : [[unlocked.filter(r=>r.domain === 'lock'),'Odryglowane'],[unlocked.filter(r=>r.domain !== 'lock'),'Otwarte']]
       .filter(([list])=>list.length).map(([list,label])=>`<small class="warn">${T(label)}: ${escapeHTML(list.map(nameOf).join(', '))}</small>`).join('');
     const alarmNote = alarm && lockedAll && alarm.state === 'disarmed' && !urgent.length && !guardName ? `<small>${escapeHTML(`${T('Alarm')}: ${T(alarmShort.disarmed).toLowerCase()}`)}</small>` : '';
@@ -3305,7 +3314,7 @@ class AuraDomu extends HTMLElement {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       climate:this.card('climate',heating,this.climateBody(climateRow),'',true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
-      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || unlocked.length > 0,securityBody,drawing('shield'),true),
+      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
     };
@@ -4406,18 +4415,32 @@ class AuraDomu extends HTMLElement {
     const listed = new Set([...leaks,...co].map(({item})=>item.entity));
     const extra = this.lifeAlarms(this.getModel().rows).filter(r=>!listed.has(r.id)).map(row=>({item:{entity:row.id},row}));
     const alerts = [...[...leaks,...co].filter(({row})=>row?.state === 'on'),...extra];
-    const open = windows.filter(({row})=>row?.state === 'on');
+    const open = windows.filter(({row})=>openingReading(row) === 'open');
+    const locks = groupOf('locks');
+    const incomplete = status => status === 'unknown' || status === 'unavailable';
+    const windowGaps = windows.filter(({row})=>incomplete(openingReading(row)));
+    const lockGaps = locks.filter(({row})=>incomplete(entranceReading(row)));
     const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < this.batteryLow());
     const panel = this.row(cfg.alarm), triggered = panel?.state === 'triggered';
-    const offline = [...windows,...motion,...leaks,...co,...groupOf('locks'),...(cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [])].filter(({row})=>!available(row));
+    const sensors = [...motion,...leaks,...co];
+    const alarmReading = cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [];
+    const guardReading = cfg.guard ? [{item:{entity:cfg.guard},row:this.row(cfg.guard)}] : [];
+    const cameraReadings = groupOf('cameras');
+    const gaps = [...windowGaps,...lockGaps,...sensors.filter(({row})=>incomplete(openingReading(row))),
+      ...[...alarmReading,...guardReading,...batteries,...cameraReadings].filter(({row})=>!available(row))];
+    const offline = [...new Map(gaps.map(entry=>[entry.item.entity,entry])).values()];
+    const unavailableCount = offline.filter(({row})=>!row || row.state === 'unavailable').length;
+    const unknownCount = offline.length - unavailableCount;
+    const monitored = windows.length || locks.length || sensors.length || alarmReading.length || cameraReadings.length;
     const bad = triggered || alerts.length > 0;
-    const unlocked = groupOf('locks').filter(({row})=>row && (row.domain === 'lock' ? ['unlocked','open','jammed'].includes(row.state) : ['open','opening'].includes(row.state)));
+    const unlocked = locks.filter(({row})=>entranceReading(row) === 'open');
     const names = list => list.map(({item,row})=>item.name ? this.displayText(item.name) : this.labelFor(row)).join(', ');
     const title = triggered ? `${T('Alarm!')} ${this.labelFor(panel)}${alerts.length ? ` · ${names(alerts)}` : ''}` : bad ? `${T('Uwaga')}: ${names(alerts)}`
-      : open.length ? `${T('Otwarte')}: ${names(open)}` : unlocked.length ? `${T('Odryglowane')}: ${names(unlocked)}` : offline.length ? T('Niepełne dane') : T('Wszystko w porządku');
+      : open.length ? `${T('Otwarte')}: ${names(open)}` : unlocked.length ? `${T('Odryglowane')}: ${names(unlocked)}` : offline.length ? T('Niepełne dane') : T(monitored ? 'Wszystko w porządku' : 'Brak skonfigurowanych czujników ochrony');
     const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
-    const sub = [offline.length && T('{n} bez odczytu',{n:offline.length}),lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
-      || (bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
+    const sub = [unknownCount && T('Nieznane odczyty: {n}',{n:unknownCount}),unavailableCount && T('Niedostępne odczyty: {n}',{n:unavailableCount}),
+      lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
+      || (!monitored || bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
     const order = this.secSections(), editing = Boolean(this.secEdit), live = this.camLive(), heroSize = this.secHero();
     const secRows = order.map(({key,on},i)=>{
       const [glyph,label] = SEC_SECTIONS[key], btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:T(label)}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
@@ -4434,20 +4457,25 @@ class AuraDomu extends HTMLElement {
     let body = tools;
     if (heroSize === 'hidden') body += `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
     else {
-      const locks = groupOf('locks').map(x=>x.row).filter(Boolean), doorRow = locks.find(r=>r.domain === 'lock'), gateRow = locks.find(r=>r.domain === 'cover');
-      const doorState = !doorRow ? null : !available(doorRow) ? 'off' : doorRow.state === 'locked' ? 'locked' : ['open','opening'].includes(doorRow.state) ? 'open' : 'unlocked';
-      const gateState = !gateRow ? null : !available(gateRow) ? 'off' : ['open','opening'].includes(gateRow.state) ? 'open' : 'closed';
+      const doorRow = locks.find(({item})=>item.entity.startsWith('lock.'))?.row;
+      const gateRow = locks.find(({item})=>item.entity.startsWith('cover.'))?.row;
+      const doorReading = entranceReading(doorRow), gateReading = entranceReading(gateRow);
+      const doorState = incomplete(doorReading) ? (locks.some(({item})=>item.entity.startsWith('lock.')) ? 'off' : null)
+        : doorReading === 'closed' ? 'locked' : ['open','opening'].includes(doorRow.state) ? 'open' : 'unlocked';
+      const gateState = incomplete(gateReading) ? (locks.some(({item})=>item.entity.startsWith('cover.')) ? 'off' : null) : gateReading;
       const guardRow = this.row(cfg.guard), guardName = guardRow && available(guardRow) ? this.displayText(cfg.guard_options?.[guardRow.state]?.name || guardRow.state) : '';
-      const lockedAll = locks.length > 0 && locks.every(r=>r.domain === 'lock' ? r.state === 'locked' : r.state === 'closed');
-      const big = triggered || bad ? T('Alarm!') : guardName || (panel && panel.state !== 'disarmed' ? (alarmShort[panel.state] ? T(alarmShort[panel.state]) : this.stateText(panel)) : lockedAll && !open.length ? T('Zaryglowane') : open.length ? T('Otwarte') : panel ? T(alarmShort.disarmed) : T('Spokój'));
+      const lockedAll = locks.length > 0 && locks.every(({row})=>entranceReading(row) === 'closed');
+      const big = bad ? T('Alarm!') : open.length ? T('Otwarte') : unlocked.length ? T('Odryglowane')
+        : offline.length ? T('Niepełne dane') : !monitored ? title
+        : guardName || (panel && panel.state !== 'disarmed' ? (alarmShort[panel.state] ? T(alarmShort[panel.state]) : this.stateText(panel)) : lockedAll ? T('Zaryglowane') : panel ? T(alarmShort.disarmed) : T('Spokój'));
       const camRows = (cfg.cameras || []), rec = camRows.some(c=>[c.ring,c.person,c.motion].some(id=>this.row(id)?.state === 'on'));
-      const scene = securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:row?.state === 'on',off:!available(row)})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec,compact:heroSize === 'small'});
+      const scene = securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:openingReading(row) === 'open',off:incomplete(openingReading(row))})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec,compact:heroSize === 'small'});
       const jump = (key,g,text,hot) => `<button class="state-chip${hot ? ' hot' : ''}" data-act="sec-jump" data-val="${key}">${icon(g)}${escapeHTML(text)}</button>`;
-      const chips = [windows.length && jump('windows','door',open.length ? `${T('Otwarte')}: ${open.length}/${windows.length}` : T('Okna zamknięte'),open.length > 0),
-        locks.length && jump('locks','lock',unlocked.length ? `${T('Odryglowane')}: ${unlocked.length}` : T('Zaryglowane'),unlocked.length > 0),
+      const chips = [windows.length && jump('windows','door',open.length ? `${T('Otwarte')}: ${open.length}/${windows.length}` : T(windowGaps.length ? 'Brak odczytu okien' : 'Okna zamknięte'),open.length > 0 || windowGaps.length > 0),
+        locks.length && jump('locks','lock',unlocked.length ? `${T('Odryglowane')}: ${unlocked.length}` : T(lockGaps.length ? 'Niepełne dane' : 'Zaryglowane'),unlocked.length > 0 || lockGaps.length > 0),
         people.length && jump('people','person',T('W domu {n}/{m}',{n:athome,m:people.length})),
         camRows.length && jump('cameras','shield',plN(camRows.length,'kamera','kamery','kamer')),
-        offline.length && jump('batteries','sensor',T('{n} bez odczytu',{n:offline.length}),true)].filter(Boolean).join('');
+        offline.length && `<span class="state-chip hot">${icon('sensor')}${escapeHTML(T('{n} bez odczytu',{n:offline.length}))}</span>`].filter(Boolean).join('');
       body += `<div class="weather-hero sec-hero" data-size="${heroSize}" data-bad="${bad}" data-warn="${warn}"><div class="wx-copy"><span class="date">${escapeHTML(T('Ochrona'))}</span><span class="wx-cond sec-big">${escapeHTML(big)}</span><small class="note-line">${escapeHTML([title,sub].filter(Boolean).join(' · '))}</small><div class="chips">${chips}</div></div>${scene}</div>`;
     }
     const guard = this.row(cfg.guard);

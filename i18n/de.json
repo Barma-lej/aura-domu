@@ -39,6 +39,18 @@
     "Abu Dhabi": "Abu Dhabi"
   },
   "strings": {
+    "Wszystkie światła zgaszone": "Alle Lichter aus",
+    "Średnia temperatura": "Durchschnittstemperatur",
+    "Nic nie gra": "Keine Wiedergabe",
+    "Gra: {n}": "Aktive Wiedergaben: {n}",
+    "Następne wydarzenie": "Nächster Termin",
+    "Brak kolejnych wydarzeń": "Keine weiteren Termine",
+    "Najbliższy odbiór": "Nächste Abholung",
+    "Brak nadchodzących odbiorów": "Keine bevorstehenden Abholungen",
+    "Wygląd Aury": "Erscheinungsbild von Aura",
+    "Brak skonfigurowanych czujników ochrony": "Keine Sicherheitssensoren eingerichtet",
+    "Nieznane odczyty: {n}": "Unbekannte Messwerte: {n}",
+    "Niedostępne odczyty: {n}": "Nicht verfügbare Messwerte: {n}",
     "Widoki dashboardu": "Dashboard-Ansichten",
     "Dom": "Zuhause",
     "Pokoje": "Räume",

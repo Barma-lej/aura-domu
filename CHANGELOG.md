@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.18.1 — build testowy
+## 0.18.1 — pełna aktualizacja / full update
+
+### Najważniejsze zmiany od 0.17.10 (PL)
+
+- **Wygląd i pokoje.** Piktogramy Pokoi v2 i rysunki na Domu. Większe ilustracje zakładek z danymi na żywo. Wybierz duży, mały lub ukryty nagłówek osobno dla każdej obsługiwanej zakładki.
+- **Multimedia.** Nowa zakładka grupuje odtwarzacze w pokojach, wykrywa ich rodzaj i pozwala przypiąć do trzech odtwarzaczy na Domu. Dostępne polecenia zależą od encji w Home Assistant.
+- **Energia.** Przepływy sieci, fotowoltaiki i magazynu, stan naładowania, energia dzisiaj i EV. Ustawienia pozwalają przypisać czujniki mocy i odwrócić kierunek. Stawki zachowują jednostki, a brytyjskie progi dotyczą tylko GBP/GBp na kWh.
+- **Ochrona.** Interaktywny rysunek pokazuje okna, wejścia, kamery i domowników. Nieznane i niedostępne odczyty są oznaczane. Brak odczytu nie potwierdza zamknięcia okien ani zaryglowania wejść.
+- **Dom i ustawienia.** Kafelek Klimat otwiera zakładkę również bez głównego termostatu. Zachowano Kosze na Domu, ustawienia Kalendarza, pełne powitanie i indywidualne nazwy encji. Przełącznik można przypisać do oświetlenia z poziomu ustawień urządzeń.
+- **Języki.** Polski, angielski, niemiecki i rumuński. Uzupełniono teksty nowych ilustracji i komunikaty Ochrony.
+
+### Highlights since 0.17.10 (EN)
+
+- **Dashboard and rooms.** New room pictograms and Home artwork. Illustrated, live tab headers can be set to large, small or hidden on supported tabs.
+- **Media.** A dedicated room-grouped tab detects player types, supports manual categories and lets you pin up to three players to Home. Available controls follow each Home Assistant entity.
+- **Energy.** Grid, solar and battery flows, state of charge, today's energy and EV data. Pick power sensors or invert their direction in Settings. Tariffs retain their units and UK thresholds apply only to GBP or GBp per kWh.
+- **Security.** An interactive house illustration shows windows, entrances, cameras and residents. Unknown and unavailable readings are flagged. Missing readings cannot confirm closed windows or locked entrances.
+- **Home and settings.** The Climate card opens without a main thermostat. Bins on Home, Calendar preferences, full greeting names and individual entity names are retained. Switches can be assigned as lights in device settings.
+- **Languages.** Polish, English, German and Romanian, including the new illustration and Security messages.
+
+### Szczegóły techniczne i wcześniejsze zmiany włączone do wydania
+
 
 - Dom zachowuje opcjonalne Kosze i ustawienia z 0.17.10. Kafelek Klimat otwiera zakładkę także bez termostatu. Energia zachowuje jednostkę taryfy, a progi cenowe dotyczą tylko GBP i pensów.
 - Home retains the optional Bins card and existing settings from 0.17.10. The Climate card opens without a thermostat. Energy retains the tariff unit and applies price thresholds only to GBP and pence.
