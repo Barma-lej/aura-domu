@@ -609,12 +609,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .fb-shield text{font:650 10.5px 'Inter Tight',sans-serif;fill:currentColor;stroke:none;letter-spacing:.03em}
 .fb-logo{object-fit:contain;flex:none}
 .fb-scene{width:100%;height:auto;display:block;color:color-mix(in srgb,var(--hot) 78%,var(--symbol));overflow:visible;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hot) 22%,transparent))}
-.fb-scene .beam{stroke:none;fill:var(--hot);opacity:.1}
+.fb-scene .beam{stroke:none;fill:url(#fb-beam);opacity:.55}
 .fb-scene .lamp{stroke:var(--hot);filter:drop-shadow(0 0 5px var(--hot))}
 .fb-scene .pitch{stroke:var(--hot);opacity:.95}
-.fb-scene .glow{fill:var(--hot);stroke:none;opacity:.22}
+.fb-scene .glow{stroke:none;opacity:1}
+.fb-scene .tree{opacity:.75}
 .fb-scene.live .beam,.fb-scene.live .glow{animation:fb-pulse 2.4s ease-in-out infinite}
-@keyframes fb-pulse{50%{opacity:.26}}
+@keyframes fb-pulse{50%{opacity:.6}}
 .fb-card .label{width:100%;max-width:none}.fb-card .fb-meta{margin-left:auto;font-weight:400;color:var(--muted);font-size:13px}
 .fb-card .card-body{width:100%}
 .fb-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;width:100%}.fb-pair-mid{align-self:center}.fb-pair .fb-team{font-size:14px}
@@ -1531,25 +1532,30 @@ const F1_CAR = 'data:image/webp;base64,UklGRrRbAABXRUJQVlA4IKhbAABQ/QGdASrIA94BP
 // stadion w stylu linii: misa z trybunami i dachem, cztery maszty, światło na boisku; w trakcie meczu światła pulsują
 // skrót z nazwy, gdy integracja go nie podaje (np. „Man City” → MCI, „Leeds” → LEE)
 const fbAbbr = name => { const w = String(name || '').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? `${w[0].slice(0,1)}${w[1].slice(0,2)}` : (w[0] || '').slice(0,3)).toUpperCase(); };
-const footballScene = live => `<div class="f1-art fb-art"><svg class="fb-scene${live ? ' live' : ''}" viewBox="0 0 520 290" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M196 34c4-11 24-11 28 0 11 0 13 13 2 14h-32c-9-1-7-13 2-14z M318 22c3-8 19-8 22 0 9 0 10 11 1 11h-24c-7 0-6-10 1-11z" opacity=".45"/>
-  <path class="beam" d="M124 46 200 140h40z M396 46 280 140h40z M74 72 180 176h44z M446 72 296 176h44z"/>
-  <path d="M138 106 124 50 M382 106 396 50 M92 184 74 76 M428 184 446 76"/>
-  <path d="M114 38h20v12h-20z M386 38h20v12h-20z M63 64h22v13H63z M435 64h22v13h-22z"/>
-  <path class="lamp" d="M117 42h14M117 46h14M389 42h14M389 46h14M66 68h16M66 72h16M438 68h16M438 72h16"/>
-  <path d="M150 104H370Q408 104 418 132L436 180Q442 200 410 202H110Q78 200 84 180L102 132Q112 104 150 104Z"/>
-  <path d="M176 122H344Q372 122 380 142L392 172Q396 185 374 186H146Q124 185 128 172L140 142Q148 122 176 122Z" opacity=".75"/>
-  <path d="M150 104l26 18M370 104l-26 18M102 132l38 10M418 132l-38 10M84 180l44-8M436 180l-44-8M190 104l8 18M230 104l3 18M290 104l-3 18M330 104l-8 18" opacity=".4"/>
-  <path d="M186 130H334Q356 130 364 146L374 168Q377 177 360 177H160Q143 177 146 168L156 146Q164 130 186 130Z" opacity=".45"/>
-  <ellipse class="glow" cx="260" cy="154" rx="112" ry="30"/>
-  <path class="pitch" d="M198 137H322L340 170H180Z"/>
-  <path class="pitch" d="M260 137V170 M189 146h14l-3 16h-16z M331 146h-14l3 16h16z" opacity=".7"/>
-  <ellipse class="pitch" cx="260" cy="153.5" rx="14" ry="5.5" opacity=".8"/>
-  <path d="M84 182V214Q86 234 118 238H402Q434 234 436 214V182"/>
-  <path d="M112 202V236M142 203V238M172 203V238M202 203V238M232 203V238M288 203V238M318 203V238M348 203V238M378 203V238M408 202V236" opacity=".38"/>
-  <path d="M246 238v-22q14-10 28 0v22" opacity=".8"/>
-  <path d="M14 270c80-12 160-10 246-10s170 2 246 10" opacity=".55"/>
-  <path d="M34 268v-28M22 240l12-28 12 28z M58 268v-20M50 248l8-18 8 18z M470 268v-26M459 242l11-26 11 26z M494 268v-18M487 250l7-16 7 16z" opacity=".7"/>
+// stadion w stylu linii (jak na zaakceptowanym projekcie): owalna misa w perspektywie z trybunami, sektorami i dachem,
+// łuki fasady, maszty z reflektorami, podświetlona murawa, drzewa i chmury; w trakcie meczu światła pulsują
+const footballScene = live => `<div class="f1-art fb-art"><svg class="fb-scene${live ? ' live' : ''}" viewBox="0 0 520 300" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs><radialGradient id="fb-glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--hot);stop-opacity:.55"/><stop offset=".6" style="stop-color:var(--hot);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--hot);stop-opacity:0"/></radialGradient>
+  <linearGradient id="fb-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hot);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--hot);stop-opacity:0"/></linearGradient></defs>
+  <path d="M8 246c60-22 120-30 190-26M330 222c70-8 130 0 184 22" opacity=".35"/>
+  <path d="M352 40c4-12 26-12 30 0 12 0 14 14 2 15h-34c-10-1-8-14 2-15z M420 22c3-9 20-9 24 0 9 0 11 11 1 11h-26c-8 0-7-10 1-11z" opacity=".5"/>
+  <path class="beam" d="M98 40 200 132h46z M426 40 324 132h-46z"/>
+  <path d="M98 150 92 36M86 36h24M88 36l-6 -2v-10h32v10l-6 2 M432 150l6-114M420 36h24M416 34v-10h32v10l-6 2"/>
+  <path class="lamp" d="M86 26h24M86 30h24M93 23v10M101 23v10M420 26h24M420 30h24M427 23v10M435 23v10"/>
+  <path d="M94 92 102 88M95 116l7-3M430 92l-8-4M429 116l-7-3" opacity=".5"/>
+  <ellipse class="glow" cx="262" cy="152" rx="150" ry="50" fill="url(#fb-glow)"/>
+  <ellipse cx="262" cy="150" rx="196" ry="66"/><ellipse cx="262" cy="150" rx="150" ry="48"/><ellipse cx="262" cy="150" rx="159" ry="51.6" opacity="0.44"/><ellipse cx="262" cy="150" rx="168" ry="55.2" opacity="0.38"/><ellipse cx="262" cy="150" rx="177" ry="58.8" opacity="0.32"/><ellipse cx="262" cy="150" rx="186" ry="62.4" opacity="0.26"/>
+  <path d="M412.0 150.0L458.0 150.0 M409.7 158.3L455.0 161.5 M403.0 166.4L446.2 172.6 M391.9 174.0L431.7 183.0 M376.9 180.9L412.1 192.4 M358.4 186.8L388.0 200.6 M337.0 191.6L360.0 207.2 M313.3 195.1L329.0 212.0 M288.0 197.3L296.0 215.0 M262.0 198.0L262.0 216.0 M236.0 197.3L228.0 215.0 M210.7 195.1L195.0 212.0 M187.0 191.6L164.0 207.2 M165.6 186.8L136.0 200.6 M147.1 180.9L111.9 192.4 M132.1 174.0L92.3 183.0 M121.0 166.4L77.8 172.6 M114.3 158.3L69.0 161.5 M112.0 150.0L66.0 150.0 M114.3 141.7L69.0 138.5 M121.0 133.6L77.8 127.4 M132.1 126.0L92.3 117.0 M147.1 119.1L111.9 107.6 M165.6 113.2L136.0 99.4 M187.0 108.4L164.0 92.8 M210.7 104.9L195.0 88.0 M236.0 102.7L228.0 85.0 M262.0 102.0L262.0 84.0 M288.0 102.7L296.0 85.0 M313.3 104.9L329.0 88.0 M337.0 108.4L360.0 92.8 M358.4 113.2L388.0 99.4 M376.9 119.1L412.1 107.6 M391.9 126.0L431.7 117.0 M403.0 133.6L446.2 127.4 M409.7 141.7L455.0 138.5" opacity=".45"/>
+  <path class="pitch" d="M214 132H310L330 168H194Z"/>
+  <path class="pitch" d="M262 132V168 M202 141h18l-2 18h-22z M322 141h-18l2 18h22z M196 146h7l-1 8h-8z M328 146h-7l1 8h8z" opacity=".75"/>
+  <ellipse class="pitch" cx="262" cy="150" rx="14" ry="5" opacity=".85"/>
+  <path d="M66 150v24c0 40 88 70 196 70s196-30 196-70v-24"/>
+  <path d="M458.0 162.0v14 M455.0 173.5v14 M446.2 184.6v14 M431.7 195.0v14 M412.1 204.4v14 M388.0 212.6v14 M360.0 219.2v14 M329.0 224.0v14 M296.0 227.0v14 M262.0 228.0v14 M228.0 227.0v14 M195.0 224.0v14 M164.0 219.2v14 M136.0 212.6v14 M111.9 204.4v14 M92.3 195.0v14 M77.8 184.6v14 M69.0 173.5v14 M66.0 162.0v14" opacity=".4"/>
+  <path d="M450.0 187.5v-8q5-7 10 0v8 M441.2 198.6v-8q5-7 10 0v8 M426.7 209.0v-8q5-7 10 0v8 M407.1 218.4v-8q5-7 10 0v8 M383.0 226.6v-8q5-7 10 0v8 M355.0 233.2v-8q5-7 10 0v8 M324.0 238.0v-8q5-7 10 0v8 M291.0 241.0v-8q5-7 10 0v8 M257.0 242.0v-8q5-7 10 0v8 M223.0 241.0v-8q5-7 10 0v8 M190.0 238.0v-8q5-7 10 0v8 M159.0 233.2v-8q5-7 10 0v8 M131.0 226.6v-8q5-7 10 0v8 M106.9 218.4v-8q5-7 10 0v8 M87.3 209.0v-8q5-7 10 0v8 M72.8 198.6v-8q5-7 10 0v8 M64.0 187.5v-8q5-7 10 0v8" opacity=".7"/>
+  <path d="M30 262c40-6 80-4 116 2M376 264c40-6 84-6 120 0" opacity=".45"/>
+  <g class="tree"><circle cx="46" cy="222" r="16"/><path d="M46 238v24 M46 248l-6-5M46 244l5-4"/><circle cx="84" cy="238" r="11"/><path d="M84 249v14"/>
+  <circle cx="476" cy="224" r="15"/><path d="M476 239v23 M476 249l6-5"/><circle cx="440" cy="240" r="10"/><path d="M440 250v13"/>
+  <path d="M18 262v-22M10 240l8-22 8 22zM504 262v-20M497 242l7-20 7 20z"/></g>
 </svg></div>`;
 const f1Scene = () => `<div class="f1-art"><img src="${F1_CAR}" alt="" draggable="false"></div>`;
 /* kosze: kolory z nazw wydarzeń kalendarza (Waste Collection Schedule), tak jak w Home Pulse */
