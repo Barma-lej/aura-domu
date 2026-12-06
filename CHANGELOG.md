@@ -8,6 +8,8 @@
 - EN: **House temperature.** Settings → House temperature: thermostat (as before), one room, the average of all rooms, or the average of selected rooms. In the last mode you tick rooms in a list, for example without the balcony and the cellar. A room left out of the average still shows in Rooms and Climate. No YAML, saved to your HA account.
 - EN: **Climate tile without a thermostat** now shows the room temperature and the number of rooms instead of a dash and "No thermostat". A single chosen room shows its name. In average mode there are no −/+ buttons. The tile, the pill on Home and the Climate header use the same numbers. Unavailable and invalid readings are skipped, and °C and °F both work. With a thermostat, everything works as before.
 - EN: **Nederlands.** A full Dutch translation with Dutch dates and numbers. Choose it in Settings → Language; with a Dutch HA profile (nl, nl-BE) the card switches by itself.
+- PL: **Poprawka:** przycisk „Edytuj” przy poborze domu w Ustawieniach i komunikat ładowania Kalendarza nie są już po polsku w innych językach. Nowy test pilnuje, żeby każdy tekst miał tłumaczenie.
+- EN: **Fix:** the "Edit" button for home use in Settings and the Calendar loading message no longer show in Polish in other languages. A new test makes sure every text has a translation.
 
 ## 0.18.2
 

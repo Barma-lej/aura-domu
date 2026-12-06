@@ -892,6 +892,8 @@
     "Licz w średniej: {n}": "Count in the average: {n}",
     "Zapis: Twoje konto HA.": "Saved to your HA account.",
     "średnia": "average",
-    "Temperatura: {n}": "Temperature: {n}"
+    "Temperatura: {n}": "Temperature: {n}",
+    "Edytuj": "Edit",
+    "Wczytuję kalendarz.": "Loading the calendar."
   }
 }

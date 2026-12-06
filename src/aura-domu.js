@@ -1175,6 +1175,8 @@ const EN = {
   'Zapis: Twoje konto HA.':'Saved to your HA account.',
   'średnia':'average',
   'Temperatura: {n}':'Temperature: {n}',
+  'Edytuj':'Edit',
+  'Wczytuję kalendarz.':'Loading the calendar.',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.

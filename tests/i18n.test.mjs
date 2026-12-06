@@ -202,3 +202,9 @@ test('holenderski (nl): kompletny słownik, nazwa, format dat i liczb, nowe usta
   for (const k of ['Temperatura domu','Średnia wybranych','Pomiń w średniej: {n}']) assert.ok(nl.strings[k], k);
   assert.equal(new Intl.NumberFormat(nl.locale).format(21.5), '21,5');
 });
+
+test('każdy tekst T(\'…\') w kodzie ma tłumaczenie EN (inaczej po angielsku widać polski, np. „Edytuj”)', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const out = execFileSync(process.execPath, [new URL('../scripts/untranslated.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], {encoding:'utf8'});
+  assert.match(out, /^OK/);
+});
