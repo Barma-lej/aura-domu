@@ -216,6 +216,8 @@ The section shows today's and month-to-date readings. The average divides the mo
 ### Illustrated tabs and room pictograms
 Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. The choice is saved per screen and tab. **Security → Customise** has a separate illustration control. A missing Security reading is shown as incomplete data. Room pictograms depend on the room name.
 
+**Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
+
 Existing HACS users can update Aura Domu and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.2`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)

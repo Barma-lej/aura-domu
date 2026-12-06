@@ -4,6 +4,22 @@
 
 - PL: Energia wykrywa spójny zestaw czujników mocy i naładowania falownika bez konfiguracji panelu Energia w HA, m.in. Deye przez Solarman. Zachowuje ręczne przypisania i odwracanie kierunku.
 - EN: Energy detects a coherent set of inverter power and battery level sensors without a configured HA Energy dashboard, including Deye via Solarman. Manual sensor assignments and direction overrides still take precedence.
+- PL: **Pobór domu** może mieć kilka czujników mocy naraz: zaznaczasz je w jednym oknie i nie trzeba usuwać poprzednich. Grupa i jej składowe nie są liczone dwa razy.
+- PL: **Ceny prądu w PLN** wyświetlają się jako PLN/kWh albo gr/kWh (wybór w Ustawieniach), a nie w pensach.
+- PL: **Koszty energii** są prostsze: statystyki poboru, zużycia domu i narastającego kosztu Aura wykrywa sama, gdy panel Energia HA ich nie ma. Wybierasz je przyciskami, bez wpisywania identyfikatorów. Waluta domyślnie z HA.
+- PL: **Klimat:** klimatyzator spoza list pokoi (np. Rotenso), widoczny na Domu, jest też w zakładce Klimat.
+- PL: **Pogoda:** prognoza godzinowa i dzienna (np. OpenWeatherMap) ponawia się, gdy HA nie odpowie, a przy braku prognozy jest jasny komunikat zamiast stałego „Czekam…”.
+- PL: **Ogrzewanie:** przyciski trybu ma każdy termostat, także główny, a tryby spoza listy (np. `eco_boost`) mają czytelną nazwę.
+- PL: **Ukrywanie:** w Ustawieniach → Pokoje i piętra ukryjesz pokój albo całe piętro i pojedyncze żarówki należące do grupy świateł (grupa zostaje). Odtwarzacze ukryjesz jak dotąd w Multimediach („Schowaj w Aura domu”).
+- PL: **Aktualizacja zachowuje ustawienia:** wszystko, co ustawiasz w Aurze (Ustawienia, konto HA, ten ekran) i YAML pulpitu, zostaje. Aktualizacja nadpisuje tylko plik `aura-domu.js`, więc ręczne zmiany w nim giną.
+- EN: **Home use** can have several power sensors at once: tick them in one window, with no need to remove the previous ones. A group and its parts are not counted twice.
+- EN: **Electricity prices in PLN** show as PLN/kWh or gr/kWh (choose in Settings), not in pence.
+- EN: **Energy costs** are simpler: Aura finds the grid import, home use and running cost statistics by itself when the HA Energy dashboard has none. You pick them with buttons, with no IDs to type. The currency comes from HA by default.
+- EN: **Climate:** an air conditioner that is not in any room list (for example Rotenso) and already shows on Home now also shows in the Climate tab.
+- EN: **Weather:** the hourly and daily forecast (for example OpenWeatherMap) retries when HA does not answer, and shows a clear message instead of an endless "Waiting…" when there is no forecast.
+- EN: **Heating:** every thermostat has mode buttons, including the main one, and modes outside the usual list (for example `eco_boost`) get a readable name.
+- EN: **Hiding:** in Settings → Rooms and floors you can hide a room, a whole floor, and single bulbs that belong to a light group (the group stays). Hide media players as before in Media ("Hide in Aura domu").
+- EN: **Updates keep your settings:** everything you set in Aura (Settings, HA account, this screen) and your dashboard YAML stays. An update only replaces the `aura-domu.js` file, so manual edits to that file are lost.
 
 ## 0.18.1 — pełna aktualizacja / full update
 

@@ -32,6 +32,12 @@
     ],
     "0.18.1 fixed and recorded electricity costs": [
       "energy-costs.test.mjs"
+    ],
+    "0.18.2 inverter detection, several power sensors, PLN units, costs, Climate, forecast, modes, hiding": [
+      "energy.test.mjs",
+      "energy-rates.test.mjs",
+      "energy-costs.test.mjs",
+      "fixes-0182.test.mjs"
     ]
   },
   "translationKeys": [
@@ -45,6 +51,10 @@
     "Stawka",
     "Koszty energii",
     "Ustawienia kosztów energii",
-    "Szacunek"
+    "Szacunek",
+    "Pokoje i piętra",
+    "Ukryj żarówki z grup świateł",
+    "Wybrane czujniki mocy",
+    "Prognoza niedostępna w Home Assistant."
   ]
 }
