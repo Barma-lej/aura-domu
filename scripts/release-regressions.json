@@ -43,6 +43,10 @@
       "house-temp.test.mjs",
       "i18n.test.mjs",
       "home-climate.test.mjs"
+    ],
+    "0.18.4 Energy flow Home and Grid from consistent sources, no made-up 0 W": [
+      "energy-home-0184.test.mjs",
+      "energy.test.mjs"
     ]
   },
   "translationKeys": [

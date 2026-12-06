@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.4
+
+- PL: **Energia: Dom i Sieć w „Przepływie energii”.** Kafelek Dom bierze teraz te same czujniki co „Pobór domu” w Ustawieniach (jeden albo suma kilku, bez liczenia grupy dwa razy), a bez nich czujnik „Mocy teraz” z konfiguracji. Wcześniej mógł pokazywać 0 W, gdy „Moc teraz” miała prawidłowy odczyt. Suma gniazdek nie jest już traktowana jako pobór z sieci: bez czujnika sieci kafelek Sieć pokazuje „—”, a nie fikcyjne 0 W. Prawdziwy odczyt 0 W zostaje. Przy falowniku (PV albo magazyn) sieć jest wyliczana jak wcześniej.
+- EN: **Energy: Home and Grid in "Energy flow".** The Home tile now uses the same sensors as "Home use" in Settings (one, or the sum of several without counting a group twice), and without them the "Power now" sensor from the configuration. Before, it could show 0 W while "Power now" had a correct reading. A sum of smart plugs is no longer treated as power from the grid: with no grid sensor the Grid tile shows "—", not a made-up 0 W. A real 0 W reading stays. With an inverter (solar or battery), grid power is worked out as before.
+
 ## 0.18.3
 
 - PL: **Temperatura domu.** Ustawienia → Temperatura domu: termostat (jak dotąd), jedno pomieszczenie, średnia wszystkich albo średnia wybranych pomieszczeń. W ostatnim trybie zaznaczasz pomieszczenia na liście, np. bez balkonu i piwnicy. Pominięte pomieszczenie nadal widać w Pokojach i Klimacie. Bez YAML, zapis na koncie HA.

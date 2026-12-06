@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.18.3
+// Aura domu — karta Home Assistanta · v0.18.4
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.3 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.4 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -4323,7 +4323,9 @@ class AuraDomu extends HTMLElement {
         };
         const counted = new Set(homeIds.flatMap(id=>childrenOf(id)));
         out.selectedPower = homeIds.filter(id=>!counted.has(id) && selected.has(id));
+        out.home = {...out.home,power:{sum:out.selectedPower}};
       }
+      if (homeIds.length) out.homeFrom = 'settings';
       // Automatic readings fill only unambiguous slots after HA and explicit assignments.
       const auto = this.detectedEnergySensors();
       if (out.grid.length < 2 && !out.grid[0]?.power && auto.grid) out.grid[0] = {import:[],export:[],...out.grid[0],power:{rate:auto.grid}};
@@ -4336,9 +4338,12 @@ class AuraDomu extends HTMLElement {
         }
       }
       if (!out.home?.power && auto.home) out.home = {...out.home,power:{rate:auto.home}};
+      // tylko czujnik wskazany wprost (`power_entity`, `energy_page.power`), bez automatu „Mocy teraz”, który zgaduje po nazwie
+      const nowId = [this.config?.power_entity,this.config?.energy_page?.power,this.config?.energy?.power].find(id=>typeof id === 'string' && this.row(id));
+      if (!out.home?.power && nowId && (out.grid.length || out.solar.length || out.battery.length)) { out.home = {...out.home,power:{rate:nowId}}; out.homeFrom = 'power'; }
       // czujniki liczące odwrotnie (np. Huawei EMMA: plus = ładowanie): `energy_page.invert` i przycisk ⇅ w Ustawieniach
       const flip = new Set([...ids(this.config?.energy_page?.invert),...ids(this.prefs().energy.invert)]);
-      for (const p of [...out.grid,...out.solar,...out.battery,out.home].map(x=>x?.power)) if (p?.rate && flip.has(p.rate)) { p.inv = !p.inv; }
+      for (const p of [...out.grid,...out.solar,...out.battery,out.home].map(x=>x?.power)) if (p?.rate && flip.has(p.rate) && out.homeFrom !== 'power') { p.inv = !p.inv; }
       return out.grid.length || out.solar.length || out.battery.length || out.home || out.selectedPower ? out : null;
     });
   }
@@ -4608,6 +4613,8 @@ class AuraDomu extends HTMLElement {
   }
   powerOf(p) {
     if (!p) return undefined;
+    // suma kilku czujników: brak któregokolwiek odczytu = brak sumy (nie zaniżone 0 W)
+    if (Array.isArray(p.sum)) { if (!p.sum.length) return undefined; let t = 0; for (const id of p.sum) { const w = this.watts(id); if (w == null) return null; t += w; } return t; }
     if (p.from) { const a = this.watts(p.from), b = this.watts(p.to); return a == null || b == null ? null : a - b; }
     const w = this.watts(p.rate);
     return w == null ? null : p.inv ? -w : w;
@@ -4674,7 +4681,8 @@ class AuraDomu extends HTMLElement {
     if (home === undefined && grid != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) home = grid + (solar || 0) + (battery || 0);
     // odwrotnie: znane zużycie domu (np. Huawei EMMA) bez czujnika mocy sieci — sieć tylko wtedy, gdy znamy też PV i magazyn
     let gridNow = grid;
-    if (grid === undefined && src.grid.length && home != null && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) gridNow = home - (solar || 0) - (battery || 0);
+    // tylko przy falowniku (PV albo magazyn): bez nich suma gniazdek nie jest poborem z sieci, więc sieć zostaje „—”
+    if (grid === undefined && src.grid.length && home != null && (src.solar.length || src.battery.length) && !solarAll.some(v=>v == null) && !batteries.some(b=>b.power == null)) gridNow = home - (solar || 0) - (battery || 0);
     const withSoc = batteries.filter(b=>b.soc != null);
     // jak w panelu Energia HA: średnia z magazynów, które podają stan naładowania, ważona pojemnością;
     // magazyn bez pojemności liczy się ze średnią pojemnością pozostałych (albo 1, gdy żaden jej nie ma)
@@ -4776,7 +4784,8 @@ class AuraDomu extends HTMLElement {
     if (!now) return this.evTiles(tile,this.evList().map(ev=>this.evState(ev)));
     const src = now.src, day = this.energyToday() || {}, kwh = v => v == null ? '—' : format(v,'kWh');
     const out = [];
-    const hasHome = now.home != null || day.home != null;
+    // ustawiony czujnik domu bez odczytu: kafelek z „—”, a nie znikający albo z fikcyjnym 0 W
+    const hasHome = now.home != null || day.home != null || Boolean(src.home?.power);
     if (hasHome) out.push(tile('home','Dom',fmtW(now.home),[day.home !== undefined && ['Dziś',kwh(day.home)]],now.home > 0));
     if (src.grid.length) out.push(tile('pylon','Sieć',now.grid == null ? '—' : fmtW(Math.abs(now.grid)),[
       now.grid != null && now.grid !== 0 && ['Teraz',T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci')],
@@ -4859,8 +4868,7 @@ class AuraDomu extends HTMLElement {
     const diagram = flowWanted ? this.energyDiagram(now) : null;
     // bez czujnika mocy sieci i domu nie da się pokazać bieżącego zużycia: podpowiedź zamiast samego „—”
     const hint = flow && src && src.grid.length && !src.grid.some(g=>g.power) && !src.home?.power ? `<p class="note-line energy-hint">${T('Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.')}</p>` : '';
-    const chosen = src?.selectedPower;
-    const selectedPower = chosen?.length ? this.block('Wybrane czujniki mocy','bolt',`<div class="cards">${tile('bolt','Wybrane czujniki mocy',fmtW(chosen.every(id=>this.watts(id) != null) ? chosen.reduce((sum,id)=>sum + this.watts(id),0) : null))}</div>`) : '';
+    const selectedPower = '';
     const body = selectedPower + this.block('Przepływ energii','bolt',flow ? `${hint}<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
     // diagram w osobnym miejscu: odświeżenie kafli nie restartuje animacji, a liczby wpisujemy w istniejący rysunek
@@ -6507,7 +6515,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.18.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.18.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
