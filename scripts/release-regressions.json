@@ -29,6 +29,9 @@
       "security-readings.test.mjs",
       "energy-hero.test.mjs",
       "screen-reset.test.mjs"
+    ],
+    "0.18.1 fixed and recorded electricity costs": [
+      "energy-costs.test.mjs"
     ]
   },
   "translationKeys": [
@@ -39,6 +42,9 @@
     "Ukryj szczegóły wydarzeń",
     "Cena prądu",
     "Następna",
-    "Stawka"
+    "Stawka",
+    "Koszty energii",
+    "Ustawienia kosztów energii",
+    "Szacunek"
   ]
 }

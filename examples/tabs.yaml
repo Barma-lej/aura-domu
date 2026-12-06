@@ -20,6 +20,15 @@ heating_page:
     - {name: Łazienka, climate: climate.lazienka_glowica, valve: number.lazienka_glowica_valve_position}
 
 energy_page:
+  # Opcjonalnie. Stałą stawkę można zapisać z poziomu zakładki Energia.
+  # costs:
+  #   price: 0.25                        # wyłącznie stała stawka za kWh
+  #   currency: EUR
+  #   grid: sensor.pobor_sieci_kwh       # energia importowana, nie moc chwilowa
+  #   home: sensor.zuzycie_domu_kwh     # opcjonalny licznik całkowitego zużycia
+  #   cost: sensor.koszt_pradu_total    # narastająca statystyka pieniężna, ma pierwszeństwo
+  #   devices:
+  #     sensor.czajnik_energia: sensor.czajnik_koszt_total
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)
   # invert: [sensor.magazyn_moc]           # czujniki mocy liczące odwrotnie (to samo co ⇅ w Ustawieniach)
   el_today: sensor.prad_dzis

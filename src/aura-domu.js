@@ -178,6 +178,11 @@ button svg{flex:none}
 .energy-key > svg{width:20px;height:20px;margin-top:2px;color:var(--symbol)}
 .energy-key b{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
 .energy-key > div > small{color:var(--muted)}
+.energy-cost-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end;margin:12px 0}
+.energy-cost-form label{display:grid;gap:5px;min-width:0}
+.energy-cost-form input{width:100%;box-sizing:border-box}
+#energy-cost-settings{margin:14px 0}
+#energy-cost-results .device-rows b{overflow-wrap:anywhere}
 .energy-pick{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
 .energy-pick > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .energy-pick small{display:block;color:var(--muted)}
@@ -957,6 +962,26 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
+  'Zapisz':'Save','Miesiąc':'Month',
+  'Koszt poboru z sieci. Średnia obejmuje dni od początku miesiąca, w tym dzisiejszy dzień.':'Grid import cost. The average covers the elapsed calendar days this month, including today.',
+  'Koszty energii':'Energy costs',
+  'Średni dzienny koszt w miesiącu':'Average daily cost this month',
+  'Koszt prądu w miesiącu':'Electricity cost this month',
+  'Koszt prądu dziś':'Electricity cost today',
+  'Całkowite zużycie domu w miesiącu':'Total home consumption this month',
+  'Całkowite zużycie domu dziś':'Total home consumption today',
+  'Koszty urządzeń':'Device costs',
+  'Szacunek':'Estimate',
+  'Stała cena daje szacunek. Do taryf dynamicznych użyj statystyki kosztu z HA.':'A fixed rate gives an estimate. For dynamic tariffs use a Home Assistant cost statistic.',
+  'Statystyka narastającego kosztu':'Cumulative cost statistic',
+  'Statystyka zużycia domu':'Home consumption statistic',
+  'Statystyka poboru z sieci':'Grid import statistic',
+  'Kod waluty (np. EUR)':'Currency code (e.g. EUR)',
+  'Stała cena za kWh':'Fixed price per kWh',
+  'Ustawienia kosztów energii':'Energy cost settings',
+  'Zapisano ustawienia kosztów.':'Cost settings saved.',
+  'Nie udało się zapisać ustawień kosztów.':'Could not save cost settings.',
+  'Sprawdź stawkę, walutę i identyfikatory statystyk.':'Check the rate, currency and statistic IDs.',
   // menu i ekran główny
   'Widoki dashboardu':'Dashboard views','Dom':'Home','Pokoje':'Rooms','Klimat':'Climate','Ogrzewanie':'Heating','Pogoda':'Weather','Energia':'Energy','Ochrona':'Security','Kosze':'Bins','Ustawienia':'Settings','Formuła 1':'Formula 1',
   'Status domu':'Home status','Aktualny czas':'Current time','Pokaż zdarzenie lub stan domu':'Show event or home status','Pobór prądu':'Power draw','Zamknij podgląd':'Close preview','Zamknij podgląd zdarzenia':'Close event preview',
@@ -1656,6 +1681,17 @@ const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:4},sola
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],bins:['bin','Kosze']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style']);
+const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
+const costCurrency = value => {
+  const unit = String(value ?? '').trim();
+  return unit === '£' ? 'GBP' : unit === '€' ? 'EUR' : /^(?!XXX$)[A-Z]{3}$/.test(unit) ? unit : null;
+};
+const costStat = value => typeof value === 'string' && /^[a-z0-9_]+[.:][a-z0-9_.:-]+$/i.test(value.trim()) ? value.trim() : null;
+const costJoin = entries => {
+  if (!entries.length || entries.some(x=>!x) || new Set(entries.map(x=>x.currency)).size !== 1) return null;
+  const value = entries.reduce((sum,x)=>sum + x.value,0);
+  return Number.isFinite(value) ? {value,currency:entries[0].currency,estimate:entries.some(x=>x.estimate)} : null;
+};
 const money = (row) => {
   const v = Number(row?.state);
   if (!available(row) || !Number.isFinite(v)) return '—';
@@ -1959,7 +1995,7 @@ class AuraDomu extends HTMLElement {
       <section id="media" class="inner" hidden data-hero-size="${this.pageHeroSize('media')}">${this.pageHeroHeading('media','Multimedia')}${pageScene('media')}<div id="media-body"></div></section>
       <section id="weather" class="inner" hidden data-hero-size="${this.pageHeroSize('weather')}">${this.pageHeroHeading('weather','Pogoda')}<p class="intro" id="weather-intro"></p><div id="weather-body"></div></section>
       <section id="calendar" class="inner" hidden data-hero-size="${this.pageHeroSize('calendar')}">${this.pageHeroHeading('calendar','Kalendarz')}${pageScene('calendar')}<div id="calendar-body"></div></section>
-      <section id="energy" class="inner" hidden data-hero-size="${this.pageHeroSize('energy')}">${this.pageHeroHeading('energy','Energia')}<div class="weather-hero illustrated-hero energy-hero sizeable-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${illustrateTab('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div></section>
+      <section id="energy" class="inner" hidden data-hero-size="${this.pageHeroSize('energy')}">${this.pageHeroHeading('energy','Energia')}<div class="weather-hero illustrated-hero energy-hero sizeable-hero" data-scene="energy"><div class="wx-copy" id="energy-hero-copy"></div>${illustrateTab('energy')}</div><div id="energy-flow" class="flow-wrap" hidden></div><div id="energy-body"></div><div id="energy-cost-settings"></div><div id="energy-cost-results" aria-live="polite"></div></section>
       <section id="security" class="inner" hidden><h1 class="page-title">${T('Ochrona')}</h1><div id="security-body"></div><div id="security-cams"></div><div id="security-rest"></div></section>
       <section id="bins" class="inner" hidden data-hero-size="${this.pageHeroSize('bins')}">${this.pageHeroHeading('bins','Kosze')}${pageScene('bins')}<div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden data-hero-size="${this.pageHeroSize('f1')}">${this.pageHeroHeading('f1','Formuła 1')}<div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
@@ -2006,6 +2042,11 @@ class AuraDomu extends HTMLElement {
       ev.preventDefault();
       // prawy przycisk myszy; przy dotyku menu otwiera samo przytrzymanie
       if (btn && !this.press && (!ev.pointerType || ev.pointerType === 'mouse')) this.openRing(btn.dataset.ring,btn.dataset.id,btn.dataset.act === 'room');
+    });
+    this.root.addEventListener('submit', ev => {
+      if (!ev.target.matches('.energy-cost-form')) return;
+      ev.preventDefault();
+      this.saveEnergyCostConfig(new FormData(ev.target));
     });
     this.root.addEventListener('change', ev => {
       if (ev.target.matches('.ed-name')) { const v = ev.target.value.trim(); this.editEntity(ev.target.dataset.id,o=>{ if (v) o.name = v; else delete o.name; }); return; }
@@ -4050,6 +4091,12 @@ class AuraDomu extends HTMLElement {
       // tylko prawidłowe listy: nietypowa odpowiedź nie może zatrzymać wczytywania Energii
       const p = await this._hass.callWS({type:'energy/get_prefs'}), list = v => (Array.isArray(v) ? v : []).filter(isObj);
       this.energyPrefs = isObj(p) ? {...p,energy_sources:list(p.energy_sources),device_consumption:list(p.device_consumption)} : null;
+      if (this.config?.energy_page?.costs !== false && this.energyGridCosts().some(flow=>!flow.stat_cost && (flow.entity_energy_price || costNumber(flow.number_energy_price) != null))) {
+        try {
+          const info = await this._hass.callWS({type:'energy/info'});
+          this.energyCostSensors = isObj(info?.cost_sensors) ? info.cost_sensors : {};
+        } catch { this.energyCostSensors = {}; }
+      } else this.energyCostSensors = {};
     } catch { this.energyPrefs ||= null; }
     // gaz bywa liczony w kWh albo w m³: jednostkę podają metadane statystyki (także bez encji w HA)
     const gas = (this.energyPrefs?.energy_sources || []).filter(x=>x.type === 'gas' && typeof x.stat_energy_from === 'string').map(x=>x.stat_energy_from);
@@ -4087,6 +4134,196 @@ class AuraDomu extends HTMLElement {
       return out.grid.length || out.solar.length || out.battery.length || out.home ? out : null;
     });
   }
+  energyGridCosts() {
+    const flows = (this.energyPrefs?.energy_sources || []).filter(x=>x.type === 'grid')
+      .flatMap(x=>Array.isArray(x.flow_from) ? x.flow_from : [x]).filter(x=>isObj(x) && costStat(x.stat_energy_from));
+    return [...new Map(flows.map(flow=>[flow.stat_energy_from,flow])).values()];
+  }
+
+  energyCostConfig() {
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem('aura-domu:energy-costs') || 'null'); } catch {}
+    const raw = {...this.config?.energy_page?.costs,...(isObj(local) ? local : {})};
+    const price = costNumber(raw.price);
+    return {price:price != null && price >= 0 ? price : null,
+      currency:costCurrency(raw.currency ?? this._hass?.config?.currency),
+      grid:costStat(raw.grid), home:costStat(raw.home), cost:costStat(raw.cost),
+      devices:isObj(raw.devices) ? raw.devices : {}};
+  }
+
+  saveEnergyCostConfig(data) {
+    const input = Object.fromEntries(['price','currency','grid','home','cost'].map(key=>[key,String(data.get(key) ?? '').trim()]));
+    const fields = ['grid','home','cost'];
+    const price = costNumber(input.price);
+    const currency = costCurrency(input.currency.toUpperCase());
+    if (fields.some(key=>input[key] && !costStat(input[key])) || input.currency && !currency ||
+        input.price && (price == null || price < 0 || !currency)) {
+      this.toast(T('Sprawdź stawkę, walutę i identyfikatory statystyk.'));
+      return;
+    }
+    try {
+      localStorage.setItem('aura-domu:energy-costs',JSON.stringify({price,currency,...Object.fromEntries(fields.map(key=>[key,input[key] || null]))}));
+    } catch {
+      this.toast(T('Nie udało się zapisać ustawień kosztów.'));
+      return;
+    }
+    this.toast(T('Zapisano ustawienia kosztów.'));
+    this.queue();
+  }
+
+  energyCostPlan(e) {
+    const cfg = this.energyCostConfig(), haCurrency = costCurrency(this._hass?.config?.currency);
+    const grid = this.energyGridCosts();
+    const hasTariff = cfg.price != null && cfg.currency || grid.some(x=>x.entity_energy_price || x.stat_cost || costNumber(x.number_energy_price) != null);
+    const costSources = cfg.cost ? [{id:cfg.cost}] : grid.map(flow=>{
+      const id = costStat(flow.stat_cost) || costStat(this.energyCostSensors?.[flow.stat_energy_from]);
+      const fixed = costNumber(flow.number_energy_price);
+      // A current dynamic price cannot be used to reconstruct costs.
+      if (flow.entity_energy_price) return {id};
+      return {id,energy:flow.stat_energy_from,price:cfg.price ?? fixed,currency:cfg.price != null ? cfg.currency : haCurrency};
+    });
+    const sources = !cfg.cost && cfg.grid && cfg.price != null && cfg.currency && !grid.some(flow=>flow.entity_energy_price || flow.stat_cost || this.energyCostSensors?.[flow.stat_energy_from])
+      ? [{energy:cfg.grid,price:cfg.price,currency:cfg.currency}] : costSources;
+    const src = this.energySources();
+    // Only present a whole-home total when its meter is known, or the complete energy balance is available.
+    const home = cfg.home || costStat(src?.home?.stat);
+    const balance = !home && src?.grid.length && src.grid.every(g=>g.import.length) && src.solar.every(x=>x.stat) &&
+      src.battery.every(x=>x.charge && x.discharge) ? [
+        ...src.grid.flatMap(x=>x.import.map(id=>[id,1])), ...src.grid.flatMap(x=>x.export.map(id=>[id,-1])),
+        ...src.solar.map(x=>[x.stat,1]), ...src.battery.flatMap(x=>[[x.discharge,1],[x.charge,-1]]),
+      ] : [];
+    const consumption = home ? [[home,1]] : new Set(balance.map(x=>x[0])).size === balance.length ? balance : [];
+    const knownCosts = new Map();
+    for (const d of this.energyPrefs?.device_consumption || []) if (costStat(d.stat_consumption)) {
+      const id = costStat(d.stat_cost) || costStat(this.energyCostSensors?.[d.stat_consumption]);
+      if (id) knownCosts.set(d.stat_consumption,{id,name:d.name || d.stat_consumption});
+    }
+    for (const [meter,cost] of Object.entries(cfg.devices)) if (costStat(meter) && costStat(cost)) {
+      knownCosts.set(meter,{id:costStat(cost),name:this.row(meter) ? this.labelFor(this.row(meter)) : meter});
+    }
+    const used = new Set(sources.map(x=>x.id).filter(Boolean));
+    if (e.el_cost) used.add(e.el_cost);
+    const devices = [...knownCosts.values()].filter(d=>!used.has(d.id) && used.add(d.id)).slice(0,20);
+    return {enabled:e.costs !== false && Boolean(hasTariff || cfg.cost || cfg.home || e.el_cost || devices.length),cfg,sources,consumption,devices};
+  }
+
+  async loadEnergyCosts(plan) {
+    const hass = this._hass;
+    if (!hass?.callWS) return;
+    const unique = xs => [...new Set(xs.filter(Boolean))];
+    const energy = unique([...plan.consumption.map(x=>x[0]),...plan.sources.filter(x=>x.price != null && x.currency).map(x=>x.energy)]);
+    const costs = unique([...plan.sources.map(x=>x.id),...plan.devices.map(x=>x.id)]);
+    const day = this.dayKey(Date.now()), key = JSON.stringify([day,energy,costs]);
+    const connection = hass.connection;
+    const recent = this.energyCostData;
+    if (recent?.key === key && recent.connection === connection && Date.now() - recent.at < 300000 ||
+        this.energyCostRequest?.key === key && this.energyCostRequest.connection === connection) return;
+    const req = {key,connection};
+    this.energyCostRequest = req;
+    const result = {key,day,connection,at:Date.now(),currency:Object.create(null),energy:{day:Object.create(null),month:Object.create(null)},costs:{day:Object.create(null),month:Object.create(null)}};
+    const call = async msg => { try { return await hass.callWS(msg); } catch { return null; } };
+    try {
+      const ids = unique([...energy,...costs]);
+      const meta = new Map();
+      const metadata = ids.length ? await call({type:'recorder/get_statistics_metadata',statistic_ids:ids}) : [];
+      for (const x of Array.isArray(metadata) ? metadata : []) meta.set(x.statistic_id,x.statistics_unit_of_measurement);
+      const jobs = [];
+      for (const id of costs) {
+        const currency = costCurrency(meta.get(id) ?? this.row(id)?.attrs?.unit_of_measurement);
+        if (currency) { result.currency[id] = currency; jobs.push(['costs',id]); }
+      }
+      for (const id of energy) {
+        const unit = meta.get(id) ?? this.row(id)?.attrs?.unit_of_measurement;
+        // HA normalizes known energy units to kWh; an unknown unit is not a kWh reading.
+        if (['Wh','kWh','MWh','GWh','J','kJ','MJ','GJ'].includes(unit)) jobs.push(['energy',id]);
+      }
+      for (const period of ['day','month']) {
+        for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i,i + 8).map(async ([kind,id])=>{
+          const reading = await call({type:'recorder/statistic_during_period',statistic_id:id,calendar:{period},types:['change'],
+            ...(kind === 'energy' ? {units:{energy:'kWh'}} : {})});
+          result[kind][period][id] = costNumber(reading?.change);
+        }));
+      }
+      if (this.energyCostRequest === req && this._hass?.connection === connection) {
+        this.energyCostData = result;
+        this.queue();
+      }
+    } finally {
+      if (this.energyCostRequest === req) this.energyCostRequest = null;
+    }
+  }
+
+  energyCostSummary(plan,e) {
+    const day = this.dayKey(Date.now());
+    const current = this.energyCostData;
+    const data = current?.day === day && current.connection === this._hass?.connection ? current : null;
+    const recorded = (id,period) => {
+      const value = data?.costs[period][id], currency = data?.currency[id];
+      return value != null && currency ? {value,currency,estimate:false} : null;
+    };
+    const total = period => {
+      const seen = new Set();
+      const sources = plan.sources.filter(x=>{
+        const id = x.id || x.energy;
+        return !id || !seen.has(id) && seen.add(id);
+      });
+      return costJoin(sources.map(x=>{
+        const actual = recorded(x.id,period);
+        const kwh = data?.energy[period][x.energy];
+        return actual || (kwh != null && kwh >= 0 && x.price != null && x.currency && Number.isFinite(kwh * x.price)
+          ? {value:kwh * x.price,currency:x.currency,estimate:true} : null);
+      }));
+    };
+    const legacy = this.row(e.el_cost), value = available(legacy) ? costNumber(legacy.state) : null;
+    const currency = costCurrency(legacy?.attrs?.unit_of_measurement);
+    const today = total('day') || (value != null && currency ? {value,currency,estimate:false} : null);
+    const month = total('month');
+    const mean = month ? {...month,value:month.value / Number(day.slice(-2))} : null;
+    const kwh = period => {
+      const readings = plan.consumption.map(([id,sign])=>{
+        const value = data?.energy[period][id];
+        return value != null && value >= 0 ? value * sign : null;
+      });
+      if (!readings.length || readings.some(x=>x == null)) return null;
+      const value = readings.reduce((sum,x)=>sum + x,0);
+      return Number.isFinite(value) && value >= 0 ? value : null;
+    };
+    return {today,month,mean,totalToday:kwh('day'),totalMonth:kwh('month'),
+      devices:plan.devices.map(d=>({...d,today:recorded(d.id,'day'),month:recorded(d.id,'month')}))};
+  }
+
+  renderEnergyCosts(e) {
+    const plan = this.energyCostPlan(e);
+    if (e.costs === false) {
+      this.setHTML('#energy-cost-settings','');
+      this.setHTML('#energy-cost-results','');
+      return;
+    }
+    const input = (key,label,type = 'text',attrs = '')=>`<label>${T(label)}<input class="ed-input" name="${key}" type="${type}" value="${escapeHTML(plan.cfg[key] ?? '')}" ${attrs}></label>`;
+    this.setHTML('#energy-cost-settings',`<details class="tile wide-tile"><summary>${T('Ustawienia kosztów energii')}</summary>
+      <form class="energy-cost-form">${input('price','Stała cena za kWh','number','min="0" step="any"')}
+      ${input('currency','Kod waluty (np. EUR)','text','maxlength="3"')}
+      ${input('grid','Statystyka poboru z sieci')}
+      ${input('home','Statystyka zużycia domu')}
+      ${input('cost','Statystyka narastającego kosztu')}
+      <button class="preset" type="submit">${T('Zapisz')}</button></form>
+      <small>${T('Stała cena daje szacunek. Do taryf dynamicznych użyj statystyki kosztu z HA.')}</small></details>`);
+    if (!plan.enabled) { this.setHTML('#energy-cost-results',''); return; }
+    void this.loadEnergyCosts(plan);
+    const result = this.energyCostSummary(plan,e);
+    const label = x=>x ? new Intl.NumberFormat(loc(),{style:'currency',currency:x.currency,currencyDisplay:'code'}).format(x.value)
+      + (x.estimate ? ` · ${T('Szacunek')}` : ` · ${T('Odczyt')}`) : '—';
+    const energy = value=>value == null ? '—' : format(value,'kWh');
+    const item = (title,value)=>`<div><span>${T(title)}</span><b>${escapeHTML(value)}</b></div>`;
+    const devices = result.devices.length ? `<h3>${T('Koszty urządzeń')}</h3><div class="device-rows">${result.devices.map(d=>
+      `<div><span>${escapeHTML(d.name)}</span><b>${escapeHTML(`${T('Dziś')}: ${label(d.today)} · ${T('Miesiąc')}: ${label(d.month)}`)}</b></div>`).join('')}</div>` : '';
+    const rows = item('Całkowite zużycie domu dziś',energy(result.totalToday)) + item('Całkowite zużycie domu w miesiącu',energy(result.totalMonth))
+      + item('Koszt prądu dziś',label(result.today)) + item('Koszt prądu w miesiącu',label(result.month)) + item('Średni dzienny koszt w miesiącu',label(result.mean));
+    this.setHTML('#energy-cost-results',this.block('Koszty energii','bolt',
+      `<article class="tile wide-tile"><div class="card-body"><div class="device-rows">${rows}</div>${devices}
+      <small>${T('Koszt poboru z sieci. Średnia obejmuje dni od początku miesiąca, w tym dzisiejszy dzień.')}</small></div></article>`));
+  }
+
   // gaz i urządzenia z panelu Energia. Gaz albo lista `devices` w `energy_page` mają pierwszeństwo (pusta lista wyłącza urządzenia)
   energyExtras() {
     return this.memo('energyExtras',()=>{
@@ -4344,7 +4581,8 @@ class AuraDomu extends HTMLElement {
     const e = this.config?.energy_page || this.config?.energy || {};
     const r = key => this.row(e[key]);
     const energy = this.powerRow(rows);
-    const price = r('el_rate') || this.row(this.config?.price_entity);
+    const tariffs = [...new Set(this.energyGridCosts().map(flow=>flow.entity_energy_price).filter(Boolean))];
+    const price = r('el_rate') || this.row(this.config?.price_entity) || (tariffs.length === 1 ? this.row(tariffs[0]) : null);
     const rate = this.energyRate(price), next = this.energyRate(r('el_next'));
     const tile = (glyph,label,value,lines,active = false,extra = '') => `<article class="tile${active ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(T(label))}</span><div class="card-body"><span class="big-value">${escapeHTML(value)}</span>${extra}${lines.filter(Boolean).length ? `<div class="device-rows">${lines.filter(Boolean).map(([k,v])=>`<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`).join('')}</div>` : ''}</div></article>`;
     const val = key => r(key) ? this.stateText(r(key)) : null;
@@ -4366,6 +4604,7 @@ class AuraDomu extends HTMLElement {
       const row = today || power;
       return this.entityTile(row,{name:d.name,glyph:'bolt',toggle:false,state:[today && `${T('dziś')} ${this.stateText(today)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
     }).join('') + this.energyDeviceTiles(today);
+    this.renderEnergyCosts(e);
     const now = this.energyNow();
     this.renderEnergyHero(energy,now,e,gasFromStats);
     void this.loadEnergyPrefs();

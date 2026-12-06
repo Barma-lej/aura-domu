@@ -4,14 +4,18 @@
 
 ### Najważniejsze zmiany od 0.17.10 (PL)
 
+- **Koszty energii.** Opcjonalna sekcja pokazuje zużycie domu, dzisiejszy i miesięczny koszt poboru z sieci, średnią dzienną oraz dostępne koszty urządzeń osobno. Skorzystaj ze statystyk HA Energy lub ustaw stałą cenę bez YAML. Szacunki są oznaczone. Bieżąca stawka dynamiczna nie służy do wyceny historii.
+
 - **Wygląd i pokoje.** Piktogramy Pokoi v2 i rysunki na Domu. Większe ilustracje zakładek z danymi na żywo. Wybierz duży, mały lub ukryty nagłówek osobno dla każdej obsługiwanej zakładki.
 - **Multimedia.** Nowa zakładka grupuje odtwarzacze w pokojach, wykrywa ich rodzaj i pozwala przypiąć do trzech odtwarzaczy na Domu. Dostępne polecenia zależą od encji w Home Assistant.
 - **Energia.** Przepływy sieci, fotowoltaiki i magazynu, stan naładowania, energia dzisiaj i EV. Ustawienia pozwalają przypisać czujniki mocy i odwrócić kierunek. Stawki zachowują jednostki, a brytyjskie progi dotyczą tylko GBP/GBp na kWh.
 - **Ochrona.** Interaktywny rysunek pokazuje okna, wejścia, kamery i domowników. Nieznane i niedostępne odczyty są oznaczane. Brak odczytu nie potwierdza zamknięcia okien ani zaryglowania wejść.
-- **Dom i ustawienia.** Kafelek Klimat otwiera zakładkę również bez głównego termostatu. Zachowano Kosze na Domu, ustawienia Kalendarza, pełne powitanie i indywidualne nazwy encji. Przełącznik można przypisać do oświetlenia z poziomu ustawień urządzeń.
+- **Dom i ustawienia.** Kafelek Klimat otwiera zakładkę również bez głównego termostatu. Zachowano dostępne wcześniej Kosze na Domu, ustawienia Kalendarza, pełne powitanie i indywidualne nazwy encji. Przełącznik można przypisać do oświetlenia z poziomu ustawień urządzeń.
 - **Języki.** Polski, angielski, niemiecki i rumuński. Uzupełniono teksty nowych ilustracji i komunikaty Ochrony.
 
 ### Highlights since 0.17.10 (EN)
+
+- **Energy costs.** An optional section shows home consumption, today's and month-to-date grid costs, a daily average and available device costs separately. Use HA Energy statistics or enter a fixed rate without YAML. Estimates are labelled. Current dynamic prices are not applied to past usage.
 
 - **Dashboard and rooms.** New room pictograms and Home artwork. Illustrated, live tab headers can be set to large, small or hidden on supported tabs.
 - **Media.** A dedicated room-grouped tab detects player types, supports manual categories and lets you pin up to three players to Home. Available controls follow each Home Assistant entity.
@@ -24,7 +28,7 @@
 
 
 - Dom zachowuje opcjonalne Kosze i ustawienia z 0.17.10. Kafelek Klimat otwiera zakładkę także bez termostatu. Energia zachowuje jednostkę taryfy, a progi cenowe dotyczą tylko GBP i pensów.
-- Home retains the optional Bins card and existing settings from 0.17.10. The Climate card opens without a thermostat. Energy retains the tariff unit and applies price thresholds only to GBP and pence.
+- Home retains the existing optional Bins card and existing settings from 0.17.10. The Climate card opens without a thermostat. Energy retains the tariff unit and applies price thresholds only to GBP and pence.
 
 - Powitanie na Domu wyświetla pełną nazwę z konta HA albo pełną nazwę ustawioną w konfiguracji karty.
 
