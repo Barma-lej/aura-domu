@@ -1,6 +1,9 @@
 # Changelog
 
-## Następna wersja (w przygotowaniu)
+## 0.18.1
+
+- Dom zachowuje opcjonalne Kosze i ustawienia z 0.17.10. Kafelek Klimat otwiera zakładkę także bez termostatu. Energia zachowuje jednostkę taryfy, a progi cenowe dotyczą tylko GBP i pensów.
+- Home retains the optional Bins card and existing settings from 0.17.10. The Climate card opens without a thermostat. Energy retains the tariff unit and applies price thresholds only to GBP and pence.
 
 - Powitanie na Domu wyświetla pełną nazwę z konta HA albo pełną nazwę ustawioną w konfiguracji karty.
 
@@ -166,6 +169,78 @@
 - Camera streams of one device (UniFi High / Medium / Low, Reolink Clear / Fluent, main / sub) show as a single camera with the best stream; other cameras of the same device (doorbell package camera) stay separate. `camera_streams: all` shows every stream.
 - Cars are detected (tracker, odometer, car integrations) and kept out of rooms, blinds, security and home temperature. *Open / close all* only acts on real shades; gates without a device class are recognised by name and need a double tap. New per-cover `type` option.
 - Room temperature and humidity come from a ranked sensor choice: room sensors over electronics, room names no longer exclude sensors, and a briefly unavailable sensor shows “—” instead of switching. The Home climate card uses `climate_entity`, then the heating source, never the first A/C or a car.
+
+## 0.17.10 — ustawienia Kalendarza i pełna nazwa w powitaniu
+
+**Kalendarz**
+- Opcję **Ukryj szczegóły wydarzeń** znajdziesz teraz w **Ustawienia → Kalendarz**. Przeglądarka zachowuje poprzedni wybór. Po ukryciu szczegółów nadal widać nazwę wydarzenia, datę i godziny. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Dom**
+- Powitanie pokazuje pełną nazwę z profilu Home Assistant, również gdy składa się z kilku słów. Ręczna nazwa w konfiguracji nadal ma pierwszeństwo.
+
+**Calendar (EN)**
+- **Hide event details** is now under **Settings → Calendar**. Your browser keeps your previous choice. With details hidden, the calendar shows the event name, date and time. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Home (EN)**
+- The greeting shows the full Home Assistant profile name, including multi-part names. A manually configured name still takes precedence.
+
+## 0.17.9 — ukrywanie szczegółów w Kalendarzu
+
+**Kalendarz**
+
+- W Kalendarzu można teraz włączyć **Ukryj szczegóły wydarzeń**. Na liście zostają nazwa wydarzenia, data i godziny. Aura ukrywa lokalizację oraz nazwę kalendarza, która w niektórych integracjach jest adresem e-mail.
+- Przeglądarka zapamiętuje wybór. Domyślnie nadal widać pełne szczegóły. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+**Calendar (EN)**
+
+- Turn on **Hide event details** in Calendar to show only the event name, date and time. Aura hides the location and calendar name, which some integrations display as an email address.
+- Your browser remembers the choice. Full details are still shown by default. ([#7](https://github.com/krystianokris/aura-domu/issues/7))
+
+## 0.17.8 — wygodniejsze Ustawienia
+
+**Ustawienia**
+
+- W zakładce **Ustawienia** karta „Ten ekran” ma więcej miejsca. Na szerokim ekranie krótsze karty „Pulpit” i „Home Assistant” są jedna pod drugą, po jej prawej stronie.
+- Skróty na górze prowadzą bezpośrednio do wyglądu ekranu, kart na Domu, zakładek w menu i gotowej konfiguracji.
+- Ikona koła zębatego obok przełącznika motywu otwiera Ustawienia z każdej zakładki. Dotychczasowe preferencje pozostają zapisane.
+
+**Settings (EN)**
+
+- **Settings** gives the “This screen” card more room. On wider screens, the shorter “Dashboard” and “Home Assistant” cards stack next to it.
+- Shortcuts at the top jump directly to screen preferences, Home screen cards, menu tabs, and the ready-made configuration.
+- The gear next to the theme switch opens Settings from any tab. Your existing preferences are kept.
+
+## 0.17.7 — poprawka nazw encji
+
+**Poprawka**
+
+- Aura domu używa indywidualnej nazwy encji z rejestru Home Assistant. Lampy wyświetlają się jako „Garage Light” i „Parking Light” bez fragmentu nazwy przełącznika.
+- Nazwy ustawione w YAML mają pierwszeństwo. Poprawka działa automatycznie po aktualizacji.
+
+**Fix (EN)**
+
+- Aura domu uses the individual entity name from the Home Assistant registry. Lights appear as “Garage Light” and “Parking Light” without part of the switch name.
+- Names set in YAML still take priority. The fix applies automatically after updating.
+
+## 0.17.6 — opcjonalny kafelek Kosze na Domu
+
+**Kosze na Domu**
+- W **Ustawienia → Karty na Domu** włącz kafelek Kosze i ustaw jego pozycję w sekcji „Teraz”. Pokazuje najbliższy odbiór z istniejącego harmonogramu i otwiera zakładkę Kosze.
+
+**Bins on Home (EN)**
+- Go to **Settings → Home screen cards** to enable and reorder the Bins card in Now. It shows the next collection from your existing schedule and opens the Bins tab.
+
+## 0.17.5 — poprawka: wykrycia kamery z dzwonkiem
+
+**Poprawka**
+- Wykrycia kamery z dzwonkiem, takie jak pojazd, osoba, ruch, zwierzę, paczka czy dźwięk, nie pokazują już komunikatu „Naciśnięto dzwonek” (#4). Dzwonek jest rozpoznawany po typie `doorbell` albo zdarzeniu `ring` z Home Assistant, np. w UniFi Protect, Ring, Nest, DoorBird i HomeKit. Nazwa z „doorbell”, „dzwonek” lub „visitor” wystarcza tylko wtedy, gdy w HA nie ma żadnej encji z typem `doorbell`. Dzięki temu w UniFi Protect jedno naciśnięcie nie pokazuje się już dwa razy.
+
+**Po aktualizacji sprawdź:** jeśli Twój dzwonek nie ma typu `doorbell`, a inna encja w HA go ma, ustaw go w `event_entities`.
+
+**Fix (EN)**
+- Doorbell camera detections, such as a vehicle, person, motion, animal, package or sound, no longer show "The doorbell was pressed" (#4). Aura now recognises a doorbell press by the `doorbell` device class or the `ring` event type from Home Assistant, for example in UniFi Protect, Ring, Nest, DoorBird and HomeKit. A name with "doorbell", "dzwonek" or "visitor" is only used if no entity in HA has the `doorbell` device class. This also stops one UniFi Protect press from showing twice.
+
+**Check after updating:** if your doorbell has no `doorbell` device class but another entity in HA does, add it to `event_entities`.
 
 ## 0.17.4 — ważna poprawka bezpieczeństwa: bramy, zamki, światła i alarmy
 
