@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.3
+
+- PL: **Temperatura domu.** Ustawienia → Temperatura domu: termostat (jak dotąd), jedno pomieszczenie, średnia wszystkich albo średnia wybranych pomieszczeń. W ostatnim trybie zaznaczasz pomieszczenia na liście, np. bez balkonu i piwnicy. Pominięte pomieszczenie nadal widać w Pokojach i Klimacie. Bez YAML, zapis na koncie HA.
+- PL: **Kafelek Klimat bez termostatu** pokazuje teraz temperaturę pomieszczeń i ich liczbę zamiast kreski i „Brak termostatu”. Wybrane pomieszczenie pokazuje swoją nazwę. W trybie średniej nie ma przycisków −/+. Kafelek, pigułka na Domu i nagłówek Klimatu liczą to samo. Niedostępne i błędne odczyty są pomijane, działa °C i °F. Z termostatem wszystko działa jak wcześniej.
+- PL: **Nederlands.** Pełne tłumaczenie na holenderski, z holenderskim formatem dat i liczb. Wybór w Ustawieniach → Język, a przy profilu HA po holendersku (nl, nl-BE) karta przełącza się sama.
+- EN: **House temperature.** Settings → House temperature: thermostat (as before), one room, the average of all rooms, or the average of selected rooms. In the last mode you tick rooms in a list, for example without the balcony and the cellar. A room left out of the average still shows in Rooms and Climate. No YAML, saved to your HA account.
+- EN: **Climate tile without a thermostat** now shows the room temperature and the number of rooms instead of a dash and "No thermostat". A single chosen room shows its name. In average mode there are no −/+ buttons. The tile, the pill on Home and the Climate header use the same numbers. Unavailable and invalid readings are skipped, and °C and °F both work. With a thermostat, everything works as before.
+- EN: **Nederlands.** A full Dutch translation with Dutch dates and numbers. Choose it in Settings → Language; with a Dutch HA profile (nl, nl-BE) the card switches by itself.
+
 ## 0.18.2
 
 - PL: Energia wykrywa spójny zestaw czujników mocy i naładowania falownika bez konfiguracji panelu Energia w HA, m.in. Deye przez Solarman. Zachowuje ręczne przypisania i odwracanie kierunku.

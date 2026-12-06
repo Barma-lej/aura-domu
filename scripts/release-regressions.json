@@ -38,6 +38,11 @@
       "energy-rates.test.mjs",
       "energy-costs.test.mjs",
       "fixes-0182.test.mjs"
+    ],
+    "0.18.3 house temperature modes, Climate tile without thermostat, Dutch": [
+      "house-temp.test.mjs",
+      "i18n.test.mjs",
+      "home-climate.test.mjs"
     ]
   },
   "translationKeys": [
@@ -55,6 +60,8 @@
     "Pokoje i piętra",
     "Ukryj żarówki z grup świateł",
     "Wybrane czujniki mocy",
-    "Prognoza niedostępna w Home Assistant."
+    "Prognoza niedostępna w Home Assistant.",
+    "Temperatura domu",
+    "Średnia wybranych"
   ]
 }
