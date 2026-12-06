@@ -2823,7 +2823,10 @@ class AuraDomu extends HTMLElement {
   }
   moveRoom(act,id) {
     this.getModel();
-    const list = (this.allRooms || []).map(r=>String(r.id)).filter(r=>r !== '__unassigned'), i = list.indexOf(id), j = act === 'room-up' ? i - 1 : i + 1;
+    const all = (this.allRooms || []).filter(r=>String(r.id) !== '__unassigned'), list = all.map(r=>String(r.id)), i = list.indexOf(id);
+    const floorOf = k => String(all[k]?.floor ?? ''), step = act === 'room-up' ? -1 : 1;
+    let j = i + step;
+    while (j >= 0 && j < list.length && floorOf(j) !== floorOf(i)) j += step;
     if (i < 0 || j < 0 || j >= list.length) return;
     [list[i],list[j]] = [list[j],list[i]];
     this.setPrefs(p=>{ list.forEach((rid,k)=>{ p.rooms[rid] = {...(isObj(p.rooms[rid]) ? p.rooms[rid] : {}),pos:k}; }); });
@@ -5736,7 +5739,10 @@ class AuraDomu extends HTMLElement {
       return `<div class="chips">${options.map(([mode,label])=>`<button class="preset" data-act="rate-unit" data-key="${key}" data-val="${mode}" aria-pressed="${(E[key] || (currency === 'pln' ? 'auto' : 'minor')) === mode}">${escapeHTML(label)}</button>`).join('')}</div>`;
     }).join('');
     const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p><p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p><div class="card-list">${energyRows}</div><p>${T('Cena prądu')}</p>${rateOptions}</div></article>`;
-    const roomList = (this.allRooms || []).map(c=>({id:String(c.id),name:c.name || c.id,cfg:c})).filter(r=>r.id !== '__unassigned');
+    const flat = (this.allRooms || []).map(c=>({id:String(c.id),name:c.name || c.id,cfg:c})).filter(r=>r.id !== '__unassigned');
+    const floorKeys = [...new Set(flat.map(r=>String(r.cfg?.floor ?? '')))];
+    const roomList = floorKeys.flatMap(f=>flat.filter(r=>String(r.cfg?.floor ?? '') === f));
+    const edge = (r,dir) => { const same = roomList.filter(x=>String(x.cfg?.floor ?? '') === String(r.cfg?.floor ?? '')); return same[dir < 0 ? 0 : same.length - 1] === r; };
     const hideBtn = (act,key,off,label) => `<button class="toggle" data-act="${act}" data-val="${escapeHTML(key)}" aria-pressed="${!off}" aria-label="${escapeHTML(T(off ? 'Pokaż: {n}' : 'Ukryj: {n}',{n:label}))}">${icon('power')}</button>`;
     let lastFloor = null;
     const roomRows = roomList.map((r,i)=>{
@@ -5745,7 +5751,7 @@ class AuraDomu extends HTMLElement {
       const head = rawFloor && rawFloor !== lastFloor ? `<div class="f1-row floor-row${floorOff ? ' done' : ''}">${icon('home')}<div><b>${floor}</b><small>${T('Piętro')}</small></div>${hideBtn('floor-hide',`@floor:${rawFloor.slice(0,56)}`,floorOff,this.displayText(rawFloor))}</div>` : '';
       lastFloor = rawFloor || lastFloor;
       return `${head}<div class="f1-row${roomOff || floorOff ? ' done' : ''}">${icon(roomIcon(r.name))}<div><b>${name}</b>${floor ? `<small>${floor}</small>` : ''}</div>
-        <button class="round" data-act="room-up" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:this.displayText(r.name)}))}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="round" data-act="room-down" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:this.displayText(r.name)}))}" ${i === roomList.length - 1 ? 'disabled' : ''}>▼</button>${hideBtn('room-hide',r.id,roomOff,this.displayText(r.name))}</div>`;
+        <button class="round" data-act="room-up" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:this.displayText(r.name)}))}" ${edge(r,-1) ? 'disabled' : ''}>▲</button><button class="round" data-act="room-down" data-val="${escapeHTML(r.id)}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:this.displayText(r.name)}))}" ${edge(r,1) ? 'disabled' : ''}>▼</button>${hideBtn('room-hide',r.id,roomOff,this.displayText(r.name))}</div>`;
     }).join('');
     const groupsOn = this.roomPrefs('@options').group_members === true;
     const groupRow = `<div class="f1-row${groupsOn ? '' : ' done'}">${icon('light')}<div><b>${T('Ukryj żarówki z grup świateł')}</b><small>${T('Grupa zostaje, znikają jej pojedyncze żarówki.')}</small></div><button class="toggle" data-act="group-members" aria-pressed="${groupsOn}" aria-label="${escapeHTML(T('Ukryj żarówki z grup świateł'))}">${icon('power')}</button></div>`;

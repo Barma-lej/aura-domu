@@ -68,3 +68,17 @@ test('Koszty: bez panelu Energia HA statystyki poboru, domu i kosztu są wykrywa
   assert.equal(c.energyCostConfig().home, null);
   assert.equal(JSON.parse(storage.get('aura-domu:energy-costs')).home, '');
 });
+
+test('Ustawienia: pokoje pogrupowane według pięter, ▲▼ przesuwa w obrębie piętra', () => {
+  const c = cardWith(makeHass({entities:[light('light.a')]}),
+    {rooms:[{id:'living', name:'Living', floor:'Ground'}, {id:'bed', name:'Bed', floor:'First'}, {id:'laundry', name:'Laundry', floor:'Ground'}]});
+  c.getModel();
+  c.moveRoom('room-up', 'laundry');
+  assert.deepEqual(plain(c.getModel().rooms.map(r=>r.id)), ['laundry','bed','living']);
+  let html = '';
+  c.setHTML = (sel, v) => { if (sel === '#settings-body') html = v; };
+  c.renderDevList = () => {};
+  c.$ = () => null;
+  c.renderSettings(c.getModel().rooms, c.getModel().rows);
+  assert.equal((html.match(/floor-row/g) || []).length, 2);
+});
