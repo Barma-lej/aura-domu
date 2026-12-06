@@ -116,3 +116,19 @@ test('herby: domyślnie tarcze Aury; logo z integracji tylko po wybraniu w Ustaw
   c.renderFootball();
   assert.match(html['#football-body'], /<img class="fb-logo" src="https:\/\/a\.espncdn\.com/);
 });
+
+test('Soccer Live tej samej drużyny: terminarz z `upcoming_matches` (data DD-MM-YYYY HH:MM) i wyniki z `previous_matches`', () => {
+  const d = n => { const t = new Date(Date.now() + n * 864e5); const p = v => String(v).padStart(2, '0'); return `${p(t.getDate())}-${p(t.getMonth() + 1)}-${t.getFullYear()} 17:30`; };
+  const sl = {id:'sensor.soccer_live_ncl_next_match', state:'Next', attrs:{team_name:'Northfield',
+    upcoming_matches:[{date:d(7), home_team:'Northfield', home_abbrev:'NCL', away_team:'Tottenham Hotspur', away_abbrev:'TOT'}, {date:d(14), home_team:'Hull City', home_abbrev:'HUL', away_team:'Northfield', away_abbrev:'NCL'}],
+    previous_matches:[{date:d(-1), home_team:'Chelsea', home_abbrev:'CHE', home_score:'3', away_team:'Northfield', away_abbrev:'NCL', away_score:'0'}, {date:d(-4), home_team:'Northfield', home_abbrev:'NCL', home_score:'2', away_team:'Sunderland', away_abbrev:'SUN', away_score:'1'}]}};
+  const {c, html} = card([team('PRE'), sl]);
+  c.renderFootball();
+  const body = html['#football-body'];
+  assert.match(body, /Tottenham Hotspur<\/span><span class="fb-where" title="u siebie"/);
+  assert.match(body, /Hull City<\/span><span class="fb-where" title="na wyjeździe"/);
+  assert.match(body, />TOT<\/text>/);
+  assert.match(body, /Ostatni wynik/);
+  assert.match(body, /fb-pair-mid">3 – 0</);
+  assert.match(body, /<div class="fb-form"><div class="l"><b>P<\/b><small>0–3<\/small><\/div><div class="w">/);
+});
