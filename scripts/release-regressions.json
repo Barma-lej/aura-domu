@@ -1,0 +1,21 @@
+{
+  "features": {
+    "0.17.5 doorbell and camera detections": ["doorbell.test.mjs"],
+    "0.17.6 optional Bins, stored order and visibility": ["home-bins.test.mjs"],
+    "0.17.7 registry names, YAML override and fallback": ["entity-names.test.mjs"],
+    "0.17.8 screen preferences and Settings navigation": ["screen-reset.test.mjs", "tablet.test.mjs"],
+    "0.17.9–0.17.10 Calendar privacy in Settings": ["calendar-details.test.mjs"],
+    "0.17.10 full greeting": ["greeting-name.test.mjs"],
+    "0.18.0 Climate navigation and energy tariffs": ["home-climate.test.mjs", "energy-rates.test.mjs", "energy.test.mjs"]
+  },
+  "translationKeys": [
+    "Kosze",
+    "Kalendarz nie ma żadnych przyszłych odbiorów.",
+    "Wczytuję harmonogram odbiorów…",
+    "Pokaż zakładkę {n}",
+    "Ukryj szczegóły wydarzeń",
+    "Cena prądu",
+    "Następna",
+    "Stawka"
+  ]
+}
