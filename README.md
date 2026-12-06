@@ -181,6 +181,7 @@ rooms:
 | `rooms` | Room list (below). Without it: rooms from HA areas. |
 | `climate` | Extra thermostats on the Climate tab: `[{entity, name}]`. |
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
+| `football` | Football tab (Team Tracker, HACS). `{team: sensor.x, standings: sensor.y, fixtures: sensor.z}`: favourite team, and entities with a league table (`standings` list) and fixtures (`fixtures` list). Without it, Aura finds them by itself. Choose the sport, team, spoilers and badges in **Settings → Sport**. |
 | `energy_page.devices` | Your own device list for the Energy tab. Without it, the card shows the devices from the Home Assistant Energy dashboard. Use `[]` to hide them. Gas from the Energy dashboard is used unless you set `gas_today_kwh` or `gas_today_m3`. |
 | `energy_page.costs` | Optional `energy_page.costs` object with `price`, `currency`, `grid`, `home`, `cost` and `devices`. Use `costs: false` to disable this section. Grid and home are energy statistic IDs. The cost and device mappings point to cumulative currency statistics, not live prices or power. |
 | `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |

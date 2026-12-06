@@ -1,0 +1,103 @@
+// Zakładka Piłka nożna (0.19.0): Team Tracker (ESPN) daje najbliższy mecz, wynik na żywo i stan po meczu;
+// forma z historii HA; tabela i terminarz z dowolnej encji z listą; tryb bez spoilerów; wybór sportu w Ustawieniach.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadCard} from './harness.mjs';
+import {makeHass} from './fixtures.mjs';
+
+const plain = v => JSON.parse(JSON.stringify(v));
+const team = (state, extra = {}) => ({id:'sensor.team_tracker_ncl', name:'Northfield', state, attrs:{sport:'soccer', league:'EPL', league_name:'Premier League', team_abbr:'NCL', team_name:'Northfield',
+  team_colors:['#d4553f','#ffffff'], team_homeaway:'home', opponent_abbr:'HBR', opponent_name:'Harbour City', opponent_colors:['5b8fd6'], date:new Date(Date.now() + 3 * 36e5).toISOString(), venue:'Riverside', ...extra}});
+function card(entities, config = {}) {
+  const k = loadCard(), c = new k.AuraDomu();
+  c._hass = makeHass({entities}); c.config = config; c.applyLang();
+  const html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; };
+  c.queue = () => {};
+  return {c, html, storage:k.storage};
+}
+
+test('drużyna z Team Tracker włącza zakładkę; inne czujniki nie', () => {
+  assert.equal(card([team('PRE')]).c.tabAvailable('football'), true);
+  assert.equal(card([{id:'sensor.x', state:'1', attrs:{team_abbr:'X', sport:'basketball'}}]).c.tabAvailable('football'), false);
+});
+
+test('przed meczem: tarcze z inicjałami i kolorami, godzina i odliczanie; bez herbów klubów', () => {
+  const {c, html} = card([team('PRE')]);
+  c.renderFootball();
+  const body = html['#football-body'];
+  assert.match(body, /class="fb-shield" viewBox="0 0 40 46" width="58" style="--tc:#d4553f"/);
+  assert.match(body, /style="--tc:#5b8fd6"/);
+  assert.match(body, />NCL<\/text>/);
+  assert.match(body, /class="f1-cd"/);
+  assert.match(body, /class="fb-scene"/);
+  assert.doesNotMatch(body, /<img/);
+});
+
+test('na żywo: wynik, minuta i pulsujące światła; bez spoilerów wynik jest ukryty', () => {
+  const {c, html, storage} = card([team('IN', {team_score:'2', opponent_score:'1', clock:"67'"})]);
+  c.renderFootball();
+  assert.match(html['#football-body'], /fb-big">2 – 1</);
+  assert.match(html['#football-body'], /67&#39;/);
+  assert.match(html['#football-body'], /fb-scene live/);
+  assert.match(c.footballChip(), /Na żywo · NCL – HBR 2:1 · 67'/);
+  storage.set('aura-domu:football', JSON.stringify({spoil:true}));
+  c.renderFootball();
+  assert.doesNotMatch(html['#football-body'], /2 – 1/);
+  assert.doesNotMatch(c.footballChip(), /2:1/);
+});
+
+test('mecz na wyjeździe: gospodarz po lewej', () => {
+  const {c, html} = card([team('IN', {team_homeaway:'away', team_score:'0', opponent_score:'3'})]);
+  c.renderFootball();
+  assert.match(html['#football-body'], /fb-big">3 – 0</);
+});
+
+test('forma z historii HA: ostatnie wyniki bez powtórzeń, W/R/P', async () => {
+  const {c, html} = card([team('PRE')]);
+  const at = d => new Date(Date.now() - d * 864e5).toISOString();
+  const a = (d, ts, os) => ({...team('POST').attrs, date:at(d), team_score:String(ts), opponent_score:String(os)});
+  c._hass.callWS = async () => ({'sensor.team_tracker_ncl':[{s:'POST', a:a(3, 2, 1)}, {s:'POST', a:a(3, 2, 1)}, {s:'PRE', a:a(1, 0, 0)}, {s:'POST', a:a(10, 1, 1)}, {s:'POST', a:a(17, 0, 2)}]});
+  await c.loadFootballHistory('sensor.team_tracker_ncl');
+  assert.equal(c.fbHist.length, 3);
+  c.renderFootball();
+  const body = html['#football-body'];
+  assert.match(body, /Ostatni wynik/);
+  assert.equal((body.match(/fb-res w/g) || []).length, 1);
+  assert.equal((body.match(/fb-res d/g) || []).length, 1);
+  assert.equal((body.match(/fb-res l/g) || []).length, 1);
+});
+
+test('tabela i terminarz z innej encji; bez nich podpowiedź', () => {
+  const soon = d => new Date(Date.now() + d * 864e5).toISOString();
+  const {c, html} = card([team('PRE'),
+    {id:'sensor.table', state:'5', attrs:{standings:[{rank:1, team:'Northfield', played:15, points:36}, {rank:2, team:{name:'Harbour City'}, played:15, points:34}, {rank:3, team:'Kingsbridge', played:15, points:32}, {rank:4, team:'Ashford', played:15, points:27}]}},
+    {id:'sensor.fix', state:'2', attrs:{fixtures:[{date:soon(7), home:'Northfield', away:'Kingsbridge'}, {date:soon(14), home:'Ashford', away:'Northfield'}, {date:soon(-3), home:'Northfield', away:'Old'}]}}]);
+  c.renderFootball();
+  const body = html['#football-body'];
+  assert.equal((body.match(/class="fb-row/g) || []).length, 3);
+  assert.match(body, /fb-row me/);
+  assert.match(body, /Kingsbridge<\/span><small>dom/);
+  assert.match(body, /Ashford<\/span><small>wyjazd/);
+  assert.doesNotMatch(body, /Old/);
+  const bare = card([team('PRE')]);
+  bare.c.renderFootball();
+  assert.match(bare.html['#football-body'], /Soccer Live/);
+});
+
+test('Ustawienia → Sport: wybór F1 / piłka / oba / żaden ukrywa zakładki na tym urządzeniu', () => {
+  const {c} = card([team('PRE')]);
+  c.setSport('football');
+  assert.deepEqual(plain(c.hiddenTabs().filter(k=>['f1','football'].includes(k))), ['f1']);
+  c.setSport('none');
+  assert.deepEqual(plain(c.hiddenTabs().filter(k=>['f1','football'].includes(k))), ['f1','football']);
+  c.setSport('both');
+  assert.deepEqual(plain(c.hiddenTabs().filter(k=>['f1','football'].includes(k))), []);
+  assert.match(c.sportTile(), /data-act="sport" data-mode="both" aria-pressed="true"/);
+});
+
+test('kafelek na Domu jest do włączenia, domyślnie wyłączony', () => {
+  const {c} = card([team('PRE')]);
+  assert.equal(c.homeCards().find(x=>x.key === 'football').on, false);
+  assert.match(c.footballHomeCard(), /NCL – HBR/);
+});
