@@ -132,3 +132,16 @@ test('Soccer Live tej samej drużyny: terminarz z `upcoming_matches` (data DD-MM
   assert.match(body, /fb-pair-mid">3 – 0</);
   assert.match(body, /<div class="fb-form"><div class="l"><b>P<\/b><small>0–3<\/small><\/div><div class="w">/);
 });
+
+test('Soccer Live: tabela z `standings_groups`, skróty z meczów, kolejka = rozegrane + 1', () => {
+  const tbl = {id:'sensor.soccer_live_eng_1_standings', state:'Standings', attrs:{league_name:'Premier League', standings_groups:[{name:'2026-27', standings:[
+    {rank:1, team_name:'Harbour City', points:'31', games_played:'14'}, {rank:2, team_name:'Northfield', points:'27', games_played:'14'}, {rank:3, team_name:'Tottenham Hotspur', points:'25', games_played:'14'}, {rank:4, team_name:'Leeds', points:'20', games_played:'14'}]}]}};
+  const sl = {id:'sensor.soccer_live_ncl_next_match', state:'Next', attrs:{team_name:'Northfield', upcoming_matches:[{date:'01-01-2099 15:00', home_team:'Northfield', home_abbrev:'NCL', away_team:'Tottenham Hotspur', away_abbrev:'TOT'}], previous_matches:[]}};
+  const {c, html} = card([team('PRE'), tbl, sl]);
+  c.renderFootball();
+  const body = html['#football-body'];
+  assert.equal((body.match(/class="fb-row(?: me)?"/g) || []).length, 3);
+  assert.match(body, /fb-row me"><span class="n">2<\/span>/);
+  assert.match(body, />TOT<\/text>/);
+  assert.match(html['#football-pills'], /Kolejka 15/);
+});

@@ -5331,11 +5331,17 @@ class AuraDomu extends HTMLElement {
     const row = this.row(id);
     return row ? keys.map(k=>row.attrs[k]).find(Array.isArray) || [] : [];
   }
+  // lista wierszy tabeli z czujnika: `standings` / `table` / `entries` albo `standings_groups[].standings` (Soccer Live)
+  fbStandingsOf(row) {
+    if (!row) return [];
+    const a = row.attrs, direct = ['standings','table','entries'].map(k=>a[k]).find(v=>Array.isArray(v) && v.some(x=>isObj(x) && (x.points ?? x.pts) != null));
+    if (direct) return direct;
+    return Array.isArray(a.standings_groups) ? a.standings_groups.flatMap(g=>isObj(g) && Array.isArray(g.standings) ? g.standings : []) : [];
+  }
   footballTable() {
-    const cfg = this.footballCfg(), keys = ['standings','table','entries'];
-    const id = cfg.standings || this.getModel().rows.find(r=>r.domain === 'sensor' && keys.some(k=>Array.isArray(r.attrs[k]) && r.attrs[k].some(x=>isObj(x) && (x.points ?? x.pts) != null)))?.id;
+    const row = this.footballTableRow();
     const txt = v => isObj(v) ? String(v.name ?? v.displayName ?? v.shortDisplayName ?? '') : String(v ?? '');
-    return this.fbList(id,keys).filter(isObj).map((x,i)=>({rank:Number(x.rank ?? x.position ?? x.pos ?? i + 1),name:txt(x.team_name ?? x.team ?? x.name ?? x.displayName),
+    return this.fbStandingsOf(row).filter(isObj).map((x,i)=>({rank:Number(x.rank ?? x.position ?? x.pos ?? i + 1),name:txt(x.team_name ?? x.team ?? x.name ?? x.displayName),
       abbr:String(x.abbreviation ?? x.team_abbr ?? x.abbr ?? (isObj(x.team) ? x.team.abbreviation : '') ?? '').toUpperCase(),played:x.played ?? x.gp ?? x.games_played ?? x.gamesPlayed ?? '',points:Number(x.points ?? x.pts)}))
       .filter(x=>x.name && Number.isFinite(x.points)).sort((a,b)=>a.rank - b.rank);
   }
@@ -5399,8 +5405,8 @@ class AuraDomu extends HTMLElement {
     this.fbTickStart();
     const m = this.fbMatch(row), spoil = this.fbSpoil(), live = m.st === 'IN', table = this.footballTable(), hist = this.fbPrevious(row) || (this.fbHistFor === row.id ? this.fbHist || [] : []);
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
-    const mine = table.find(x=>[m.team.name,m.team.abbr].some(n=>n && (fold(x.name) === fold(n) || x.abbr === m.team.abbr)));
-    const round = [row.attrs.round,row.attrs.matchday,this.footballTableRow()?.attrs.round,this.footballTableRow()?.attrs.matchday].find(v=>v != null && v !== '');
+    const mine = table.find(x=>[m.team.name,row.attrs.team_long_name,m.team.abbr].some(n=>n && (fold(x.name) === fold(n) || x.abbr === m.team.abbr)));
+    const playedNow = Number(mine?.played), round = [row.attrs.round,this.footballTableRow()?.attrs.round,this.soccerLiveFor(row)?.attrs.next_match_week].find(v=>v != null && v !== '' && !isObj(v)) ?? (Number.isFinite(playedNow) && playedNow > 0 && m.st === 'PRE' ? playedNow + 1 : null);
     this.setHTML('#football-pills',[m.leagueName && chip('calendar',m.leagueName),round != null && chip('trophy',T('Kolejka {n}',{n:round})),chip('star',T('Ulubione: {n}',{n:m.team.name}))].filter(Boolean).join(''));
     const tile = (g,title,meta,body,cls = '') => `<article class="tile fb-card${cls ? ` ${cls}` : ''}"><span class="label">${icon(g)}<span class="fb-title-t">${escapeHTML(title)}</span>${meta ? `<small class="fb-meta">${escapeHTML(meta)}</small>` : ''}</span><div class="card-body">${body}</div></article>`;
     const muted = x => `<p class="note-line">${escapeHTML(T(x))}</p>`;
@@ -5417,7 +5423,11 @@ class AuraDomu extends HTMLElement {
     const sub = [m.venue,m.home === 'home' ? T('u siebie') : m.home === 'away' ? T('na wyjeździe') : ''].filter(Boolean).join(' · ');
     const top = `<div class="f1-hero sizeable-hero fb-hero"><div class="f1-copy"><span class="label fb-hero-label">${icon('calendar')}${escapeHTML(label)}</span>${badge}<span class="f1-name fb-title">${escapeHTML(m.opp.name ? `${left.name} – ${right.name}` : m.team.name)}</span>${vs}${extra}${sub ? `<span class="f1-sub">${escapeHTML(sub)}</span>` : ''}</div>${footballScene(live)}</div>`;
     // ostatni wynik i kolejny mecz (dwie mniejsze karty)
-    const abbrOf = name => table.find(x=>fold(x.name) === fold(name))?.abbr || fbAbbr(name);
+    const known = new Map();
+    const sl = this.soccerLiveFor(row);
+    for (const x of [...(sl?.attrs.upcoming_matches || []),...(sl?.attrs.previous_matches || [])].filter(isObj)) for (const w of ['home','away']) if (x[`${w}_team`] && x[`${w}_abbrev`]) known.set(fold(x[`${w}_team`]),String(x[`${w}_abbrev`]).toUpperCase());
+    for (const s2 of [m.team,m.opp]) if (s2.name && s2.abbr) { known.set(fold(s2.name),s2.abbr); if (row.attrs[s2 === m.team ? 'team_long_name' : 'opponent_long_name']) known.set(fold(row.attrs[s2 === m.team ? 'team_long_name' : 'opponent_long_name']),s2.abbr); }
+    const abbrOf = name => table.find(x=>fold(x.name) === fold(name))?.abbr || known.get(fold(name)) || fbAbbr(name);
     const lastM0 = hist[0] || (m.st === 'POST' && m.ts != null ? m : null);
     const lastM = lastM0 ? {...lastM0,opp:{...lastM0.opp,abbr:table.some(x=>fold(x.name) === fold(lastM0.opp.name)) ? abbrOf(lastM0.opp.name) : lastM0.opp.abbr}} : null;
     const pair = (a,b,mid) => `<div class="fb-pair">${team(a,46)}<b class="fb-pair-mid">${mid}</b>${team(b,46)}</div>`;
@@ -5431,7 +5441,7 @@ class AuraDomu extends HTMLElement {
     if (table.length) {
       const at = mine ? table.indexOf(mine) : 0, from = Math.max(0,Math.min(at - 1,table.length - 3)), rows = this.fbTableAll ? table : table.slice(from,from + 3), max = table[0].points || 1;
       tableTile = tile('trophy',T('Tabela – {n}',{n:m.leagueName || T('liga')}),'',spoil ? muted('Tabela ukryta, bo tryb bez spoilerów jest włączony.')
-        : `<div class="fb-table"><div class="fb-row head"><span></span><span></span><span></span><span></span><span>${T('M')}</span><b>${T('Pkt')}</b></div>${rows.map(x=>`<div class="fb-row${x === mine ? ' me' : ''}"><span class="n">${x.rank}</span>${this.fbCrest({name:x.name,abbr:x.abbr || fbAbbr(x.name)},26)}<span class="nm">${escapeHTML(x.name)}</span><span class="bar"><i style="width:${Math.round(x.points / max * 100)}%"></i></span><span class="pl">${escapeHTML(String(x.played))}</span><b>${x.points}</b></div>`).join('')}</div>
+        : `<div class="fb-table"><div class="fb-row head"><span></span><span></span><span></span><span></span><span>${T('M')}</span><b>${T('Pkt')}</b></div>${rows.map(x=>`<div class="fb-row${x === mine ? ' me' : ''}"><span class="n">${x.rank}</span>${this.fbCrest({name:x.name,abbr:x.abbr || abbrOf(x.name)},26)}<span class="nm">${escapeHTML(x.name)}</span><span class="bar"><i style="width:${Math.round(x.points / max * 100)}%"></i></span><span class="pl">${escapeHTML(String(x.played))}</span><b>${x.points}</b></div>`).join('')}</div>
         ${table.length > 3 ? `<div class="device-actions"><button class="mini" data-act="fb-table">${T(this.fbTableAll ? 'Pokaż mniej' : 'Cała tabela')}</button></div>` : ''}`,'wide');
     }
     // ostatnie mecze ulubionej drużyny i terminarz
@@ -5459,9 +5469,13 @@ class AuraDomu extends HTMLElement {
       return {t,home:home ? 'home' : 'away',team:side(home ? 'home' : 'away'),opp:side(home ? 'away' : 'home'),ts:num(home ? x.home_score : x.away_score),os:num(home ? x.away_score : x.home_score)};
     }).filter(x=>Number.isFinite(x.t) && x.ts != null && x.os != null).sort((a,b)=>b.t - a.t).slice(0,10);
   }
+  // czujnik tabeli: z `football.standings`, a bez tego wykryty; przy kilku ligach ten z ligą ulubionej drużyny
   footballTableRow() {
-    const cfg = this.footballCfg(), keys = ['standings','table','entries'];
-    return this.row(cfg.standings) || this.getModel().rows.find(r=>r.domain === 'sensor' && keys.some(k=>Array.isArray(r.attrs[k]) && r.attrs[k].some(x=>isObj(x) && (x.points ?? x.pts) != null)));
+    const cfg = this.footballCfg();
+    if (this.row(cfg.standings)) return this.row(cfg.standings);
+    const all = this.getModel().rows.filter(r=>r.domain === 'sensor' && this.fbStandingsOf(r).length), team = this.footballTeam();
+    const league = fold(team?.attrs.league_name || '');
+    return all.find(r=>league && fold(r.attrs.league_name || '') === league) || all[0];
   }
   f1DayShort(t) { return new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:this._hass?.config?.time_zone}); }
   // Ustawienia → Sport: co śledzić, ulubiona drużyna, bez spoilerów, herby
