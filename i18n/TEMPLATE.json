@@ -948,6 +948,16 @@
     "Pkt": "Pts",
     "Ostatnie mecze – {n}": "Recent matches – {n}",
     "Liga": "League",
-    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Add leagues and teams in the Team Tracker integration, for example Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal."
+    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Add leagues and teams in the Team Tracker integration, for example Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal.",
+    "Najwyżej {n} czujników.": "At most {n} sensors.",
+    "Zakończ wybór": "Done",
+    "Koszty liczone od teraz.": "Costs are counted from now.",
+    "Przywrócono pełne okresy kosztów.": "Full cost periods are back.",
+    "Liczone od: {d}": "Counted from: {d}",
+    "Liczone od początku dnia i miesiąca.": "Counted from the start of the day and month.",
+    "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "A reset starts counting costs and usage from now. Prices, sensors and the history in Home Assistant stay.",
+    "Stuknij ponownie, aby wyzerować": "Tap again to reset",
+    "Zeruj naliczanie": "Reset counting",
+    "Przywróć pełne okresy": "Restore full periods"
   }
 }

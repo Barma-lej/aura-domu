@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.18.4
+// Aura domu — karta Home Assistanta · v0.18.5
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.4 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.5 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -219,6 +219,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .mini svg{width:14px;height:14px}
 .climate-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .dial{position:relative;width:118px;height:100px;flex:none}
+.cost-reset{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--muted) 14%,transparent)}.cost-since{color:var(--accent)!important}
 .cost-stat{display:grid;gap:6px;margin:6px 0}.cost-stat > span{font-size:13px;color:var(--muted)}.cost-stat .preset{padding:6px 10px;font-size:12px;min-height:34px}
 .hvac-modes{margin-top:10px;gap:6px}.hvac-modes .preset{padding:6px 10px;font-size:12px;min-height:34px}.hvac-modes .preset:disabled[aria-pressed=true]{opacity:1}
 .dial svg{width:100%;height:100%;overflow:visible}
@@ -322,6 +323,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .pick-head h2{font-size:19px;font-weight:500;letter-spacing:-.02em;margin:0}
 .pick-head .round{width:40px;height:40px}
 .pick-list{display:grid;gap:9px;padding:4px 18px 20px;overflow-y:auto;overscroll-behavior:contain}
+.pick-note{margin:-8px 22px 18px!important}
 .pick-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 16px;border-radius:17px;border:1px solid var(--edge);background:var(--convex);box-shadow:var(--raised-xs);color:var(--ink);font-weight:500;text-align:left;overflow-wrap:anywhere;transition:box-shadow .2s,background .2s,color .2s}
 .pick-opt:active{box-shadow:var(--sunken-sm)}
 .pick-opt svg{width:18px;height:18px;flex:none;visibility:hidden}
@@ -1290,6 +1292,16 @@ const EN = {
   'Ostatnie mecze – {n}':'Recent matches – {n}',
   'Liga':'League',
   'Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.':'Add leagues and teams in the Team Tracker integration, for example Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal.',
+  'Najwyżej {n} czujników.':'At most {n} sensors.',
+  'Zakończ wybór':'Done',
+  'Koszty liczone od teraz.':'Costs are counted from now.',
+  'Przywrócono pełne okresy kosztów.':'Full cost periods are back.',
+  'Liczone od: {d}':'Counted from: {d}',
+  'Liczone od początku dnia i miesiąca.':'Counted from the start of the day and month.',
+  'Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.':'A reset starts counting costs and usage from now. Prices, sensors and the history in Home Assistant stay.',
+  'Stuknij ponownie, aby wyzerować':'Tap again to reset',
+  'Zeruj naliczanie':'Reset counting',
+  'Przywróć pełne okresy':'Restore full periods',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1846,8 +1858,9 @@ const RING = {light:{glyph:'tune',label:'Światła'},climate:{glyph:'thermo',lab
 const ROOM_RINGS = ['light','climate','blinds'];
 const STAGE_MAX = 379, STAGE_SHORT = 345, STAGE_MINI = 250, STAGE_MIN = 164, FIT_GAP = 8;
 // czujniki mocy wybierane w Ustawieniach (Twoje konto HA); kilka paneli i magazynów, jeden dom
-const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:4},solar_power:{label:'Panele – moc',glyph:'sun',max:6},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:6},
-  battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:6,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10}};
+// do 10 czujników na listę: tyle przyjmuje zapis ustawień na koncie HA (`refList`)
+const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:10},solar_power:{label:'Panele – moc',glyph:'sun',max:10},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:10},
+  battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10}};
 // sekcje zakładki Ochrona: kolejność i ukrycie zapamiętuje urządzenie (jak karty na Domu)
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze']};
@@ -2517,7 +2530,9 @@ class AuraDomu extends HTMLElement {
     this.picking = {kind,id,selected:p.multi ? new Set(p.selected) : null};
     if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
-      <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi ? `<p class="note-line">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p><button class="preset" data-act="pick-save">${T('Zapisz')}</button>` : ''}`;
+      <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi ? `<p class="note-line pick-note">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p>` : ''}`;
+    // wiele czujników: zaznaczenie zapisuje się od razu, „Zakończ wybór” u góry tylko zamyka okno
+    if (p.multi) dlg.querySelector('.pick-head .round')?.insertAdjacentHTML('beforebegin',`<button class="mini" data-act="pick-close">${escapeHTML(T('Zakończ wybór'))}</button>`);
     dlg.showModal();
     const now = dlg.querySelector('[aria-pressed=true]');
     now?.focus({preventScroll:true});
@@ -2546,7 +2561,11 @@ class AuraDomu extends HTMLElement {
     if (pick?.selected && p.options.some(([value])=>value === val)) {
       if (pick.selected.has(val)) pick.selected.delete(val);
       else if (pick.selected.size < ENERGY_KEYS.home_power.max) pick.selected.add(val);
+      else this.toast(T('Najwyżej {n} czujników.',{n:ENERGY_KEYS.home_power.max}));
       button?.setAttribute('aria-pressed',String(pick.selected.has(val)));
+      // zapis od razu: zamknięcie okna niczego nie gubi, pozostałe czujniki zostają
+      const chosen = [...pick.selected];
+      this.setPrefs(q=>{ if (chosen.length) q.energy.home_power = chosen; else delete q.energy.home_power; });
       return;
     }
     this.closePicker();
@@ -4528,7 +4547,20 @@ class AuraDomu extends HTMLElement {
       currency:costCurrency(raw.currency || this._hass?.config?.currency),
       grid:costStat(raw.grid) || (raw.grid === '' ? null : auto.grid || null), home:costStat(raw.home) || (raw.home === '' ? null : auto.home || null), cost:costStat(raw.cost) || (raw.cost === '' ? null : auto.cost || null),
       auto:{grid:!costStat(raw.grid) && raw.grid !== '' && Boolean(auto.grid),home:!costStat(raw.home) && raw.home !== '' && Boolean(auto.home),cost:!costStat(raw.cost) && raw.cost !== '' && Boolean(auto.cost)},
-      devices:isObj(raw.devices) ? raw.devices : {}};
+      devices:isObj(raw.devices) ? raw.devices : {},
+      // początek naliczania po resecie (ms); przyszła albo zła wartość jest pomijana
+      since:Number.isFinite(Number(local?.since)) && Number(local.since) > 0 && Number(local.since) <= Date.now() ? Number(local.since) : null};
+  }
+  // reset: zapisujemy tylko chwilę startu, a koszty i zużycie od tej chwili liczy HA ze swoich statystyk
+  setCostSince(value) {
+    let cur = null;
+    try { cur = JSON.parse(localStorage.getItem('aura-domu:energy-costs') || 'null'); } catch {}
+    const next = {...(isObj(cur) ? cur : {})};
+    if (value) next.since = value; else delete next.since;
+    try { localStorage.setItem('aura-domu:energy-costs',JSON.stringify(next)); } catch { this.toast(T('Nie udało się zapisać ustawień kosztów.')); return; }
+    this.energyCostData = null;
+    this.toast(T(value ? 'Koszty liczone od teraz.' : 'Przywrócono pełne okresy kosztów.'));
+    this.queue();
   }
 
   setCostStat(key,val) {
@@ -4553,7 +4585,7 @@ class AuraDomu extends HTMLElement {
       return;
     }
     try {
-      localStorage.setItem('aura-domu:energy-costs',JSON.stringify({price,currency,...Object.fromEntries(fields.map(key=>[key,input[key] === 'none' ? '' : input[key] || null]))}));
+      localStorage.setItem('aura-domu:energy-costs',JSON.stringify({price,currency,...Object.fromEntries(fields.map(key=>[key,input[key] === 'none' ? '' : input[key] || null])),...(isObj(saved) && saved.since ? {since:saved.since} : {})}));
     } catch {
       this.toast(T('Nie udało się zapisać ustawień kosztów.'));
       return;
@@ -4604,7 +4636,8 @@ class AuraDomu extends HTMLElement {
     const unique = xs => [...new Set(xs.filter(Boolean))];
     const energy = unique([...plan.consumption.map(x=>x[0]),...plan.sources.filter(x=>x.price != null && x.currency).map(x=>x.energy)]);
     const costs = unique([...plan.sources.map(x=>x.id),...plan.devices.map(x=>x.id)]);
-    const day = this.dayKey(Date.now()), key = JSON.stringify([day,energy,costs]);
+    const since = plan.cfg?.since || null;
+    const day = this.dayKey(Date.now()), key = JSON.stringify([day,energy,costs,since]);
     const connection = hass.connection;
     const recent = this.energyCostData;
     if (recent?.key === key && recent.connection === connection && Date.now() - recent.at < 300000 ||
@@ -4630,7 +4663,10 @@ class AuraDomu extends HTMLElement {
       }
       for (const period of ['day','month']) {
         for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i,i + 8).map(async ([kind,id])=>{
-          const reading = await call({type:'recorder/statistic_during_period',statistic_id:id,calendar:{period},types:['change'],
+          // po resecie w tym dniu albo miesiącu: zmiana statystyki od chwili resetu, a nie od początku okresu
+          const start = new Date(); start.setHours(0,0,0,0); if (period === 'month') start.setDate(1);
+          const span = since && since > start.getTime() ? {fixed_period:{start_time:new Date(since).toISOString()}} : {calendar:{period}};
+          const reading = await call({type:'recorder/statistic_during_period',statistic_id:id,...span,types:['change'],
             ...(kind === 'energy' ? {units:{energy:'kWh'}} : {})});
           result[kind][period][id] = costNumber(reading?.change);
         }));
@@ -4669,7 +4705,9 @@ class AuraDomu extends HTMLElement {
     const currency = costCurrency(legacy?.attrs?.unit_of_measurement);
     const today = total('day') || (value != null && currency ? {value,currency,estimate:false} : null);
     const month = total('month');
-    const mean = month ? {...month,value:month.value / Number(day.slice(-2))} : null;
+    const since = plan.cfg?.since, monthStart = new Date(); monthStart.setHours(0,0,0,0); monthStart.setDate(1);
+    const days = since && since > monthStart.getTime() ? this.dayDiff(this.dayKey(since)) * -1 + 1 : Number(day.slice(-2));
+    const mean = month ? {...month,value:month.value / Math.max(1,days)} : null;
     const kwh = period => {
       const readings = plan.consumption.map(([id,sign])=>{
         const value = data?.energy[period][id];
@@ -4706,7 +4744,10 @@ class AuraDomu extends HTMLElement {
       ${pickStat('home','Statystyka zużycia domu',cand.energy)}
       ${pickStat('cost','Statystyka narastającego kosztu',cand.money)}
       <button class="preset" type="submit">${T('Zapisz')}</button></form>
-      <small>${T('Stała cena daje szacunek. Do taryf dynamicznych użyj statystyki kosztu z HA.')}</small></details>`);
+      <small>${T('Stała cena daje szacunek. Do taryf dynamicznych użyj statystyki kosztu z HA.')}</small>
+      <div class="cost-reset"><p class="note-line">${escapeHTML(plan.cfg.since ? T('Liczone od: {d}',{d:`${this.f1Day(plan.cfg.since)} ${this.time(plan.cfg.since)}`}) : T('Liczone od początku dnia i miesiąca.'))}</p>
+      <p class="note-line">${T('Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.')}</p>
+      <div class="device-actions"><button class="mini${this.lockArm === 'cost-reset' ? ' arm' : ''}" type="button" data-act="cost-reset">${icon('arrow')}${T(this.lockArm === 'cost-reset' ? 'Stuknij ponownie, aby wyzerować' : 'Zeruj naliczanie')}</button>${plan.cfg.since ? `<button class="mini" type="button" data-act="cost-reset-undo">${T('Przywróć pełne okresy')}</button>` : ''}</div></div></details>`);
     if (!plan.enabled) { this.setHTML('#energy-cost-results',''); return; }
     void this.loadEnergyCosts(plan);
     const result = this.energyCostSummary(plan,e);
@@ -4716,10 +4757,11 @@ class AuraDomu extends HTMLElement {
     const item = (title,value)=>`<div><span>${T(title)}</span><b>${escapeHTML(value)}</b></div>`;
     const devices = result.devices.length ? `<h3>${T('Koszty urządzeń')}</h3><div class="device-rows">${result.devices.map(d=>
       `<div><span>${escapeHTML(d.name)}</span><b>${escapeHTML(`${T('Dziś')}: ${label(d.today)} · ${T('Miesiąc')}: ${label(d.month)}`)}</b></div>`).join('')}</div>` : '';
+    const sinceNote = plan.cfg.since ? `<p class="note-line cost-since">${escapeHTML(T('Liczone od: {d}',{d:`${this.f1Day(plan.cfg.since)} ${this.time(plan.cfg.since)}`}))}</p>` : '';
     const rows = item('Całkowite zużycie domu dziś',energy(result.totalToday)) + item('Całkowite zużycie domu w miesiącu',energy(result.totalMonth))
       + item('Koszt prądu dziś',label(result.today)) + item('Koszt prądu w miesiącu',label(result.month)) + item('Średni dzienny koszt w miesiącu',label(result.mean));
     this.setHTML('#energy-cost-results',this.block('Koszty energii','bolt',
-      `<article class="tile wide-tile"><div class="card-body"><div class="device-rows">${rows}</div>${devices}
+      `<article class="tile wide-tile"><div class="card-body">${sinceNote}<div class="device-rows">${rows}</div>${devices}
       <small>${T('Koszt poboru z sieci. Średnia obejmuje dni od początku miesiąca, w tym dzisiejszy dzień.')}</small></div></article>`));
   }
 
@@ -6693,6 +6735,11 @@ class AuraDomu extends HTMLElement {
     if ((act === 'room-hide' || act === 'floor-hide') && button.dataset.val) this.toggleRoomPref(button.dataset.val);
     if (act === 'group-members') this.toggleRoomPref('@options','group_members');
     if (act === 'cost-stat') this.setCostStat(button.dataset.key,button.dataset.val);
+    if (act === 'cost-reset') {
+      if (this.lockArm !== 'cost-reset') { this.lockArm = 'cost-reset'; clearTimeout(this.lockArmTimer); this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000); this.queue(); }
+      else { this.lockArm = null; clearTimeout(this.lockArmTimer); this.setCostSince(Date.now()); }
+    }
+    if (act === 'cost-reset-undo') this.setCostSince(null);
     if (act === 'rate-unit' && ['rate_pln','rate_gbp'].includes(button.dataset.key) && ['major','minor','auto'].includes(button.dataset.val)) {
       this.setPrefs(p=>{ p.energy[button.dataset.key] = button.dataset.val; });
     }
@@ -6908,7 +6955,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.18.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.18.5 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
