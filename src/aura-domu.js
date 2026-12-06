@@ -1180,6 +1180,7 @@ const EN = {
   'Edytuj':'Edit',
   'Wczytuję kalendarz.':'Loading the calendar.',
   'Najwyżej {n} czujników.':'At most {n} sensors.',
+  'Zakończ wybór':'Done',
   'Koszty liczone od teraz.':'Costs are counted from now.',
   'Przywrócono pełne okresy kosztów.':'Full cost periods are back.',
   'Liczone od: {d}':'Counted from: {d}',
@@ -2385,8 +2386,8 @@ class AuraDomu extends HTMLElement {
     if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi ? `<p class="note-line pick-note">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p>` : ''}`;
-    // wiele czujników: zaznaczenie zapisuje się od razu, „Gotowe” u góry tylko zamyka okno
-    if (p.multi) dlg.querySelector('.pick-head .round')?.insertAdjacentHTML('beforebegin',`<button class="mini" data-act="pick-close">${escapeHTML(T('Gotowe'))}</button>`);
+    // wiele czujników: zaznaczenie zapisuje się od razu, „Zakończ wybór” u góry tylko zamyka okno
+    if (p.multi) dlg.querySelector('.pick-head .round')?.insertAdjacentHTML('beforebegin',`<button class="mini" data-act="pick-close">${escapeHTML(T('Zakończ wybór'))}</button>`);
     dlg.showModal();
     const now = dlg.querySelector('[aria-pressed=true]');
     now?.focus({preventScroll:true});
