@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.5
+
+- PL: **Koszty energii: zerowanie naliczania.** Ustawienia → Koszty energii → „Zeruj naliczanie” (stuknij dwa razy, żeby potwierdzić). Koszt dnia i miesiąca liczy się od tej chwili, a karta kosztów pokazuje „Liczone od: …”. Ceny, czujniki i historia HA zostają bez zmian. „Przywróć pełne okresy” wraca do liczenia od początku dnia i miesiąca.
+- PL: **Sieć – moc** przyjmuje teraz do 10 czujników (wcześniej 4, bez technicznego powodu). Każdy można dodać i usunąć osobno.
+- PL: **Pobór domu:** każde stuknięcie w czujnik od razu go dodaje albo usuwa i zapisuje. Można dodać wiele czujników (do 10) bez usuwania poprzednich, a zamknięcie okna niczego nie gubi. Grupa i jej składowe nadal nie są liczone dwa razy.
+- EN: **Energy costs: reset.** Settings → Energy costs → "Reset counting" (tap twice to confirm). Today's and this month's cost count from that moment, and the cost card shows "Counted from: …". Prices, sensors and HA history stay unchanged. "Restore full periods" goes back to counting from the start of the day and month.
+- EN: **Grid power** now takes up to 10 sensors (before 4, with no technical reason). Each one can be added and removed on its own.
+- EN: **Home use:** each tap on a sensor adds or removes it and saves at once. You can add many sensors (up to 10) without removing the earlier ones, and closing the window loses nothing. A group and its parts are still not counted twice.
+
 ## 0.18.4
 
 - PL: **Energia: Dom i Sieć w „Przepływie energii”.** Kafelek Dom bierze teraz te same czujniki co „Pobór domu” w Ustawieniach (jeden albo suma kilku, bez liczenia grupy dwa razy), a bez nich czujnik „Mocy teraz” z konfiguracji. Wcześniej mógł pokazywać 0 W, gdy „Moc teraz” miała prawidłowy odczyt. Suma gniazdek nie jest już traktowana jako pobór z sieci: bez czujnika sieci kafelek Sieć pokazuje „—”, a nie fikcyjne 0 W. Prawdziwy odczyt 0 W zostaje. Przy falowniku (PV albo magazyn) sieć jest wyliczana jak wcześniej.

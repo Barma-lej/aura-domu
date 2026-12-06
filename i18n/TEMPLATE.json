@@ -894,6 +894,15 @@
     "średnia": "average",
     "Temperatura: {n}": "Temperature: {n}",
     "Edytuj": "Edit",
-    "Wczytuję kalendarz.": "Loading the calendar."
+    "Wczytuję kalendarz.": "Loading the calendar.",
+    "Najwyżej {n} czujników.": "At most {n} sensors.",
+    "Koszty liczone od teraz.": "Costs are counted from now.",
+    "Przywrócono pełne okresy kosztów.": "Full cost periods are back.",
+    "Liczone od: {d}": "Counted from: {d}",
+    "Liczone od początku dnia i miesiąca.": "Counted from the start of the day and month.",
+    "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "A reset starts counting costs and usage from now. Prices, sensors and the history in Home Assistant stay.",
+    "Stuknij ponownie, aby wyzerować": "Tap again to reset",
+    "Zeruj naliczanie": "Reset counting",
+    "Przywróć pełne okresy": "Restore full periods"
   }
 }

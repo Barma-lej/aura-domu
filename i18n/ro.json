@@ -913,7 +913,16 @@
     "średnia": "medie",
     "Temperatura: {n}": "Temperatură: {n}",
     "Edytuj": "Editează",
-    "Wczytuję kalendarz.": "Se încarcă calendarul."
+    "Wczytuję kalendarz.": "Se încarcă calendarul.",
+    "Najwyżej {n} czujników.": "Cel mult {n} senzori.",
+    "Koszty liczone od teraz.": "Costurile se calculează de acum.",
+    "Przywrócono pełne okresy kosztów.": "Perioadele complete de cost au revenit.",
+    "Liczone od: {d}": "Calculat de la: {d}",
+    "Liczone od początku dnia i miesiąca.": "Calculat de la începutul zilei și lunii.",
+    "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Resetarea începe calculul costurilor și consumului de acum. Prețurile, senzorii și istoricul din Home Assistant rămân.",
+    "Stuknij ponownie, aby wyzerować": "Atinge din nou pentru resetare",
+    "Zeruj naliczanie": "Resetează calculul",
+    "Przywróć pełne okresy": "Restabilește perioadele complete"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

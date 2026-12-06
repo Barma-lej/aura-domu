@@ -912,7 +912,16 @@
     "średnia": "Durchschnitt",
     "Temperatura: {n}": "Temperatur: {n}",
     "Edytuj": "Bearbeiten",
-    "Wczytuję kalendarz.": "Kalender wird geladen."
+    "Wczytuję kalendarz.": "Kalender wird geladen.",
+    "Najwyżej {n} czujników.": "Höchstens {n} Sensoren.",
+    "Koszty liczone od teraz.": "Kosten werden ab jetzt gezählt.",
+    "Przywrócono pełne okresy kosztów.": "Volle Kostenzeiträume wiederhergestellt.",
+    "Liczone od: {d}": "Gezählt ab: {d}",
+    "Liczone od początku dnia i miesiąca.": "Gezählt ab Tages- und Monatsbeginn.",
+    "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Ein Reset zählt Kosten und Verbrauch ab jetzt. Preise, Sensoren und der Verlauf in Home Assistant bleiben.",
+    "Stuknij ponownie, aby wyzerować": "Zum Zurücksetzen erneut tippen",
+    "Zeruj naliczanie": "Zählung zurücksetzen",
+    "Przywróć pełne okresy": "Volle Zeiträume wiederherstellen"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",
