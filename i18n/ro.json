@@ -954,7 +954,9 @@
     "Licz w średniej: {n}": "Include în medie: {n}",
     "Zapis: Twoje konto HA.": "Salvat în contul tău HA.",
     "średnia": "medie",
-    "Temperatura: {n}": "Temperatură: {n}"
+    "Temperatura: {n}": "Temperatură: {n}",
+    "Edytuj": "Editează",
+    "Wczytuję kalendarz.": "Se încarcă calendarul."
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

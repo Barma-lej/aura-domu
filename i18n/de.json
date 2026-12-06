@@ -953,7 +953,9 @@
     "Licz w średniej: {n}": "Im Durchschnitt zählen: {n}",
     "Zapis: Twoje konto HA.": "Gespeichert in deinem HA-Konto.",
     "średnia": "Durchschnitt",
-    "Temperatura: {n}": "Temperatur: {n}"
+    "Temperatura: {n}": "Temperatur: {n}",
+    "Edytuj": "Bearbeiten",
+    "Wczytuję kalendarz.": "Kalender wird geladen."
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",
