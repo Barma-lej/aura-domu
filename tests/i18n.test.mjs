@@ -18,7 +18,7 @@ function card(language, stored) {
 }
 
 test('kod języka HA trafia do dostępnego języka karty, nieznany do angielskiego', () => {
-  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','en']]) {
+  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','en']]) {
     assert.equal(card(ha).c.lang, want, ha);
   }
 });
@@ -189,4 +189,16 @@ test('żaden tekst nie ma dwóch różnych tłumaczeń angielskich', () => {
     seen.set(k, v);
   }
   assert.ok(seen.size > 700);
+});
+
+test('holenderski (nl): kompletny słownik, nazwa, format dat i liczb, nowe ustawienia Klimatu', async () => {
+  const fs = await import('node:fs');
+  const nl = JSON.parse(fs.readFileSync(new URL('../i18n/nl.json', import.meta.url), 'utf8'));
+  const tpl = JSON.parse(fs.readFileSync(new URL('../i18n/TEMPLATE.json', import.meta.url), 'utf8'));
+  assert.equal(nl.name, 'Nederlands');
+  assert.equal(nl.locale, 'nl-NL');
+  assert.deepEqual(Object.keys(nl.strings).sort(), Object.keys(tpl.strings).sort());
+  assert.equal(Object.values(nl.strings).filter(v => !v).length, 0);
+  for (const k of ['Temperatura domu','Średnia wybranych','Pomiń w średniej: {n}']) assert.ok(nl.strings[k], k);
+  assert.equal(new Intl.NumberFormat(nl.locale).format(21.5), '21,5');
 });

@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.18.2
+// Aura domu — karta Home Assistanta · v0.18.3
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.2 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.18.3 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -1237,6 +1237,19 @@ const EN = {
   'Tarcze Aury':'Aura shields',
   'Logo z integracji':'Logos from the integration',
   'Wybór zapamiętuje to urządzenie.':'This device remembers your choice.',
+  'Temperatura domu':'House temperature',
+  'Co pokazuje kafelek Klimat na Domu, pigułka pod powitaniem i nagłówek zakładki Klimat.':'What the Climate tile on Home, the pill under the greeting and the Climate tab header show.',
+  'Jedno pomieszczenie':'One room',
+  'Średnia wszystkich':'Average of all rooms',
+  'Średnia wybranych':'Average of selected rooms',
+  'Nie ma termostatu, więc Aura pokazuje średnią temperaturę pomieszczeń.':'There is no thermostat, so Aura shows the average room temperature.',
+  'Wybierz pomieszczenie.':'Choose a room.',
+  'Pomieszczenie pominięte w średniej zostaje widoczne w Pokojach i w Klimacie.':'A room left out of the average still shows in Rooms and Climate.',
+  'Pomiń w średniej: {n}':'Leave out of the average: {n}',
+  'Licz w średniej: {n}':'Count in the average: {n}',
+  'Zapis: Twoje konto HA.':'Saved to your HA account.',
+  'średnia':'average',
+  'Temperatura: {n}':'Temperature: {n}',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -3305,6 +3318,57 @@ class AuraDomu extends HTMLElement {
     return temp ? Number(temp.state) : null;
   }
 
+  // tryb temperatury domu z Ustawień (konto HA, `rooms['@climate']`): termostat (domyślnie, jak dotąd), jedno
+  // pomieszczenie, średnia wszystkich albo wybranych. Wykluczenie ze średniej (`rooms[id].avg = false`) niczego nie ukrywa.
+  climatePref() {
+    const o = this.roomPrefs('@climate');
+    return {mode:['thermostat','room','all','selected'].includes(o.mode) ? o.mode : 'thermostat',room:typeof o.room === 'string' ? o.room : ''};
+  }
+  roomInAvg(id) { return this.roomPrefs(String(id)).avg !== false; }
+  houseTemp() {
+    return this.memo('houseTemp',()=>{
+      const unit = this.tempUnit(), F = unit === '°F';
+      const ok = v => typeof v === 'number' && Number.isFinite(v) && (F ? v > -40 && v < 150 : v > -40 && v < 65);
+      const seen = new Set();
+      const rooms = this.getModel().rooms.filter(r=>r.id !== '__unassigned' && !seen.has(r.id) && seen.add(r.id))
+        .map(r=>{ const t = this.roomTemp(r); return {id:r.id,name:this.displayText(r.name),t:ok(t) ? t : null}; });
+      const avg = list => { const used = list.filter(x=>x.t != null); return {value:used.length ? used.reduce((a,x)=>a + x.t,0) / used.length : null,count:used.length,used}; };
+      const p = this.climatePref(), thermo = this.mainClimate();
+      if (p.mode === 'room') { const room = rooms.find(x=>x.id === p.room); if (room) return {mode:'room',unit,rooms,room,value:room.t,count:room.t != null ? 1 : 0,used:room.t != null ? [room] : []}; }
+      if (p.mode === 'selected') return {mode:'selected',unit,rooms,...avg(rooms.filter(x=>this.roomInAvg(x.id)))};
+      if (p.mode === 'all') return {mode:'all',unit,rooms,...avg(rooms)};
+      if (p.mode === 'thermostat' && thermo) { const t = this.reading(thermo.id); return {mode:'thermostat',unit,rooms,thermo,value:ok(t) ? t : null,count:0,used:[]}; }
+      // brak termostatu: temperatury pomieszczeń (bez tych, które użytkownik wyłączył ze średniej)
+      return {mode:'auto',unit,rooms,...avg(rooms.filter(x=>this.roomInAvg(x.id)))};
+    });
+  }
+  houseTempNote(h) {
+    if (h.value == null) return T('Brak odczytów temperatury');
+    if (h.mode === 'room') return h.room.name;
+    return `${T('średnia')} · ${plN(h.count,'pomieszczenie','pomieszczenia','pomieszczeń')}`;
+  }
+  // kafelek Klimat bez termostatu albo w trybie średniej: sama temperatura, bez przycisków −/+
+  houseTempBody(h) {
+    return `<span class="value">${h.value != null ? escapeHTML(format(h.value,h.unit)) : '—'}</span><small>${escapeHTML(this.houseTempNote(h))}</small>`;
+  }
+  houseTempTile() {
+    const h = this.houseTemp(), p = this.climatePref(), thermo = this.mainClimate();
+    const mode = (k,label,glyph) => `<button class="preset" data-act="clim-mode" data-mode="${k}" aria-pressed="${p.mode === k}">${icon(glyph)}${T(label)}</button>`;
+    const temp = x => x.t != null ? format(x.t,h.unit) : T('Brak odczytu');
+    let list = '';
+    if (p.mode === 'room') list = `<div class="modes">${h.rooms.map(x=>`<button class="preset" data-act="clim-room" data-val="${escapeHTML(x.id)}" aria-pressed="${p.room === x.id}">${escapeHTML(x.name)} · ${escapeHTML(temp(x))}</button>`).join('')}</div>`;
+    if (p.mode === 'selected') list = `<div class="card-list">${h.rooms.map(x=>{ const on = this.roomInAvg(x.id);
+      return `<div class="f1-row${on ? '' : ' done'}">${icon(roomIcon(x.name))}<div><b>${escapeHTML(x.name)}</b><small>${escapeHTML(temp(x))}</small></div><button class="toggle" data-act="clim-avg" data-val="${escapeHTML(x.id)}" aria-pressed="${on}" aria-label="${escapeHTML(T(on ? 'Pomiń w średniej: {n}' : 'Licz w średniej: {n}',{n:x.name}))}">${icon('power')}</button></div>`; }).join('')}</div>`;
+    const now = h.value != null ? `${format(h.value,h.unit)} · ${h.mode === 'thermostat' ? this.labelFor(h.thermo) : this.houseTempNote(h)}` : T('Brak odczytów temperatury');
+    return `<article class="tile wide-tile" id="house-temp"><span class="label">${icon('thermo')}${T('Temperatura domu')}</span><div class="card-body">
+      <p class="note-line">${T('Co pokazuje kafelek Klimat na Domu, pigułka pod powitaniem i nagłówek zakładki Klimat.')}</p>
+      <div class="modes">${mode('thermostat','Termostat','thermo')}${mode('room','Jedno pomieszczenie','rooms')}${mode('all','Średnia wszystkich','spark')}${mode('selected','Średnia wybranych','tune')}</div>
+      ${p.mode === 'thermostat' && !thermo ? `<p class="note-line">${T('Nie ma termostatu, więc Aura pokazuje średnią temperaturę pomieszczeń.')}</p>` : ''}
+      ${p.mode === 'room' && !h.rooms.some(x=>x.id === p.room) ? `<p class="note-line">${T('Wybierz pomieszczenie.')}</p>` : ''}${list}
+      ${p.mode === 'selected' ? `<p class="note-line">${T('Pomieszczenie pominięte w średniej zostaje widoczne w Pokojach i w Klimacie.')}</p>` : ''}
+      <div class="device-rows"><div><span>${T('Teraz')}</span><b>${escapeHTML(now)}</b></div></div>
+      <p class="note-line">${T('Zapis: Twoje konto HA.')}</p></div></article>`;
+  }
   roomLights(room) { return room.rows.filter(row=>(!room.lightIds || room.lightIds.has(row.id)) && this.isLight(row) && available(row)); }
 
   energyRate(row) {
@@ -3453,7 +3517,9 @@ class AuraDomu extends HTMLElement {
     if (lights.some(available)) chips.push(['light',`${lightsOn.length} ${T('wł.')}`]);
     const mainHeats = climateRow?.attrs.hvac_action === 'heating';
     const roomsCall = !mainHeats && climate.some(row=>row !== climateRow && (row.attrs.hvac_action === 'heating' || Number(row.attrs.valve_open_percent) > 0));
-    if (temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
+    const houseT = this.houseTemp();
+    if (houseT.mode === 'thermostat') { if (temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]); }
+    else if (houseT.value != null) chips.push(['thermo',`${format(houseT.value,unit)} · ${houseT.mode === 'room' ? houseT.room.name : T('średnia')}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
     if (power) chips.push(['bolt',power]);
     const f1c = this.f1Chip();
     if (f1c) chips.push(['flag',f1c]);
@@ -3518,7 +3584,7 @@ class AuraDomu extends HTMLElement {
       <div class="device-actions"><button class="mini" data-act="covers" data-cmd="open_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▲ ${T('Otwórz')}</button><button class="mini" data-act="covers" data-cmd="close_cover" ${this.pending.has('covers') ? 'disabled' : ''}>▼ ${T('Zamknij')}</button></div>` : '';
     const cards = {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
-      climate:this.card('climate',heating,this.climateBody(climateRow),'',true),
+      climate:this.card('climate',heating,houseT.mode === 'thermostat' ? this.climateBody(climateRow) : this.houseTempBody(houseT),'',true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
       security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
@@ -4239,17 +4305,25 @@ class AuraDomu extends HTMLElement {
     const items = [...listOf(this.config?.climate),...rooms.flatMap(room=>listOf(room.cfg?.climate))].filter(item=>!seen.has(item.entity) && seen.add(item.entity));
     // własne pokoje: termostaty spoza list zostają poza zakładką, ale klimatyzator (który Dom i tak pokazuje) dopisujemy
     for (const row of this.getModel().rows) if (row.domain === 'climate' && !row.hidden && !row.vehicle && !seen.has(row.id) && (this.getModel().autoRooms || this.isAC(row))) { seen.add(row.id); items.push({entity:row.id}); }
-    const temps = rooms.map(room=>this.roomTemp(room)).filter(Number.isFinite);
-    if (!temps.length) for (const item of items) {
-      const temperature = this.reading(item.entity);
-      if (temperature != null) temps.push(temperature);
+    const h = this.houseTemp();
+    let average, count, label = 'Średnia temperatura';
+    if (['room','all','selected'].includes(h.mode)) {
+      average = h.value != null ? format(h.value,unit) : null; count = h.count;
+      if (h.mode === 'room') label = T('Temperatura: {n}',{n:h.room.name});
+    } else {
+      // jak dotąd: średnia wszystkich pomieszczeń, a bez ich odczytów termostaty
+      const temps = h.rooms.map(x=>x.t).filter(v=>v != null);
+      if (!temps.length) for (const item of items) {
+        const temperature = this.reading(item.entity);
+        if (temperature != null) temps.push(temperature);
+      }
+      average = temps.length ? format(temps.reduce((a,b)=>a + b,0) / temps.length,unit) : null; count = temps.length;
     }
-    const average = temps.length ? format(temps.reduce((a,b)=>a + b,0) / temps.length,unit) : null;
-    this.renderPageScene('climate','Średnia temperatura',average ?? T('Brak odczytów temperatury'),'',[
-      ['rooms',temps.length ? plN(temps.length,'pomieszczenie','pomieszczenia','pomieszczeń') : '']
+    this.renderPageScene('climate',label,average ?? T('Brak odczytów temperatury'),'',[
+      ['rooms',count && h.mode !== 'room' ? plN(count,'pomieszczenie','pomieszczenia','pomieszczeń') : '']
     ],average != null);
     const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
-    const head = weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : '';
+    const head = `${weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : ''}<button class="mini" data-act="clim-settings">${icon('settings')}${T('Temperatura domu')}</button>`;
     this.setHTML('#climate-body',this.block('Pomieszczenia','rooms',tiles ? `<div class="rooms">${tiles}</div>` : '',head) + this.block('Termostaty i klimatyzacja','thermo',this.climateCards(items)));
   }
 
@@ -6060,7 +6134,7 @@ class AuraDomu extends HTMLElement {
         ${jump('screen','Ten ekran','sun')}${jump('home','Karty na Domu','home')}${jump('tabs','Zakładki w menu','rooms')}${jump('devices','Urządzenia w Aura','device')}
       </nav>
       <div class="settings-top">${section('screen',screen)}<div class="settings-side">${dash}${ha}${calendarTile}</div></div>
-      ${section('home',homeTile)}${section('tabs',tabs)}${this.sportTile()}${roomTile}${energyTile}${aura}${section('devices',devs)}${gen}
+      ${section('home',homeTile)}${section('tabs',tabs)}${this.sportTile()}${roomTile}${this.houseTempTile()}${energyTile}${aura}${section('devices',devs)}${gen}
     </div>`);
     if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
     if (this.signatures['#settings-body'] !== before) { delete this.signatures['#dev-list']; const box = this.$('.dev-search'); if (box) box.value = this.devQuery || ''; }
@@ -6482,6 +6556,10 @@ class AuraDomu extends HTMLElement {
     if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
     if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
+    if (act === 'clim-mode' && ['thermostat','room','all','selected'].includes(button.dataset.mode)) this.setPrefs(p=>{ const o = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {})}; if (button.dataset.mode === 'thermostat') delete o.mode; else o.mode = button.dataset.mode; if (Object.keys(o).length) p.rooms['@climate'] = o; else delete p.rooms['@climate']; });
+    if (act === 'clim-room' && button.dataset.val) this.setPrefs(p=>{ p.rooms['@climate'] = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {}),mode:'room',room:button.dataset.val.slice(0,64)}; });
+    if (act === 'clim-avg' && button.dataset.val) this.setPrefs(p=>{ const k = button.dataset.val, o = {...(isObj(p.rooms[k]) ? p.rooms[k] : {})}; if (o.avg === false) delete o.avg; else o.avg = false; if (Object.keys(o).length) p.rooms[k] = o; else delete p.rooms[k]; });
+    if (act === 'clim-settings') { this.navigate('settings'); setTimeout(()=>this.shadowRoot.querySelector('#house-temp')?.scrollIntoView({block:'start',behavior:'smooth'}),400); }
     if ((act === 'room-hide' || act === 'floor-hide') && button.dataset.val) this.toggleRoomPref(button.dataset.val);
     if (act === 'group-members') this.toggleRoomPref('@options','group_members');
     if (act === 'cost-stat') this.setCostStat(button.dataset.key,button.dataset.val);
@@ -6700,7 +6778,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.18.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.18.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
