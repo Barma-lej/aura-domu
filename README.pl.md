@@ -84,7 +84,7 @@ HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była 
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.17.4`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.18.1`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -133,6 +133,8 @@ Jeśli Aura źle rozpozna urządzenie, użyj **Dostosuj** w jego pokoju albo zna
 4. W trybie automatycznym obejmują encje `light.*` i przełączniki z `light_switches`, jeśli mają obszar, oraz przełączniki rozpoznane po nazwie. Gniazdka (`device_class: outlet`) i nazwy wskazujące inne urządzenie, np. czajnik, grzejnik lub wentylator, nie są rozpoznawane automatycznie. Filtr nazw nie jest doskonały, więc sprawdź światła w każdym pokoju. Jeśli coś nie jest światłem, wybierz kategorię **Inne**.
 
 **Tablet na ścianie:** na niskim, szerokim ekranie górna część Domu zmniejsza się, żeby karty „Teraz” się zmieściły, jeśli jest na to miejsce. W **Ustawienia → Ten ekran** wybierz dla niej **Dopasuj do ekranu**, **Duża**, **Mała** albo **Ukryta**. Po ukryciu nadal pokazuje się przy zdarzeniu lub alarmie. Możesz też zmienić wielkość wszystkiego od 80% do 120%. W **Karty na Domu** wybierzesz karty „Teraz” i ich kolejność. Każde urządzenie ma własne ustawienia.
+
+Najbliższy odbiór odpadów na Domu włączysz w **Ustawienia → Karty na Domu → Kosze** lub dodając `bins` do listy `overview` w YAML.
 
 **Reset tego ekranu:** otwórz **Ustawienia → Ten ekran → Przywróć domyślne** i stuknij przycisk dwa razy. Reset obejmuje tylko ustawienia tego ekranu: motyw, język, menu, animacje, zakładki, górną część Domu, wielkość i karty na Domu. Jeśli nie możesz otworzyć Ustawień, dopisz `#reset` na końcu adresu pulpitu.
 
