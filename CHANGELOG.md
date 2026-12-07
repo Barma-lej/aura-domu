@@ -7,6 +7,11 @@
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
 
+## 0.18.6
+
+- PL: **Français i Čeština.** Pełne tłumaczenia na francuski (format kanadyjski fr-CA) i czeski, przysłane przez społeczność. Wybór w Ustawieniach → Język, a przy francuskim albo czeskim profilu HA karta przełącza się sama. Dziękuję @DomoSolutionsip (francuski) i @Petekox (czeski)!
+- EN: **Français and Čeština.** Full French (Canadian format, fr-CA) and Czech translations from the community. Choose them in Settings → Language; with a French or Czech HA profile the card switches by itself. Thanks to @DomoSolutionsip (French) and @Petekox (Czech)!
+
 ## 0.18.5
 
 - PL: **Koszty energii: zerowanie naliczania.** Ustawienia → Koszty energii → „Zeruj naliczanie” (stuknij dwa razy, żeby potwierdzić). Koszt dnia i miesiąca liczy się od tej chwili, a karta kosztów pokazuje „Liczone od: …”. Ceny, czujniki i historia HA zostają bez zmian. „Przywróć pełne okresy” wraca do liczenia od początku dnia i miesiąca.
