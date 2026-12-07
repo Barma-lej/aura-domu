@@ -81,3 +81,12 @@ test('Ustawienia: wybór encji i ukrycie wykresu', () => {
   c.choosePicked('off');
   assert.equal(c.priceChart(), '');
 });
+
+test('stała cena (taryfa bez zmian): bez kolorów i bez powtórzonych min. i maks.', () => {
+  const c0 = card([]); const d0 = c0.dayStart(0);
+  const c = card([{id:'sensor.flat_price', name:'F', state:'0.2885', attrs:{unit_of_measurement:'GBP/kWh', raw_today:slotsFrom(d0, 48, 30, () => 0.2885).map(s => ({start:iso(s.t), end:iso(s.e), value:s.v}))}}]);
+  const html = c.priceChart();
+  assert.doesNotMatch(html, /Min\./);
+  assert.doesNotMatch(html, /bar cheap|bar dear/);
+  assert.match(html, /28,85 p\/kWh/);
+});

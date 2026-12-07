@@ -5082,7 +5082,7 @@ class AuraDomu extends HTMLElement {
     const zero = min < 0 ? `<line class="zero" x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>` : '';
     const at = v => slots.find(s=>s.v === v);
     const head = `<div class="price-head"><span class="big-value">${escapeHTML(nowV == null ? '—' : nf(nowV))}</span><small>${escapeHTML(T('Teraz'))}${cur ? ` · ${escapeHTML(`${this.time(cur.t)}–${this.time(cur.e)}`)}` : ''}</small>
-      <small>${escapeHTML(`${T('Min.')} ${nf(min)} · ${this.time(at(min).t)}`)}</small><small>${escapeHTML(`${T('Maks.')} ${nf(max)} · ${this.time(at(max).t)}`)}</small></div>`;
+      ${flat ? '' : `<small>${escapeHTML(`${T('Min.')} ${nf(min)} · ${this.time(at(min).t)}`)}</small><small>${escapeHTML(`${T('Maks.')} ${nf(max)} · ${this.time(at(max).t)}`)}</small>`}</div>`;
     const legend = flat ? '' : `<div class="price-legend"><span><i style="background:var(--good)"></i>${escapeHTML(T('tanio'))}</span><span><i style="background:var(--muted)"></i>${escapeHTML(T('normalnie'))}</span><span><i style="background:var(--bad)"></i>${escapeHTML(T('drogo'))}</span>${tomorrow ? '' : `<span>${escapeHTML(T('Ceny na jutro jeszcze niedostępne.'))}</span>`}</div>`;
     return `<article class="tile wide-tile price-chart">${head}<div class="price-plot">${tags}<svg class="price-svg" viewBox="0 0 ${W} ${bottom}" preserveAspectRatio="none" role="img" aria-label="${escapeHTML(`${T('Wykres cen prądu')} · ${this.labelFor(row)}`)}">${zero}${bars}${split}${nowLine}</svg><div class="price-axis">${ticks}</div></div>${legend}</article>`;
   }
