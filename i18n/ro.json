@@ -945,7 +945,9 @@
     "Maks.": "Max.",
     "normalnie": "normal",
     "Ceny na jutro jeszcze niedostępne.": "Prețurile pentru mâine nu sunt încă disponibile.",
-    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prețuri pentru azi și mâine de la Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber și integrări similare. Graficul apare în fila Energie."
+    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prețuri pentru azi și mâine de la Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber și integrări similare. Graficul apare în fila Energie.",
+    "Przewiń zakładki w lewo": "Derulează filele la stânga",
+    "Przewiń zakładki w prawo": "Derulează filele la dreapta"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

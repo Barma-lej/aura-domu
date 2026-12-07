@@ -946,6 +946,8 @@
     "Maks.": "Max.",
     "normalnie": "běžně",
     "Ceny na jutro jeszcze niedostępne.": "Ceny na zítřek zatím nejsou k dispozici.",
-    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Ceny na dnes a zítřek z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber a podobných integrací. Graf se zobrazí na kartě Energie."
+    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Ceny na dnes a zítřek z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber a podobných integrací. Graf se zobrazí na kartě Energie.",
+    "Przewiń zakładki w lewo": "Posunout karty doleva",
+    "Przewiń zakładki w prawo": "Posunout karty doprava"
   }
 }

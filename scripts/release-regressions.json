@@ -64,6 +64,10 @@
       "energy-usage.test.mjs",
       "sockets.test.mjs",
       "price-chart.test.mjs"
+    ],
+    "0.18.9 top menu, air conditioning, price units": [
+      "climate-0189.test.mjs",
+      "price-units-0189.test.mjs"
     ]
   },
   "translationKeys": [

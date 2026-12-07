@@ -947,6 +947,8 @@
     "Maks.": "Max.",
     "normalnie": "normale",
     "Ceny na jutro jeszcze niedostępne.": "I prezzi di domani non sono ancora disponibili.",
-    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prezzi di oggi e domani da Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber e integrazioni simili. Il grafico appare nella scheda Energia."
+    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prezzi di oggi e domani da Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber e integrazioni simili. Il grafico appare nella scheda Energia.",
+    "Przewiń zakładki w lewo": "Scorri le schede a sinistra",
+    "Przewiń zakładki w prawo": "Scorri le schede a destra"
   }
 }
