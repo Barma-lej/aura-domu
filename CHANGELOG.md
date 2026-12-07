@@ -7,7 +7,7 @@
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
 
-## 0.18.10 (w przygotowaniu / in progress)
+## 0.18.10
 
 - PL: **Ελληνικά.** Pełne tłumaczenie na grecki, przysłane przez społeczność jako pull request. Wybór w Ustawieniach → Język, a przy greckim profilu HA karta przełącza się sama.
 - PL: **Koszty energii z własnych czujników.** Ustawienia kosztów energii: wskaż czujniki z HA dla kosztu dnia, kosztu miesiąca i prognozy rachunku (np. z opustem albo z własnej taryfy). Aura pokaże je zamiast własnego wyliczenia, a prognoza pojawi się na karcie kosztów. Zapis na koncie HA.
