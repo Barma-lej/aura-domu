@@ -1043,6 +1043,7 @@
     "Waluta (puste = z Home Assistant)": "Měna (prázdné = z Home Assistantu)",
     "Aktualna cena": "Aktuální cena",
     "Najniższa cena": "Nejnižší cena",
-    "Najwyższa cena": "Nejvyšší cena"
+    "Najwyższa cena": "Nejvyšší cena",
+    "Czujnik mocy": "Senzor výkonu"
   }
 }

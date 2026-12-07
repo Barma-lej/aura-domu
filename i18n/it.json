@@ -1044,6 +1044,7 @@
     "Waluta (puste = z Home Assistant)": "Valuta (vuoto = da Home Assistant)",
     "Aktualna cena": "Prezzo attuale",
     "Najniższa cena": "Prezzo più basso",
-    "Najwyższa cena": "Prezzo più alto"
+    "Najwyższa cena": "Prezzo più alto",
+    "Czujnik mocy": "Sensore di potenza"
   }
 }

@@ -1015,6 +1015,7 @@
     "Waluta (puste = z Home Assistant)": "Devise (vide = depuis Home Assistant)",
     "Aktualna cena": "Prix actuel",
     "Najniższa cena": "Prix le plus bas",
-    "Najwyższa cena": "Prix le plus élevé"
+    "Najwyższa cena": "Prix le plus élevé",
+    "Czujnik mocy": "Capteur de puissance"
   }
 }

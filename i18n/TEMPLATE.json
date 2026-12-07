@@ -1023,6 +1023,7 @@
     "Waluta (puste = z Home Assistant)": "Currency (empty = from Home Assistant)",
     "Aktualna cena": "Current price",
     "Najniższa cena": "Lowest price",
-    "Najwyższa cena": "Highest price"
+    "Najwyższa cena": "Highest price",
+    "Czujnik mocy": "Power sensor"
   }
 }

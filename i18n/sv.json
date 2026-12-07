@@ -1015,7 +1015,8 @@
     "Waluta (puste = z Home Assistant)": "Valuta (tom = från Home Assistant)",
     "Aktualna cena": "Aktuellt pris",
     "Najniższa cena": "Lägsta pris",
-    "Najwyższa cena": "Högsta pris"
+    "Najwyższa cena": "Högsta pris",
+    "Czujnik mocy": "Effektsensor"
   },
   "countries": {
     "Australia": "Australien",

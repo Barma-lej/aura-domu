@@ -1041,7 +1041,8 @@
     "Waluta (puste = z Home Assistant)": "Währung (leer = aus Home Assistant)",
     "Aktualna cena": "Aktueller Preis",
     "Najniższa cena": "Niedrigster Preis",
-    "Najwyższa cena": "Höchster Preis"
+    "Najwyższa cena": "Höchster Preis",
+    "Czujnik mocy": "Leistungssensor"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

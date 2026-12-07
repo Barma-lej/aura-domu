@@ -98,3 +98,24 @@ test('gniazdko nazwane od sprzętu („Lodówka”) rozpoznane po modelu urządz
   }), {});
   assert.deepEqual(ids(room(c, 'kuchnia').sockets), ['switch.czajnik', 'switch.lodowka']);
 });
+
+test('dwa czujniki mocy: pomija „zużycie własne” gniazdka; ręczny wybór w oknie urządzenia wygrywa', () => {
+  const c = cardWith(makeHass({
+    areas:[{id:'kuchnia', name:'Kuchnia'}],
+    devices:[{id:'d_p', area:'kuchnia', name:'Lodówka', model:'Smart plug'}],
+    entities:[
+      {id:'switch.lodowka', name:'Lodówka', device:'d_p', state:'on'},
+      {id:'sensor.lodowka_zuzycie_wlasne', name:'Lodówka zużycie własne', device:'d_p', state:'0.6', attrs:{device_class:'power', unit_of_measurement:'W'}},
+      {id:'sensor.lodowka_moc', name:'Lodówka moc', device:'d_p', state:'85', attrs:{device_class:'power', unit_of_measurement:'W'}},
+    ],
+  }), {});
+  c.queue = () => {}; c.toast = () => {};
+  assert.equal(c.socketPower({entity:'switch.lodowka'}).id, 'sensor.lodowka_moc');
+  assert.match(c.socketTile({entity:'switch.lodowka'}), /85 W/);
+  const p = c.pickOptions('sockpow', 'switch.lodowka');
+  assert.equal(p.options.length, 3);
+  c.picking = {kind:'sockpow', id:'switch.lodowka'}; c.closePicker = () => {};
+  c.choosePicked('sensor.lodowka_zuzycie_wlasne');
+  assert.equal(c.prefs().entities['switch.lodowka'].power, 'sensor.lodowka_zuzycie_wlasne');
+  assert.equal(c.socketPower({entity:'switch.lodowka'}).id, 'sensor.lodowka_zuzycie_wlasne');
+});

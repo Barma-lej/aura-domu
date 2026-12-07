@@ -1041,6 +1041,7 @@
     "Waluta (puste = z Home Assistant)": "Valuta (leeg = uit Home Assistant)",
     "Aktualna cena": "Huidige prijs",
     "Najniższa cena": "Laagste prijs",
-    "Najwyższa cena": "Hoogste prijs"
+    "Najwyższa cena": "Hoogste prijs",
+    "Czujnik mocy": "Vermogenssensor"
   }
 }
