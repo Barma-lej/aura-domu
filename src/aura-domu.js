@@ -231,6 +231,28 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .dial .mid span{font-size:10.5px;color:var(--muted)}
 .round{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:18px;line-height:1;color:var(--ink);flex:none}
 .spark{width:100%;height:56px;overflow:visible}
+.price-chart{padding:20px 22px 16px}
+.price-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:10px}
+.price-head .big-value{font-size:34px}
+.price-head small{color:var(--muted)}
+.price-svg{width:100%;height:150px;overflow:visible;display:block}
+.price-svg .bar{stroke:none}
+.price-svg .bar.cheap{fill:var(--good);opacity:.38}
+.price-svg .bar.normal{fill:var(--muted);opacity:.22}
+.price-svg .bar.dear{fill:var(--bad);opacity:.38}
+.price-svg .bar.now{opacity:.9}
+.price-svg .now-line{stroke:var(--hot);stroke-width:1.5}
+.price-svg .zero{stroke:var(--muted);stroke-width:.6;stroke-dasharray:3 3;opacity:.7}
+.price-svg .day{stroke:var(--muted);stroke-width:.6;opacity:.5}
+.price-plot{position:relative;padding-top:18px}
+.price-tag{position:absolute;top:0;font-size:11px;color:var(--muted);white-space:nowrap}
+.price-tag.now{color:var(--hot);font-weight:600;background:var(--bg,transparent)}
+.price-axis{position:relative;height:16px;margin-top:4px;font-size:11px;color:var(--muted)}
+.price-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.price-axis span:first-child{transform:none}
+@media (max-width:600px){.price-axis .minor{display:none}.price-head .big-value{font-size:28px}}
+.price-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.price-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .spark .line{fill:none;stroke:var(--hot);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .price{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500}
 .price i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
@@ -954,6 +976,7 @@ const glyphs = {
   chart:'M5 19V13 M10 19V9 M15 19v-4 M20 19V5',
   star:'m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z',
   ball:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z M12 7.6V3.2 M15.6 10.2l4.2-1.4 M14.2 14.4l2.6 3.6 M9.8 14.4l-2.6 3.6 M8.4 10.2 4.2 8.8',
+  plug:'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
   tv:'M3 6h18v12H3z M8 21h8 M12 18v3', speaker:'M7 3h10v18H7z M12 15.5a2.5 2.5 0 1 0 0 .1 M12 7.5h.01', soundbar:'M2 10h20v5H2z M6 12.5h.01 M10 12.5h.01 M14 12.5h.01 M18 12.5h.01 M5 17h2 M17 17h2',
   radio:'M4 9h16v11H4z M8 9l9-5 M8 14.5a2 2 0 1 0 0 .1 M14 13h3 M14 16h3', receiver:'M3 8h18v9H3z M7.5 12.5a2 2 0 1 0 0 .1 M12 11h6 M12 14h4 M5 17v2 M19 17v2', mediaOther:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M10 9v6l5-3z',
   play:'M8 5.5v13l11-6.5z', pause:'M8 5h3v14H8z M13 5h3v14h-3z', stop:'M7 7h10v10H7z', prev:'M7 5v14 M18 6l-9 6 9 6z', next:'M17 5v14 M6 6l9 6-9 6z', minus:'M6 12h12', plus:'M6 12h12 M12 6v12',
@@ -1302,6 +1325,7 @@ const EN = {
   'Stuknij ponownie, aby wyzerować':'Tap again to reset',
   'Zeruj naliczanie':'Reset counting',
   'Przywróć pełne okresy':'Restore full periods',
+  'Zużycie na karcie Energia':'Usage on the Energy card','w tym tygodniu':'this week','w tym miesiącu':'this month','w tym okresie':'this period','w tym kwartale':'this quarter','w tym roku':'this year','od {d}':'since {d}','automatycznie':'automatic','Razem':'Total','pominięte (inny okres albo podwójne liczenie): {n}':'left out (other period or counted twice): {n}','Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.':'With nothing chosen, Aura looks for monthly meters (for example with tariffs) and adds them up.','Gniazdka':'Sockets','Gniazdko':'Socket','Ceny prądu':'Electricity prices','Wykres cen prądu':'Electricity price chart','nie znaleziono':'not found','Ukryj wykres':'Hide the chart','Min.':'Min','Maks.':'Max','normalnie':'normal','Ceny na jutro jeszcze niedostępne.':'Prices for tomorrow are not available yet.','Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.':'Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab.',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1352,6 +1376,9 @@ const APPLIANCE_DATA = /(^|_)(operation_state|machine_state|job_state|program|cy
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 const oid = row => row.id.split('.').slice(1).join('.');
 const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t) && !notLight(row); };
+// gniazdko: klasa „outlet” w HA albo nazwa (plug, socket, gniazdko…), ale nie przełącznik ustawień urządzenia
+// (wskaźnik, LED, blokada, ochrona, sieć) – inne przełączniki nie są gniazdkami
+const isSocketName = row => { const t = fold(`${row.name} ${oid(row)}`); return (row.attrs?.device_class === 'outlet' || /plug|socket|outlet|gniazd|wtyczk|steckdose|stopcontact|prise|zasuvk|presa|uttag|eluttag/.test(t)) && !/indicator|wskaznik|kontrolk|(^|[\s_.\-])led([\s_.\-]|$)|status|lock|blokad|protect|ochron|network|siec|child|mute|power[\s_.\-]?on[\s_.\-]?(behavio|state)|restore|overload|przeciaz/.test(t); };
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
@@ -1363,7 +1390,7 @@ const ENTITY_REF = /^[a-z0-9_]+\.[a-z0-9_]+(#[a-z0-9_]+)?$/;
 const prim = v => typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v) || typeof v === 'string' && v.length <= 200;
 const PREF_FIELD = {
   hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
-  kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
+  kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','socket','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
   pos:v=>Number.isInteger(v) && v >= 0 && v < 1000,
 };
@@ -1378,7 +1405,7 @@ const PREF_CLEAN = {
   entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room']) : undefined,
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos','hidden']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
-  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','invert'].includes(id) ? (refList(v) ? v : undefined)
+  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','usage_energy','invert'].includes(id) ? (refList(v) ? v : undefined)
     : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
 };
@@ -1401,10 +1428,10 @@ const mergePrefs = (base,own) => {
   }
   return out;
 };
-const ROOM_LISTS = ['lights','climate','media','sensors','cameras','covers'];
+const ROOM_LISTS = ['lights','sockets','climate','media','sensors','cameras','covers'];
 // lista pokoju dla encji przeniesionej albo dodanej ręcznie (Entity Manager)
 const ROOM_KEY = {light:'lights',switch:'lights',fan:'lights',input_boolean:'lights',climate:'climate',media_player:'media',camera:'cameras',cover:'covers'};
-const KIND_LABEL = {shade:'Roleta / zasłona',awning:'Markiza',window:'Okno',gate:'Brama',door:'Drzwi',damper:'Przepustnica',other:'Inne',vehicle:'Samochód',light:'Światło',fan:'Wentylator'};
+const KIND_LABEL = {shade:'Roleta / zasłona',awning:'Markiza',window:'Okno',gate:'Brama',door:'Drzwi',damper:'Przepustnica',other:'Inne',vehicle:'Samochód',light:'Światło',fan:'Wentylator',socket:'Gniazdko'};
 // moc w W (W, kW, MW), energia w kWh (Wh, kWh, MWh); null, gdy jednostka nie pasuje albo brak wartości
 const POWER_UNIT = {w:1,kw:1e3,mw:1e6}, ENERGY_UNIT = {wh:1e-3,kwh:1,mwh:1e3};
 const fmtW = w => w == null ? '—' : Math.abs(w) >= 1000 ? format(w / 1000,'kW') : format(Math.round(w),'W');
@@ -1860,7 +1887,10 @@ const STAGE_MAX = 379, STAGE_SHORT = 345, STAGE_MINI = 250, STAGE_MIN = 164, FIT
 // czujniki mocy wybierane w Ustawieniach (Twoje konto HA); kilka paneli i magazynów, jeden dom
 // do 10 czujników na listę: tyle przyjmuje zapis ustawień na koncie HA (`refList`)
 const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:10},solar_power:{label:'Panele – moc',glyph:'sun',max:10},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:10},
-  battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10}};
+  battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10,multi:true},
+  usage_energy:{label:'Zużycie na karcie Energia',glyph:'bolt',max:10,multi:true,kwh:true}};
+// okres licznika z utility_meter (atrybut meter_period) → podpis pod zużyciem
+const METER_PERIOD = {daily:'dziś',weekly:'w tym tygodniu',monthly:'w tym miesiącu',bimonthly:'w tym okresie',quarterly:'w tym kwartale',yearly:'w tym roku'};
 // sekcje zakładki Ochrona: kolejność i ukrycie zapamiętuje urządzenie (jak karty na Domu)
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze']};
@@ -2396,7 +2426,7 @@ class AuraDomu extends HTMLElement {
         room.lightIds = new Set(listOf(cfg.lights).filter(i=>i.type !== 'fan').map(i=>i.entity));
         for (const item of listOf(cfg.lights)) add(item.entity);
         for (const id of room.lightIds) this.lightIds.add(id);
-        for (const key of ['climate','media','sensors','cameras','covers']) for (const item of listOf(cfg[key])) add(item.entity);
+        for (const key of ['sockets','climate','media','sensors','cameras','covers']) for (const item of listOf(cfg[key])) add(item.entity);
         for (const device of cfg.devices || []) for (const [key,value] of Object.entries(device)) {
           if (key === 'switches') listOf(value).forEach(item=>add(item.entity));
           else if (key === 'problems') listOf(value).forEach(item=>add(item.entity));
@@ -2498,10 +2528,16 @@ class AuraDomu extends HTMLElement {
       return {title:T('Rodzaj urządzenia'),value:isObj(own) && own.hidden === true ? 'hide' : m.manual ? m.type : '',
         options:[['',`${T('Automatycznie')} (${T(MEDIA_LABEL[m.auto])})`],...MEDIA_KINDS.map(k=>[k,T(MEDIA_LABEL[k])]),['hide',T('Schowaj w Aura domu')]]};
     }
+    if (kind === 'price') {
+      const own = this.prefs().energy.price_chart, auto = this.priceSource({auto:true});
+      const opts = this.getModel().rows.filter(r=>!r.hidden && this.priceSlots(r).length).sort((a,b)=>collator.compare(a.name,b.name)).slice(0,100).map(r=>[r.id,r.name]);
+      return {title:T('Wykres cen prądu'),value:own === 'off' ? 'off' : typeof own === 'string' && opts.some(([v])=>v === own) ? own : '',
+        options:[['',`${T('Automatycznie')} (${auto ? auto.name : T('nie znaleziono')})`],...opts,['off',T('Ukryj wykres')]]};
+    }
     if (kind === 'energy') {
       const def = ENERGY_KEYS[id];
       if (!def) return null;
-      const multi = id === 'home_power';
+      const multi = Boolean(def.multi);
       const selected = strList(this.prefs().energy[id]);
       const taken = new Set(multi ? [] : selected);
       const fit = def.soc ? r=>{
@@ -2511,9 +2547,10 @@ class AuraDomu extends HTMLElement {
           !/\b(?:phone|tablet|iphone|ipad|smartphone|telefon|soh)\b|state[ _-]+of[ _-]+health/.test(name.replaceAll('_',' ')) &&
           (r.attrs.device_class === 'battery' || /soc|batter|bater|akku|charge|naladow/.test(name));
       }
+        : def.kwh ? r=>fold(r.attrs.unit_of_measurement || '') in ENERGY_UNIT
         : r=>fold(r.attrs.unit_of_measurement || '') in POWER_UNIT;
       const opts = this.getModel().rows.filter(r=>r.domain === 'sensor' && !r.hidden && !taken.has(r.id) && fit(r))
-        .sort((a,b)=>collator.compare(a.name,b.name)).slice(0,300).map(r=>[r.id,`${r.name} · ${available(r) ? def.soc ? `${format(r.state)}%` : fmtW(this.watts(r.id)) : T('Brak odczytu')}`]);
+        .sort((a,b)=>collator.compare(a.name,b.name)).slice(0,300).map(r=>[r.id,`${r.name} · ${available(r) ? def.soc ? `${format(r.state)}%` : def.kwh ? this.meterText(r) : fmtW(this.watts(r.id)) : T('Brak odczytu')}`]);
       if (multi) return {title:T(def.label),multi,selected,options:opts};
       return {title:T(def.label),value:'',options:[['',T(opts.length ? 'Wybierz czujnik' : 'Brak pasujących czujników')],...opts]};
     }
@@ -2528,7 +2565,7 @@ class AuraDomu extends HTMLElement {
     const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
     if (!p || !dlg || dlg.open) return;
     this.picking = {kind,id,selected:p.multi ? new Set(p.selected) : null};
-    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : '.ed-room';
+    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : kind === 'price' ? '.price-pick' : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi ? `<p class="note-line pick-note">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p>` : ''}`;
     // wiele czujników: zaznaczenie zapisuje się od razu, „Zakończ wybór” u góry tylko zamyka okno
@@ -2560,12 +2597,12 @@ class AuraDomu extends HTMLElement {
     const pick = this.picking, p = pick && this.pickOptions(pick.kind,pick.id);
     if (pick?.selected && p.options.some(([value])=>value === val)) {
       if (pick.selected.has(val)) pick.selected.delete(val);
-      else if (pick.selected.size < ENERGY_KEYS.home_power.max) pick.selected.add(val);
-      else this.toast(T('Najwyżej {n} czujników.',{n:ENERGY_KEYS.home_power.max}));
+      else if (pick.selected.size < ENERGY_KEYS[pick.id].max) pick.selected.add(val);
+      else this.toast(T('Najwyżej {n} czujników.',{n:ENERGY_KEYS[pick.id].max}));
       button?.setAttribute('aria-pressed',String(pick.selected.has(val)));
       // zapis od razu: zamknięcie okna niczego nie gubi, pozostałe czujniki zostają
       const chosen = [...pick.selected];
-      this.setPrefs(q=>{ if (chosen.length) q.energy.home_power = chosen; else delete q.energy.home_power; });
+      this.setPrefs(q=>{ if (chosen.length) q.energy[pick.id] = chosen; else delete q.energy[pick.id]; });
       return;
     }
     this.closePicker();
@@ -2585,6 +2622,7 @@ class AuraDomu extends HTMLElement {
       });
       if (val === 'hide' && this.mediaPins().includes(pick.id)) this.toggleMediaPin(pick.id);
     }
+    if (pick.kind === 'price') this.setPrefs(p=>{ if (val) p.energy.price_chart = val; else delete p.energy.price_chart; });
     if (pick.kind === 'energy' && val) this.setPrefs(p=>{ p.energy[pick.id] = [...strList(p.energy[pick.id]).filter(x=>x !== val),val].slice(0,ENERGY_KEYS[pick.id].max); });
   }
   /* ---------- multimedia: rodzaj, chowanie, przypinanie na Domu ---------- */
@@ -2932,8 +2970,8 @@ class AuraDomu extends HTMLElement {
     const row = this.row(ed.id);
     if (!row) { dlg.close(); return; }
     const own = this.prefs().entities[row.id] || {}, cover = row.domain === 'cover', toggle = toggleDomains.has(row.domain);
-    const now = cover ? this.coverKindOf(row) : toggle ? row.kind || (this.isLight(row) ? 'light' : 'other') : row.vehicle ? 'vehicle' : '';
-    const kinds = cover ? ['shade','awning','window','gate','door','damper','other'] : toggle ? ['light','fan','other'] : [];
+    const now = cover ? this.coverKindOf(row) : toggle ? row.kind || (this.isLight(row) ? 'light' : row.domain === 'switch' && isSocketName(row) ? 'socket' : 'other') : row.vehicle ? 'vehicle' : '';
+    const kinds = cover ? ['shade','awning','window','gate','door','damper','other'] : toggle ? (row.domain === 'switch' ? ['light','fan','socket','other'] : ['light','fan','other']) : [];
     const rooms = this.getModel().roomsCfg;
     const group = row.domain === 'camera' ? this.camGroupOf(row.id) : null, stream = group ? this.prefs().cameras[group.key] || '' : '';
     const changed = isObj(this.prefs().entities[row.id]) || Boolean(stream);
@@ -2978,7 +3016,7 @@ class AuraDomu extends HTMLElement {
 
   // ustawienia użytkownika na liście pozycji: ukryte znikają, nazwa i kategoria nadpisują konfigurację
   applyItems(list,key,E) {
-    return listOf(list).filter(i=>{ const o = E[i.entity]; return !(isObj(o) && (o.hidden || key === 'lights' && o.kind === 'other')); }).map(i=>{
+    return listOf(list).filter(i=>{ const o = E[i.entity]; return !(isObj(o) && (o.hidden || (key === 'lights' || key === 'sockets') && o.kind === 'other')); }).map(i=>{
       const o = E[i.entity];
       if (!isObj(o)) return i;
       const n = {...i};
@@ -3064,7 +3102,7 @@ class AuraDomu extends HTMLElement {
     for (const [id,o] of moved) {
       const row = byId.get(id), at = found.get(id) || {}, home = ROOM_KEY[row.domain] || 'sensors';
       const target = out.find(r=>String(r.id) === String(o.room));
-      const chosen = toggleDomains.has(row.domain) && (o.kind === 'light' || o.kind === 'fan');
+      const chosen = toggleDomains.has(row.domain) && (o.kind === 'light' || o.kind === 'fan' || o.kind === 'socket' && row.domain === 'switch');
       if (!chosen) {
         const cards = takeCards(id);
         if (cards.length) {
@@ -3076,6 +3114,7 @@ class AuraDomu extends HTMLElement {
       if (toggleDomains.has(row.domain)) {
         // sam wybór pokoju nie robi światła z czajnika ani gniazdka: decyduje kategoria, wcześniejszy wpis albo rozpoznanie
         if (o.kind === 'light' || o.kind === 'fan') { key = 'lights'; type = o.kind === 'fan' ? 'fan' : ''; }
+        else if (o.kind === 'socket' && row.domain === 'switch') key = 'sockets';
         else if (!Object.keys(at).length) {
           if (o.kind === 'other') continue;
           if (row.domain === 'fan') type = 'fan';
@@ -3195,18 +3234,19 @@ class AuraDomu extends HTMLElement {
     const ranked = (rows,kind) => rows.map(row=>[row,this.climateSensorScore(row,kind,ctx)]).filter(([,s])=>s != null)
       .sort((a,b)=>b[1] - a[1] || (a[0].id < b[0].id ? -1 : 1)).map(([row])=>row);
     for (const area of list) {
-      const cfg = {id:area.id,name:area.name,...(area.floor && floors[area.floor]?.name ? {floor:floors[area.floor].name} : {}),lights:[],climate:[],media:[],sensors:[],cameras:[],covers:[]};
+      const cfg = {id:area.id,name:area.name,...(area.floor && floors[area.floor]?.name ? {floor:floors[area.floor].name} : {}),lights:[],sockets:[],climate:[],media:[],sensors:[],cameras:[],covers:[]};
       const areaCams = [];
       for (const row of area.rows.filter(usable).sort((a,b)=>collator.compare(a.name,b.name))) {
         const item = {entity:row.id,name:short(row,area.name)};
         const dc = row.attrs.device_class;
         // kategoria wybrana w Ustawieniach: światło, wentylator albo „inne” (nie liczy się jako światło)
-        if (toggleDomains.has(row.domain) && ['light','fan','other'].includes(row.kind)) { if (row.kind !== 'other') cfg.lights.push(row.kind === 'fan' ? {...item,type:'fan'} : item); continue; }
+        if (toggleDomains.has(row.domain) && (['light','fan','other'].includes(row.kind) || row.kind === 'socket' && row.domain !== 'switch')) { if (row.kind !== 'other') cfg.lights.push(row.kind === 'fan' ? {...item,type:'fan'} : item); continue; }
         if (row.domain === 'light') cfg.lights.push(item);
         else if (row.domain === 'fan' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
         else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row))) cfg.lights.push(item);
-        else if (row.domain === 'switch' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
+        else if (row.domain === 'switch' && isFanName(row) && row.kind !== 'socket') cfg.lights.push({...item,type:'fan'});
+        else if (row.domain === 'switch' && (row.kind === 'socket' || isSocketName(row))) cfg.sockets.push(item);
         else if (row.domain === 'climate') {
           cfg.climate.push(item);
           if ((row.attrs.hvac_modes || []).includes('heat') && !isAC(row)) heat.push({row,area});
@@ -3263,8 +3303,8 @@ class AuraDomu extends HTMLElement {
       if (h) cfg.humidity = h.id;
       const best = (first,list) => [...new Set([first,...list].filter(Boolean).map(r=>r.id))].slice(0,12);
       candidates[area.id] = {temperature:best(t,temps),humidity:best(h,hums)};
-      for (const key of ['lights','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
-      if (cfg.lights || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
+      for (const key of ['lights','sockets','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
+      if (cfg.lights || cfg.sockets || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
     }
     // baterie czujników ochrony (te encje bywają diagnostyczne, więc bez filtra kategorii)
     for (const row of byId.values()) {
@@ -3543,6 +3583,44 @@ class AuraDomu extends HTMLElement {
     return `<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hot)" stop-opacity=".32"/><stop offset="1" stop-color="var(--hot)" stop-opacity="0"/></linearGradient></defs><path d="${d}L100 40L0 40Z" fill="url(#spark-fill)"/><path class="line" d="${d}"/></svg>`;
   }
 
+  // stan licznika energii: wartość w kWh i okres (utility_meter), np. „2,689 kWh · w tym miesiącu”
+  meterKwh(r) { const k = ENERGY_UNIT[fold(r?.attrs.unit_of_measurement || '')], v = Number(r?.state); return available(r) && k && Number.isFinite(v) ? v * k : null; }
+  meterPeriod(r) {
+    const p = r?.attrs.meter_period;
+    if (METER_PERIOD[p]) return {key:p,label:T(METER_PERIOD[p])};
+    const reset = Date.parse(r?.attrs.last_reset || '');
+    if (Number.isFinite(reset)) return {key:`reset:${new Date(reset).toDateString()}`,label:T('od {d}',{d:new Date(reset).toLocaleDateString(loc(),{day:'numeric',month:'short'})})};
+    return {key:'',label:''};
+  }
+  meterText(r) { const v = this.meterKwh(r); return [format(v == null ? null : +v.toFixed(3),'kWh'),this.meterPeriod(r).label].filter(Boolean).join(' · '); }
+  // zużycie pod mocą na karcie Energia: czujniki z Ustawień, a bez nich liczniki miesięczne utility_meter jednego źródła
+  // (wszystkie taryfy razem). Sumowane tylko kWh z tego samego okresu; grupa i jej składowe, a także licznik bez taryfy
+  // obok taryf tego samego źródła nie są liczone dwa razy. Brak odczytu któregoś czujnika = brak sumy (bez zaniżonej liczby).
+  usageEnergy({auto = false} = {}) {
+    const own = auto ? [] : [...new Set(strList(this.prefs().energy.usage_energy))];
+    let ids = own;
+    if (!ids.length) {
+      const meters = this.getModel().rows.filter(r=>r.domain === 'sensor' && !r.hidden && r.attrs.meter_period === 'monthly' && typeof r.attrs.source === 'string' && fold(r.attrs.unit_of_measurement || '') in ENERGY_UNIT);
+      const sources = [...new Set(meters.map(r=>r.attrs.source))];
+      const grid = new Set((this.energyPrefs?.energy_sources || []).filter(x=>x.type === 'grid').flatMap(x=>Array.isArray(x.flow_from) ? x.flow_from.map(f=>f?.stat_energy_from) : [x.stat_energy_from]).filter(Boolean));
+      const fromGrid = sources.filter(x=>grid.has(x));
+      const source = fromGrid.length === 1 ? fromGrid[0] : sources.length === 1 ? sources[0] : null;
+      ids = source ? meters.filter(r=>r.attrs.source === source).map(r=>r.id) : [];
+    }
+    if (auto) return ids.length ? {ids} : null;
+    const rows = ids.map(id=>this.row(id)).filter(Boolean);
+    if (!rows.length) return null;
+    const children = (id,seen = new Set())=>{ if (seen.has(id)) return []; seen.add(id); const m = this.row(id)?.attrs.entity_id; return (Array.isArray(m) ? m : []).flatMap(x=>[x,...children(x,seen)]); };
+    const inGroup = new Set(rows.flatMap(r=>children(r.id)));
+    const tariffSources = new Set(rows.filter(r=>r.attrs.tariff && r.attrs.source).map(r=>`${r.attrs.source}|${r.attrs.meter_period}`));
+    const period = this.meterPeriod(rows[0]).key;
+    const used = rows.filter(r=>!inGroup.has(r.id) && !(!r.attrs.tariff && r.attrs.source && tariffSources.has(`${r.attrs.source}|${r.attrs.meter_period}`)) && this.meterPeriod(r).key === period);
+    const values = used.map(r=>this.meterKwh(r));
+    if (!used.length || values.some(v=>v == null)) return null;
+    const kwh = +values.reduce((a,b)=>a + b,0).toFixed(3);
+    return {kwh,label:this.meterPeriod(used[0]).label,ids:used.map(r=>r.id),skipped:rows.length - used.length};
+  }
+
   powerRow(rows) {
     const id = this.config?.power_entity || this.config?.energy_page?.power || this.config?.energy?.power;
     return this.row(id) || rows.find(row=>row.attrs.device_class === 'power' && /^(sensor\.)((house|home|mains|grid)_(power|active_power)|power_(house|home|mains|grid))$/.test(row.id) && available(row));
@@ -3556,7 +3634,7 @@ class AuraDomu extends HTMLElement {
     const climateRow = this.mainClimate();
     const energy = this.powerRow(rows);
     const priceId = this.config?.price_entity || this.config?.energy_page?.el_rate;
-    const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && row.attrs.unit_of_measurement && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));
+    const price = this.row(priceId) || rows.find(row=>row.domain === 'sensor' && available(row) && /\/\s*[kmg]?wh$/i.test(String(row.attrs.unit_of_measurement || '').trim()) && /agile|tariff|taryfa|octopus.*(rate|price)/.test(row.search));
     const flow = this.energyNow();
     const flowHome = !energy && flow?.home != null ? flow.home : null;
     const power = available(energy) ? format(energy.state,energy.attrs.unit_of_measurement || 'W') : flowHome != null ? fmtW(flowHome) : '';
@@ -3623,9 +3701,10 @@ class AuraDomu extends HTMLElement {
       ${lightsOn.length ? `<button class="mini" data-act="all-off" ${this.pending.has('all-off') ? 'disabled' : ''}>${icon('power')}${T('Zgaś wszystkie')}</button>` : ''}`;
 
     const rate = this.energyRate(price), pence = rate?.pence;
+    const usage = this.usageEnergy();
     const cheap = this.config?.price_cheap ?? 15, dear = this.config?.price_expensive ?? 25;
     const priceLevel = pence != null && pence < cheap ? ['var(--good)',T('tanio')] : pence != null && pence < dear ? ['var(--warn)',T('średnio')] : ['var(--bad)',T('drogo')];
-    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${rate ? `<span class="price"${pence == null ? '' : ` style="color:${priceLevel[0]}"`}>${pence == null ? '' : '<i></i>'}${escapeHTML(rate.text)}${pence == null ? '' : ` · ${priceLevel[1]}`}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : flowHome != null ? T('Pobór domu') : T('Brak czujnika mocy'))}</small>`}${flowNote ? `<small>${escapeHTML(flowNote)}</small>` : ''}`;
+    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${rate ? `<span class="price"${pence == null ? '' : ` style="color:${priceLevel[0]}"`}>${pence == null ? '' : '<i></i>'}${escapeHTML(rate.text)}${pence == null ? '' : ` · ${priceLevel[1]}`}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : flowHome != null ? T('Pobór domu') : T('Brak czujnika mocy'))}</small>`}${usage ? `<small class="usage">${escapeHTML([format(usage.kwh,'kWh'),usage.label].filter(Boolean).join(' · '))}</small>` : ''}${flowNote ? `<small>${escapeHTML(flowNote)}</small>` : ''}`;
 
     const missing = security.filter(row=>!available(row));
     const configuredEntrances = listOf(this.securityConfig()?.locks);
@@ -4076,6 +4155,27 @@ class AuraDomu extends HTMLElement {
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
 
+  // gniazdko: włącz / wyłącz i pobór mocy z czujnika tego samego urządzenia w HA (albo `power` z konfiguracji)
+  socketPower(item) {
+    const own = this.row(item.power);
+    if (own) return own;
+    const map = this.memo('socket-power',()=>{
+      const reg = this._hass?.entities || {}, out = new Map();
+      for (const r of this.getModel().rows) {
+        const dev = reg[r.id]?.device_id;
+        if (dev && r.domain === 'sensor' && r.attrs.device_class === 'power' && fold(r.attrs.unit_of_measurement || '') in POWER_UNIT && !out.has(dev)) out.set(dev,r);
+      }
+      return out;
+    });
+    const dev = this._hass?.entities?.[item.entity]?.device_id;
+    return dev ? map.get(dev) : null;
+  }
+  socketTile(item) {
+    const row = this.row(item.entity);
+    if (!row) return this.entityTile(null,item);
+    const p = this.socketPower(item), w = p && available(p) ? this.watts(p.id) : null;
+    return this.entityTile(row,{...item,glyph:'plug',state:[this.stateText(row),w != null && fmtW(w)].filter(Boolean).join(' · ')});
+  }
   // podgląd odświeżany co 30 s (token z entity_picture HA zmienia się sam); stuknięcie = okno HA z obrazem na żywo
   cameraTile(item,note = '',alert = false,live = false) {
     const row = this.row(item.entity);
@@ -4212,6 +4312,7 @@ class AuraDomu extends HTMLElement {
       const lightItems = listOf(cfg.lights);
       const allBtn = lights.length ? `<button class="mini" data-act="room" data-id="${escapeHTML(room.id)}" aria-pressed="${on > 0}" ${this.pending.has(`room:${room.id}`) ? 'disabled' : ''}>${icon('power')}${T(on ? 'Zgaś wszystkie' : 'Zapal wszystkie')}</button>` : '';
       body += this.block('Światła','light',this.grid(lightItems,item=>this.entityTile(this.row(item.entity),{...item,glyph:item.type === 'fan' ? 'fan' : 'light'})),allBtn);
+      body += this.block('Gniazdka','plug',this.grid(listOf(cfg.sockets),item=>this.socketTile(item)));
       body += this.block('Klimat','thermo',this.climateCards(listOf(cfg.climate)));
       body += this.block('Multimedia','film',this.grid(listOf(cfg.media),item=>this.mediaTile(item)));
       body += this.block('Czujniki','sensor',this.grid(listOf(cfg.sensors),item=>this.entityTile(this.row(item.entity),item)));
@@ -5022,6 +5123,103 @@ class AuraDomu extends HTMLElement {
       <small class="note-line">${escapeHTML(T('Zużycie i koszty z liczników'))}</small>${chips ? `<div class="chips">${chips}</div>` : ''}`);
   }
 
+  /* ---------- dynamiczne ceny prądu ---------- */
+  // przedziały cen z atrybutów encji: Nord Pool (raw_today/raw_tomorrow: start, end, value), Energi Data Service
+  // (raw_today: hour, price), ENTSO-e (prices_today/prices: time, price), Amber (forecasts: start_time, end_time, per_kwh),
+  // Octopus Energy (zdarzenia …_current_day_rates / …_next_day_rates: rates z start, end, value_inc_vat) i podobne.
+  // Bez listy z czasami: lista liczb today/tomorrow (Nord Pool) rozłożona równo od północy w strefie HA.
+  priceSlots(row) {
+    if (!row || !isObj(row.attrs)) return [];
+    const a = row.attrs, list = key => Array.isArray(a[key]) ? a[key] : [];
+    const START = ['start','start_time','startsAt','time','hour','from','datetime'], END = ['end','end_time','endsAt','till','to'], VAL = ['value','price','value_inc_vat','per_kwh','total','price_inc_vat'];
+    const pick = (o,keys) => keys.map(k=>o[k]).find(v=>v != null);
+    const parse = items => items.filter(isObj).map(o=>{
+      const t = Date.parse(pick(o,START)), e = Date.parse(pick(o,END) ?? ''), v = Number(pick(o,VAL));
+      return Number.isFinite(t) && Number.isFinite(v) && pick(o,VAL) !== '' && typeof pick(o,VAL) !== 'boolean' ? {t,e:Number.isFinite(e) && e > t ? e : null,v} : null;
+    }).filter(Boolean);
+    let slots = [...parse(list('raw_today')),...parse(list('raw_tomorrow'))];
+    if (!slots.length) slots = [...parse(list('prices_today')),...parse(list('prices_tomorrow'))];
+    if (!slots.length) slots = parse(list('prices'));
+    if (!slots.length) slots = parse(list('forecasts'));
+    if (!slots.length && list('rates').length) {
+      slots = parse(list('rates'));
+      // Octopus: wybrane zdarzenie bieżącego dnia; jutro z bliźniaczego …_next_day_rates (i odwrotnie)
+      const twin = row.id.includes('_current_day_rates') ? row.id.replace('_current_day_rates','_next_day_rates') : row.id.includes('_next_day_rates') ? row.id.replace('_next_day_rates','_current_day_rates') : '';
+      const other = twin && this.row(twin);
+      if (other && Array.isArray(other.attrs.rates)) slots.push(...parse(other.attrs.rates));
+    }
+    if (!slots.length) {
+      const nums = key => list(key).every(v=>typeof v === 'number' && Number.isFinite(v)) ? list(key) : [];
+      const day = (values,offset) => {
+        if (values.length < 4) return [];
+        const start = this.dayStart(offset), end = this.dayStart(offset + 1), step = (end - start) / values.length;
+        return values.map((v,i)=>({t:start + i * step,e:start + (i + 1) * step,v}));
+      };
+      slots = [...day(nums('today'),0),...(a.tomorrow_valid === false ? [] : day(nums('tomorrow'),1))];
+    }
+    slots = [...new Map(slots.sort((x,y)=>x.t - y.t).map(s=>[s.t,s])).values()];
+    // koniec przedziału bez pola „end”: początek następnego albo typowy krok (15, 30, 60 min)
+    const steps = slots.slice(1).map((s,i)=>s.t - slots[i].t).filter(d=>d > 0).sort((x,y)=>x - y);
+    const step = steps.length ? steps[Math.floor(steps.length / 2)] : 3600e3;
+    slots.forEach((s,i)=>{ if (s.e == null) s.e = slots[i + 1] && slots[i + 1].t - s.t <= step * 1.5 ? slots[i + 1].t : s.t + step; });
+    return slots.length >= 2 ? slots : [];
+  }
+  // północ dnia (0 = dziś, 1 = jutro) w strefie czasowej HA, jako znacznik czasu
+  dayStart(offset = 0) {
+    const key = this.dayKey(Date.now() + offset * 864e5), [y,m,d] = key.split('-').map(Number);
+    let t = Date.UTC(y,m - 1,d);
+    for (let i = 0; i < 3; i++) { const p = this.dayKey(t), h = Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',minute:'numeric',hourCycle:'h23',timeZone:this._hass?.config?.time_zone}).format(t).replace(':','.')); t -= (p === key ? h : h - 24) * 3600e3; }
+    return t;
+  }
+  // encja z cenami: wybrana w Ustawieniach, „off” = bez wykresu, a domyślnie pierwsza z rozpoznanych
+  priceSource({auto = false} = {}) {
+    const own = this.prefs().energy.price_chart;
+    if (!auto && own === 'off') return null;
+    const chosen = !auto && typeof own === 'string' && this.row(own);
+    if (chosen && this.priceSlots(chosen).length) return chosen;
+    const rows = this.getModel().rows.filter(r=>!r.hidden && ['sensor','event'].includes(r.domain));
+    const score = r => /current_day_rates|raw_today|nordpool|nord_pool|entsoe|energi|amber|tibber|price|cena|ceny|rate/.test(`${r.id} ${Object.keys(r.attrs).join(' ')}`) ? (r.id.includes('gas') ? 1 : 2) : 0;
+    return rows.filter(r=>score(r) && (r.domain === 'sensor' || r.id.endsWith('_current_day_rates'))).sort((a,b)=>score(b) - score(a)).find(r=>this.priceSlots(r).length) || null;
+  }
+  priceChart() {
+    const row = this.priceSource();
+    if (!row) return '';
+    const day0 = this.dayStart(0), day2 = this.dayStart(2), now = Date.now();
+    const slots = this.priceSlots(row).filter(s=>s.e > day0 && s.t < day2);
+    if (slots.length < 2) return '';
+    const cur = slots.find(s=>s.t <= now && now < s.e);
+    const stateNum = row.domain === 'sensor' && available(row) && Number.isFinite(Number(row.state)) ? Number(row.state) : null;
+    const nowV = cur ? cur.v : stateNum;
+    // zdarzenia Octopus nie mają jednostki: bierzemy ją z czujnika …_current_rate tego samego licznika
+    const unitRow = row.attrs.unit_of_measurement ? row : this.row(row.id.replace(/^event\.(.+)_(?:current|next)_day_rates$/,'sensor.$1_current_rate')) || row;
+    const unit = String(unitRow.attrs.unit_of_measurement || (row.attrs.currency ? `${row.attrs.currency}/${row.attrs.unit || 'kWh'}` : '')).replace(/[<>&"'`]/g,'');
+    const vals = slots.map(s=>s.v), min = Math.min(...vals), max = Math.max(...vals);
+    const sorted = [...vals].sort((a,b)=>a - b), q = f => sorted[Math.min(sorted.length - 1,Math.floor(f * sorted.length))];
+    const lo = q(1 / 3), hi = q(2 / 3), flat = max - min < 1e-9 || (max - min) / (Math.abs(max) || 1) < .02;
+    const level = v => flat ? 'normal' : v <= lo ? 'cheap' : v >= hi ? 'dear' : 'normal';
+    const tomorrow = slots.some(s=>s.t >= this.dayStart(1));
+    const t0 = day0, t1 = tomorrow ? day2 : this.dayStart(1), W = 1000, top = 4, bottom = 134;
+    const yMin = Math.min(0,min), yMax = Math.max(0,max) || 1, span = yMax - yMin || 1;
+    const x = t => ((t - t0) / (t1 - t0)) * W, y = v => bottom - ((v - yMin) / span) * (bottom - top);
+    // ta sama jednostka co cena na Domu (np. p/kWh albo gr/kWh według Ustawień)
+    const nf = v => this.energyRate({state:String(v),attrs:{unit_of_measurement:unit}})?.text ?? `${rateNumber.format(v)} ${unit}`.trim();
+    const bars = slots.map(s=>{ const x0 = Math.max(0,x(s.t)), x1 = Math.min(W,x(s.e)), y0 = y(Math.max(0,s.v)), y1 = y(Math.min(0,s.v)); return x1 > x0 ? `<rect class="bar ${level(s.v)}${s === cur ? ' now' : ''}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${Math.max(.6,x1 - x0 - .6).toFixed(1)}" height="${Math.max(.8,y1 - y0).toFixed(1)}"><title>${escapeHTML(`${this.time(s.t)} · ${nf(s.v)}`)}</title></rect>` : ''; }).join('');
+    const hours = tomorrow ? [0,6,12,18,24,30,36,42] : [0,3,6,9,12,15,18,21];
+    // napisy poza SVG (SVG rozciąga się na szerokość), położenie w % szerokości wykresu
+    const pct = t => `${(x(t) / W * 100).toFixed(2)}%`;
+    const ticks = hours.map((h,i)=>{ const t = t0 + h * 3600e3; return t < t1 ? `<span${i % 2 ? ' class="minor"' : ''} style="left:${pct(t)}">${escapeHTML(this.time(t))}</span>` : ''; }).join('');
+    const split = tomorrow ? `<line class="day" x1="${x(this.dayStart(1)).toFixed(1)}" x2="${x(this.dayStart(1)).toFixed(1)}" y1="0" y2="${bottom}"/>` : '';
+    const nowX = now >= t0 && now < t1 ? x(now) : null;
+    const nowLine = nowX == null ? '' : `<line class="now-line" x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="0" y2="${bottom}"/>`;
+    const tags = `<span class="price-tag" style="left:0">${escapeHTML(T('Dziś'))}</span>${tomorrow ? `<span class="price-tag" style="left:calc(${pct(this.dayStart(1))} + 4px)">${escapeHTML(T('Jutro'))}</span>` : ''}${nowX == null ? '' : tomorrow && now < this.dayStart(1) && x(this.dayStart(1)) - nowX < W * .15 ? `<span class="price-tag now" style="left:calc(${pct(now)} - 4px);transform:translateX(-100%)">${escapeHTML(T('Teraz'))}</span>` : `<span class="price-tag now" style="left:calc(${pct(now)} + 4px)">${escapeHTML(T('Teraz'))}</span>`}`;
+    const zero = min < 0 ? `<line class="zero" x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>` : '';
+    const at = v => slots.find(s=>s.v === v);
+    const head = `<div class="price-head"><span class="big-value">${escapeHTML(nowV == null ? '—' : nf(nowV))}</span><small>${escapeHTML(T('Teraz'))}${cur ? ` · ${escapeHTML(`${this.time(cur.t)}–${this.time(cur.e)}`)}` : ''}</small>
+      <small>${escapeHTML(`${T('Min.')} ${nf(min)} · ${this.time(at(min).t)}`)}</small><small>${escapeHTML(`${T('Maks.')} ${nf(max)} · ${this.time(at(max).t)}`)}</small></div>`;
+    const legend = flat ? '' : `<div class="price-legend"><span><i style="background:var(--good)"></i>${escapeHTML(T('tanio'))}</span><span><i style="background:var(--muted)"></i>${escapeHTML(T('normalnie'))}</span><span><i style="background:var(--bad)"></i>${escapeHTML(T('drogo'))}</span>${tomorrow ? '' : `<span>${escapeHTML(T('Ceny na jutro jeszcze niedostępne.'))}</span>`}</div>`;
+    return `<article class="tile wide-tile price-chart">${head}<div class="price-plot">${tags}<svg class="price-svg" viewBox="0 0 ${W} ${bottom}" preserveAspectRatio="none" role="img" aria-label="${escapeHTML(`${T('Wykres cen prądu')} · ${this.labelFor(row)}`)}">${zero}${bars}${split}${nowLine}</svg><div class="price-axis">${ticks}</div></div>${legend}</article>`;
+  }
+
   renderEnergy(rows) {
     const e = this.config?.energy_page || this.config?.energy || {};
     const r = key => this.row(e[key]);
@@ -5061,7 +5259,8 @@ class AuraDomu extends HTMLElement {
     // bez czujnika mocy sieci i domu nie da się pokazać bieżącego zużycia: podpowiedź zamiast samego „—”
     const hint = flow && src && src.grid.length && !src.grid.some(g=>g.power) && !src.home?.power ? `<p class="note-line energy-hint">${T('Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.')}</p>` : '';
     const selectedPower = '';
-    const body = selectedPower + this.block('Przepływ energii','bolt',flow ? `${hint}<div class="cards">${flow}</div>` : '') + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
+    const prices = this.priceChart();
+    const body = selectedPower + this.block('Przepływ energii','bolt',flow ? `${hint}<div class="cards">${flow}</div>` : '') + this.block('Ceny prądu','spark',prices) + this.block('Liczniki','bolt',cards ? `<div class="cards">${cards}</div>` : '') + this.block('Urządzenia','device',devices ? `<div class="entity-grid">${devices}</div>` : '');
     this.setHTML('#energy-body',body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`);
     // diagram w osobnym miejscu: odświeżenie kafli nie restartuje animacji, a liczby wpisujemy w istniejący rysunek
     this.$('#energy-flow').hidden = !diagram;
@@ -6237,21 +6436,23 @@ class AuraDomu extends HTMLElement {
     const E = this.prefs().energy, src = this.energySources() || {grid:[],solar:[],battery:[],home:null};
     const flipped = new Set([...strList(this.config?.energy_page?.invert),...strList(E.invert)]);
     const detected = new Set(Object.values(this.detectedEnergySensors()).filter(Boolean));
-    const fromHA = {grid_power:src.grid.map(g=>g.power?.rate),solar_power:src.solar.map(x=>x.power?.rate),battery_power:src.battery.map(b=>b.power?.rate),battery_soc:src.battery.map(b=>b.soc),home_power:[src.home?.power?.rate]};
+    const fromHA = {grid_power:src.grid.map(g=>g.power?.rate),solar_power:src.solar.map(x=>x.power?.rate),battery_power:src.battery.map(b=>b.power?.rate),battery_soc:src.battery.map(b=>b.soc),home_power:[src.home?.power?.rate],usage_energy:this.usageEnergy({auto:true})?.ids || []};
     const energyRows = Object.entries(ENERGY_KEYS).map(([key,def])=>{
       const own = strList(E[key]), list = own.length ? own : fromHA[key].filter(Boolean);
       const items = list.map(id=>{
-        const r = this.row(id), name = escapeHTML(r ? this.labelFor(r) : id), val = !available(r) ? T('Brak odczytu') : def.soc ? `${format(r.state)}%` : fmtW(this.powerOf({rate:id,inv:flipped.has(id)}));
-        return `<span class="energy-pick"><span>${name}<small>${escapeHTML(val)}${own.length || detected.has(id) ? '' : ` · ${escapeHTML(T('z panelu Energia HA'))}`}</small></span>${def.soc ? '' : `<button class="round" data-act="energy-flip" data-id="${escapeHTML(id)}" aria-pressed="${flipped.has(id)}" aria-label="${escapeHTML(T('Odwróć kierunek: {n}',{n:r ? this.labelFor(r) : id}))}">⇅</button>`}${own.length ? `<button class="round" data-act="energy-del" data-key="${key}" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(T('Usuń: {n}',{n:r ? this.labelFor(r) : id}))}">×</button>` : ''}</span>`;
+        const r = this.row(id), name = escapeHTML(r ? this.labelFor(r) : id), val = !available(r) ? T('Brak odczytu') : def.soc ? `${format(r.state)}%` : def.kwh ? this.meterText(r) : fmtW(this.powerOf({rate:id,inv:flipped.has(id)}));
+        return `<span class="energy-pick"><span>${name}<small>${escapeHTML(val)}${own.length || detected.has(id) ? '' : ` · ${escapeHTML(T(def.kwh ? 'automatycznie' : 'z panelu Energia HA'))}`}</small></span>${def.soc || def.kwh ? '' : `<button class="round" data-act="energy-flip" data-id="${escapeHTML(id)}" aria-pressed="${flipped.has(id)}" aria-label="${escapeHTML(T('Odwróć kierunek: {n}',{n:r ? this.labelFor(r) : id}))}">⇅</button>`}${own.length ? `<button class="round" data-act="energy-del" data-key="${key}" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(T('Usuń: {n}',{n:r ? this.labelFor(r) : id}))}">×</button>` : ''}</span>`;
       }).join('');
-      return `<div class="energy-key">${icon(def.glyph)}<div><b>${escapeHTML(T(def.label))}</b>${items || `<small>—</small>`}</div>${key === 'home_power' || own.length < def.max ? `<button class="mini" data-act="energy-add" data-key="${key}" aria-haspopup="dialog">${key === 'home_power' && own.length ? T('Edytuj') : `+ ${T('Dodaj')}`}</button>` : ''}</div>`;
+      const sum = def.kwh ? this.usageEnergy() : null;
+      const note = def.kwh ? `<small>${escapeHTML(sum ? `${T('Razem')}: ${[format(sum.kwh,'kWh'),sum.label].filter(Boolean).join(' · ')}${sum.skipped ? ` · ${T('pominięte (inny okres albo podwójne liczenie): {n}',{n:sum.skipped})}` : ''}` : own.length ? T('Brak odczytu') : T('Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.'))}</small>` : '';
+      return `<div class="energy-key">${icon(def.glyph)}<div><b>${escapeHTML(T(def.label))}</b>${items || `<small>—</small>`}${note}</div>${def.multi || own.length < def.max ? `<button class="mini" data-act="energy-add" data-key="${key}" aria-haspopup="dialog">${def.multi && own.length ? T('Edytuj') : `+ ${T('Dodaj')}`}</button>` : ''}</div>`;
     }).join('');
     const rateOptions = ['pln','gbp'].map(currency=>{
       const key = `rate_${currency}`;
       const options = currency === 'pln' ? [['major','PLN/kWh'],['minor','gr/kWh'],['auto',T('Automatycznie')]] : [['major','GBP/kWh'],['minor','p/kWh']];
       return `<div class="chips">${options.map(([mode,label])=>`<button class="preset" data-act="rate-unit" data-key="${key}" data-val="${mode}" aria-pressed="${(E[key] || (currency === 'pln' ? 'auto' : 'minor')) === mode}">${escapeHTML(label)}</button>`).join('')}</div>`;
     }).join('');
-    const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p><p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p><div class="card-list">${energyRows}</div><p>${T('Cena prądu')}</p>${rateOptions}</div></article>`;
+    const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p><p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p><div class="card-list">${energyRows}</div><p>${T('Cena prądu')}</p>${rateOptions}<p>${T('Wykres cen prądu')}</p><p class="note-line">${T('Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.')}</p>${this.pickButton('price','price-pick')}</div></article>`;
     const flat = (this.allRooms || []).map(c=>({id:String(c.id),name:c.name || c.id,cfg:c})).filter(r=>r.id !== '__unassigned');
     const floorKeys = [...new Set(flat.map(r=>String(r.cfg?.floor ?? '')))];
     const roomList = floorKeys.flatMap(f=>flat.filter(r=>String(r.cfg?.floor ?? '') === f));
