@@ -178,6 +178,7 @@ button svg{flex:none}
 .energy-key > svg{width:20px;height:20px;margin-top:2px;color:var(--symbol)}
 .energy-key b{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
 .energy-key > div > small{color:var(--muted)}
+.cost-sensors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
 .energy-cost-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end;margin:12px 0}
 .energy-cost-form label{display:grid;gap:5px;min-width:0}
 .energy-cost-form input{width:100%;box-sizing:border-box}
@@ -1334,6 +1335,7 @@ const EN = {
   'Przewiń zakładki w lewo':'Scroll tabs left','Przewiń zakładki w prawo':'Scroll tabs right',
   'Kalendarz koszy':'Bin calendar','Temperatura na zewnątrz':'Outdoor temperature','z prognozy pogody':'from the weather forecast','Dom i domownicy':'Home and household','Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.':'Instead of YAML. Saved to your HA account, all devices.','Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.':'Buttons under the orb on Home: scenes, scripts, lights, switches. Change the name in the device window.','Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.':'Now: all rooms. The Rooms tab always shows all of them.','Wybierz pokoje':'Choose rooms','Wybierz osoby':'Choose people','Wybierz kalendarze':'Choose calendars','To urządzenie jest w Aurze tylko do podglądu.':'This device is view-only in Aura.','Kalendarze':'Calendars','Szybkie akcje':'Quick actions','Pokoje na Domu':'Rooms on Home','Najwyżej {n} pozycji.':'At most {n} items.','Pozwól sterować':'Allow control','Tylko podgląd':'View only','Licz w ocenie Ochrony':'Count in Security status','Nie licz w ocenie Ochrony':'Don’t count in Security status','Wszystkie osoby z Home Assistant':'All people from Home Assistant','Wszystkie kalendarze':'All calendars',
   'Ikona':'Icon','Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.':'For example birthday, meeting. Separate with commas. An event with any of these words in its name won’t show in Aura.','Ukryj wydarzenia ze słowami':'Hide events with these words','Zapisano':'Saved','Scena':'Scene','Relaks':'Relax','Film':'Movie','Dzień':'Day','Wyjście':'Leaving','Ciepło':'Warmth','Ogród':'Garden','Start':'Start',
+  'Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.':'Easiest: choose cost sensors from Home Assistant, for example the month’s cost with a discount or a bill forecast. Saved to your HA account.','Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.':'Without sensors, Aura works out the cost itself: from the price per kWh or from Home Assistant statistics.','Prognoza rachunku':'Bill forecast','Liczone przez Aurę':'Worked out by Aura','Waluta (puste = z Home Assistant)':'Currency (empty = from Home Assistant)',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1904,6 +1906,8 @@ const ROOM_RINGS = ['light','climate','blinds'];
 const STAGE_MAX = 379, STAGE_SHORT = 345, STAGE_MINI = 250, STAGE_MIN = 164, FIT_GAP = 8;
 // czujniki mocy wybierane w Ustawieniach (Twoje konto HA); kilka paneli i magazynów, jeden dom
 // do 10 czujników na listę: tyle przyjmuje zapis ustawień na koncie HA (`refList`)
+// własne czujniki kosztu z HA (np. koszt miesiąca z opustem, prognoza rachunku): pokazywane zamiast wyliczenia Aury
+const COST_SENSORS = {cost_today:'Koszt prądu dziś',cost_month:'Koszt prądu w miesiącu',cost_forecast:'Prognoza rachunku'};
 const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:10},solar_power:{label:'Panele – moc',glyph:'sun',max:10},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:10},
   battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10,multi:true},
   usage_energy:{label:'Zużycie na karcie Energia',glyph:'bolt',max:10,multi:true,kwh:true}};
@@ -1922,7 +1926,7 @@ const deviceSkip = new Set(['type','name','switches','problems','camera','image'
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
   const unit = String(value ?? '').trim();
-  return unit === '£' ? 'GBP' : unit === '€' ? 'EUR' : /^(?!XXX$)[A-Z]{3}$/.test(unit) ? unit : null;
+  return unit === '£' ? 'GBP' : unit === '€' ? 'EUR' : /^zł$/i.test(unit) ? 'PLN' : /^(?!XXX$)[A-Z]{3}$/.test(unit) ? unit : null;
 };
 const costStat = value => typeof value === 'string' && /^[a-z0-9_]+[.:][a-z0-9_.:-]+$/i.test(value.trim()) ? value.trim() : null;
 const costJoin = entries => {
@@ -2583,6 +2587,12 @@ class AuraDomu extends HTMLElement {
         ...ents(r=>r.domain === 'sensor' && r.attrs.device_class === 'temperature').map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? format(r.state,r.attrs.unit_of_measurement || '°') : T('Brak odczytu')} · ${this.displayText(r.roomName)}`])]};
       return null;
     }
+    if (kind === 'cost' && COST_SENSORS[id]) {
+      const own = this.prefs().energy[id];
+      const opts = this.getModel().rows.filter(r=>r.domain === 'sensor' && !r.hidden && (r.attrs.device_class === 'monetary' || costCurrency(r.attrs.unit_of_measurement)) && !/\/\s*[kmg]?wh/i.test(String(r.attrs.unit_of_measurement || '')))
+        .sort((a,b)=>collator.compare(this.labelFor(a),this.labelFor(b))).slice(0,200).map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? money(r) : T('Brak odczytu')}`]);
+      return {title:T(COST_SENSORS[id]),value:typeof own === 'string' && opts.some(([v])=>v === own) ? own : '',options:[['',T(id === 'cost_forecast' ? 'Brak' : 'Liczone przez Aurę')],...opts]};
+    }
     if (kind === 'price') {
       const own = this.prefs().energy.price_chart, auto = this.priceSource({auto:true});
       const opts = this.getModel().rows.filter(r=>!r.hidden && this.priceSlots(r).length).sort((a,b)=>collator.compare(a.name,b.name)).slice(0,100).map(r=>[r.id,r.name]);
@@ -2620,7 +2630,7 @@ class AuraDomu extends HTMLElement {
     const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
     if (!p || !dlg || dlg.open) return;
     this.picking = {kind,id,selected:p.multi ? new Set(p.selected) : null};
-    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : kind === 'price' ? '.price-pick' : kind === 'ui' ? `[data-pick=ui][data-id="${id}"]` : '.ed-room';
+    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : kind === 'price' ? '.price-pick' : kind === 'cost' ? `[data-pick=cost][data-id=${id}]` : kind === 'ui' ? `[data-pick=ui][data-id="${id}"]` : '.ed-room';
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       <div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi ? `<p class="note-line pick-note">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p>` : ''}`;
     // wiele czujników: zaznaczenie zapisuje się od razu, „Zakończ wybór” u góry tylko zamyka okno
@@ -2680,6 +2690,7 @@ class AuraDomu extends HTMLElement {
     }
     if (pick.kind === 'ui' && pick.id.startsWith('icon:')) this.setPrefs(q=>{ const m = {...(isObj(q.ui.quick_icons) ? q.ui.quick_icons : {})}, e = pick.id.slice(5); if (val) m[e] = val; else delete m[e]; if (Object.keys(m).length) q.ui.quick_icons = m; else delete q.ui.quick_icons; });
     else if (pick.kind === 'ui') this.setPrefs(q=>{ if (val) q.ui[pick.id] = val; else delete q.ui[pick.id]; });
+    if (pick.kind === 'cost') this.setPrefs(p=>{ if (val) p.energy[pick.id] = val; else delete p.energy[pick.id]; });
     if (pick.kind === 'price') this.setPrefs(p=>{ if (val) p.energy.price_chart = val; else delete p.energy.price_chart; });
     if (pick.kind === 'energy' && val) this.setPrefs(p=>{ p.energy[pick.id] = [...strList(p.energy[pick.id]).filter(x=>x !== val),val].slice(0,ENERGY_KEYS[pick.id].max); });
   }
@@ -4786,7 +4797,8 @@ class AuraDomu extends HTMLElement {
     const input = Object.fromEntries(['price','currency','grid','home','cost'].map(key=>[key,data.has(key) ? String(data.get(key) ?? '').trim() : keep(key)]));
     const fields = ['grid','home','cost'];
     const price = costNumber(input.price);
-    const currency = costCurrency(input.currency.toUpperCase());
+    // bez waluty w formularzu: waluta z Home Assistant (jedno pole mniej do wypełnienia)
+    const currency = costCurrency((input.currency || (input.price ? this._hass?.config?.currency || '' : '')).toUpperCase());
     if (fields.some(key=>input[key] && input[key] !== 'none' && !costStat(input[key])) || input.currency && !currency ||
         input.price && (price == null || price < 0 || !currency)) {
       this.toast(T('Sprawdź stawkę, walutę i identyfikatory statystyk.'));
@@ -4835,7 +4847,8 @@ class AuraDomu extends HTMLElement {
     const used = new Set(sources.map(x=>x.id).filter(Boolean));
     if (e.el_cost) used.add(e.el_cost);
     const devices = [...knownCosts.values()].filter(d=>!used.has(d.id) && used.add(d.id)).slice(0,20);
-    return {enabled:e.costs !== false && Boolean(hasTariff || cfg.cost || cfg.home || e.el_cost || devices.length),cfg,sources,consumption,devices};
+    const ownSensors = Object.keys(COST_SENSORS).some(k=>typeof this.prefs().energy[k] === 'string');
+    return {enabled:e.costs !== false && Boolean(hasTariff || cfg.cost || cfg.home || e.el_cost || devices.length || ownSensors),cfg,sources,consumption,devices};
   }
 
   async loadEnergyCosts(plan) {
@@ -4925,7 +4938,10 @@ class AuraDomu extends HTMLElement {
       const value = readings.reduce((sum,x)=>sum + x,0);
       return Number.isFinite(value) && value >= 0 ? value : null;
     };
-    return {today,month,mean,totalToday:kwh('day'),totalMonth:kwh('month'),
+    // czujniki kosztu wskazane w Ustawieniach: odczyt z HA zamiast wyliczenia (np. z opustem albo z własnej taryfy)
+    const own = key => { const r = this.row(this.prefs().energy[key]); const v = available(r) ? costNumber(r.state) : null, c = costCurrency(r?.attrs.unit_of_measurement) || costCurrency(this._hass?.config?.currency); return r && v != null && c ? {value:v,currency:c,estimate:false} : null; };
+    const ownToday = own('cost_today'), ownMonth = own('cost_month'), forecast = own('cost_forecast');
+    return {today:ownToday || today,month:ownMonth || month,mean:ownMonth ? {...ownMonth,value:ownMonth.value / Math.max(1,days)} : mean,forecast,totalToday:kwh('day'),totalMonth:kwh('month'),
       devices:plan.devices.map(d=>({...d,today:recorded(d.id,'day'),month:recorded(d.id,'month')}))};
   }
 
@@ -4946,8 +4962,11 @@ class AuraDomu extends HTMLElement {
       return `<div class="cost-stat"><span>${T(label)}</span><div class="modes">${opt('',haGrid && key !== 'cost' ? T('Z panelu Energia HA') : autoName ? `${T('Automatycznie')}: ${autoName}` : T('Automatycznie'))}${opt('none',T('Brak'))}${ids.map(id=>opt(id,this.row(id)?.name || id)).join('')}</div></div>`;
     };
     this.setHTML('#energy-cost-settings',`<details class="tile wide-tile"><summary>${T('Ustawienia kosztów energii')}</summary>
+      <p class="note-line">${T('Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.')}</p>
+      <div class="cost-sensors">${Object.entries(COST_SENSORS).map(([key,label])=>`<div class="ui-pref"><p>${escapeHTML(T(label))}</p>${this.pickButton('cost',`cost-pick`,key)}</div>`).join('')}</div>
+      <p class="note-line">${T('Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.')}</p>
       <form class="energy-cost-form">${input('price','Stała cena za kWh','number','min="0" step="any"')}
-      ${input('currency','Kod waluty (np. EUR)','text',`maxlength="3" placeholder="${escapeHTML(this._hass?.config?.currency || 'EUR')}"`)}
+      ${input('currency','Waluta (puste = z Home Assistant)','text',`maxlength="3" placeholder="${escapeHTML(this._hass?.config?.currency || 'EUR')}"`)}
       ${pickStat('grid','Statystyka poboru z sieci',cand.energy)}
       ${pickStat('home','Statystyka zużycia domu',cand.energy)}
       ${pickStat('cost','Statystyka narastającego kosztu',cand.money)}
@@ -4967,7 +4986,8 @@ class AuraDomu extends HTMLElement {
       `<div><span>${escapeHTML(d.name)}</span><b>${escapeHTML(`${T('Dziś')}: ${label(d.today)} · ${T('Miesiąc')}: ${label(d.month)}`)}</b></div>`).join('')}</div>` : '';
     const sinceNote = plan.cfg.since ? `<p class="note-line cost-since">${escapeHTML(T('Liczone od: {d}',{d:`${this.f1Day(plan.cfg.since)} ${this.time(plan.cfg.since)}`}))}</p>` : '';
     const rows = item('Całkowite zużycie domu dziś',energy(result.totalToday)) + item('Całkowite zużycie domu w miesiącu',energy(result.totalMonth))
-      + item('Koszt prądu dziś',label(result.today)) + item('Koszt prądu w miesiącu',label(result.month)) + item('Średni dzienny koszt w miesiącu',label(result.mean));
+      + item('Koszt prądu dziś',label(result.today)) + item('Koszt prądu w miesiącu',label(result.month)) + item('Średni dzienny koszt w miesiącu',label(result.mean))
+      + (result.forecast ? item('Prognoza rachunku',label(result.forecast)) : '');
     this.setHTML('#energy-cost-results',this.block('Koszty energii','bolt',
       `<article class="tile wide-tile"><div class="card-body">${sinceNote}<div class="device-rows">${rows}</div>${devices}
       <small>${T('Koszt poboru z sieci. Średnia obejmuje dni od początku miesiąca, w tym dzisiejszy dzień.')}</small></div></article>`));

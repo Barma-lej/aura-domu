@@ -7,6 +7,17 @@
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
 
+## 0.18.10 (w przygotowaniu / in progress)
+
+- PL: **Ελληνικά.** Pełne tłumaczenie na grecki, przysłane przez społeczność jako pull request. Wybór w Ustawieniach → Język, a przy greckim profilu HA karta przełącza się sama.
+- PL: **Koszty energii z własnych czujników.** Ustawienia kosztów energii: wskaż czujniki z HA dla kosztu dnia, kosztu miesiąca i prognozy rachunku (np. z opustem albo z własnej taryfy). Aura pokaże je zamiast własnego wyliczenia, a prognoza pojawi się na karcie kosztów. Zapis na koncie HA.
+- PL: **Prostsze ustawienia kosztów:** stała cena bez wpisanej waluty używa waluty z Home Assistant; „zł” jest rozpoznawane jako PLN.
+- EN: **Ελληνικά.** A full Greek translation from the community, sent as a pull request. Choose it in Settings → Language; with a Greek HA profile the card switches by itself.
+- EN: **Energy costs from your own sensors.** In the energy cost settings, choose HA sensors for today's cost, this month's cost and a bill forecast (for example with a discount or your own tariff). Aura shows them instead of its own calculation, and the forecast appears on the cost card. Saved to your HA account.
+- EN: **Simpler cost settings:** a fixed price without a currency uses the Home Assistant currency; "zł" is recognised as PLN.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.18.9
 
 - PL: **Górne menu na komputerze.** Gdy zakładki się nie mieszczą, po bokach pojawiają się strzałki, a kółko myszy przewija pasek w poziomie. Logo „Aura domu” wraca na Dom. Aktywna zakładka jest zawsze cała widoczna. Na telefonie bez zmian.

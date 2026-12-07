@@ -1035,6 +1035,11 @@
     "Wyjście": "Odchod",
     "Ciepło": "Teplo",
     "Ogród": "Zahrada",
-    "Start": "Start"
+    "Start": "Start",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Nejjednodušší: vyberte senzory nákladů z Home Assistantu, např. náklady za měsíc se slevou nebo předpověď vyúčtování. Uloženo ve vašem účtu HA.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Bez senzorů počítá Aura náklady sama: z ceny za kWh nebo ze statistik Home Assistantu.",
+    "Prognoza rachunku": "Předpověď vyúčtování",
+    "Liczone przez Aurę": "Počítá Aura",
+    "Waluta (puste = z Home Assistant)": "Měna (prázdné = z Home Assistantu)"
   }
 }

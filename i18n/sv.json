@@ -1007,7 +1007,12 @@
     "Wyjście": "Gå hemifrån",
     "Ciepło": "Värme",
     "Ogród": "Trädgård",
-    "Start": "Start"
+    "Start": "Start",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Enklast: välj kostnadssensorer från Home Assistant, t.ex. månadens kostnad med rabatt eller en prognos för räkningen. Sparas i ditt HA-konto.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Utan sensorer räknar Aura ut kostnaden själv: från priset per kWh eller från statistik i Home Assistant.",
+    "Prognoza rachunku": "Prognos för räkningen",
+    "Liczone przez Aurę": "Beräknas av Aura",
+    "Waluta (puste = z Home Assistant)": "Valuta (tom = från Home Assistant)"
   },
   "countries": {
     "Australia": "Australien",
