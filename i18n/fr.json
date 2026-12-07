@@ -941,6 +941,18 @@
     "Licz w ocenie Ochrony": "Compter dans la Sécurité",
     "Nie licz w ocenie Ochrony": "Ne pas compter dans la Sécurité",
     "Wszystkie osoby z Home Assistant": "Toutes les personnes de Home Assistant",
-    "Wszystkie kalendarze": "Tous les calendriers"
+    "Wszystkie kalendarze": "Tous les calendriers",
+    "Ikona": "Icône",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "Par exemple anniversaire, réunion. Séparez par des virgules. Un événement avec l’un de ces mots dans son nom ne s’affiche pas dans Aura.",
+    "Ukryj wydarzenia ze słowami": "Masquer les événements avec ces mots",
+    "Zapisano": "Enregistré",
+    "Scena": "Scène",
+    "Relaks": "Détente",
+    "Film": "Film",
+    "Dzień": "Jour",
+    "Wyjście": "Départ",
+    "Ciepło": "Chaleur",
+    "Ogród": "Jardin",
+    "Start": "Démarrer"
   }
 }

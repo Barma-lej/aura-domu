@@ -970,6 +970,18 @@
     "Licz w ocenie Ochrony": "Conta nella Sicurezza",
     "Nie licz w ocenie Ochrony": "Non contare nella Sicurezza",
     "Wszystkie osoby z Home Assistant": "Tutte le persone da Home Assistant",
-    "Wszystkie kalendarze": "Tutti i calendari"
+    "Wszystkie kalendarze": "Tutti i calendari",
+    "Ikona": "Icona",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "Per esempio compleanno, riunione. Separa con virgole. Un evento con una di queste parole nel nome non appare in Aura.",
+    "Ukryj wydarzenia ze słowami": "Nascondi eventi con queste parole",
+    "Zapisano": "Salvato",
+    "Scena": "Scena",
+    "Relaks": "Relax",
+    "Film": "Film",
+    "Dzień": "Giorno",
+    "Wyjście": "Uscita",
+    "Ciepło": "Calore",
+    "Ogród": "Giardino",
+    "Start": "Avvia"
   }
 }

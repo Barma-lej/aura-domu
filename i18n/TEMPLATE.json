@@ -949,6 +949,18 @@
     "Licz w ocenie Ochrony": "Count in Security status",
     "Nie licz w ocenie Ochrony": "Don’t count in Security status",
     "Wszystkie osoby z Home Assistant": "All people from Home Assistant",
-    "Wszystkie kalendarze": "All calendars"
+    "Wszystkie kalendarze": "All calendars",
+    "Ikona": "Icon",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "For example birthday, meeting. Separate with commas. An event with any of these words in its name won’t show in Aura.",
+    "Ukryj wydarzenia ze słowami": "Hide events with these words",
+    "Zapisano": "Saved",
+    "Scena": "Scene",
+    "Relaks": "Relax",
+    "Film": "Movie",
+    "Dzień": "Day",
+    "Wyjście": "Leaving",
+    "Ciepło": "Warmth",
+    "Ogród": "Garden",
+    "Start": "Start"
   }
 }

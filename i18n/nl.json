@@ -967,6 +967,18 @@
     "Licz w ocenie Ochrony": "Meetellen in Beveiliging",
     "Nie licz w ocenie Ochrony": "Niet meetellen in Beveiliging",
     "Wszystkie osoby z Home Assistant": "Alle personen uit Home Assistant",
-    "Wszystkie kalendarze": "Alle agenda’s"
+    "Wszystkie kalendarze": "Alle agenda’s",
+    "Ikona": "Pictogram",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "Bijv. verjaardag, vergadering. Scheid met komma’s. Een afspraak met een van deze woorden in de naam verschijnt niet in Aura.",
+    "Ukryj wydarzenia ze słowami": "Afspraken met deze woorden verbergen",
+    "Zapisano": "Opgeslagen",
+    "Scena": "Scène",
+    "Relaks": "Ontspannen",
+    "Film": "Film",
+    "Dzień": "Dag",
+    "Wyjście": "Vertrekken",
+    "Ciepło": "Warmte",
+    "Ogród": "Tuin",
+    "Start": "Start"
   }
 }

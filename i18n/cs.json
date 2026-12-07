@@ -969,6 +969,18 @@
     "Licz w ocenie Ochrony": "Započítat do Zabezpečení",
     "Nie licz w ocenie Ochrony": "Nezapočítat do Zabezpečení",
     "Wszystkie osoby z Home Assistant": "Všechny osoby z Home Assistantu",
-    "Wszystkie kalendarze": "Všechny kalendáře"
+    "Wszystkie kalendarze": "Všechny kalendáře",
+    "Ikona": "Ikona",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "Např. narozeniny, schůzka. Oddělte čárkami. Událost s kterýmkoli z těchto slov v názvu se v Auře nezobrazí.",
+    "Ukryj wydarzenia ze słowami": "Skrýt události s těmito slovy",
+    "Zapisano": "Uloženo",
+    "Scena": "Scéna",
+    "Relaks": "Relax",
+    "Film": "Film",
+    "Dzień": "Den",
+    "Wyjście": "Odchod",
+    "Ciepło": "Teplo",
+    "Ogród": "Zahrada",
+    "Start": "Start"
   }
 }
