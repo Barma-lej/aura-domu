@@ -14,7 +14,7 @@
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
 
-> **Version 0.10 (beta).** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech and Swedish**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs` or `sv`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
+> **Version 0.10 (beta).** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech, Swedish and Italian**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv` or `it`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
 
 ## Contents
 [Features](#features) · [Installation](#installation) · [Zero-config start](#zero-config-start) · [Configuration](#configuration) · [Options](#all-options) · [Full screen](#full-screen-dashboard) · [FAQ](#faq)
@@ -70,7 +70,7 @@ From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weeken
 ![Formula 1](docs/screenshots/f1.webp)
 
 ### Settings
-Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
+Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -84,7 +84,7 @@ HACS adds the resource for you and tells you about new versions. Added it earlie
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.18.6`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.18.7`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -204,7 +204,7 @@ rooms:
 | `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
 | `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
-| `language` | `en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs` or `sv`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
+| `language` | `en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv` or `it`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
 
@@ -218,7 +218,7 @@ Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. T
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-Existing HACS users can update Aura Domu and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.6`. Keep the existing dashboard YAML and browser settings.
+Existing HACS users can update Aura Domu and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.7`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |
