@@ -7,6 +7,17 @@
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
 
+## 0.18.9 (w przygotowaniu / in progress)
+
+- PL: **Górne menu na komputerze.** Gdy zakładki się nie mieszczą, po bokach pojawiają się strzałki, a kółko myszy przewija pasek w poziomie. Logo „Aura domu” wraca na Dom. Aktywna zakładka jest zawsze cała widoczna. Na telefonie bez zmian.
+- PL: **Klimatyzacja:** w trybie bez jednej nastawy (sam nawiew, osuszanie) albo z zakresem od–do karta nie pisze już „wyłączone”, tylko pokazuje tryb albo zakres.
+- PL: **Ceny prądu:** rozpoznawane jest też „groszy/kWh”, a ceny w PLN za MWh (np. RCE) są przeliczane na kWh.
+- EN: **Top menu on a computer.** When the tabs don't fit, arrows show at the sides and the mouse wheel scrolls the bar sideways. The "Aura domu" logo goes back to Home. The active tab is always fully visible. No change on phones.
+- EN: **Air conditioning:** in a mode without a single set point (fan only, dry) or with a from–to range, the card no longer says "off". It shows the mode or the range.
+- EN: **Electricity prices:** "groszy/kWh" is recognised too, and prices in PLN per MWh (for example RCE) are converted to kWh.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.18.8
 
 - PL: **Energia na Domu: zużycie z wielu taryf.** Pod mocą karta pokazuje zużycie, np. „278,5 kWh · w tym miesiącu”. Automatycznie sumuje liczniki miesięczne (utility_meter) jednego licznika ze wszystkimi taryfami. W Ustawieniach → Czujniki energii → „Zużycie na karcie Energia” można dodać i usunąć pojedyncze czujniki. Sumowane są tylko kWh z tego samego okresu, a grupa i jej składowe nie są liczone dwa razy. Poprawka: licznik kWh z „taryfą” w nazwie nie jest już brany za cenę prądu.

@@ -980,6 +980,8 @@
     "Maks.": "Max",
     "normalnie": "normal",
     "Ceny na jutro jeszcze niedostępne.": "Prices for tomorrow are not available yet.",
-    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab."
+    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab.",
+    "Przewiń zakładki w lewo": "Scroll tabs left",
+    "Przewiń zakładki w prawo": "Scroll tabs right"
   }
 }

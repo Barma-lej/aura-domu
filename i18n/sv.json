@@ -972,7 +972,9 @@
     "Maks.": "Max",
     "normalnie": "normalt",
     "Ceny na jutro jeszcze niedostępne.": "Priserna för i morgon är inte tillgängliga än.",
-    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Priser för i dag och i morgon från Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber och liknande integrationer. Diagrammet visas på fliken Energi."
+    "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Priser för i dag och i morgon från Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber och liknande integrationer. Diagrammet visas på fliken Energi.",
+    "Przewiń zakładki w lewo": "Rulla flikarna åt vänster",
+    "Przewiń zakładki w prawo": "Rulla flikarna åt höger"
   },
   "countries": {
     "Australia": "Australien",
