@@ -59,6 +59,11 @@
     "0.18.7 Swedish and Italian translations": [
       "i18n.test.mjs",
       "picker.test.mjs"
+    ],
+    "0.18.8 Energy usage on Home, sockets in rooms, price chart": [
+      "energy-usage.test.mjs",
+      "sockets.test.mjs",
+      "price-chart.test.mjs"
     ]
   },
   "translationKeys": [

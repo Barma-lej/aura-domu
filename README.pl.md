@@ -243,6 +243,7 @@ Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odświe
 | `id`, `name`, `subtitle` | Identyfikator (adres `#pokoje/id`), nazwa i podpis. |
 | `temperature`, `humidity` | Czujnik albo `climate.*` (bierze `current_temperature`), albo `encja#atrybut`. |
 | `lights` | `{entity, name, type}` — `type: fan` = pokazane, ale nieliczone jako światło. |
+| `sockets` | `{entity, name, power}` — gniazdka: włącz / wyłącz i pobór mocy (`power` albo czujnik mocy tego samego urządzenia). Bez `rooms` Aura sama znajduje gniazdka w obszarach HA. |
 | `climate` | `{entity, name, note}` — termostaty i klimatyzacje. |
 | `media` | `{entity, name, volume_entity, speaker}` — odtwórz / pauza i głośność. |
 | `covers` | `{entity, name, type}` — pozycja i ▲ ■ ▼ według możliwości encji. Dla wejścia lub wjazdu użyj `type: gate`, `garage` albo `door`. Używaj `type: shade` **tylko** dla rolety, której karta nie rozpoznaje. Nigdy nie ma to pierwszeństwa przed klasą bramy, garażu lub drzwi z Home Assistanta ani przed listą `locks`. |
