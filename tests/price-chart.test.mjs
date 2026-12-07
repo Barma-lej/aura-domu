@@ -23,12 +23,16 @@ test('Nord Pool: raw_today i raw_tomorrow (15 min, ceny ujemne), wykres z „Ter
   assert.equal(slots.length, 192);
   assert.equal(slots[1].t - slots[0].t, 15 * 60e3);
   const html = c.priceChart();
-  assert.match(html, /class="now-line"/);
-  assert.match(html, /class="zero"/, 'ceny ujemne: linia zera');
-  assert.match(html, /Jutro/);
-  assert.match(html, /bar cheap/); assert.match(html, /bar dear/);
-  assert.match(html, /Min\. -0,05/);
-  assert.match(html, /Maks\. 0,34/);
+  assert.match(html, /class="price-now-line"/);
+  assert.match(html, /price-bar[^"]*" style="top:/, 'ceny ujemne: słupek pod linią zera');
+  assert.match(html, /data-act="price-day" data-val="1"/, 'przełącznik Dzisiaj / Jutro');
+  assert.equal((html.match(/class="price-col"/g) || []).length, 24, '15 min uśrednione do 24 godzin');
+  assert.match(html, /price-bar cheap/); assert.match(html, /price-bar dear/);
+  assert.match(html, /Najniższa cena/); assert.match(html, /Najwyższa cena/);
+  c.priceDay = 1;
+  const t = c.priceChart();
+  assert.doesNotMatch(t, /price-now-line/, 'jutro bez linii „Teraz”');
+  assert.match(t, /data-val="1" aria-pressed="true"/);
 });
 
 test('Octopus Energy: zdarzenie bieżącego dnia + bliźniacze next_day_rates, 30 min, jednostka jak na Domu (p/kWh)', () => {
@@ -61,9 +65,9 @@ test('bez cen na jutro: tylko dziś i komunikat, bez wymyślonych danych; bez en
   const c0 = card([]); const d0 = c0.dayStart(0);
   const c = card([{id:'sensor.nordpool', name:'NP', state:'0.3', attrs:{unit_of_measurement:'EUR/kWh', raw_today:slotsFrom(d0, 24, 60, i => i / 100).map(s => ({start:iso(s.t), end:iso(s.e), value:s.v})), raw_tomorrow:[], tomorrow_valid:false}}]);
   const html = c.priceChart();
-  assert.doesNotMatch(html, />Jutro</);
+  assert.doesNotMatch(html, /data-act="price-day"/);
   assert.match(html, /Ceny na jutro jeszcze niedostępne/);
-  assert.equal((html.match(/<rect /g) || []).length, 24);
+  assert.equal((html.match(/class="price-col"/g) || []).length, 24);
   assert.equal(card([{id:'sensor.house_power', name:'P', state:'5', attrs:{unit_of_measurement:'W', device_class:'power'}}]).priceChart(), '');
 });
 
@@ -86,7 +90,7 @@ test('stała cena (taryfa bez zmian): bez kolorów i bez powtórzonych min. i ma
   const c0 = card([]); const d0 = c0.dayStart(0);
   const c = card([{id:'sensor.flat_price', name:'F', state:'0.2885', attrs:{unit_of_measurement:'GBP/kWh', raw_today:slotsFrom(d0, 48, 30, () => 0.2885).map(s => ({start:iso(s.t), end:iso(s.e), value:s.v}))}}]);
   const html = c.priceChart();
-  assert.doesNotMatch(html, /Min\./);
-  assert.doesNotMatch(html, /bar cheap|bar dear/);
+  assert.doesNotMatch(html, /Najniższa cena/);
+  assert.doesNotMatch(html, /price-bar (cheap|dear)/);
   assert.match(html, /28,85 p\/kWh/);
 });

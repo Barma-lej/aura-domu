@@ -1038,7 +1038,10 @@
     "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Ohne Sensoren berechnet Aura die Kosten selbst: aus dem Preis pro kWh oder aus Statistiken von Home Assistant.",
     "Prognoza rachunku": "Rechnungsprognose",
     "Liczone przez Aurę": "Von Aura berechnet",
-    "Waluta (puste = z Home Assistant)": "Währung (leer = aus Home Assistant)"
+    "Waluta (puste = z Home Assistant)": "Währung (leer = aus Home Assistant)",
+    "Aktualna cena": "Aktueller Preis",
+    "Najniższa cena": "Niedrigster Preis",
+    "Najwyższa cena": "Höchster Preis"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

@@ -1012,6 +1012,9 @@
     "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Sans capteurs, Aura calcule le coût elle-même : à partir du prix par kWh ou des statistiques de Home Assistant.",
     "Prognoza rachunku": "Prévision de facture",
     "Liczone przez Aurę": "Calculé par Aura",
-    "Waluta (puste = z Home Assistant)": "Devise (vide = depuis Home Assistant)"
+    "Waluta (puste = z Home Assistant)": "Devise (vide = depuis Home Assistant)",
+    "Aktualna cena": "Prix actuel",
+    "Najniższa cena": "Prix le plus bas",
+    "Najwyższa cena": "Prix le plus élevé"
   }
 }

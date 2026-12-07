@@ -1040,6 +1040,9 @@
     "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Bez senzorů počítá Aura náklady sama: z ceny za kWh nebo ze statistik Home Assistantu.",
     "Prognoza rachunku": "Předpověď vyúčtování",
     "Liczone przez Aurę": "Počítá Aura",
-    "Waluta (puste = z Home Assistant)": "Měna (prázdné = z Home Assistantu)"
+    "Waluta (puste = z Home Assistant)": "Měna (prázdné = z Home Assistantu)",
+    "Aktualna cena": "Aktuální cena",
+    "Najniższa cena": "Nejnižší cena",
+    "Najwyższa cena": "Nejvyšší cena"
   }
 }

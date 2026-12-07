@@ -1012,6 +1012,9 @@
     "Pkt": "Β",
     "Ostatnie mecze – {n}": "Τελευταίοι αγώνες – {n}",
     "Liga": "Πρωτάθλημα",
-    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Προσθέστε πρωταθλήματα και ομάδες στην ενσωμάτωση Team Tracker, π.χ. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal."
+    "Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.": "Προσθέστε πρωταθλήματα και ομάδες στην ενσωμάτωση Team Tracker, π.χ. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.",
+    "Aktualna cena": "Τρέχουσα τιμή",
+    "Najniższa cena": "Χαμηλότερη τιμή",
+    "Najwyższa cena": "Υψηλότερη τιμή"
   }
 }

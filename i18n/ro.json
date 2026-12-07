@@ -1039,7 +1039,10 @@
     "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Fără senzori, Aura calculează singură costul: din prețul pe kWh sau din statisticile Home Assistant.",
     "Prognoza rachunku": "Prognoza facturii",
     "Liczone przez Aurę": "Calculat de Aura",
-    "Waluta (puste = z Home Assistant)": "Monedă (gol = din Home Assistant)"
+    "Waluta (puste = z Home Assistant)": "Monedă (gol = din Home Assistant)",
+    "Aktualna cena": "Preț actual",
+    "Najniższa cena": "Cel mai mic preț",
+    "Najwyższa cena": "Cel mai mare preț"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
