@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Release" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
-  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Default-41BDF5?style=flat-square"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img alt="Marketplace (formerly HACS)" src="https://img.shields.io/badge/Marketplace%20(formerly%20HACS)-Default-41BDF5?style=flat-square"></a>
   <img alt="License" src="https://img.shields.io/github/license/krystianokris/aura-domu?style=flat-square">
 </p>
 
@@ -76,11 +76,18 @@ Theme (light, dark, system), **language** (one list: same as Home Assistant, Pol
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (formerly HACS) — recommended
+Since Home Assistant 2026.11, HACS is built into Home Assistant as **Marketplace**. Aura domu is in its default list.
+
+**Home Assistant 2026.11 or newer (Marketplace):**
+1. Go to **Settings → Marketplace** and search for **Aura domu**.
+2. Open it → **Install**, then hard-refresh the browser (Ctrl+Shift+R).
+
+**Older Home Assistant (HACS):**
 1. Open **HACS** and search for **Aura domu**.
 2. Open it → **Download**, then hard-refresh the browser (Ctrl+Shift+R).
 
-HACS adds the resource for you and tells you about new versions. Added it earlier as a custom repository? You can remove that entry — Aura domu is now in the default HACS list.
+Marketplace and HACS add the dashboard resource for you and tell you about new versions. If you manage dashboard resources in YAML, add the resource line the install window shows. Installed Aura with HACS before? After you update Home Assistant to 2026.11, Marketplace takes it over with its resource, so there is nothing to reinstall. Added it earlier as a custom repository? You can remove that entry, because Aura domu is in the default list. More: [Marketplace in the Home Assistant docs](https://www.home-assistant.io/integrations/marketplace/).
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
@@ -181,7 +188,7 @@ rooms:
 | `rooms` | Room list (below). Without it: rooms from HA areas. |
 | `climate` | Extra thermostats on the Climate tab: `[{entity, name}]`. |
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
-| `football` | Football tab (Team Tracker, HACS). `{team: sensor.x, standings: sensor.y, fixtures: sensor.z}`: favourite team, and entities with a league table (`standings` list) and fixtures (`fixtures` list). Without it, Aura finds them by itself. Choose the sport, team, spoilers and badges in **Settings → Sport**. |
+| `football` | Football tab (Team Tracker, from Marketplace, formerly HACS). `{team: sensor.x, standings: sensor.y, fixtures: sensor.z}`: favourite team, and entities with a league table (`standings` list) and fixtures (`fixtures` list). Without it, Aura finds them by itself. Choose the sport, team, spoilers and badges in **Settings → Sport**. |
 | `energy_page.devices` | Your own device list for the Energy tab. Without it, the card shows the devices from the Home Assistant Energy dashboard. Use `[]` to hide them. Gas from the Energy dashboard is used unless you set `gas_today_kwh` or `gas_today_m3`. |
 | `energy_page.costs` | Optional `energy_page.costs` object with `price`, `currency`, `grid`, `home`, `cost` and `devices`. Use `costs: false` to disable this section. Grid and home are energy statistic IDs. The cost and device mappings point to cumulative currency statistics, not live prices or power. |
 | `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |
@@ -219,7 +226,7 @@ Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. T
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-Existing HACS users can update Aura Domu and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.7`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.7`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |
