@@ -18,7 +18,7 @@ function card(language, stored) {
 }
 
 test('kod języka HA trafia do dostępnego języka karty, nieznany do angielskiego', () => {
-  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sk','en']]) {
+  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sv','sv'],['sv-SE','sv'],['sv_SE','sv'],['sk','en']]) {
     assert.equal(card(ha).c.lang, want, ha);
   }
 });
@@ -49,6 +49,14 @@ test('rumuńska liczba mnoga („de” od 20), spójnik „și”, kierunki wiat
   assert.equal(run(`windNames()[6]`), 'V');
   assert.equal(run(`loc()`), 'ro-RO');
   assert.equal(run(`decSep()`), ',');
+});
+
+test('szwedzki: locale, separator dziesiętny i kierunki wiatru', () => {
+  const {run, c} = card('sv-SE');
+  assert.equal(c.lang, 'sv');
+  assert.equal(run('loc()'), 'sv-SE');
+  assert.equal(run('decSep()'), ',');
+  assert.deepEqual(run('windNames()'), ['N','NO','O','SO','S','SV','V','NV']);
 });
 
 test('Ustawienia pokazują przycisk każdego dostępnego języka', () => {
