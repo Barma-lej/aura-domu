@@ -979,7 +979,12 @@
     "Wyjście": "Weggehen",
     "Ciepło": "Wärme",
     "Ogród": "Garten",
-    "Start": "Start"
+    "Start": "Start",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Am einfachsten: Kostensensoren aus Home Assistant wählen, z. B. Monatskosten mit Rabatt oder eine Rechnungsprognose. Gespeichert in deinem HA-Konto.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Ohne Sensoren berechnet Aura die Kosten selbst: aus dem Preis pro kWh oder aus Statistiken von Home Assistant.",
+    "Prognoza rachunku": "Rechnungsprognose",
+    "Liczone przez Aurę": "Von Aura berechnet",
+    "Waluta (puste = z Home Assistant)": "Währung (leer = aus Home Assistant)"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

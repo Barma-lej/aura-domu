@@ -980,7 +980,12 @@
     "Wyjście": "Plecare",
     "Ciepło": "Căldură",
     "Ogród": "Grădină",
-    "Start": "Start"
+    "Start": "Start",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Cel mai simplu: alege senzori de cost din Home Assistant, de ex. costul lunii cu reducere sau o prognoză a facturii. Salvat în contul HA.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Fără senzori, Aura calculează singură costul: din prețul pe kWh sau din statisticile Home Assistant.",
+    "Prognoza rachunku": "Prognoza facturii",
+    "Liczone przez Aurę": "Calculat de Aura",
+    "Waluta (puste = z Home Assistant)": "Monedă (gol = din Home Assistant)"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

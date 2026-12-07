@@ -979,6 +979,11 @@
     "Wyjście": "Vertrekken",
     "Ciepło": "Warmte",
     "Ogród": "Tuin",
-    "Start": "Start"
+    "Start": "Start",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Het makkelijkst: kies kostensensoren uit Home Assistant, bijv. de maandkosten met korting of een rekeningprognose. Opgeslagen in je HA-account.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Zonder sensoren berekent Aura de kosten zelf: uit de prijs per kWh of uit statistieken van Home Assistant.",
+    "Prognoza rachunku": "Rekeningprognose",
+    "Liczone przez Aurę": "Berekend door Aura",
+    "Waluta (puste = z Home Assistant)": "Valuta (leeg = uit Home Assistant)"
   }
 }

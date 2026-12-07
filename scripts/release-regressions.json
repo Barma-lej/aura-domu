@@ -69,6 +69,11 @@
       "climate-0189.test.mjs",
       "price-units-0189.test.mjs",
       "settings-0189.test.mjs"
+    ],
+    "0.18.10 Greek, energy costs from own sensors": [
+      "energy-costs-0181.test.mjs",
+      "i18n.test.mjs",
+      "picker.test.mjs"
     ]
   },
   "translationKeys": [

@@ -982,6 +982,11 @@
     "Wyjście": "Uscita",
     "Ciepło": "Calore",
     "Ogród": "Giardino",
-    "Start": "Avvia"
+    "Start": "Avvia",
+    "Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.": "Il modo più semplice: scegli sensori di costo da Home Assistant, per esempio il costo del mese con sconto o una previsione della bolletta. Salvato nel tuo account HA.",
+    "Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.": "Senza sensori, Aura calcola il costo da sola: dal prezzo per kWh o dalle statistiche di Home Assistant.",
+    "Prognoza rachunku": "Previsione bolletta",
+    "Liczone przez Aurę": "Calcolato da Aura",
+    "Waluta (puste = z Home Assistant)": "Valuta (vuoto = da Home Assistant)"
   }
 }
