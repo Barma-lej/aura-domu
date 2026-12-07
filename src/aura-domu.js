@@ -2267,7 +2267,7 @@ class AuraDomu extends HTMLElement {
     // bez własnej konfiguracji karta sama dobiera pokoje, ochronę i ogrzewanie z obszarów HA
     this.auto = this.buildAuto(areas,registry,byId);
     const own = Array.isArray(this.config?.rooms);
-    const roomsCfg = own ? this.config.rooms : this.auto.rooms;
+    const roomsCfg = own ? this.withAutoSockets(this.config.rooms,areas) : this.auto.rooms;
     const allRooms = roomsCfg.length ? this.sortRooms(this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId)) : null;
     this.allRooms = allRooms || [];
     const configured = allRooms ? allRooms.filter(r=>!this.roomOff(r)) : null;
@@ -2838,6 +2838,20 @@ class AuraDomu extends HTMLElement {
       ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}${this.pickButton('room',`ed-room${needs === 'room' ? ' need' : ''}`,row.id)}` : ''}
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
       ${foot(`<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
+  }
+  // własne `rooms` z YAML: pokój bez klucza `sockets` dostaje gniazdka wykryte w obszarze HA o tym samym id (albo nazwie).
+  // Pomija encje użyte już gdziekolwiek w konfiguracji pokoi (np. gniazdko wpisane jako światło); `sockets: []` wyłącza.
+  withAutoSockets(rooms,areas) {
+    const auto = this.auto?.rooms || [];
+    if (!auto.some(r=>listOf(r.sockets).length)) return rooms;
+    const used = new Set(JSON.stringify(rooms).match(/[a-z_]+\.[a-z0-9_]+/g) || []);
+    const areaName = id => (areas.get(String(id))?.name ?? '');
+    return rooms.map(r=>{
+      if (!isObj(r) || r.sockets !== undefined || r.link) return r;
+      const found = auto.find(a=>String(a.id) === String(r.id)) || auto.find(a=>fold(areaName(a.id)) === fold(r.name || '') && fold(r.name || ''));
+      const sockets = listOf(found?.sockets).filter(i=>!used.has(i.entity));
+      return sockets.length ? {...r,sockets} : r;
+    });
   }
   // czujnik pokoju przed wyborem z „Dostosuj”: z własnej listy `rooms` albo z automatu
   roomSensorBase(id,kind) {
