@@ -2081,13 +2081,14 @@ class AuraDomu extends HTMLElement {
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
     // górny pasek na komputerze: kółko myszy przewija zakładki w poziomie, strzałki pokazują się, gdy coś jest schowane
-    const navEl = this.$('.nav');
-    navEl?.addEventListener('wheel', ev => {
-      if (getComputedStyle(navEl).flexDirection === 'column' || navEl.scrollWidth <= navEl.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+    // nasłuch na całej karcie (pasek bywa budowany od nowa po zmianie zakładek)
+    this.root.addEventListener('wheel', ev => {
+      const navEl = ev.target.closest?.('.nav');
+      if (!navEl || getComputedStyle(navEl).flexDirection === 'column' || navEl.scrollWidth <= navEl.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
       ev.preventDefault();
       navEl.scrollLeft += ev.deltaY;
     },{passive:false});
-    navEl?.addEventListener('scroll', () => this.navEdges(), {passive:true});
+    this.root.addEventListener('scroll', ev => { if (ev.target?.classList?.contains('nav')) this.navEdges(); }, {capture:true,passive:true});
     this.root.addEventListener('focusout', ev => {
       if (!this.navOpen) return;
       const nav = this.$('.nav');
@@ -3931,15 +3932,15 @@ class AuraDomu extends HTMLElement {
     const nav = this.$('.nav'), top = this.$('.top');
     if (!nav || !top) return;
     const row = getComputedStyle(nav).flexDirection !== 'column', max = nav.scrollWidth - nav.clientWidth;
-    const before = `${top.hasAttribute('data-scroll-left')}${top.hasAttribute('data-scroll-right')}`;
     top.toggleAttribute('data-scroll-left',row && max > 2 && nav.scrollLeft > 2);
     top.toggleAttribute('data-scroll-right',row && max > 2 && nav.scrollLeft < max - 2);
     // pojawienie się strzałki zwęża pasek: aktywna zakładka mogła wyjść poza krawędź, więc jeszcze raz ją pokazujemy
-    if (before !== `${top.hasAttribute('data-scroll-left')}${top.hasAttribute('data-scroll-right')}` && !this.navEdgeFix) { this.navEdgeFix = true; this.revealTab(); requestAnimationFrame(()=>{ this.navEdgeFix = false; }); }
   }
   // aktywna zakładka zawsze widoczna w przewijanym pasku (także po obróceniu ekranu)
-  revealTab() {
+  revealTab(again = false) {
     requestAnimationFrame(()=>this.navEdges());
+    // strzałka pojawia się po przewinięciu i zwęża pasek: po chwili sprawdzamy jeszcze raz, czy zakładka jest cała widoczna
+    if (!again) { clearTimeout(this.revealTimer); this.revealTimer = setTimeout(()=>this.revealTab(true),550); }
     const nav = this.$('.nav'), cur = nav?.querySelector('[aria-current=page]');
     this.navWidth = nav?.clientWidth;
     if (cur && getComputedStyle(nav).flexDirection === 'column') {
