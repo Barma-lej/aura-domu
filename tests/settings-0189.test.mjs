@@ -92,3 +92,25 @@ test('Ochrona: czujnik wykluczony z oceny nie psuje stanu, ale zostaje w pokoju'
   assert.ok(c.row('binary_sensor.okno_garaz'), 'nadal widoczny w Aurze');
   assert.equal(c.prefs().entities['binary_sensor.okno_garaz'].nosec, true);
 });
+
+test('ikona szybkiej akcji do wyboru; „Automatycznie” wraca do ikony z nazwy', () => {
+  const c = card();
+  multiPick(c, 'quick', ['switch.choinka']);
+  c.picking = {kind:'ui', id:'icon:switch.choinka'}; c.choosePicked('tree');
+  assert.equal(c.prefs().ui.quick_icons['switch.choinka'], 'tree');
+  assert.match(c.presets(c.getModel().rows), /M[^"]*"/);
+  c.picking = {kind:'ui', id:'icon:switch.choinka'}; c.choosePicked('');
+  assert.equal(c.prefs().ui.quick_icons, undefined);
+});
+
+test('kalendarz: wydarzenia ze słowami z Ustawień są ukryte (bez polskich znaków i wielkości liter)', () => {
+  const c = card();
+  const k = c.dayKey(Date.now() + 864e5);
+  c.calIds = () => [{entity:'calendar.rodzina'}];
+  c.loadCalendar = async () => {};
+  c.calFor = `calendar.rodzina|${c.calDays()}`;
+  c.calEvents = [{summary:'Urodziny Ani', start:{date:k}, end:{date:k}}, {summary:'Dentysta', start:{date:k}, end:{date:k}}];
+  assert.equal(c.calEventsSorted().length, 2);
+  c.setPrefs(p => { p.ui.cal_hide = 'URODZINY, spotkanie'; });
+  assert.deepEqual(c.calEventsSorted().map(e => e.summary), ['Dentysta']);
+});

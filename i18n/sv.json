@@ -995,7 +995,19 @@
     "Licz w ocenie Ochrony": "Räkna med i Säkerhet",
     "Nie licz w ocenie Ochrony": "Räkna inte med i Säkerhet",
     "Wszystkie osoby z Home Assistant": "Alla personer från Home Assistant",
-    "Wszystkie kalendarze": "Alla kalendrar"
+    "Wszystkie kalendarze": "Alla kalendrar",
+    "Ikona": "Ikon",
+    "Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.": "T.ex. födelsedag, möte. Skilj med kommatecken. En händelse med något av orden i namnet visas inte i Aura.",
+    "Ukryj wydarzenia ze słowami": "Dölj händelser med dessa ord",
+    "Zapisano": "Sparat",
+    "Scena": "Scen",
+    "Relaks": "Avkoppling",
+    "Film": "Film",
+    "Dzień": "Dag",
+    "Wyjście": "Gå hemifrån",
+    "Ciepło": "Värme",
+    "Ogród": "Trädgård",
+    "Start": "Start"
   },
   "countries": {
     "Australia": "Australien",
