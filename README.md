@@ -1,6 +1,6 @@
 <h1 align="center">Aura domu</h1>
 
-<p align="center"><b>A full-screen dashboard card for Home Assistant</b><br>Home, rooms, climate, heating, weather, energy, security, bin collection and Formula 1 — in one card.</p>
+<p align="center"><b>A full-screen dashboard card for Home Assistant</b><br>Home, rooms, climate, heating, weather, energy, security, bin collection, Formula 1 and football — in one card.</p>
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Release" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
@@ -69,6 +69,13 @@ From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weeken
 
 ![Formula 1](docs/screenshots/f1.webp)
 
+### Football
+Data from **[Team Tracker](https://github.com/vasqued2/ha-teamtracker)**, a free integration from Marketplace (formerly HACS) that reads ESPN: the next match with a countdown and a stadium drawing, the **live score** with the minute, the last result and **form** (W/D/L) from Home Assistant history. The **league table** around your favourite team and the **fixtures** come from any integration that provides them (for example Soccer Live), or from entities you set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
+
+How to start: install Team Tracker, add your team there (a league like Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal and the team), and the **Football** tab appears by itself. Without Team Tracker you won't see it. In **Settings → Sport** you choose F1, football, both or none, your favourite team, **spoiler-free mode** and badges. An optional match tile can show in "Now" on Home.
+
+![Football](docs/screenshots/football.webp)
+
 ### Settings
 Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
@@ -91,7 +98,7 @@ Marketplace and HACS add the dashboard resource for you and tell you about new v
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.18.10`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.0`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -226,7 +233,7 @@ Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. T
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.18.10`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.0`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |

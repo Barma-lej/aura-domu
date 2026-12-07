@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.19.0 (w przygotowaniu / in progress)
+## 0.19.0
 
 - PL: **Piłka nożna.** Nowa zakładka obok F1: najbliższy mecz z odliczaniem i rysunkiem stadionu, wynik na żywo z minutą, ostatni wynik, forma (W/R/P) z historii HA, tabela ligi wokół ulubionej drużyny i terminarz. Dane z darmowej integracji Team Tracker (HACS, ESPN). Tabela i terminarz z dowolnej integracji, która je podaje (np. Soccer Live), albo z encji w `football`. Drużyny mają tarcze Aury z inicjałami i kolorami; logo z integracji jest opcją.
 - PL: **Ustawienia → Sport:** F1, piłka nożna, oba albo ukryte; ulubiona drużyna; tryb bez spoilerów; herby. Opcjonalny kafelek meczu w „Teraz” na Domu.
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.18.10
 
