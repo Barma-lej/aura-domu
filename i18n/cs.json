@@ -1002,6 +1002,27 @@
     "Ceny na jutro jeszcze niedostępne.": "Ceny na zítřek zatím nejsou k dispozici.",
     "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Ceny na dnes a zítřek z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber a podobných integrací. Graf se zobrazí na kartě Energie.",
     "Przewiń zakładki w lewo": "Posunout karty doleva",
-    "Przewiń zakładki w prawo": "Posunout karty doprava"
+    "Przewiń zakładki w prawo": "Posunout karty doprava",
+    "Kalendarz koszy": "Kalendář odpadu",
+    "Temperatura na zewnątrz": "Venkovní teplota",
+    "z prognozy pogody": "z předpovědi počasí",
+    "Dom i domownicy": "Domov a členové",
+    "Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.": "Místo YAML. Uloženo ve vašem účtu HA, na všech zařízeních.",
+    "Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.": "Tlačítka pod koulí na Domově: scény, skripty, světla, spínače. Název změníte v okně zařízení.",
+    "Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.": "Nyní: všechny místnosti. Karta Místnosti vždy ukazuje všechny.",
+    "Wybierz pokoje": "Vybrat místnosti",
+    "Wybierz osoby": "Vybrat osoby",
+    "Wybierz kalendarze": "Vybrat kalendáře",
+    "To urządzenie jest w Aurze tylko do podglądu.": "Toto zařízení je v Auře jen pro zobrazení.",
+    "Kalendarze": "Kalendáře",
+    "Szybkie akcje": "Rychlé akce",
+    "Pokoje na Domu": "Místnosti na Domově",
+    "Najwyżej {n} pozycji.": "Nejvýše {n} položek.",
+    "Pozwól sterować": "Povolit ovládání",
+    "Tylko podgląd": "Jen zobrazit",
+    "Licz w ocenie Ochrony": "Započítat do Zabezpečení",
+    "Nie licz w ocenie Ochrony": "Nezapočítat do Zabezpečení",
+    "Wszystkie osoby z Home Assistant": "Všechny osoby z Home Assistantu",
+    "Wszystkie kalendarze": "Všechny kalendáře"
   }
 }

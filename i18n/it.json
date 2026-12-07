@@ -1003,6 +1003,27 @@
     "Ceny na jutro jeszcze niedostępne.": "I prezzi di domani non sono ancora disponibili.",
     "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prezzi di oggi e domani da Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber e integrazioni simili. Il grafico appare nella scheda Energia.",
     "Przewiń zakładki w lewo": "Scorri le schede a sinistra",
-    "Przewiń zakładki w prawo": "Scorri le schede a destra"
+    "Przewiń zakładki w prawo": "Scorri le schede a destra",
+    "Kalendarz koszy": "Calendario rifiuti",
+    "Temperatura na zewnątrz": "Temperatura esterna",
+    "z prognozy pogody": "dalla previsione meteo",
+    "Dom i domownicy": "Casa e famiglia",
+    "Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.": "Invece di YAML. Salvato nel tuo account HA, su tutti i dispositivi.",
+    "Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.": "Pulsanti sotto la sfera in Casa: scene, script, luci, interruttori. Il nome si cambia nella finestra del dispositivo.",
+    "Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.": "Ora: tutte le stanze. La scheda Stanze le mostra sempre tutte.",
+    "Wybierz pokoje": "Scegli le stanze",
+    "Wybierz osoby": "Scegli le persone",
+    "Wybierz kalendarze": "Scegli i calendari",
+    "To urządzenie jest w Aurze tylko do podglądu.": "Questo dispositivo è di sola lettura in Aura.",
+    "Kalendarze": "Calendari",
+    "Szybkie akcje": "Azioni rapide",
+    "Pokoje na Domu": "Stanze in Casa",
+    "Najwyżej {n} pozycji.": "Al massimo {n} elementi.",
+    "Pozwól sterować": "Consenti il controllo",
+    "Tylko podgląd": "Sola lettura",
+    "Licz w ocenie Ochrony": "Conta nella Sicurezza",
+    "Nie licz w ocenie Ochrony": "Non contare nella Sicurezza",
+    "Wszystkie osoby z Home Assistant": "Tutte le persone da Home Assistant",
+    "Wszystkie kalendarze": "Tutti i calendari"
   }
 }

@@ -15,6 +15,10 @@
 - EN: **Top menu on a computer.** When the tabs don't fit, arrows show at the sides and the mouse wheel scrolls the bar sideways. The "Aura domu" logo goes back to Home. The active tab is always fully visible. No change on phones.
 - EN: **Air conditioning:** in a mode without a single set point (fan only, dry) or with a from–to range, the card no longer says "off". It shows the mode or the range.
 - EN: **Electricity prices:** "groszy/kWh" is recognised too, and prices in PLN per MWh (for example RCE) are converted to kWh.
+- PL: **Ustawienia → Dom i domownicy (bez YAML).** Szybkie akcje pod kulą: sceny, skrypty, światła i przełączniki, w wybranej kolejności. Pokoje na Domu: które i w jakiej kolejności (zakładka Pokoje pokazuje wszystkie). Domownicy: np. bez konta technicznego. Kalendarze do zakładki Kalendarz. Kosze z dowolnego kalendarza HA. Temperatura na zewnątrz z własnego czujnika zamiast prognozy. Zapis na koncie HA.
+- PL: **Okno urządzenia:** „Tylko podgląd” chowa przyciski i blokuje polecenia z Aury. „Nie licz w ocenie Ochrony” pomija błędnie wykryty czujnik w stanie domu, a urządzenie dalej jest widoczne w pokoju. „Ukryj w Aura domu” działa jak dotąd.
+- EN: **Settings → Home and household (no YAML).** Quick actions under the orb: scenes, scripts, lights and switches, in your order. Rooms on Home: which ones and in what order (the Rooms tab shows all). Household: for example without a technical account. Calendars for the Calendar tab. Bins from any HA calendar. Outdoor temperature from your own sensor instead of the forecast. Saved to your HA account.
+- EN: **Device window:** "View only" hides the buttons and blocks commands from Aura. "Don't count in Security status" leaves a wrongly detected sensor out of the home status, while the device still shows in its room. "Hide in Aura domu" works as before.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 
