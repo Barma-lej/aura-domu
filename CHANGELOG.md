@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.10 (w przygotowaniu / in progress)
+## 0.18.10
 
 - PL: **Ελληνικά.** Pełne tłumaczenie na grecki, przysłane przez społeczność jako pull request. Wybór w Ustawieniach → Język, a przy greckim profilu HA karta przełącza się sama.
 - PL: **Koszty energii z własnych czujników.** Ustawienia kosztów energii: wskaż czujniki z HA dla kosztu dnia, kosztu miesiąca i prognozy rachunku (np. z opustem albo z własnej taryfy). Aura pokaże je zamiast własnego wyliczenia, a prognoza pojawi się na karcie kosztów. Zapis na koncie HA.
