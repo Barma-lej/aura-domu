@@ -928,6 +928,27 @@
     "Ceny na jutro jeszcze niedostępne.": "Prices for tomorrow are not available yet.",
     "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab.",
     "Przewiń zakładki w lewo": "Scroll tabs left",
-    "Przewiń zakładki w prawo": "Scroll tabs right"
+    "Przewiń zakładki w prawo": "Scroll tabs right",
+    "Kalendarz koszy": "Bin calendar",
+    "Temperatura na zewnątrz": "Outdoor temperature",
+    "z prognozy pogody": "from the weather forecast",
+    "Dom i domownicy": "Home and household",
+    "Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.": "Instead of YAML. Saved to your HA account, all devices.",
+    "Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.": "Buttons under the orb on Home: scenes, scripts, lights, switches. Change the name in the device window.",
+    "Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.": "Now: all rooms. The Rooms tab always shows all of them.",
+    "Wybierz pokoje": "Choose rooms",
+    "Wybierz osoby": "Choose people",
+    "Wybierz kalendarze": "Choose calendars",
+    "To urządzenie jest w Aurze tylko do podglądu.": "This device is view-only in Aura.",
+    "Kalendarze": "Calendars",
+    "Szybkie akcje": "Quick actions",
+    "Pokoje na Domu": "Rooms on Home",
+    "Najwyżej {n} pozycji.": "At most {n} items.",
+    "Pozwól sterować": "Allow control",
+    "Tylko podgląd": "View only",
+    "Licz w ocenie Ochrony": "Count in Security status",
+    "Nie licz w ocenie Ochrony": "Don’t count in Security status",
+    "Wszystkie osoby z Home Assistant": "All people from Home Assistant",
+    "Wszystkie kalendarze": "All calendars"
   }
 }

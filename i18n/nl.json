@@ -946,6 +946,27 @@
     "Ceny na jutro jeszcze niedostępne.": "Prijzen voor morgen zijn nog niet beschikbaar.",
     "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prijzen voor vandaag en morgen van Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber en vergelijkbare integraties. De grafiek staat op het tabblad Energie.",
     "Przewiń zakładki w lewo": "Tabbladen naar links scrollen",
-    "Przewiń zakładki w prawo": "Tabbladen naar rechts scrollen"
+    "Przewiń zakładki w prawo": "Tabbladen naar rechts scrollen",
+    "Kalendarz koszy": "Afvalkalender",
+    "Temperatura na zewnątrz": "Buitentemperatuur",
+    "z prognozy pogody": "uit de weersverwachting",
+    "Dom i domownicy": "Huis en bewoners",
+    "Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.": "In plaats van YAML. Opgeslagen in je HA-account, op alle apparaten.",
+    "Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.": "Knoppen onder de bol op Thuis: scènes, scripts, lampen, schakelaars. De naam wijzig je in het apparaatvenster.",
+    "Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.": "Nu: alle kamers. Het tabblad Kamers toont altijd alles.",
+    "Wybierz pokoje": "Kamers kiezen",
+    "Wybierz osoby": "Personen kiezen",
+    "Wybierz kalendarze": "Agenda’s kiezen",
+    "To urządzenie jest w Aurze tylko do podglądu.": "Dit apparaat is in Aura alleen ter weergave.",
+    "Kalendarze": "Agenda’s",
+    "Szybkie akcje": "Snelle acties",
+    "Pokoje na Domu": "Kamers op Thuis",
+    "Najwyżej {n} pozycji.": "Hoogstens {n} items.",
+    "Pozwól sterować": "Bediening toestaan",
+    "Tylko podgląd": "Alleen bekijken",
+    "Licz w ocenie Ochrony": "Meetellen in Beveiliging",
+    "Nie licz w ocenie Ochrony": "Niet meetellen in Beveiliging",
+    "Wszystkie osoby z Home Assistant": "Alle personen uit Home Assistant",
+    "Wszystkie kalendarze": "Alle agenda’s"
   }
 }

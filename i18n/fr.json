@@ -920,6 +920,27 @@
     "Ceny na jutro jeszcze niedostępne.": "Les prix de demain ne sont pas encore disponibles.",
     "Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.": "Prix d’aujourd’hui et de demain depuis Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber et des intégrations semblables. Le graphique apparaît dans l’onglet Énergie.",
     "Przewiń zakładki w lewo": "Faire défiler les onglets vers la gauche",
-    "Przewiń zakładki w prawo": "Faire défiler les onglets vers la droite"
+    "Przewiń zakładki w prawo": "Faire défiler les onglets vers la droite",
+    "Kalendarz koszy": "Calendrier des collectes",
+    "Temperatura na zewnątrz": "Température extérieure",
+    "z prognozy pogody": "de la prévision météo",
+    "Dom i domownicy": "Maison et habitants",
+    "Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.": "Au lieu du YAML. Enregistré dans votre compte HA, sur tous les appareils.",
+    "Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.": "Boutons sous la sphère sur Accueil : scènes, scripts, lumières, interrupteurs. Le nom se change dans la fenêtre de l’appareil.",
+    "Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.": "Maintenant : toutes les pièces. L’onglet Pièces les montre toujours toutes.",
+    "Wybierz pokoje": "Choisir les pièces",
+    "Wybierz osoby": "Choisir les personnes",
+    "Wybierz kalendarze": "Choisir les calendriers",
+    "To urządzenie jest w Aurze tylko do podglądu.": "Cet appareil est en lecture seule dans Aura.",
+    "Kalendarze": "Calendriers",
+    "Szybkie akcje": "Actions rapides",
+    "Pokoje na Domu": "Pièces sur Accueil",
+    "Najwyżej {n} pozycji.": "Au plus {n} éléments.",
+    "Pozwól sterować": "Autoriser le contrôle",
+    "Tylko podgląd": "Lecture seule",
+    "Licz w ocenie Ochrony": "Compter dans la Sécurité",
+    "Nie licz w ocenie Ochrony": "Ne pas compter dans la Sécurité",
+    "Wszystkie osoby z Home Assistant": "Toutes les personnes de Home Assistant",
+    "Wszystkie kalendarze": "Tous les calendriers"
   }
 }
