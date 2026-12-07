@@ -5,12 +5,12 @@ merged into the single card file at build time. A text that is not translated ye
 
 ## Add a language
 
-1. Copy `TEMPLATE.json` to `<code>.json`, for example `nl.json`, `de.json`, `ro.json`.
+1. Copy `TEMPLATE.json` to `<code>.json`, for example `sv.json`, `nl.json`, `de.json`, `ro.json`.
    Use the language code Home Assistant uses (`nl`, not `nl-NL`).
 2. Fill in:
-   - `name`: the language's own name, shown in Settings (`Nederlands`)
-   - `locale`: used for dates and numbers (`nl-NL`)
-   - `and`: the word for "and" in lists (`en`)
+   - `name`: the language's own name, shown in Settings (`Svenska`)
+   - `locale`: used for dates and numbers (`sv-SE`)
+   - `and`: the word for "and" in lists (`och`)
    - `wind`: 8 compass directions, starting at N and going clockwise
    - optional `countries`: English country name to your name, for the F1 tab
    - optional `plural`: `"ro"` for Romanian number forms. Leave it out otherwise.

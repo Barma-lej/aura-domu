@@ -18,7 +18,7 @@ function card(language, stored) {
 }
 
 test('kod języka HA trafia do dostępnego języka karty, nieznany do angielskiego', () => {
-  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sk','en']]) {
+  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','en'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sv','sv'],['sv-SE','sv'],['sv_SE','sv'],['it','it'],['it-IT','it'],['it_CH','it'],['sk','en']]) {
     assert.equal(card(ha).c.lang, want, ha);
   }
 });
@@ -49,6 +49,14 @@ test('rumuńska liczba mnoga („de” od 20), spójnik „și”, kierunki wiat
   assert.equal(run(`windNames()[6]`), 'V');
   assert.equal(run(`loc()`), 'ro-RO');
   assert.equal(run(`decSep()`), ',');
+});
+
+test('szwedzki: locale, separator dziesiętny i kierunki wiatru', () => {
+  const {run, c} = card('sv-SE');
+  assert.equal(c.lang, 'sv');
+  assert.equal(run('loc()'), 'sv-SE');
+  assert.equal(run('decSep()'), ',');
+  assert.equal(run('windNames().join()'), 'N,NO,O,SO,S,SV,V,NV');
 });
 
 test('Ustawienia pokazują przycisk każdego dostępnego języka', () => {
@@ -209,10 +217,10 @@ test('każdy tekst T(\'…\') w kodzie ma tłumaczenie EN (inaczej po angielsku 
   assert.match(out, /^OK/);
 });
 
-test('francuski (fr) i czeski (cs): kompletne słowniki, nazwy, format liczb', async () => {
+test('fr, cs, sv, it: kompletne słowniki, nazwy, format liczb', async () => {
   const fs = await import('node:fs');
   const tpl = JSON.parse(fs.readFileSync(new URL('../i18n/TEMPLATE.json', import.meta.url), 'utf8'));
-  for (const [code, name, locale] of [['fr','Français','fr-CA'],['cs','Čeština','cs-CZ']]) {
+  for (const [code, name, locale] of [['fr','Français','fr-CA'],['cs','Čeština','cs-CZ'],['sv','Svenska','sv-SE'],['it','Italiano','it-IT']]) {
     const l = JSON.parse(fs.readFileSync(new URL(`../i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.equal(l.name, name);
     assert.equal(l.locale, locale);
