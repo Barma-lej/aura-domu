@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.9 (w przygotowaniu / in progress)
+## 0.18.9
 
 - PL: **Górne menu na komputerze.** Gdy zakładki się nie mieszczą, po bokach pojawiają się strzałki, a kółko myszy przewija pasek w poziomie. Logo „Aura domu” wraca na Dom. Aktywna zakładka jest zawsze cała widoczna. Na telefonie bez zmian.
 - PL: **Klimatyzacja:** w trybie bez jednej nastawy (sam nawiew, osuszanie) albo z zakresem od–do karta nie pisze już „wyłączone”, tylko pokazuje tryb albo zakres.
