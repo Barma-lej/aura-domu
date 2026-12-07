@@ -84,3 +84,17 @@ test('ręcznie w Aurze: gniazdko wpisane w YAML jako światło przechodzi do Gni
   assert.ok(ids(room(c, 'salon').sockets).includes('switch.salon_socket_1'));
   assert.ok(ids(room(c, 'k').sockets).includes('switch.sonoff_r4_przekaznik'));
 });
+
+test('gniazdko nazwane od sprzętu („Lodówka”) rozpoznane po modelu urządzenia w HA; przełączniki pralki nie', () => {
+  const c = cardWith(makeHass({
+    areas:[{id:'kuchnia', name:'Kuchnia'}],
+    devices:[{id:'d_plug', area:'kuchnia', name:'Gniazdko 3', model:'Zigbee smart plug', manufacturer:'SONOFF'}, {id:'d_alexa', area:'kuchnia', name:'Czajnik', model:'Alexa Smart Plug'}, {id:'d_wm', area:'kuchnia', name:'Pralka', model:'WW90T'}],
+    entities:[
+      {id:'switch.lodowka', name:'Lodówka', device:'d_plug', state:'on'},
+      {id:'switch.lodowka_child_lock', name:'Lodówka Child lock', device:'d_plug', state:'off'},
+      {id:'switch.czajnik', name:'Czajnik', device:'d_alexa', state:'off'},
+      {id:'switch.pralka_prewash', name:'Pralka Prewash', device:'d_wm', state:'off'},
+    ],
+  }), {});
+  assert.deepEqual(ids(room(c, 'kuchnia').sockets), ['switch.czajnik', 'switch.lodowka']);
+});

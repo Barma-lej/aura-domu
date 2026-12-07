@@ -1386,7 +1386,10 @@ const oid = row => row.id.split('.').slice(1).join('.');
 const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t) && !notLight(row); };
 // gniazdko: klasa „outlet” w HA albo nazwa (plug, socket, gniazdko…), ale nie przełącznik ustawień urządzenia
 // (wskaźnik, LED, blokada, ochrona, sieć) – inne przełączniki nie są gniazdkami
-const isSocketName = row => { const t = fold(`${row.name} ${oid(row)}`); return (row.attrs?.device_class === 'outlet' || /plug|socket|outlet|gniazd|wtyczk|steckdose|stopcontact|prise|zasuvk|presa|uttag|eluttag/.test(t)) && !/indicator|wskaznik|kontrolk|(^|[\s_.\-])led([\s_.\-]|$)|status|lock|blokad|protect|ochron|network|siec|child|mute|power[\s_.\-]?on[\s_.\-]?(behavio|state)|restore|overload|przeciaz/.test(t); };
+const SOCKET_WORD = /plug|socket|outlet|gniazd|wtyczk|steckdose|stopcontact|prise|zasuvk|presa|uttag|ts011f|ts0121/;
+const SOCKET_NOT = /indicator|wskaznik|kontrolk|(^|[\s_.\-])led([\s_.\-]|$)|status|lock|blokad|protect|ochron|network|siec|child|mute|power[\s_.\-]?on[\s_.\-]?(behavio|state)|restore|overload|przeciaz/;
+// `device`: urządzenie HA tej encji – gniazdko nazwane od sprzętu („Lodówka”) rozpoznajemy po modelu („Zigbee smart plug”)
+const isSocketName = (row,device) => { const t = fold(`${row.name} ${oid(row)}`), d = fold(`${device?.model || ''} ${device?.name || ''} ${device?.name_by_user || ''}`); return (row.attrs?.device_class === 'outlet' || SOCKET_WORD.test(t) || SOCKET_WORD.test(d)) && !SOCKET_NOT.test(t); };
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
@@ -3027,7 +3030,7 @@ class AuraDomu extends HTMLElement {
     const row = this.row(ed.id);
     if (!row) { dlg.close(); return; }
     const own = this.prefs().entities[row.id] || {}, cover = row.domain === 'cover', toggle = toggleDomains.has(row.domain);
-    const now = cover ? this.coverKindOf(row) : toggle ? row.kind || (this.isLight(row) ? 'light' : row.domain === 'switch' && isSocketName(row) ? 'socket' : 'other') : row.vehicle ? 'vehicle' : '';
+    const now = cover ? this.coverKindOf(row) : toggle ? row.kind || (this.isLight(row) ? 'light' : row.domain === 'switch' && isSocketName(row,this._hass?.devices?.[this._hass?.entities?.[row.id]?.device_id]) ? 'socket' : 'other') : row.vehicle ? 'vehicle' : '';
     const kinds = cover ? ['shade','awning','window','gate','door','damper','other'] : toggle ? (row.domain === 'switch' ? ['light','fan','socket','other'] : ['light','fan','other']) : [];
     const rooms = this.getModel().roomsCfg;
     const group = row.domain === 'camera' ? this.camGroupOf(row.id) : null, stream = group ? this.prefs().cameras[group.key] || '' : '';
@@ -3320,7 +3323,7 @@ class AuraDomu extends HTMLElement {
         else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
         else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row))) cfg.lights.push(item);
         else if (row.domain === 'switch' && isFanName(row) && row.kind !== 'socket') cfg.lights.push({...item,type:'fan'});
-        else if (row.domain === 'switch' && (row.kind === 'socket' || isSocketName(row))) cfg.sockets.push(item);
+        else if (row.domain === 'switch' && (row.kind === 'socket' || isSocketName(row,devices[registry[row.id]?.device_id]))) cfg.sockets.push(item);
         else if (row.domain === 'climate') {
           cfg.climate.push(item);
           if ((row.attrs.hvac_modes || []).includes('heat') && !isAC(row)) heat.push({row,area});

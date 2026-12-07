@@ -19,6 +19,8 @@
 - PL: **Okno urządzenia:** „Tylko podgląd” chowa przyciski i blokuje polecenia z Aury. „Nie licz w ocenie Ochrony” pomija błędnie wykryty czujnik w stanie domu, a urządzenie dalej jest widoczne w pokoju. „Ukryj w Aura domu” działa jak dotąd.
 - EN: **Settings → Home and household (no YAML).** Quick actions under the orb: scenes, scripts, lights and switches, in your order. Rooms on Home: which ones and in what order (the Rooms tab shows all). Household: for example without a technical account. Calendars for the Calendar tab, and hiding events with chosen words (for example birthday). A chosen icon for each quick action. Bins from any HA calendar. Outdoor temperature from your own sensor instead of the forecast. Saved to your HA account.
 - EN: **Device window:** "View only" hides the buttons and blocks commands from Aura. "Don't count in Security status" leaves a wrongly detected sensor out of the home status, while the device still shows in its room. "Hide in Aura domu" works as before.
+- PL: **Gniazdka:** Aura rozpoznaje też gniazdka nazwane od sprzętu (np. „Lodówka”) po modelu urządzenia w HA, np. „Zigbee smart plug”, „Smart Plug”, TS011F.
+- EN: **Sockets:** Aura also finds plugs named after what they power (for example "Fridge") by the device model in HA, for example "Zigbee smart plug", "Smart Plug", TS011F.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 
