@@ -3073,6 +3073,9 @@ class AuraDomu extends HTMLElement {
       const hid = ROOM_LISTS.flatMap(key=>listOf(c[key]).map(i=>i.entity)).filter(id=>isObj(E[id]) && E[id].hidden);
       if (hid.length) this.hiddenByRoom.set(String(r.id),hid);
       for (const key of ROOM_LISTS) if (c[key]) c[key] = this.applyItems(c[key],key,E);
+      // przełącznik z listy świateł z kategorią „Gniazdko” (wybór w Aurze) idzie do sekcji Gniazdka tego pokoju
+      const toSocket = listOf(c.lights).filter(i=>i.entity.startsWith('switch.') && isObj(E[i.entity]) && E[i.entity].kind === 'socket');
+      if (toSocket.length) { c.lights = listOf(c.lights).filter(i=>!toSocket.includes(i)); c.sockets = [...listOf(c.sockets),...toSocket.map(({type,...i})=>i)]; }
       if (Array.isArray(c.devices)) c.devices = c.devices.filter(d=>!(isObj(E[d.entity || d.status]) && E[d.entity || d.status].hidden));
       const rp = isObj(P.rooms[String(r.id)]) ? P.rooms[String(r.id)] : {};
       for (const k of ['temperature','humidity']) if (typeof rp[k] === 'string' && live(rp[k])) c[k] = rp[k];
