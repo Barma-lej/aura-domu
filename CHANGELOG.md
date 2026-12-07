@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.19.1 (w przygotowaniu / in progress)
+## 0.19.1
 
 - PL: **Nowy wykres cen prądu:** 24 zaokrąglone słupki godzinowe (dane co 15 i 30 min są uśredniane), przełącznik Dzisiaj / Jutro, „Aktualna cena” w kolorze, przerywana linia „Teraz”, najniższa i najwyższa cena na dole.
 - PL: **Gniazdka:** przy dwóch czujnikach mocy Aura pomija „zużycie własne” gniazdka i bierze właściwy pobór. W oknie gniazdka można też wybrać czujnik mocy ręcznie.
