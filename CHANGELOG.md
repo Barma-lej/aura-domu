@@ -7,7 +7,7 @@
 - EN: **Football.** A new tab next to F1: the next match with a countdown and a stadium drawing, the live score with the minute, the last result, form (W/D/L) from HA history, the league table around your favourite team, and fixtures. Data from the free Team Tracker integration (HACS, ESPN). The table and fixtures come from any integration that provides them (for example Soccer Live) or from entities set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 - EN: **Settings → Sport:** F1, football, both or hidden; favourite team; spoiler-free mode; badges. An optional match tile in "Now" on Home.
 
-## 0.18.9 (w przygotowaniu / in progress)
+## 0.18.9
 
 - PL: **Górne menu na komputerze.** Gdy zakładki się nie mieszczą, po bokach pojawiają się strzałki, a kółko myszy przewija pasek w poziomie. Logo „Aura domu” wraca na Dom. Aktywna zakładka jest zawsze cała widoczna. Na telefonie bez zmian.
 - PL: **Klimatyzacja:** w trybie bez jednej nastawy (sam nawiew, osuszanie) albo z zakresem od–do karta nie pisze już „wyłączone”, tylko pokazuje tryb albo zakres.
