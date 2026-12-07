@@ -234,7 +234,7 @@ With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboa
 | `id`, `name`, `subtitle` | Id (URL `#pokoje/id`), name and subtitle. |
 | `temperature`, `humidity` | A sensor, a `climate.*` entity (uses `current_temperature`) or `entity#attribute`. |
 | `lights` | `{entity, name, type}` — `type: fan` is shown but not counted as a light. |
-| `sockets` | `{entity, name, power}` — smart plugs: on / off and power use (`power`, or a power sensor of the same device). Without `rooms`, Aura finds plugs in HA areas by itself. |
+| `sockets` | `{entity, name, power}` — smart plugs: on / off and power use (`power`, or a power sensor of the same device). Without it, Aura adds plugs it finds in the HA area with the same id or name (not ones already listed in `rooms`); `sockets: []` turns this off. |
 | `climate` | `{entity, name, note}` — thermostats and air conditioners. |
 | `media` | `{entity, name, volume_entity, speaker}` — play / pause and volume. |
 | `covers` | `{entity, name, type}` — position and ▲ ■ ▼ as the cover supports them. Use `type: gate`, `garage` or `door` for an entrance. Use `type: shade` **only** for a blind that the card does not recognise. It never overrides a gate, garage or door class from Home Assistant, or the `locks` list. |

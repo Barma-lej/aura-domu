@@ -60,8 +60,18 @@ test('gniazdko przeniesione do innego pokoju i kategoria w oknie edycji', () => 
   assert.ok(ids(room(c, 'salon').sockets).includes('switch.sonoff_r4_przekaznik'));
 });
 
-test('własna konfiguracja rooms bez „sockets” działa jak wcześniej, z „sockets” pokazuje sekcję', () => {
-  const c = cardWith(home(), {rooms:[{id:'salon', name:'Salon', lights:[{entity:'switch.salon_lamp'}]}, {id:'k', name:'K', sockets:[{entity:'switch.pralka_plug'}]}]});
-  assert.equal(room(c, 'salon').sockets, undefined);
+test('własne rooms z YAML: gniazdka z obszaru HA o tym samym id albo nazwie; bez tych już wpisanych; sockets: [] wyłącza', () => {
+  const c = cardWith(home(), {rooms:[
+    {id:'salon', name:'Salon', lights:[{entity:'switch.salon_lamp'}, {entity:'switch.salon_socket_1'}]},
+    {id:'bath', name:'Łazienka'},
+    {id:'kuchnia', name:'Kuchnia', sockets:[]},
+    {id:'k', name:'K', sockets:[{entity:'switch.pralka_plug'}]},
+  ]});
+  assert.deepEqual(ids(room(c, 'salon').sockets), ['switch.tv_plug'], 'gniazdko wpisane jako światło zostaje światłem');
+  assert.ok(ids(room(c, 'salon').lights).includes('switch.salon_socket_1'));
+  assert.equal(room(c, 'bath').sockets, undefined, 'pralka_plug jest już wpisana w pokoju K');
   assert.deepEqual(ids(room(c, 'k').sockets), ['switch.pralka_plug']);
+  assert.equal(room(c, 'kuchnia')?.sockets?.length ?? 0, 0);
+  const c2 = cardWith(home(), {rooms:[{id:'x', name:'Łazienka'}]});
+  assert.deepEqual(ids(room(c2, 'x').sockets), ['switch.pralka_plug'], 'po nazwie obszaru');
 });
