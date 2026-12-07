@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Wydanie" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
-  <a href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Default-41BDF5?style=flat-square"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img alt="Marketplace (dawniej HACS)" src="https://img.shields.io/badge/Marketplace%20(formerly%20HACS)-Default-41BDF5?style=flat-square"></a>
   <img alt="Licencja" src="https://img.shields.io/github/license/krystianokris/aura-domu?style=flat-square">
 </p>
 
@@ -76,11 +76,18 @@ Motyw (jasny, ciemny, jak w systemie), **język** (jedna lista: jak w Home Assis
 
 ## Instalacja
 
-### HACS (zalecane)
+### Marketplace (dawniej HACS) — zalecane
+Od Home Assistant 2026.11 HACS jest wbudowany w Home Assistant jako **Marketplace**. Aura domu jest na jego domyślnej liście.
+
+**Home Assistant 2026.11 lub nowszy (Marketplace):**
+1. Wejdź w **Ustawienia → Marketplace** i wyszukaj **Aura domu**.
+2. Otwórz kartę → **Zainstaluj**. Odśwież przeglądarkę (Ctrl+Shift+R).
+
+**Starszy Home Assistant (HACS):**
 1. Otwórz **HACS** i wyszukaj **Aura domu**.
 2. Otwórz kartę → **Pobierz**. Odśwież przeglądarkę (Ctrl+Shift+R).
 
-HACS sam doda zasób i będzie informował o nowych wersjach. Jeśli Aura była wcześniej dodana jako repozytorium niestandardowe, ten wpis można usunąć — Aura domu jest już na domyślnej liście HACS.
+Marketplace i HACS same dodają zasób pulpitu i informują o nowych wersjach. Jeśli zasoby pulpitu masz w YAML, dopisz linię zasobu, którą pokaże okno instalacji. Aura była już zainstalowana przez HACS? Po aktualizacji Home Assistant do 2026.11 Marketplace przejmuje ją razem z zasobem, więc nie trzeba nic instalować od nowa. Jeśli Aura była wcześniej dodana jako repozytorium niestandardowe, ten wpis można usunąć, bo Aura domu jest na domyślnej liście. Więcej: [Marketplace w dokumentacji Home Assistant](https://www.home-assistant.io/integrations/marketplace/) (po angielsku).
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
@@ -228,7 +235,7 @@ Kołem zębatym obok tytułu zakładki wybierz **Duży**, **Mały** lub **Ukryty
 
 **Ustawienia przetrwają aktualizację.** Ustawienia Aury (na koncie HA albo na tym ekranie) i YAML pulpitu zostają. Aktualizacja podmienia tylko `aura-domu.js`, więc nie zmieniaj tego pliku ręcznie: zmiany wpisuj w YAML albo w Ustawieniach.
 
-Przy instalacji przez HACS zaktualizuj Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.18.7`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
+Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.18.7`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
 
 ### Pokój (`rooms[]`)
 | Opcja | Opis |
@@ -245,7 +252,7 @@ Przy instalacji przez HACS zaktualizuj Aurę i odśwież pulpit. Przy instalacji
 | `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` bierze encję `vacuum.*` i pokazuje Sprzątaj / Wstrzymaj / Do stacji według możliwości robota); dowolne pola z encjami (`remaining`, `progress`, `filter`…) pokazują się jako wiersze; `switches`, `problems` i przyciski (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
 
 ## Pulpit na cały ekran
-Bez paska HA i menu bocznego — jak na zrzutach. Zainstaluj [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) z HACS i dodaj na górze YAML pulpitu:
+Bez paska HA i menu bocznego — jak na zrzutach. Zainstaluj [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) z Marketplace (dawniej HACS) i dodaj na górze YAML pulpitu:
 ```yaml
 kiosk_mode:
   kiosk: true

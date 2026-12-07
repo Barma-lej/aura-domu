@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.8 (w przygotowaniu / in progress)
+
+- PL: **Instrukcja instalacji: Marketplace (dawniej HACS).** Od Home Assistant 2026.11 HACS jest wbudowany jako Marketplace (Ustawienia → Marketplace → Zainstaluj). README PL i EN opisują teraz oba sposoby: Marketplace w nowym HA i HACS w starszym. Dodana uwaga, że po aktualizacji HA Aura zainstalowana przez HACS przechodzi do Marketplace sama. Sama karta się nie zmienia. Dziękuję @deuszx za zgłoszenie (#14).
+- EN: **Install guide: Marketplace (formerly HACS).** Since Home Assistant 2026.11, HACS is built in as Marketplace (Settings → Marketplace → Install). The English and Polish READMEs now cover both: Marketplace on new HA and HACS on older HA. A note says that Aura installed with HACS moves to Marketplace by itself after the HA update. The card itself does not change. Thanks to @deuszx for the report (#14).
+
 ## 0.18.7
 
 - PL: **Svenska i Italiano.** Pełne tłumaczenia na szwedzki i włoski, przysłane przez społeczność jako pull requesty. Wybór w Ustawieniach → Język, a przy szwedzkim albo włoskim profilu HA karta przełącza się sama. Dziękuję @yeager (szwedzki) i @szagari (włoski)!
