@@ -72,3 +72,13 @@ test('appliance Start and Stop need a second tap', () => {
   assert.equal(calls.length, 1);
   assert.equal(c.lockArm, null);
 });
+
+test('0.19.8: Team Tracker sports with clear names (soccer first) and other sports shown without table; tab becomes "Sport"', () => {
+  const h = makeHass({language:'en', entities:[{id:'sensor.nfl_bills', name:'Bills', state:'PRE', attrs:{sport:'football', league:'NFL', team_name:'Bills', team_abbr:'BUF', opponent_name:'Jets', opponent_abbr:'NYJ', date:'2099-01-01T18:00:00Z'}, platform:'teamtracker'}]});
+  const c = cardWith(h, {});
+  const fields = c.ttFields({data_schema:[{name:'sport_key', type:'select', options:[['football','Football'],['soccer-us','Soccer (U.S.)'],['soccer-intl','Soccer (International)']]}]});
+  assert.deepEqual(fields[0].options.map(([v,l])=>`${v}=${l}`), ['soccer-intl=Football (soccer) – worldwide','soccer-us=Football (soccer) – USA (MLS)','football=American football (NFL, NCAA)']);
+  assert.equal(c.footballTeams().length, 1);
+  assert.equal(c.fbSoccer(c.row('sensor.nfl_bills')), false);
+  assert.equal(c.tabLabel('football'), 'Sport');
+});

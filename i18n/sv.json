@@ -1126,7 +1126,22 @@
     "Oprogramowanie": "Programvara",
     "aktualizacja gotowa": "uppdatering klar",
     "Przedni bagażnik": "Frunk",
-    "Bagażnik": "Bagageutrymme"
+    "Bagażnik": "Bagageutrymme",
+    "Piłka nożna – Europa i świat": "Fotboll – Europa och världen",
+    "Piłka nożna – USA (MLS)": "Fotboll – USA (MLS)",
+    "Futbol amerykański (NFL, NCAA)": "Amerikansk fotboll (NFL, NCAA)",
+    "Futbol australijski": "Australisk fotboll",
+    "Koszykówka (NBA i inne)": "Basket (NBA m.fl.)",
+    "Hokej (NHL i inne)": "Ishockey (NHL m.fl.)",
+    "Baseball (MLB)": "Baseboll (MLB)",
+    "Siatkówka": "Volleyboll",
+    "Tenis": "Tennis",
+    "Golf": "Golf",
+    "MMA": "MMA",
+    "Wyścigi": "Motorsport",
+    "Krykiet": "Cricket",
+    "Własne źródło (zaawansowane)": "Egen källa (avancerat)",
+    "Piłka nożna ma pełny widok: mecz, wynik, tabelę i formę. Inne sporty pokazują najbliższy mecz i wynik.": "Fotboll har full vy: match, resultat, tabell och form. Andra sporter visar nästa match och resultatet."
   },
   "countries": {
     "Australia": "Australien",

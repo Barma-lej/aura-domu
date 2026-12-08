@@ -1,9 +1,13 @@
 # Changelog
 
-## 0.19.8 (w przygotowaniu / in progress)
+## 0.19.8
 
 - PL: **Nowe rysunki** w nagłówkach Multimediów i Ustawień.
 - EN: **New drawings** in the Media and Settings headers.
+- PL: **Sport:** w kreatorze „Dodaj drużynę” sporty mają jasne nazwy (piłka nożna na górze, „Futbol amerykański (NFL)” zamiast mylącego „Football”). Drużyny innych sportów (NFL, NBA, NHL…) też są widoczne: najbliższy mecz i wynik; tabela i forma tylko dla piłki nożnej. Zakładka nazywa się wtedy „Sport”.
+- EN: **Sport:** in "Add team" the sports have clear names (football (soccer) first, "American football (NFL)" instead of a confusing "Football"). Teams of other sports (NFL, NBA, NHL…) are shown too: the next game and the score; the table and form only for football (soccer). The tab is then called "Sport".
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.19.7
 
