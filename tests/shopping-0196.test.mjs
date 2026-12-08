@@ -60,3 +60,16 @@ test('no todo lists: no tile', () => {
   const {c} = setup([]);
   assert.equal(c.todoHomeCard(), '');
 });
+
+test('#28: greeting from a HA sensor (YAML or Settings), back to automatic when unavailable', () => {
+  const h = makeHass({language:'en', entities:[{id:'sensor.aura_greeting', name:'Greeting', state:'Good morning, Eugenia and Jens'}]});
+  h.user = {name:'Wandtablet'};
+  const c = cardWith(h, {greeting_entity:'sensor.aura_greeting'});
+  assert.equal(c.greeting(), 'Good morning, Eugenia and Jens');
+  h.states['sensor.aura_greeting'].state = 'unavailable'; c.model = null;
+  assert.match(c.greeting(), /Wandtablet$/);
+  const d = cardWith(makeHass({language:'en', entities:[{id:'sensor.aura_greeting', name:'Greeting', state:'Hi all'}]}), {});
+  d.prefs = () => ({entities:{}, rooms:{}, cameras:{}, energy:{}, ui:{greeting_entity:'sensor.aura_greeting'}});
+  assert.equal(d.greeting(), 'Hi all');
+  assert.ok(d.pickOptions('ui','greeting_entity').options.some(([v])=>v === 'sensor.aura_greeting'));
+});

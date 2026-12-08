@@ -1127,6 +1127,9 @@
     "Wyczyść kupione": "ล้างที่ซื้อแล้ว",
     "Nie udało się zmienić listy.": "เปลี่ยนรายการไม่สำเร็จ",
     "rzecz": "ชิ้น",
-    "rzeczy": "ชิ้น"
+    "rzeczy": "ชิ้น",
+    "Powitanie": "คำทักทาย",
+    "pora dnia i imię": "ช่วงเวลาของวันและชื่อ",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "เช่น เซนเซอร์เทมเพลตใน HA ที่ทักทายสมาชิกในบ้านด้วยชื่อ เหมาะกับแท็บเล็ตที่ใช้บัญชีทางเทคนิค"
   }
 }

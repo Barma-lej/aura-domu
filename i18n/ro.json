@@ -1126,7 +1126,10 @@
     "Wyczyść kupione": "Șterge cumpăratele",
     "Nie udało się zmienić listy.": "Lista nu a putut fi modificată.",
     "rzecz": "produs",
-    "rzeczy": "produse"
+    "rzeczy": "produse",
+    "Powitanie": "Salut",
+    "pora dnia i imię": "momentul zilei și numele",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "De exemplu un senzor șablon din HA care salută pe toată lumea pe nume. Util pe o tabletă cu cont tehnic."
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

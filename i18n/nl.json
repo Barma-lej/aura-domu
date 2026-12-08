@@ -1125,6 +1125,9 @@
     "Wyczyść kupione": "Gekochte wissen",
     "Nie udało się zmienić listy.": "Kon de lijst niet wijzigen.",
     "rzecz": "item",
-    "rzeczy": "items"
+    "rzeczy": "items",
+    "Powitanie": "Begroeting",
+    "pora dnia i imię": "tijd van de dag en naam",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Bijvoorbeeld een HA-templatesensor die iedereen bij naam begroet. Handig op een tablet met een technisch account."
   }
 }

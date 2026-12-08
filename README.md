@@ -216,6 +216,7 @@ rooms:
 |---|---|
 | `title` | Name in the top-left corner (default "Aura domu"). |
 | `name` | Name in the greeting (default: your HA user). |
+| `greeting_entity` | A sensor whose state is the whole greeting, for example a template "Good morning, Anna and Ben" for a wall tablet with a technical account. Also in Settings → Home and household. |
 | `weather_entity` | Weather entity (default: the first one found). |
 | `climate_entity` | Thermostat on the *Climate* tile of the home screen. |
 | `power_entity` | House power draw (W or kW). |

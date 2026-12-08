@@ -1099,6 +1099,9 @@
     "Wyczyść kupione": "Effacer les achats",
     "Nie udało się zmienić listy.": "Impossible de modifier la liste.",
     "rzecz": "article",
-    "rzeczy": "articles"
+    "rzeczy": "articles",
+    "Powitanie": "Salutation",
+    "pora dnia i imię": "moment de la journée et nom",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Par exemple un capteur modèle HA qui salue chacun par son prénom. Pratique sur une tablette avec un compte technique."
   }
 }

@@ -1127,6 +1127,9 @@
     "Wyczyść kupione": "Smazat koupené",
     "Nie udało się zmienić listy.": "Seznam se nepodařilo změnit.",
     "rzecz": "položka",
-    "rzeczy": "položek"
+    "rzeczy": "položek",
+    "Powitanie": "Pozdrav",
+    "pora dnia i imię": "denní doba a jméno",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Např. šablonový senzor z HA, který zdraví členy domácnosti jménem. Hodí se na tabletu s technickým účtem."
   }
 }

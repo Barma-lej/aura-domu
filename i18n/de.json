@@ -1125,6 +1125,9 @@
     "Wyczyść kupione": "Gekaufte löschen",
     "Nie udało się zmienić listy.": "Die Liste konnte nicht geändert werden.",
     "rzecz": "Artikel",
-    "rzeczy": "Artikel"
+    "rzeczy": "Artikel",
+    "Powitanie": "Begrüßung",
+    "pora dnia i imię": "Tageszeit und Name",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Zum Beispiel ein HA-Template-Sensor, der alle beim Namen begrüßt. Praktisch auf einem Tablet mit eigenem Konto."
   }
 }

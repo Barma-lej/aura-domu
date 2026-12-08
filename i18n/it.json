@@ -1128,6 +1128,9 @@
     "Wyczyść kupione": "Cancella comprati",
     "Nie udało się zmienić listy.": "Impossibile modificare la lista.",
     "rzecz": "articolo",
-    "rzeczy": "articoli"
+    "rzeczy": "articoli",
+    "Powitanie": "Saluto",
+    "pora dnia i imię": "momento della giornata e nome",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Ad esempio un sensore template di HA che saluta tutti per nome. Utile su un tablet con un account tecnico."
   }
 }

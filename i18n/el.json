@@ -1099,6 +1099,9 @@
     "Wyczyść kupione": "Καθαρισμός αγορασμένων",
     "Nie udało się zmienić listy.": "Δεν ήταν δυνατή η αλλαγή της λίστας.",
     "rzecz": "είδος",
-    "rzeczy": "είδη"
+    "rzeczy": "είδη",
+    "Powitanie": "Χαιρετισμός",
+    "pora dnia i imię": "ώρα της ημέρας και όνομα",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "Π.χ. αισθητήρας προτύπου του HA που χαιρετά τα μέλη του σπιτιού με το όνομά τους. Χρήσιμο σε tablet με τεχνικό λογαριασμό."
   }
 }

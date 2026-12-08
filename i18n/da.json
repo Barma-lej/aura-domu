@@ -1099,6 +1099,9 @@
     "Wyczyść kupione": "Ryd købte",
     "Nie udało się zmienić listy.": "Listen kunne ikke ændres.",
     "rzecz": "vare",
-    "rzeczy": "varer"
+    "rzeczy": "varer",
+    "Powitanie": "Hilsen",
+    "pora dnia i imię": "tid på dagen og navn",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "F.eks. en HA-skabelonsensor, der hilser på husstanden ved navn. Praktisk på en tablet med en teknisk konto."
   }
 }

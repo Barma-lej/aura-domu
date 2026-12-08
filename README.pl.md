@@ -226,6 +226,7 @@ Więcej przykładów:
 |---|---|
 | `title` | Nazwa w lewym górnym rogu (domyślnie „Aura domu”). |
 | `name` | Imię w powitaniu (domyślnie z konta HA). |
+| `greeting_entity` | Czujnik, którego stan jest całym powitaniem, np. szablon „Dzień dobry, Ania i Ben” dla tabletu na koncie technicznym. Także w Ustawienia → Dom i domownicy. |
 | `weather_entity` | Encja pogody (domyślnie pierwsza znaleziona). |
 | `climate_entity` | Termostat na kafelku *Klimat* na stronie Dom. |
 | `power_entity` | Chwilowy pobór mocy domu (W lub kW). |

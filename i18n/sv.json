@@ -1099,7 +1099,10 @@
     "Wyczyść kupione": "Rensa köpta",
     "Nie udało się zmienić listy.": "Det gick inte att ändra listan.",
     "rzecz": "vara",
-    "rzeczy": "varor"
+    "rzeczy": "varor",
+    "Powitanie": "Hälsning",
+    "pora dnia i imię": "tid på dygnet och namn",
+    "Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.": "T.ex. en HA-mallsensor som hälsar på alla med namn. Praktiskt på en surfplatta med ett tekniskt konto."
   },
   "countries": {
     "Australia": "Australien",

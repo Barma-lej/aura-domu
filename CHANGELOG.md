@@ -2,6 +2,10 @@
 
 ## 0.19.6 (w przygotowaniu / in progress)
 
+- PL: **Powitanie z czujnika HA:** Ustawienia → Dom i domownicy → Powitanie albo `greeting_entity`. Np. szablon „Dzień dobry, Ewa i Jan” na tablecie z kontem technicznym.
+- EN: **Greeting from a HA sensor:** Settings → Home and household → Greeting, or `greeting_entity`. For example a template "Good morning, Eugenia and Jens" on a tablet with a technical account.
+- PL: **Deutsch:** poprawki słownictwa i jednolite nazwy zakładek (od społeczności).
+- EN: **Deutsch:** wording fixes and consistent tab names (from the community).
 - PL: **Zakupy:** kafelek na Domu z listą zakupów z Home Assistant (`todo.*`, np. lista HA, Mealie, Bring, Todoist). Stuknięcie otwiera listę: dopisywanie, odhaczanie i „Wyczyść kupione”. Kilka list z przełączaniem; wybór list w Ustawienia → Dom i domownicy. Wspólna dla wszystkich domowników.
 - EN: **Shopping:** a Home tile with your shopping list from Home Assistant (`todo.*`, for example the HA list, Mealie, Bring, Todoist). Tap it to open the list: add, tick off and "Clear bought". Several lists with switching; choose lists in Settings → Home and household. Shared by everyone at home.
 
