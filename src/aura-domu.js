@@ -1101,6 +1101,7 @@ const signalScenes = `
 let LANG = 'pl';
 const EN = {
   'Duża liczba na kafelku Energia':'Big number on the Energy tile','Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.':'For example grid import instead of home use. The chart under the number shows the same sensor.',
+  'Piłka nożna to „Soccer”. „Football” to futbol amerykański.':'Football (soccer) is under "Soccer". "Football" is American football.',
   'Usuń':'Remove','Dodaj drużynę':'Add team','Chwilę…':'One moment…','Najpierw zainstaluj Team Tracker w Marketplace (dawniej HACS) i uruchom ponownie Home Assistant.':'Install Team Tracker from Marketplace (formerly HACS) first and restart Home Assistant.','Ta drużyna jest już dodana.':'This team is already added.','Nie udało się: {r}':'Could not do it: {r}',
   'Znajdź drużynę':'Find a team','Wybierz drużynę':'Choose a team','Drużyna':'Team','Własna liga':'Custom league','Zawodnik':'Athlete','Nazwa drużyny, np. Legia':'Team name, for example Arsenal','Skrót drużyny (np. LEG)':'Team abbreviation (for example ARS)','Nazwa (opcjonalnie)':'Name (optional)',
   'Nie znaleziono drużyny. Spróbuj innej nazwy.':'No team found. Try another name.','Nie udało się pobrać listy drużyn.':'Could not get the list of teams.','Dalej':'Next','Dodano: {n}':'Added: {n}','Drużyny dodaje administrator Home Assistant (Team Tracker).':'Teams are added by a Home Assistant administrator (Team Tracker).','Śledzone drużyny':'Followed teams','Stuknij ponownie, aby usunąć':'Tap again to remove','Usunięto':'Removed',
@@ -2328,6 +2329,8 @@ class AuraDomu extends HTMLElement {
     </main>`;
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
+    // Enter w polu kreatora drużyn: jak „Dalej”, bez wysyłania formularza (to przeładowałoby stronę)
+    this.root.addEventListener('submit', ev => { if (!ev.target.closest?.('.tt-form')) return; ev.preventDefault(); this.$('[data-act=tt-next]')?.click(); });
     // górny pasek na komputerze: kółko myszy przewija zakładki w poziomie, strzałki pokazują się, gdy coś jest schowane
     // nasłuch na całej karcie (pasek bywa budowany od nowa po zmianie zakładek)
     this.root.addEventListener('wheel', ev => {
@@ -6223,7 +6226,7 @@ class AuraDomu extends HTMLElement {
     const errs = {no_teams_found:'Nie znaleziono drużyny. Spróbuj innej nazwy.',cannot_fetch_teams:'Nie udało się pobrać listy drużyn.'};
     const fields = this.ttFields(fl), choice = fields.filter(f=>f.options);
     const err = Object.values(isObj(fl.errors) ? fl.errors : {}).map(k=>T(errs[k] || String(k))).join(' ');
-    const where = fl.description_placeholders?.league_name || fl.description_placeholders?.sport_name || '';
+    const where = fl.description_placeholders?.league_name || fl.description_placeholders?.sport_name || (fl.step_id === 'user' ? T('Piłka nożna to „Soccer”. „Football” to futbol amerykański.') : '');
     let body;
     if (choice.length === 1 && fields.length === 1) {
       const f = choice[0];
