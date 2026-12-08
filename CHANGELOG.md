@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.19.5 (w przygotowaniu / in progress)
+## 0.19.5
 
 - PL: **AGD w każdym języku** (od społeczności): zmywarki, pralki, suszarki, ekspresy do kawy i piekarniki z Home Connect, Miele, SmartThings, LG ThinQ i podobnych są rozpoznawane niezależnie od języka HA. Karta pokazuje stan, drzwi, start, czas trwania, koniec i postęp, a w spoczynku wybór programu ze **Startem**; w trakcie **Stop** i Pauza. Start i Stop wymagają drugiego stuknięcia. Powiadomienie po końcu programu.
 - EN: **Appliances in any language** (from the community): dishwashers, washers, dryers, coffee machines and ovens from Home Connect, Miele, SmartThings, LG ThinQ and similar are recognised in any HA language. The card shows status, door, start time, duration, end and progress, and while idle a programme picker with **Start**; while running **Stop** and Pause. Start and Stop need a second tap. A notice when a programme ends.
@@ -16,6 +16,8 @@
 - EN: **Energy:** zero without a minus sign (instead of "-0 kWh"), the gas meter hides without a gas sensor, no repeated "Power now" tile, one note under costs instead of "Reading" on every line.
 - PL: **Nazwy:** czujniki nazwane tylko „Energia”, „Ruch” itp. dostają pełną nazwę z urządzeniem.
 - EN: **Names:** sensors named only "Energy", "Motion" and similar get the full name with the device.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.19.4
 
