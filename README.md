@@ -73,7 +73,7 @@ From [F1 Sensor](https://github.com/Nicxe/f1_sensor): race countdown, the weeken
 ### Football
 Data from **[Team Tracker](https://github.com/vasqued2/ha-teamtracker)**, a free integration from Marketplace (formerly HACS) that reads ESPN: the next match with a countdown and a stadium drawing, the **live score** with the minute, the last result and **form** (W/D/L) from Home Assistant history. The **league table** around your favourite team and the **fixtures** come from any integration that provides them (for example Soccer Live), or from entities you set in `football`. Teams get Aura shields with initials and colours; logos from the integration are optional.
 
-How to start: install Team Tracker, add your team there (a league like Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal and the team), and the **Football** tab appears by itself. Without Team Tracker you won't see it. In **Settings → Sport** you choose F1, football, both or none, your favourite team, **spoiler-free mode** and badges. An optional match tile can show in "Now" on Home.
+How to start: install Team Tracker and add your team in **Settings → Sport → Add team** in Aura (HA administrator; Aura runs the Team Tracker setup for you), or in Team Tracker itself (a league like Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 or Liga Portugal and the team), and the **Football** tab appears by itself. Without Team Tracker you won't see it. In **Settings → Sport** you choose F1, football, both or none, your favourite team, **spoiler-free mode** and badges. An optional match tile can show in "Now" on Home.
 
 ![Football](docs/screenshots/football.webp)
 
@@ -308,6 +308,7 @@ This is a beta — every comment helps: [report a bug or suggest a change](../..
 A big thank you to the people who help make Aura domu better:
 
 - **Michael Dias**: for testing Aura domu, finding bugs, and sharing detailed feedback and great ideas.
+- **Leszek Koźmiński**: for suggestions, tips and ideas that made Aura domu better.
 
 ## ☕ Support the project
 Aura domu is free, and all features are available to everyone. If you enjoy it, you can [buy me a coffee](https://buymeacoffee.com/krystianokris). It's completely optional. Ideas, bug reports and translations help just as much. Thank you!

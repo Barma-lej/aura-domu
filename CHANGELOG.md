@@ -4,6 +4,12 @@
 
 - PL: **ไทย.** Tłumaczenie na tajski od społeczności. Przy tajskim profilu HA karta przełącza się sama.
 - EN: **ไทย.** A Thai translation from the community. With a Thai HA profile the card switches by itself.
+- PL: **Piłka: dodawanie drużyn w Aurze.** Ustawienia → Sport → Dodaj drużynę: sport, liga, wyszukanie drużyny i gotowe. Aura uruchamia kreator Team Tracker w HA (konto administratora). Lista śledzonych drużyn z usuwaniem.
+- EN: **Football: add teams in Aura.** Settings → Sport → Add team: sport, league, search for the team and done. Aura runs the Team Tracker setup in HA (administrator account). A list of followed teams with remove.
+- PL: **Chip „słabe baterie”** na Domu można stuknąć: lista słabych baterii, „Wycisz” dla pojedynczej baterii i wyłączenie całego chipa. Ochrona dalej pokazuje wszystkie.
+- EN: **The "low batteries" chip** on Home can be tapped: a list of low batteries, "Mute" for a single battery and turning the whole chip off. Security still shows all of them.
+- PL: **Kafelek Energia:** w Ustawienia → Dom i domownicy wybierzesz czujnik dla dużej liczby i wykresu, np. pobór z sieci zamiast poboru domu.
+- EN: **Energy tile:** in Settings → Home and household choose the sensor for the big number and the chart, for example grid import instead of home use.
 
 ## 0.19.3
 

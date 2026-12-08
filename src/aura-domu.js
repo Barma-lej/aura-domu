@@ -135,6 +135,7 @@ button svg{flex:none}
 #summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;color:var(--muted);min-height:1.45em}
 .state-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;color:var(--ink)}
 .state-chip svg{width:13px;height:13px;color:var(--signal)}
+button.state-chip{cursor:pointer;font:inherit;font-size:11px;min-height:28px}
 .stage-foot{position:absolute;inset:auto 20px 0 41px;min-height:45px;display:flex;align-items:center;gap:10px;z-index:3;color:var(--muted);font-size:12px;border-top:1px solid color-mix(in srgb,var(--muted) 19%,transparent);pointer-events:none}
 .stage-foot button{pointer-events:auto;margin-left:auto;min-height:31px;padding:5px 11px}
 .weather{display:flex;align-items:center;gap:8px}
@@ -433,6 +434,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ring-item[aria-pressed=true] .ring-cap{color:var(--accent)}
 .ed-input.need{outline:2px solid var(--accent);outline-offset:1px}
 .ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.bat-list{display:grid;gap:8px;margin:12px 0}
+.bat-line{display:flex;align-items:center;gap:10px}
+.bat-line>svg{width:20px;height:20px;flex:none;color:var(--bad)}
+.bat-line>span{flex:1;min-width:0;display:grid}
+.bat-line small{color:var(--muted)}
+.bat-line[data-muted=true]>svg,.bat-line[data-muted=true]>span{opacity:.55}
+.bat-line[data-muted=true]>svg{color:var(--muted)}
 .aura[data-edit] #room-body .entity,.aura[data-edit] #room-body .tile{outline:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:3px}
 .edit-tools{margin:0 0 16px}
 .edit-tools .mini span,.aura-dialog .preset span{min-width:0;text-align:left}
@@ -1092,6 +1100,12 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
+  'Duża liczba na kafelku Energia':'Big number on the Energy tile','Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.':'For example grid import instead of home use. The chart under the number shows the same sensor.',
+  'Usuń':'Remove','Dodaj drużynę':'Add team','Chwilę…':'One moment…','Najpierw zainstaluj Team Tracker w Marketplace (dawniej HACS) i uruchom ponownie Home Assistant.':'Install Team Tracker from Marketplace (formerly HACS) first and restart Home Assistant.','Ta drużyna jest już dodana.':'This team is already added.','Nie udało się: {r}':'Could not do it: {r}',
+  'Znajdź drużynę':'Find a team','Wybierz drużynę':'Choose a team','Drużyna':'Team','Własna liga':'Custom league','Zawodnik':'Athlete','Nazwa drużyny, np. Legia':'Team name, for example Arsenal','Skrót drużyny (np. LEG)':'Team abbreviation (for example ARS)','Nazwa (opcjonalnie)':'Name (optional)',
+  'Nie znaleziono drużyny. Spróbuj innej nazwy.':'No team found. Try another name.','Nie udało się pobrać listy drużyn.':'Could not get the list of teams.','Dalej':'Next','Dodano: {n}':'Added: {n}','Drużyny dodaje administrator Home Assistant (Team Tracker).':'Teams are added by a Home Assistant administrator (Team Tracker).','Śledzone drużyny':'Followed teams','Stuknij ponownie, aby usunąć':'Tap again to remove','Usunięto':'Removed',
+  'Słabe baterie':'Low batteries','Poniżej {n}%':'Below {n}%','Wycisz':'Mute','Wyciszona':'Muted','Ekran główny':'Home screen','Pokazuj chip słabych baterii':'Show the low battery chip',
+  'Wyciszona bateria nie liczy się do chipa na ekranie głównym. Nadal widać ją w zakładce Ochrona.':'A muted battery is not counted in the chip on the home screen. It still shows on the Security tab.',
   'Widoczny':'Visible','Adres na zakładce Osoby':'Address on the People tab','Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.':'Street and town from the HA app on the phone. Hidden by default, because guests may see the dashboard.',
   'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','W domu: {n}':'At home: {n}','Poza domem: {n}':'Away: {n}','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
@@ -1450,7 +1464,7 @@ const isObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const ENTITY_REF = /^[a-z0-9_]+\.[a-z0-9_]+(#[a-z0-9_]+)?$/;
 const prim = v => typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v) || typeof v === 'string' && v.length <= 200;
 const PREF_FIELD = {
-  hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',readonly:v=>typeof v === 'boolean',nosec:v=>typeof v === 'boolean',power:v=>typeof v === 'string' && ENTITY_REF.test(v),icon:v=>typeof v === 'string' && DEVICE_ICONS.some(([g])=>g === v),name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
+  hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',readonly:v=>typeof v === 'boolean',nosec:v=>typeof v === 'boolean',batmute:v=>typeof v === 'boolean',power:v=>typeof v === 'string' && ENTITY_REF.test(v),icon:v=>typeof v === 'string' && DEVICE_ICONS.some(([g])=>g === v),name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
   kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','socket','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
   pos:v=>Number.isInteger(v) && v >= 0 && v < 1000,
@@ -1463,7 +1477,7 @@ const cleanFields = (o,keys) => {
 };
 const refList = v => (Array.isArray(v) ? v : [v]).every(x=>typeof x === 'string' && ENTITY_REF.test(x)) && (!Array.isArray(v) || v.length <= 10);
 const PREF_CLEAN = {
-  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','nosec','power','icon']) : undefined,
+  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','nosec','power','icon','batmute']) : undefined,
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos','hidden']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
   energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','usage_energy','invert'].includes(id) ? (refList(v) ? v : undefined)
@@ -1472,7 +1486,7 @@ const PREF_CLEAN = {
   // ustawienia z menu zamiast YAML: domownicy, kalendarze, kosze, czujnik na zewnątrz, pokoje na Domu, szybkie akcje
   ui:(id,v)=>['people','calendars','quick'].includes(id) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
     : id === 'home_rooms' ? (Array.isArray(v) && v.length <= 60 && v.every(x=>typeof x === 'string' && x.length <= 64) ? v : undefined)
-    : ['bins_calendar','outdoor_temp'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
+    : ['bins_calendar','outdoor_temp','energy_tile'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
     : id === 'quick_icons' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,g])=>ENTITY_REF.test(k) && QUICK_ICONS.some(([x])=>x === g)) ? v : undefined)
     : id === 'cal_hide' ? (typeof v === 'string' && v.length <= 200 ? v : undefined)
     : prim(v) ? v : undefined,
@@ -2330,7 +2344,7 @@ class AuraDomu extends HTMLElement {
     });
     this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
     this.root.addEventListener('input', ev => { if (ev.target.matches('.dev-search')) { this.devQuery = ev.target.value; this.renderDevList(); } });
-    this.$('.aura-dialog').addEventListener('close', () => { this.editing = null; delete this.signatures['.aura-dialog']; this.closePicker(); });
+    this.$('.aura-dialog').addEventListener('close', () => { if (this.editing?.type === 'teamtracker') this.ttAbort(); this.editing = null; delete this.signatures['.aura-dialog']; this.closePicker(); });
     this.picking = null;
     const pick = this.$('.pick-dialog');
     // po zamknięciu fokus wraca na przycisk, który otworzył okienko (nie każda przeglądarka robi to po dotknięciu)
@@ -2661,6 +2675,8 @@ class AuraDomu extends HTMLElement {
       if (id === 'bins_calendar') return {title:T('Kalendarz koszy'),value:U.bins_calendar || '',options:[['',T('Automatycznie')],...ents(r=>r.domain === 'calendar').map(r=>[r.id,this.labelFor(r)])]};
       if (id === 'outdoor_temp') return {title:T('Temperatura na zewnątrz'),value:U.outdoor_temp || '',options:[['',`${T('Automatycznie')} (${T('z prognozy pogody')})`],
         ...ents(r=>r.domain === 'sensor' && r.attrs.device_class === 'temperature').map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? format(r.state,r.attrs.unit_of_measurement || '°') : T('Brak odczytu')} · ${this.displayText(r.roomName)}`])]};
+      if (id === 'energy_tile') return {title:T('Duża liczba na kafelku Energia'),value:U.energy_tile || '',options:[['',T('Automatycznie')],
+        ...ents(r=>r.domain === 'sensor' && (r.attrs.device_class === 'power' || /^k?W$/i.test(String(r.attrs.unit_of_measurement || '')))).map(r=>[r.id,`${this.labelFor(r)} · ${available(r) ? format(r.state,r.attrs.unit_of_measurement || 'W') : T('Brak odczytu')}`])]};
       return null;
     }
     if (kind === 'cost' && COST_SENSORS[id]) {
@@ -3068,6 +3084,11 @@ class AuraDomu extends HTMLElement {
   }
   editorAction(act,val) {
     const ed = this.editing, id = ed.id;
+    if (ed.type === 'batteries') {
+      if (act === 'ed-batmute' && val) this.editEntity(val,o=>{ if (o.batmute) delete o.batmute; else o.batmute = true; });
+      if (act === 'ed-batchip') this.setPrefs(q=>{ if (q.ui.battery_chip === 'off') delete q.ui.battery_chip; else q.ui.battery_chip = 'off'; });
+      return;
+    }
     if (ed.type === 'room' && act === 'ed-pick') {
       this.setPrefs(p=>{ const r = isObj(p.rooms[ed.room]) ? {...p.rooms[ed.room]} : {}; if (val) r[ed.kind] = val; else delete r[ed.kind]; if (Object.keys(r).length) p.rooms[ed.room] = r; else delete p.rooms[ed.room]; });
       this.$('.aura-dialog').close();
@@ -3098,6 +3119,16 @@ class AuraDomu extends HTMLElement {
     if (!ed || !dlg) return;
     const btn = (act,label,val = '',pressed = null,glyph = '') => `<button class="preset" data-act="${act}" data-val="${escapeHTML(val)}"${pressed == null ? '' : ` aria-pressed="${pressed}"`}>${glyph ? icon(glyph) : ''}${escapeHTML(label)}</button>`;
     const foot = extra => `<div class="ed-actions">${extra}<button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
+    if (ed.type === 'teamtracker') { this.setHTML('.aura-dialog',this.ttDialog()); return; }
+    if (ed.type === 'batteries') {
+      const list = this.lowBatteries(this.getModel().rows);
+      const line = r => { const muted = this.batteryMuted(r.id); return `<div class="bat-line" data-muted="${muted}">${icon('battery')}<span><b>${escapeHTML(this.labelFor(r))}</b><small>${escapeHTML(`${Math.round(Number(r.state))}% · ${this.displayText(r.roomName || this.haAreaName(r.id))}`)}</small></span><button class="mini" data-act="ed-batmute" data-val="${escapeHTML(r.id)}" aria-pressed="${muted}">${icon('eye')}${T(muted ? 'Wyciszona' : 'Wycisz')}</button></div>`; };
+      this.setHTML('.aura-dialog',`<h2>${T('Słabe baterie')}</h2><p class="ed-sub">${escapeHTML(T('Poniżej {n}%',{n:this.batteryLow()}))}</p>
+        ${list.length ? `<div class="bat-list">${list.map(line).join('')}</div><p class="note-line">${T('Wyciszona bateria nie liczy się do chipa na ekranie głównym. Nadal widać ją w zakładce Ochrona.')}</p>` : `<p class="note-line">${T('Wszystkie baterie są naładowane.')}</p>`}
+        <p class="note-line">${T('Ekran główny')}</p><div class="modes">${btn('ed-batchip',T('Pokazuj chip słabych baterii'),'',this.batteryChipOn(),'battery')}</div>
+        ${foot('')}`);
+      return;
+    }
     if (ed.type === 'room') {
       const P = this.prefs(), cur = P.rooms[ed.room]?.[ed.kind] || '';
       const room = this.getModel().roomsCfg.find(r=>String(r.id) === String(ed.room));
@@ -3686,6 +3717,9 @@ class AuraDomu extends HTMLElement {
 
   // słabe baterie czujników: lista z Ochrony, a bez niej czujniki baterii w % całego domu (bez telefonów i aut)
   batteryLow() { const v = Number(this.securityConfig()?.battery_low); return Number.isFinite(v) && v > 0 ? v : 20; }
+  // wyciszona bateria (okno „Słabe baterie”) nie liczy się do chipa na ekranie głównym; w Ochronie nadal jest widoczna
+  batteryMuted(id) { const o = this.prefs().entities[id]; return isObj(o) && o.batmute === true; }
+  batteryChipOn() { return this.uiPrefs().battery_chip !== 'off'; }
   lowBatteries(rows) {
     const cfg = this.securityConfig(), reg = this._hass?.entities || {}, low = this.batteryLow();
     const list = cfg?.batteries ? listOf(cfg.batteries).map(i=>this.row(i.entity)).filter(Boolean)
@@ -3801,6 +3835,9 @@ class AuraDomu extends HTMLElement {
   }
 
   powerRow(rows) {
+    // czujnik wybrany w Ustawieniach (np. pobór z sieci zamiast poboru domu) ma pierwszeństwo przed YAML i wykrywaniem
+    const own = this.row(this.uiPrefs().energy_tile);
+    if (own) return own;
     const id = this.config?.power_entity || this.config?.energy_page?.power || this.config?.energy?.power;
     return this.row(id) || rows.find(row=>row.attrs.device_class === 'power' && /^(sensor\.)((house|home|mains|grid)_(power|active_power)|power_(house|home|mains|grid))$/.test(row.id) && available(row));
   }
@@ -3861,9 +3898,9 @@ class AuraDomu extends HTMLElement {
     const binsVisible = this.tabVisible('bins');
     const binNext = binsVisible ? this.binCollections()[0] : null;
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
-    const weak = this.lowBatteries(rows), deaf = [...new Set([...security.filter(row=>!available(row)),...listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(r=>r && !available(r))])];
+    const weak = this.batteryChipOn() ? this.lowBatteries(rows).filter(r=>!this.batteryMuted(r.id)) : [], deaf = [...new Set([...security.filter(row=>!available(row)),...listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(r=>r && !available(r))])];
     const few = list => `${list.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
-    if (weak.length) chips.push(['bolt',plN(weak.length,'słaba bateria','słabe baterie','słabych baterii')]);
+    if (weak.length) chips.push(['bolt',plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'),'battery-list']);
     if (deaf.length) chips.push(['sensor',T('{n} bez odczytu',{n:deaf.length})]);
     const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm'),
       weak.length && `${cap(plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'))}: ${few(weak)}`,deaf.length && `${T('Brak odczytu')}: ${few(deaf)}`].filter(Boolean).join(' / ');
@@ -4292,7 +4329,7 @@ class AuraDomu extends HTMLElement {
     this.$('[data-act=power]').hidden = awake || !s.power;
     this.$('.headline').textContent = evt?.livePower ? s.power || T('Brak odczytu') : evt?.title || this.greeting();
     const status = evt?.text || (this._hass?.connected === false ? T('Brak połączenia z Home Assistantem') : '');
-    const chips = s.chips.map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
+    const chips = s.chips.map(([glyph,text,act])=>act ? `<button class="state-chip" type="button" data-act="${act}" aria-haspopup="dialog">${icon(glyph)}${escapeHTML(text)}</button>` : `<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
     const media = status ? '' : this.mediaChips();
     this.setHTML('#summary',status ? escapeHTML(status) : chips + media || escapeHTML(s.brief));
     this.setHTML('#stage-weather',s.weather ? `${icon('weather')}${escapeHTML(s.weather)}` : '');
@@ -5777,7 +5814,7 @@ class AuraDomu extends HTMLElement {
     // baterie: domyślnie tylko słabe i bez odczytu; „Pokaż wszystkie” rozwija pełną listę
     const sorted = batteries.sort((a,b)=>Number(a.row?.state ?? 999) - Number(b.row?.state ?? 999));
     const needs = sorted.filter(({row})=>!available(row) || Number(row?.state) < this.batteryLow()), shown = this.batAll ? sorted : needs;
-    const batHead = sorted.length > needs.length ? `<button class="quiet" data-act="bat-all" aria-pressed="${Boolean(this.batAll)}">${escapeHTML(this.batAll ? T('Pokaż tylko słabe') : T('Pokaż wszystkie ({n})',{n:sorted.length}))}</button>` : '';
+    const batHead = `<button class="quiet" data-act="battery-list" aria-haspopup="dialog">${escapeHTML(T('Ekran główny'))}</button>` + (sorted.length > needs.length ? `<button class="quiet" data-act="bat-all" aria-pressed="${Boolean(this.batAll)}">${escapeHTML(this.batAll ? T('Pokaż tylko słabe') : T('Pokaż wszystkie ({n})',{n:sorted.length}))}</button>` : '');
     parts.batteries = sorted.length ? this.block('Baterie czujników','bolt',shown.length ? this.grid(shown,({item,row})=>this.entityTile(row,{...item,type:'battery',warn:!available(row) || Number(row?.state) < this.batteryLow()})) : `<p class="note-line">${T('Wszystkie baterie są naładowane.')}</p>`,batHead) : '';
     if (!this.securityConfig()) body += `<p class="empty">${T('Dodaj sekcję „security_page” w konfiguracji karty.')}</p>`;
     // kamery w osobnym miejscu: zmiana czujnika obok nie przerywa obrazu na żywo
@@ -6120,10 +6157,97 @@ class AuraDomu extends HTMLElement {
       ${!f1 || !fb ? `<p class="note-line">${escapeHTML([!f1 && T('F1 wymaga integracji F1 Sensor.'),!fb && T('Piłka nożna wymaga integracji Team Tracker (HACS, za darmo) z drużyną piłkarską.')].filter(Boolean).join(' '))}</p>` : ''}
       ${leagues.length > 1 ? `<p class="note-line">${T('Liga')}</p><div class="modes">${leagueBtns}</div>` : ''}
       ${teams.length > 1 ? `<p class="note-line">${T('Ulubiona drużyna')}</p><div class="modes">${teamBtns}</div>` : ''}
-      ${fb ? `<p class="note-line">${T('Ligi i drużyny dodajesz w integracji Team Tracker, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Liga Portugal.')}</p>` : ''}
+      ${this.ttTeamsHTML()}
       ${fb ? `<p class="note-line">${T('Wyniki piłkarskie')}</p><div class="modes">${pre('fb-spoil','show','Pokazuj wyniki',P.spoil === true ? 'hide' : 'show')}${pre('fb-spoil','hide','Bez spoilerów',P.spoil === true ? 'hide' : 'show')}</div>
       <p class="note-line">${T('Herby drużyn')}</p><div class="modes">${pre('fb-crest','aura','Tarcze Aury',P.crest === 'logo' ? 'logo' : 'aura')}${pre('fb-crest','logo','Logo z integracji',P.crest === 'logo' ? 'logo' : 'aura')}</div>` : ''}
       <p class="note-line">${T('Wybór zapamiętuje to urządzenie.')}</p></div></article>`;
+  }
+  /* ---------- Ustawienia → Sport: dodawanie drużyn kreatorem Team Tracker z HA (tylko administrator) ---------- */
+  // Aura prowadzi ten sam kreator, który HA pokazuje w Urządzenia i usługi; kroki i opcje przychodzą z HA,
+  // więc zmiany w kreatorze nie psują okna. Wyniki dalej dają czujniki Team Tracker (automatyzacje działają jak dotąd).
+  ttAdmin() { return this._hass?.user?.is_admin === true && typeof this._hass?.callApi === 'function'; }
+  async ttLoad(force = false) {
+    if (!this.ttAdmin() || typeof this._hass.callWS !== 'function' || this.ttLoading || (!force && this.ttEntries && Date.now() - this.ttAt < 60e3)) return;
+    this.ttLoading = true;
+    try {
+      const list = await this._hass.callWS({type:'config_entries/get',domain:'teamtracker'});
+      this.ttEntries = (Array.isArray(list) ? list : []).filter(e=>e?.domain === 'teamtracker').map(e=>({id:e.entry_id,title:String(e.title || e.entry_id)}));
+    } catch { this.ttEntries = []; }
+    this.ttAt = Date.now(); this.ttLoading = false; this.queue();
+  }
+  async ttStart() {
+    if (!this.ttAdmin()) return;
+    this.ttFlow = {busy:true}; this.openEditor({type:'teamtracker'});
+    try { this.ttShow(await this._hass.callApi('POST','config/config_entries/flow',{handler:'teamtracker',show_advanced_options:false})); }
+    catch (e) { this.ttFlow = {type:'abort',reason:/invalid handler|not found|404/i.test(String(e?.message || e?.body?.message || e)) ? 'not_installed' : 'error'}; this.ttRender(); }
+  }
+  async ttSubmit(data) {
+    const fl = this.ttFlow;
+    if (!fl?.flow_id || fl.busy) return;
+    fl.busy = true; this.ttRender();
+    try { this.ttShow(await this._hass.callApi('POST',`config/config_entries/flow/${fl.flow_id}`,data)); }
+    catch { this.ttFlow = {type:'abort',reason:'error'}; this.ttRender(); }
+  }
+  ttShow(res) {
+    if (res?.type === 'create_entry') {
+      this.ttFlow = null; this.$('.aura-dialog')?.close?.();
+      this.toast(T('Dodano: {n}',{n:String(res.title || '')}));
+      void this.ttLoad(true);
+      return;
+    }
+    this.ttFlow = res?.type === 'form' ? {...res,busy:false} : {type:'abort',reason:res?.reason || 'error'};
+    this.ttRender();
+  }
+  ttRender() { if (this.editing?.type === 'teamtracker') { delete this.signatures['.aura-dialog']; this.renderEditor(); } }
+  ttAbort() {
+    const fl = this.ttFlow; this.ttFlow = null;
+    if (fl?.flow_id && fl.type === 'form') this._hass?.callApi?.('DELETE',`config/config_entries/flow/${fl.flow_id}`)?.catch?.(()=>{});
+  }
+  // pola kroku: lista wyboru (jedno pole z opcjami) wysyła się od razu, pola tekstowe przyciskiem „Dalej”
+  ttFields(fl) {
+    return (Array.isArray(fl?.data_schema) ? fl.data_schema : []).filter(isObj).map(f=>{
+      const raw = Array.isArray(f.options) ? f.options : f.selector?.select?.options || (isObj(f.options) ? Object.entries(f.options) : null);
+      const options = raw ? raw.map(o=>Array.isArray(o) ? [String(o[0]),String(o[1] ?? o[0])] : isObj(o) ? [String(o.value),String(o.label ?? o.value)] : [String(o),String(o)]) : null;
+      return {name:String(f.name),required:f.required === true,options,value:f.default ?? f.description?.suggested_value ?? ''};
+    }).filter(f=>f.name);
+  }
+  ttDialog() {
+    const fl = this.ttFlow, close = `<div class="ed-actions"><button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
+    if (!fl || fl.busy) return `<h2>${T('Dodaj drużynę')}</h2><p class="note-line">${T('Chwilę…')}</p>${close}`;
+    if (fl.type === 'abort') {
+      const why = {not_installed:'Najpierw zainstaluj Team Tracker w Marketplace (dawniej HACS) i uruchom ponownie Home Assistant.',already_configured:'Ta drużyna jest już dodana.'}[fl.reason];
+      return `<h2>${T('Dodaj drużynę')}</h2><p class="note-line">${escapeHTML(why ? T(why) : T('Nie udało się: {r}',{r:String(fl.reason)}))}</p>${close}`;
+    }
+    const steps = {user:'Sport',league:'Liga',search:'Znajdź drużynę',select_team:'Wybierz drużynę',manual_team:'Drużyna',custom_api:'Własna liga',manual_athlete:'Zawodnik'};
+    const labels = {search_team:'Nazwa drużyny, np. Legia',team_id:'Skrót drużyny (np. LEG)',name:'Nazwa (opcjonalnie)'};
+    const errs = {no_teams_found:'Nie znaleziono drużyny. Spróbuj innej nazwy.',cannot_fetch_teams:'Nie udało się pobrać listy drużyn.'};
+    const fields = this.ttFields(fl), choice = fields.filter(f=>f.options);
+    const err = Object.values(isObj(fl.errors) ? fl.errors : {}).map(k=>T(errs[k] || String(k))).join(' ');
+    const where = fl.description_placeholders?.league_name || fl.description_placeholders?.sport_name || '';
+    let body;
+    if (choice.length === 1 && fields.length === 1) {
+      const f = choice[0];
+      body = `<div class="pick-list">${f.options.map(([v,l])=>`<button class="pick-opt" data-act="tt-pick" data-name="${escapeHTML(f.name)}" data-val="${escapeHTML(v)}"><span>${escapeHTML(l)}</span></button>`).join('')}</div>`;
+    } else {
+      body = `<form class="tt-form">${fields.map(f=>f.options ? `<p class="note-line">${escapeHTML(T(labels[f.name] || f.name))}</p><input type="hidden" name="${escapeHTML(f.name)}" value="${escapeHTML(String(f.value ?? f.options[0]?.[0] ?? ''))}"><div class="modes">${f.options.map(([v,l])=>`<button class="preset" type="button" data-act="tt-opt" data-name="${escapeHTML(f.name)}" data-val="${escapeHTML(v)}" aria-pressed="${String(f.value ?? f.options[0]?.[0]) === v}">${escapeHTML(l)}</button>`).join('')}</div>`
+        : `<label class="ed-label">${escapeHTML(T(labels[f.name] || f.name))}<input class="ed-input" name="${escapeHTML(f.name)}" value="${escapeHTML(String(f.value ?? ''))}" autocomplete="off"></label>`).join('')}</form>
+        <div class="ed-actions"><button class="mini" data-act="tt-next">${icon('arrow')}${T('Dalej')}</button></div>`;
+    }
+    return `<h2>${escapeHTML(T(steps[fl.step_id] || 'Dodaj drużynę'))}</h2>${where ? `<p class="ed-sub">${escapeHTML(where)}</p>` : ''}${err ? `<p class="note-line tt-err">${escapeHTML(err)}</p>` : ''}${body}${close}`;
+  }
+  ttTeamsHTML() {
+    if (!this.ttAdmin()) return `<p class="note-line">${T('Drużyny dodaje administrator Home Assistant (Team Tracker).')}</p>`;
+    void this.ttLoad();
+    const list = this.ttEntries || [];
+    const rows = list.map(e=>`<div class="f1-row"><div><b>${escapeHTML(e.title)}</b></div><button class="round${this.lockArm === `tt-del:${e.id}` ? ' arm' : ''}" data-act="tt-del" data-val="${escapeHTML(e.id)}" aria-label="${escapeHTML(this.lockArm === `tt-del:${e.id}` ? T('Stuknij ponownie, aby usunąć') : T('Usuń: {n}',{n:e.title}))}" title="${escapeHTML(this.lockArm === `tt-del:${e.id}` ? T('Stuknij ponownie, aby usunąć') : T('Usuń'))}">×</button></div>`).join('');
+    return `<p class="note-line">${T('Śledzone drużyny')}</p>${rows ? `<div class="card-list">${rows}</div>` : ''}<div class="modes"><button class="preset" data-act="tt-add" aria-haspopup="dialog">${icon('ball')}${T('Dodaj drużynę')}</button></div>`;
+  }
+  async ttDelete(id) {
+    const key = `tt-del:${id}`;
+    if (this.lockArm !== key) { this.lockArm = key; clearTimeout(this.lockArmTimer); this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000); this.queue(); return; }
+    this.lockArm = null; clearTimeout(this.lockArmTimer);
+    try { await this._hass.callApi('DELETE',`config/config_entries/entry/${id}`); this.toast(T('Usunięto')); } catch { this.toast(T('Nie udało się: {r}',{r:'delete'})); }
+    void this.ttLoad(true);
   }
   setSport(mode) {
     const prefs = this.tabPrefs();
@@ -6841,7 +6965,8 @@ class AuraDomu extends HTMLElement {
       ${line('Kalendarze',names(strList(U.calendars),entLabel,'Wszystkie kalendarze'),pickBtn('calendars',T('Wybierz kalendarze')))}
       ${line('Ukryj wydarzenia ze słowami',T('Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.'),`<div class="ui-words"><input class="ed-input cal-hide" value="${escapeHTML(U.cal_hide || '')}" maxlength="200" aria-label="${escapeHTML(T('Ukryj wydarzenia ze słowami'))}"><button class="mini" data-act="cal-hide-save">${T('Zapisz')}</button></div>`)}
       ${line('Kalendarz koszy','',pickBtn('bins_calendar',single('bins_calendar')))}
-      ${line('Temperatura na zewnątrz','',pickBtn('outdoor_temp',single('outdoor_temp')))}</div></article>`;
+      ${line('Temperatura na zewnątrz','',pickBtn('outdoor_temp',single('outdoor_temp')))}
+      ${line('Duża liczba na kafelku Energia',T('Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.'),pickBtn('energy_tile',single('energy_tile')))}</div></article>`;
     // czujniki energii: własne z Ustawień, a bez nich te z panelu Energia HA (do odwrócenia kierunku)
     const E = this.prefs().energy, src = this.energySources() || {grid:[],solar:[],battery:[],home:null};
     const flipped = new Set([...strList(this.config?.energy_page?.invert),...strList(E.invert)]);
@@ -7348,6 +7473,12 @@ class AuraDomu extends HTMLElement {
     if (act === 'fb-table') { this.fbTableAll = !this.fbTableAll; this.queue(); }
     if (act === 'sec-hero') { try { localStorage.setItem('aura-domu:sechero',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
+    if (act === 'battery-list') this.openEditor({type:'batteries'});
+    if (act === 'tt-add') void this.ttStart();
+    if (act === 'tt-del' && button.dataset.val) void this.ttDelete(button.dataset.val);
+    if (act === 'tt-pick') void this.ttSubmit({[button.dataset.name]:button.dataset.val});
+    if (act === 'tt-opt') { const form = this.$('.tt-form'), inp = [...(form?.querySelectorAll('input[type=hidden]') || [])].find(el=>el.name === button.dataset.name); if (inp) inp.value = button.dataset.val; for (const el of form?.querySelectorAll('[data-act=tt-opt]') || []) if (el.dataset.name === button.dataset.name) el.setAttribute('aria-pressed',String(el === button)); }
+    if (act === 'tt-next') { const form = this.$('.tt-form'), data = {}; for (const el of form?.querySelectorAll('[name]') || []) data[el.name] = el.value; void this.ttSubmit(data); }
     if (act === 'cam-live') { try { localStorage.setItem('aura-domu:camlive',button.dataset.mode); } catch {} this.queue(); }
     if (act === 'room-up' || act === 'room-down') this.moveRoom(act,button.dataset.val);
     if (act === 'clim-mode' && ['thermostat','room','all','selected'].includes(button.dataset.mode)) this.setPrefs(p=>{ const o = {...(isObj(p.rooms['@climate']) ? p.rooms['@climate'] : {})}; if (button.dataset.mode === 'thermostat') delete o.mode; else o.mode = button.dataset.mode; if (Object.keys(o).length) p.rooms['@climate'] = o; else delete p.rooms['@climate']; });

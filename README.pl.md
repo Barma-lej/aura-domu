@@ -73,7 +73,7 @@ Z integracji [F1 Sensor](https://github.com/Nicxe/f1_sensor): odliczanie do wyś
 ### Piłka nożna
 Dane z **[Team Tracker](https://github.com/vasqued2/ha-teamtracker)**, darmowej integracji z Marketplace (dawniej HACS), która czyta ESPN: najbliższy mecz z odliczaniem i rysunkiem stadionu, **wynik na żywo** z minutą, ostatni wynik i **forma** (W/R/P) z historii Home Assistanta. **Tabela ligi** wokół ulubionej drużyny i **terminarz** pochodzą z dowolnej integracji, która je podaje (np. Soccer Live), albo z encji wpisanych w `football`. Drużyny mają tarcze Aury z inicjałami i kolorami; logo z integracji jest opcją.
 
-Jak zacząć: zainstaluj Team Tracker, dodaj w nim swoją drużynę (ligę, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 albo Liga Portugal, i drużynę), a zakładka **Piłka** pojawi się sama. Bez Team Trackera jej nie zobaczysz. W **Ustawieniach → Sport** wybierasz F1, piłkę, oba albo nic, ulubioną drużynę, **tryb bez spoilerów** i herby. Opcjonalny kafelek meczu może się pokazać w „Teraz” na Domu.
+Jak zacząć: zainstaluj Team Tracker i dodaj drużynę w Aurze: **Ustawienia → Sport → Dodaj drużynę** (administrator HA; Aura uruchamia kreator Team Tracker za Ciebie), albo w samym Team Tracker (ligę, np. Ekstraklasa, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 albo Liga Portugal, i drużynę), a zakładka **Piłka** pojawi się sama. Bez Team Trackera jej nie zobaczysz. W **Ustawieniach → Sport** wybierasz F1, piłkę, oba albo nic, ulubioną drużynę, **tryb bez spoilerów** i herby. Opcjonalny kafelek meczu może się pokazać w „Teraz” na Domu.
 
 ![Piłka nożna](docs/screenshots/football.webp)
 
@@ -320,6 +320,7 @@ To wersja beta — każda uwaga pomaga: [zgłoś błąd albo zaproponuj zmianę]
 Dziękuję osobom, które pomagają ulepszać Aurę domu:
 
 - **Michael Dias**: za testowanie Aury, znajdowanie błędów, szczegółowe uwagi i świetne pomysły.
+- **Leszek Koźmiński**: za sugestie, podpowiedzi i pomysły, dzięki którym Aura jest lepsza.
 
 ## ☕ Wsparcie projektu
 Aura domu jest darmowa, a wszystkie funkcje są dostępne dla każdego. Jeśli Ci się podoba, możesz [postawić mi kawę](https://buymeacoffee.com/krystianokris). To całkowicie dobrowolne. Pomysły, zgłoszenia błędów i tłumaczenia pomagają tak samo. Dziękuję!

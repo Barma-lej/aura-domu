@@ -90,6 +90,11 @@
       "energy-costs-0181.test.mjs",
       "i18n.test.mjs",
       "picker.test.mjs"
+    ],
+    "0.19.4 Thai, low battery chip, Energy tile sensor, add football teams": [
+      "battery-chip.test.mjs",
+      "sport-energy-0194.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [
