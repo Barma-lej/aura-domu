@@ -1,9 +1,13 @@
 # Changelog
 
-## 0.19.7 (w przygotowaniu / in progress)
+## 0.19.7
 
+- PL: **Nowe rysunki w nagłówkach zakładek:** Pokoje, Klimat, Ogrzewanie, Kalendarz, Energia, Ochrona, Osoby, Kosze i Piłka. W ciemnym motywie odwracają się same.
+- EN: **New drawings in the tab headers:** Rooms, Climate, Heating, Calendar, Energy, Security, People, Bins and Football. They invert by themselves in the dark theme.
 - PL: **Karta auta na zakładce Energia** (#30): duży procent baterii z zasięgiem i limitem ładowania, stan (ładowanie, podłączone, jazda, zaparkowane, uśpione), szczegóły tylko gdy są w HA (czas do pełna, dodana energia, zamki, otwarte drzwi i szyby, tryb strażnika, kabina, opony z przeliczeniem bar/psi/kPa, przebieg, oprogramowanie, ładowarka). Rysunek auta bez marki z animacją: kabel przy ładowaniu, kręcące się koła przy jeździe. Auta z HA (np. Tesla) są wykrywane same; więcej w `energy_page.ev`.
 - EN: **Car card on the Energy tab** (#30): big battery percentage with range and charge limit, status (charging, plugged in, driving, parked, asleep), details only when HA has them (time to full, energy added, locks, open doors and windows, sentry mode, cabin, tyres converted to bar/psi/kPa, odometer, software, charger). An unbranded car drawing with animation: the cable while charging, turning wheels while driving. Cars in HA (for example Tesla) are found by themselves; more in `energy_page.ev`.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.19.6
 

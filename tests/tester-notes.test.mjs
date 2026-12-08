@@ -185,10 +185,8 @@ test('Ochrona: rysunek domu na górze pokazuje okna, drzwi i domowników; wielko
   c.renderSecurity();
   const body = html['#security-body'];
   assert.match(body, /class="weather-hero sec-hero" data-size="large" data-bad="false" data-warn="true"/);
-  assert.equal((body.match(/class="sw open"/g) || []).length, 1);
-  assert.match(body, /class="sdoor unlocked" data-jump="locks"/);
-  assert.match(body, /class="sgarage closed"/);
-  assert.equal((body.match(/class="sperson"/g) || []).length, 1);
+  // rysunek Ochrony to od 0.19.7 ilustracja (obrazek), stan pokazują liczby i chipy obok
+  assert.match(body, /data-scene-img="security"/);
   assert.match(body, /data-act="sec-jump" data-val="windows"/);
   assert.match(html['#security-rest'] + body, /<section class="block" data-sec="windows">/);
   storage.set('aura-domu:sechero', 'small'); c.renderSecurity();
