@@ -1097,7 +1097,14 @@
     "Śledzone drużyny": "Verfolgte Teams",
     "Stuknij ponownie, aby usunąć": "Nochmal tippen zum Entfernen",
     "Usunięto": "Entfernt",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fußball findest du unter „Soccer“. „Football“ ist American Football."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fußball findest du unter „Soccer“. „Football“ ist American Football.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Ausgeblendet: {n}. Sie werden in Aura domu nicht angezeigt.",
+    "Pokaż listę ({n})": "Liste zeigen ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„Schätzung“ ist aus dem festen Preis berechnet; die übrigen Beträge sind Messwerte aus Home Assistant.",
+    "Nazwa zakładki": "Name des Reiters",
+    "Zmień nazwę": "Umbenennen",
+    "Zmień nazwę: {n}": "Umbenennen: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gespeichert in deinem HA-Konto, auf allen Geräten. Ein leeres Feld stellt den Standardnamen wieder her."
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

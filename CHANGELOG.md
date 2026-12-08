@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.19.5 (w przygotowaniu / in progress)
+
+- PL: **Własne nazwy zakładek:** Ustawienia → Zakładki w menu → przycisk przy zakładce, np. „Ciepło” zamiast „Klimat”. Zapis na koncie HA.
+- EN: **Your own tab names:** Settings → Tabs in the menu → the button next to a tab, for example "Warmth" instead of "Climate". Saved to your HA account.
+- PL: **Fotowoltaika:** stare źródło PV bez czujnika mocy (zostawione tylko dla historii) nie ukrywa już mocy PV.
+- EN: **Solar:** an old PV source without a power sensor (kept only for history) no longer hides the PV power.
+- PL: **Multimedia:** schowane odtwarzacze są domyślnie zwinięte (sama liczba), lista po stuknięciu.
+- EN: **Media:** hidden players are collapsed by default (just the count), the list opens on tap.
+- PL: **Animacje wyłączone** wyłączają też pochylanie kafelków pod myszką.
+- EN: **Animations off** also turns off the tile tilt under the mouse.
+- PL: **Energia:** zero bez minusa (zamiast „-0 kWh”), licznik gazu chowa się bez czujnika gazu, bez powtórzonego kafelka „Moc teraz”, jeden opis pod kosztami zamiast „Odczyt” w każdej linii.
+- EN: **Energy:** zero without a minus sign (instead of "-0 kWh"), the gas meter hides without a gas sensor, no repeated "Power now" tile, one note under costs instead of "Reading" on every line.
+- PL: **Nazwy:** czujniki nazwane tylko „Energia”, „Ruch” itp. dostają pełną nazwę z urządzeniem.
+- EN: **Names:** sensors named only "Energy", "Motion" and similar get the full name with the device.
+
 ## 0.19.4
 
 - PL: **ไทย.** Tłumaczenie na tajski od społeczności. Przy tajskim profilu HA karta przełącza się sama.

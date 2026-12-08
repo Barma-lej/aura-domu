@@ -1071,7 +1071,14 @@
     "Śledzone drużyny": "Följda lag",
     "Stuknij ponownie, aby usunąć": "Tryck igen för att ta bort",
     "Usunięto": "Borttaget",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotboll finns under ”Soccer”. ”Football” är amerikansk fotboll."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotboll finns under ”Soccer”. ”Football” är amerikansk fotboll.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Dolda: {n}. De visas inte i Aura domu.",
+    "Pokaż listę ({n})": "Visa lista ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "”Uppskattning” är beräknad från det fasta priset; övriga belopp är avläsningar från Home Assistant.",
+    "Nazwa zakładki": "Flikens namn",
+    "Zmień nazwę": "Byt namn",
+    "Zmień nazwę: {n}": "Byt namn: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Sparas på ditt HA-konto, på alla enheter. Ett tomt fält återställer standardnamnet."
   },
   "countries": {
     "Australia": "Australien",

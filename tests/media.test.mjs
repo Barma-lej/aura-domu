@@ -134,7 +134,12 @@ test('zakładka: pokoje, przypinanie, rodzaj, schowane i zakładka tylko z widoc
   const out = text(html['#media-body']);
   assert.match(out, /Kitchen .*Living room/);
   assert.match(out, /Detected: TV/);
-  for (const re of [/this_device · a phone app, not a device/, /f1_sensor_system · an integration, not a device/, /old_nest · unavailable for more than a day/]) assert.match(out.slice(out.indexOf('Hidden')), re);
+  // #26: schowane są domyślnie zwinięte (sama liczba), lista po rozwinięciu
+  assert.match(out, /Hidden: 3. They are not shown/);
+  assert.doesNotMatch(out, /this_device · a phone app/);
+  c.mediaHidOpen = true; c.renderMedia();
+  const open = text(html['#media-body']);
+  for (const re of [/this_device · a phone app, not a device/, /f1_sensor_system · an integration, not a device/, /old_nest · unavailable for more than a day/]) assert.match(open.slice(open.indexOf('Hidden')), re);
   assert.doesNotMatch(out, /g6_ptz/);
   const none = card({own:Object.fromEntries(entities.filter(e => e.id.startsWith('media_player.')).map(e => [e.id, {hidden:true}]))}).c;
   assert.equal(none.tabAvailable('media'), false);

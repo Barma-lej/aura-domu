@@ -1097,6 +1097,13 @@
     "Śledzone drużyny": "Gevolgde teams",
     "Stuknij ponownie, aby usunąć": "Tik nogmaals om te verwijderen",
     "Usunięto": "Verwijderd",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Voetbal staat onder „Soccer”. „Football” is American football."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Voetbal staat onder „Soccer”. „Football” is American football.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Verborgen: {n}. Ze worden niet getoond in Aura domu.",
+    "Pokaż listę ({n})": "Lijst tonen ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„Schatting” is berekend uit de vaste prijs; de andere bedragen zijn metingen uit Home Assistant.",
+    "Nazwa zakładki": "Naam van het tabblad",
+    "Zmień nazwę": "Hernoemen",
+    "Zmień nazwę: {n}": "Hernoemen: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Opgeslagen in je HA-account, op alle apparaten. Een leeg veld zet de standaardnaam terug."
   }
 }

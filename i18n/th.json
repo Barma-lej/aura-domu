@@ -1099,6 +1099,13 @@
     "Śledzone drużyny": "ทีมที่ติดตาม",
     "Stuknij ponownie, aby usunąć": "แตะอีกครั้งเพื่อลบ",
     "Usunięto": "ลบแล้ว",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "ฟุตบอลอยู่ในหมวด „Soccer“ ส่วน „Football“ คืออเมริกันฟุตบอล"
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "ฟุตบอลอยู่ในหมวด „Soccer“ ส่วน „Football“ คืออเมริกันฟุตบอล",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "ซ่อนอยู่: {n} ไม่แสดงใน Aura domu",
+    "Pokaż listę ({n})": "แสดงรายการ ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„ประมาณการ“ คำนวณจากราคาคงที่ ส่วนจำนวนอื่นเป็นค่าที่อ่านจาก Home Assistant",
+    "Nazwa zakładki": "ชื่อแท็บ",
+    "Zmień nazwę": "เปลี่ยนชื่อ",
+    "Zmień nazwę: {n}": "เปลี่ยนชื่อ: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "บันทึกในบัญชี HA ของคุณ ใช้ได้ทุกอุปกรณ์ ช่องว่างจะคืนชื่อเริ่มต้น"
   }
 }

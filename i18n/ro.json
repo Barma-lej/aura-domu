@@ -1098,7 +1098,14 @@
     "Śledzone drużyny": "Echipe urmărite",
     "Stuknij ponownie, aby usunąć": "Atingeți din nou pentru a elimina",
     "Usunięto": "Eliminată",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotbalul este la „Soccer”. „Football” este fotbal american."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotbalul este la „Soccer”. „Football” este fotbal american.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Ascunse: {n}. Nu sunt afișate în Aura domu.",
+    "Pokaż listę ({n})": "Arată lista ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„Estimare” este calculată din prețul fix; celelalte sume sunt citiri din Home Assistant.",
+    "Nazwa zakładki": "Numele filei",
+    "Zmień nazwę": "Redenumește",
+    "Zmień nazwę: {n}": "Redenumește: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Salvat în contul tău HA, pe toate dispozitivele. Un câmp gol readuce numele implicit."
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

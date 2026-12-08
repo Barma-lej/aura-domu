@@ -1071,6 +1071,13 @@
     "Śledzone drużyny": "Équipes suivies",
     "Stuknij ponownie, aby usunąć": "Touchez encore pour retirer",
     "Usunięto": "Retirée",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Le soccer est sous « Soccer ». « Football » est le football américain."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Le soccer est sous « Soccer ». « Football » est le football américain.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Masqués : {n}. Ils ne sont pas affichés dans Aura domu.",
+    "Pokaż listę ({n})": "Afficher la liste ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "« Estimation » est calculée à partir du prix fixe; les autres montants sont des relevés de Home Assistant.",
+    "Nazwa zakładki": "Nom de l’onglet",
+    "Zmień nazwę": "Renommer",
+    "Zmień nazwę: {n}": "Renommer : {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Enregistré dans votre compte HA, sur tous les appareils. Un champ vide rétablit le nom par défaut."
   }
 }

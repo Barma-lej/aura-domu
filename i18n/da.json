@@ -1071,6 +1071,13 @@
     "Śledzone drużyny": "Fulgte hold",
     "Stuknij ponownie, aby usunąć": "Tryk igen for at fjerne",
     "Usunięto": "Fjernet",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fodbold hedder „Soccer“ her. „Football“ er amerikansk fodbold."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fodbold hedder „Soccer“ her. „Football“ er amerikansk fodbold.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Skjult: {n}. De vises ikke i Aura domu.",
+    "Pokaż listę ({n})": "Vis liste ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„Skøn“ er beregnet ud fra den faste pris; de øvrige beløb er aflæsninger fra Home Assistant.",
+    "Nazwa zakładki": "Fanens navn",
+    "Zmień nazwę": "Omdøb",
+    "Zmień nazwę: {n}": "Omdøb: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gemmes på din HA-konto, på alle enheder. Et tomt felt gendanner standardnavnet."
   }
 }

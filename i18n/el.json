@@ -1071,6 +1071,13 @@
     "Śledzone drużyny": "Ομάδες που ακολουθείτε",
     "Stuknij ponownie, aby usunąć": "Πατήστε ξανά για αφαίρεση",
     "Usunięto": "Αφαιρέθηκε",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Το ποδόσφαιρο είναι το «Soccer». Το «Football» είναι αμερικανικό ποδόσφαιρο."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Το ποδόσφαιρο είναι το «Soccer». Το «Football» είναι αμερικανικό ποδόσφαιρο.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Κρυμμένα: {n}. Δεν εμφανίζονται στο Aura domu.",
+    "Pokaż listę ({n})": "Εμφάνιση λίστας ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "Η «Εκτίμηση» υπολογίζεται από τη σταθερή τιμή· τα υπόλοιπα ποσά είναι μετρήσεις από το Home Assistant.",
+    "Nazwa zakładki": "Όνομα καρτέλας",
+    "Zmień nazwę": "Μετονομασία",
+    "Zmień nazwę: {n}": "Μετονομασία: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Αποθηκεύεται στον λογαριασμό σας HA, σε όλες τις συσκευές. Κενό πεδίο επαναφέρει το προεπιλεγμένο όνομα."
   }
 }

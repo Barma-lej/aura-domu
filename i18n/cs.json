@@ -1099,6 +1099,13 @@
     "Śledzone drużyny": "Sledované týmy",
     "Stuknij ponownie, aby usunąć": "Klepněte znovu pro odebrání",
     "Usunięto": "Odebráno",
-    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotbal najdete pod „Soccer“. „Football“ je americký fotbal."
+    "Piłka nożna to „Soccer”. „Football” to futbol amerykański.": "Fotbal najdete pod „Soccer“. „Football“ je americký fotbal.",
+    "Schowanych: {n}. Nie są pokazywane w Aura domu.": "Skryto: {n}. V Aura domu se nezobrazují.",
+    "Pokaż listę ({n})": "Zobrazit seznam ({n})",
+    "„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.": "„Odhad“ je spočítaný z pevné ceny; ostatní částky jsou odečty z Home Assistantu.",
+    "Nazwa zakładki": "Název karty",
+    "Zmień nazwę": "Přejmenovat",
+    "Zmień nazwę: {n}": "Přejmenovat: {n}",
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Uloženo ve vašem účtu HA, na všech zařízeních. Prázdné pole vrátí výchozí název."
   }
 }
