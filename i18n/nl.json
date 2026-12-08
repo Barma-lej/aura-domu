@@ -1042,6 +1042,9 @@
     "Aktualna cena": "Huidige prijs",
     "Najniższa cena": "Laagste prijs",
     "Najwyższa cena": "Hoogste prijs",
-    "Czujnik mocy": "Vermogenssensor"
+    "Czujnik mocy": "Vermogenssensor",
+    "Zegar": "Klok",
+    "24 h": "24 u",
+    "12 h (AM/PM)": "12 u (AM/PM)"
   }
 }

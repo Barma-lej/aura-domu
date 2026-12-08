@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.2 (w przygotowaniu / in progress)
+
+- PL: **Zegar 12 / 24 h.** Domyślnie jak w profilu użytkownika HA; w Ustawieniach → Ten ekran można wybrać 24 h albo 12 h (AM/PM) na danym urządzeniu. Dotyczy zegara i wszystkich godzin w Aurze.
+- PL: **Włączniki światła** nazwane od pomieszczenia (np. „Kuchnia”) trafiają do świateł, gdy model urządzenia w HA to np. „Wall Switch”, „Light Switch” albo „Dimmer”.
+- EN: **12 / 24 h clock.** By default it follows your HA user profile; in Settings → This screen you can choose 24 h or 12 h (AM/PM) on each device. It covers the clock and all times in Aura.
+- EN: **Light switches** named after a room (for example "Kitchen") now show as lights when the HA device model is for example "Wall Switch", "Light Switch" or "Dimmer".
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.1
 
 - PL: **Nowy wykres cen prądu:** 24 zaokrąglone słupki godzinowe (dane co 15 i 30 min są uśredniane), przełącznik Dzisiaj / Jutro, „Aktualna cena” w kolorze, przerywana linia „Teraz”, najniższa i najwyższa cena na dole.

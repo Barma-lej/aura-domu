@@ -1341,6 +1341,7 @@ const EN = {
   'Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.':'Easiest: choose cost sensors from Home Assistant, for example the month’s cost with a discount or a bill forecast. Saved to your HA account.','Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.':'Without sensors, Aura works out the cost itself: from the price per kWh or from Home Assistant statistics.','Prognoza rachunku':'Bill forecast','Liczone przez Aurę':'Worked out by Aura','Waluta (puste = z Home Assistant)':'Currency (empty = from Home Assistant)',
   'Aktualna cena':'Current price','Najniższa cena':'Lowest price','Najwyższa cena':'Highest price',
   'Czujnik mocy':'Power sensor',
+  'Zegar':'Clock','24 h':'24 h','12 h (AM/PM)':'12 h (AM/PM)',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1397,6 +1398,9 @@ const SOCKET_WORD = /plug|socket|outlet|gniazd|wtyczk|steckdose|stopcontact|pris
 const SOCKET_NOT = /indicator|wskaznik|kontrolk|(^|[\s_.\-])led([\s_.\-]|$)|status|lock|blokad|protect|ochron|network|siec|child|mute|power[\s_.\-]?on[\s_.\-]?(behavio|state)|restore|overload|przeciaz/;
 // `device`: urządzenie HA tej encji – gniazdko nazwane od sprzętu („Lodówka”) rozpoznajemy po modelu („Zigbee smart plug”)
 const isSocketName = (row,device) => { const t = fold(`${row.name} ${oid(row)}`), d = fold(`${device?.model || ''} ${device?.name || ''} ${device?.name_by_user || ''}`); return (row.attrs?.device_class === 'outlet' || SOCKET_WORD.test(t) || SOCKET_WORD.test(d)) && !SOCKET_NOT.test(t); };
+// włącznik światła nazwany od pomieszczenia („Kuchnia”): rozpoznany po modelu / nazwie urządzenia w HA
+const LIGHT_DEVICE = /light[\s_-]?switch|wall[\s_-]?switch|lichtschalter|wandschalter|wlacznik[\s_-]?swiatla|lacznik[\s_-]?swiatla|lichtschakelaar|dimmer|sciemniacz|dimmschalter/;
+const isLightDevice = (row,device) => Boolean(device) && LIGHT_DEVICE.test(fold(`${device.model || ''} ${device.name || ''} ${device.name_by_user || ''}`)) && !notLight(row) && !SOCKET_NOT.test(fold(`${row.name} ${oid(row)}`));
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
@@ -2394,7 +2398,7 @@ class AuraDomu extends HTMLElement {
   tick() {
     const now = new Date();
     const timeZone = this._hass?.config?.time_zone;
-    this.$('.clock').textContent = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:false,timeZone}).format(now);
+    this.$('.clock').textContent = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:this.hour12() ?? false,timeZone}).format(now);
     if (!this.ui.event) this.$('.date').textContent = new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long',timeZone}).format(now);
   }
 
@@ -3343,7 +3347,7 @@ class AuraDomu extends HTMLElement {
         if (row.domain === 'light') cfg.lights.push(item);
         else if (row.domain === 'fan' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
-        else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row))) cfg.lights.push(item);
+        else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row) || isLightDevice(row,devices[registry[row.id]?.device_id]))) cfg.lights.push(item);
         else if (row.domain === 'switch' && isFanName(row) && row.kind !== 'socket') cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'switch' && (row.kind === 'socket' || isSocketName(row,devices[registry[row.id]?.device_id]))) cfg.sockets.push(item);
         else if (row.domain === 'climate') {
@@ -4186,7 +4190,16 @@ class AuraDomu extends HTMLElement {
     }
   }
 
-  time(at) { return new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',timeZone:this._hass?.config?.time_zone}).format(at); }
+  // format godzin: wybór na tym urządzeniu, a domyślnie profil użytkownika HA (12 h, 24 h, jak w języku / systemie)
+  clockMode() { let v = null; try { v = localStorage.getItem('aura-domu:clock'); } catch {} return ['12','24'].includes(v) ? v : 'auto'; }
+  hour12() {
+    const m = this.clockMode(), ha = String(this._hass?.locale?.time_format || '');
+    if (m !== 'auto') return m === '12';
+    if (ha === '12' || ha === '24') return ha === '12';
+    if (ha === 'system') { try { return new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12; } catch {} }
+    return undefined;
+  }
+  time(at) { return new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:this.hour12(),timeZone:this._hass?.config?.time_zone}).format(at); }
 
   renderStage() {
     const evt = this.ui.event;
@@ -6355,7 +6368,7 @@ class AuraDomu extends HTMLElement {
       const temps = hourly.map(h=>Number(h.temperature)), min = Math.min(...temps), span = (Math.max(...temps) - min) || 1, step = 84;
       const pts = temps.map((t,i)=>[i * step + 37,52 - (t - min) / span * 40]);
       const d = pts.map(([x,y],i)=>`${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
-      const fmt = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',timeZone:tz});
+      const fmt = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:this.hour12(),timeZone:tz});
       hours = `<div class="hours"><div class="hours-track" style="width:${hourly.length * step - 10}px"><svg class="temp-curve" width="${hourly.length * step - 10}" viewBox="0 0 ${hourly.length * step - 10} 64"><path class="line" d="${d}"/>${pts.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`).join('')}</svg>
         <div class="hour-row">${hourly.map((h,i)=>`<div class="hour${i === 0 ? ' now' : ''}"><time>${i === 0 ? T('Teraz') : fmt.format(new Date(h.datetime))}</time>${icon(weatherGlyph[h.condition] || 'weather')}<b>${deg(h.temperature)}</b><small>${Number(h.precipitation) > 0 ? format(h.precipitation,'mm') : Number(h.precipitation_probability) > 0 ? `${format(h.precipitation_probability)}%` : ''}</small></div>`).join('')}</div></div></div>`;
     }
@@ -6550,6 +6563,7 @@ class AuraDomu extends HTMLElement {
     const head = (key,label,glyph) => `<button class="preset" data-act="header-mode" data-mode="${key}" aria-pressed="${headNow === key}">${icon(glyph)}${T(label)}</button>`;
     const screen = tile('sun','Ten ekran',`<p class="note-line">${T('Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.')}</p><div class="modes">${mode('light','Jasny','sun')}${mode('dark','Ciemny','moon')}${mode('auto','Jak w systemie','spark')}</div>
       <p class="note-line">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
+      <p class="note-line">${T('Zegar')}</p><div class="modes">${[['auto','Jak w Home Assistant'],['24','24 h'],['12','12 h (AM/PM)']].map(([k,l])=>`<button class="preset" data-act="clock-mode" data-mode="${k}" aria-pressed="${this.clockMode() === k}">${icon('clock')}${escapeHTML(T(l))}</button>`).join('')}</div>
       <p class="note-line">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:Math.round(this.idleDelay() / 6e4 * 10) / 10}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line">${T('Szybkie menu w pokojach')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="room-menu" data-mode="${k}" aria-pressed="${this.roomMenu() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
@@ -7039,6 +7053,7 @@ class AuraDomu extends HTMLElement {
       this.queue();
     }
     if (act === 'nav-more') { this.navOpen = !this.navOpen; this.queue(); }
+    if (act === 'clock-mode') { try { localStorage.setItem('aura-domu:clock',button.dataset.mode); } catch {} this.tick?.(); this.queue(); }
     if (act === 'nav-mode') {
       try { localStorage.setItem('aura-domu:nav',button.dataset.mode); } catch {}
       this.revealedTab = null;

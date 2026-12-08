@@ -1016,7 +1016,10 @@
     "Aktualna cena": "Aktuellt pris",
     "Najniższa cena": "Lägsta pris",
     "Najwyższa cena": "Högsta pris",
-    "Czujnik mocy": "Effektsensor"
+    "Czujnik mocy": "Effektsensor",
+    "Zegar": "Klocka",
+    "24 h": "24 h",
+    "12 h (AM/PM)": "12 h (AM/PM)"
   },
   "countries": {
     "Australia": "Australien",

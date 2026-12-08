@@ -1016,6 +1016,9 @@
     "Aktualna cena": "Prix actuel",
     "Najniższa cena": "Prix le plus bas",
     "Najwyższa cena": "Prix le plus élevé",
-    "Czujnik mocy": "Capteur de puissance"
+    "Czujnik mocy": "Capteur de puissance",
+    "Zegar": "Horloge",
+    "24 h": "24 h",
+    "12 h (AM/PM)": "12 h (AM/PM)"
   }
 }

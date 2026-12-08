@@ -1042,7 +1042,10 @@
     "Aktualna cena": "Aktueller Preis",
     "Najniższa cena": "Niedrigster Preis",
     "Najwyższa cena": "Höchster Preis",
-    "Czujnik mocy": "Leistungssensor"
+    "Czujnik mocy": "Leistungssensor",
+    "Zegar": "Uhr",
+    "24 h": "24 h",
+    "12 h (AM/PM)": "12 h (AM/PM)"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

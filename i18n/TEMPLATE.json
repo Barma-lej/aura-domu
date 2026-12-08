@@ -1024,6 +1024,9 @@
     "Aktualna cena": "Current price",
     "Najniższa cena": "Lowest price",
     "Najwyższa cena": "Highest price",
-    "Czujnik mocy": "Power sensor"
+    "Czujnik mocy": "Power sensor",
+    "Zegar": "Clock",
+    "24 h": "24 h",
+    "12 h (AM/PM)": "12 h (AM/PM)"
   }
 }

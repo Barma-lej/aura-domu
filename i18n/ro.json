@@ -1043,7 +1043,10 @@
     "Aktualna cena": "Preț actual",
     "Najniższa cena": "Cel mai mic preț",
     "Najwyższa cena": "Cel mai mare preț",
-    "Czujnik mocy": "Senzor de putere"
+    "Czujnik mocy": "Senzor de putere",
+    "Zegar": "Ceas",
+    "24 h": "24 h",
+    "12 h (AM/PM)": "12 h (AM/PM)"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
