@@ -1045,7 +1045,15 @@
     "Czujnik mocy": "Leistungssensor",
     "Zegar": "Uhr",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Osoby": "Personen",
+    "osoba": "Person",
+    "osób": "Personen",
+    "Bateria telefonu": "Handy-Akku",
+    "Ładuje się": "Lädt",
+    "od {t}": "seit {t}",
+    "Najniższa bateria: {n}": "Niedrigster Akku: {n}",
+    "Brak osób w Home Assistant.": "Keine Personen in Home Assistant."
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cardWith} from './harness.mjs';
+
+const st = (entity_id, state, attributes = {}, last_changed = '2026-12-08T06:00:00Z') => ({entity_id, state, attributes, last_changed});
+const phone = () => {
+  const states = {
+    'person.anna': st('person.anna','home',{friendly_name:'Anna',device_trackers:['device_tracker.router_anna','device_tracker.pixel_8'],source:'device_tracker.pixel_8'}),
+    'person.ben': st('person.ben','not_home',{friendly_name:'Ben',device_trackers:['device_tracker.bens_phone']}),
+    'device_tracker.pixel_8': st('device_tracker.pixel_8','home',{battery_level:51}),
+    'device_tracker.router_anna': st('device_tracker.router_anna','home'),
+    'device_tracker.bens_phone': st('device_tracker.bens_phone','not_home',{battery_level:9}),
+    'sensor.pixel_8_battery_level': st('sensor.pixel_8_battery_level','84',{device_class:'battery',unit_of_measurement:'%'}),
+    'sensor.pixel_8_battery_state': st('sensor.pixel_8_battery_state','charging'),
+    'sensor.pixel_8_geocoded_location': st('sensor.pixel_8_geocoded_location','Musterstraße 12, 10115 Berlin, Deutschland',{Thoroughfare:'Musterstraße','Sub Thoroughfare':'12',Locality:'Berlin',Country:'Deutschland'}),
+    'sensor.bens_phone_geocoded_location': st('sensor.bens_phone_geocoded_location','Hauptstr. 5, 80331 München, Deutschland',{Country:'Deutschland'}),
+    'sensor.anna_heart_rate': st('sensor.anna_heart_rate','62',{unit_of_measurement:'bpm',friendly_name:'Anna Herzfrequenz'}),
+    'sensor.anna_steps': st('sensor.anna_steps','4312',{friendly_name:'Anna Schritte'}),
+  };
+  const entities = {
+    'device_tracker.pixel_8':{entity_id:'device_tracker.pixel_8',device_id:'dev1',platform:'mobile_app'},
+    'device_tracker.router_anna':{entity_id:'device_tracker.router_anna',platform:'fritz'},
+    'sensor.pixel_8_battery_level':{entity_id:'sensor.pixel_8_battery_level',device_id:'dev1',platform:'mobile_app'},
+    'sensor.pixel_8_battery_state':{entity_id:'sensor.pixel_8_battery_state',device_id:'dev1',platform:'mobile_app'},
+    'sensor.pixel_8_geocoded_location':{entity_id:'sensor.pixel_8_geocoded_location',device_id:'dev1',platform:'mobile_app'},
+  };
+  return {language:'de', states, entities, devices:{}, areas:{}, config:{time_zone:'Europe/Berlin'}, user:{name:'Anna'}};
+};
+
+test('Personen: Auto-Erkennung von Akku, Ladezustand und Adresse aus der Companion-App', () => {
+  const c = cardWith(phone());
+  const list = c.personCards();
+  assert.deepEqual([...list.map(p=>p.row.id)], ['person.anna','person.ben']);
+  const [anna, ben] = list;
+  assert.equal(anna.battery, 'sensor.pixel_8_battery_level');
+  assert.equal(anna.battery_state, 'sensor.pixel_8_battery_state');
+  assert.equal(anna.location, 'sensor.pixel_8_geocoded_location');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.personBattery(anna))), {pct:84,id:'sensor.pixel_8_battery_level'});
+  assert.equal(c.personCharging(anna), true);
+  assert.equal(c.personAddress(anna).street, 'Musterstraße 12');
+  assert.equal(c.personAddress(anna).city, 'Berlin');
+  // ohne Geräteregister: Sensor nach Namen, Akku aus dem Tracker-Attribut, Adresse aus dem Text
+  assert.equal(ben.location, 'sensor.bens_phone_geocoded_location');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.personBattery(ben))), {pct:9,id:'device_tracker.bens_phone'});
+  assert.deepEqual([c.personAddress(ben).street, c.personAddress(ben).city], ['Hauptstr. 5','München']);
+  assert.equal(c.tabAvailable('persons'), true);
+});
+
+test('Personen: YAML überschreibt, false blendet aus, Gesundheitswerte nur wenn konfiguriert', () => {
+  const c = cardWith(phone(), {persons:[{entity:'person.anna', name:'Mama', battery:false, location:'sensor.bens_phone_geocoded_location',
+    health:[{entity:'sensor.anna_heart_rate'},{entity:'sensor.anna_steps', name:'Schritte', unit:'Schritte', icon:'steps'},{entity:'sensor.missing'}]}]});
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  const [p] = c.personCards();
+  assert.equal(c.personCards().length, 1);
+  assert.equal(p.name, 'Mama');
+  assert.equal(p.battery, '');
+  assert.equal(p.health.length, 2);
+  c.renderPersons();
+  const body = html['#persons-body'];
+  assert.match(body, /Mama/);
+  assert.match(body, /Hauptstr\. 5/);
+  assert.match(body, /62 bpm/);
+  assert.match(body, /4\.312 Schritte/);
+  assert.doesNotMatch(body, /Handy-Akku · 84/);
+  // die Tracker-Batterie (51 %) bleibt aus, weil battery: false gesetzt ist
+  assert.doesNotMatch(body, /Handy-Akku/);
+  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/1/);
+});
+
+test('Personen: ohne person.* oder mit persons: false kein Reiter; hidden_tabs blendet aus', () => {
+  const none = cardWith({language:'de', states:{}, entities:{}, devices:{}, areas:{}});
+  assert.equal(none.tabAvailable('persons'), false);
+  assert.equal(cardWith(phone(), {persons:false}).tabVisible('persons'), false);
+  assert.equal(cardWith(phone(), {hidden_tabs:['persons']}).tabVisible('persons'), false);
+  assert.equal(cardWith(phone()).tabVisible('persons'), true);
+});
+
+test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
+  const c = cardWith(phone());
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  const body = html['#persons-body'];
+  assert.match(body, /Handy-Akku · 84 %/);
+  assert.match(body, /Lädt/);
+  assert.match(body, /data-level="low"/);
+  assert.match(body, /Musterstraße 12<\/b><small>Berlin/);
+  assert.match(body, /Seit/);
+  assert.match(body, /Abwesend/);
+  assert.match(html['#persons-scene-copy'], /Niedrigster Akku: Ben 9 %/);
+});
