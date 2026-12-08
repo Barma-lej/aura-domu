@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.6 (w przygotowaniu / in progress)
+
+- PL: **Zakupy:** kafelek na Domu z listą zakupów z Home Assistant (`todo.*`, np. lista HA, Mealie, Bring, Todoist). Stuknięcie otwiera listę: dopisywanie, odhaczanie i „Wyczyść kupione”. Kilka list z przełączaniem; wybór list w Ustawienia → Dom i domownicy. Wspólna dla wszystkich domowników.
+- EN: **Shopping:** a Home tile with your shopping list from Home Assistant (`todo.*`, for example the HA list, Mealie, Bring, Todoist). Tap it to open the list: add, tick off and "Clear bought". Several lists with switching; choose lists in Settings → Home and household. Shared by everyone at home.
+
 ## 0.19.5
 
 - PL: **AGD w każdym języku** (od społeczności): zmywarki, pralki, suszarki, ekspresy do kawy i piekarniki z Home Connect, Miele, SmartThings, LG ThinQ i podobnych są rozpoznawane niezależnie od języka HA. Karta pokazuje stan, drzwi, start, czas trwania, koniec i postęp, a w spoczynku wybór programu ze **Startem**; w trakcie **Stop** i Pauza. Start i Stop wymagają drugiego stuknięcia. Powiadomienie po końcu programu.

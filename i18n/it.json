@@ -1115,6 +1115,19 @@
     "Ekspres do kawy": "Macchina del caffè",
     "Piekarnik": "Forno",
     "Kawa gotowa": "Il caffè è pronto",
-    "Pieczenie zakończone": "Cottura terminata"
+    "Pieczenie zakończone": "Cottura terminata",
+    "Zakupy": "Spesa",
+    "Listy zakupów": "Liste della spesa",
+    "Wszystkie listy z Home Assistant": "Tutte le liste di Home Assistant",
+    "Wybierz listy": "Scegli le liste",
+    "Wszystko kupione": "Tutto comprato",
+    "{n} listy": "{n} liste",
+    "Dopisz…": "Aggiungi…",
+    "Lista jest pusta.": "La lista è vuota.",
+    "Kupione": "Comprati",
+    "Wyczyść kupione": "Cancella comprati",
+    "Nie udało się zmienić listy.": "Impossibile modificare la lista.",
+    "rzecz": "articolo",
+    "rzeczy": "articoli"
   }
 }

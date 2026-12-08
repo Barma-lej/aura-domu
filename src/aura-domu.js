@@ -436,6 +436,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ed-input.need{outline:2px solid var(--accent);outline-offset:1px}
 .ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .bat-list{display:grid;gap:8px;margin:12px 0}
+.todo-list{display:grid;gap:6px;margin:10px 0}.todo-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border-radius:14px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);text-align:left;font:inherit;color:var(--ink)}
+.todo-item:active{box-shadow:var(--sunken-sm)}.todo-box{width:20px;height:20px;flex:none;border-radius:7px;border:1.5px solid var(--muted);display:grid;place-items:center}.todo-box svg{width:14px;height:14px}
+.todo-done .todo-item{opacity:.55}.todo-done .todo-item span:last-child{text-decoration:line-through}.todo-done .todo-box{border-color:var(--accent);color:var(--accent)}
+.todo-form{margin:12px 0 4px}.aura-dialog .modes+.todo-form{margin-top:10px}
 .bat-line{display:flex;align-items:center;gap:10px}
 .bat-line>svg{width:20px;height:20px;flex:none;color:var(--bad)}
 .bat-line>span{flex:1;min-width:0;display:grid}
@@ -1059,6 +1063,7 @@ const glyphs = {
   rain:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 16l-1 4m5-4-1 4m5-4-1 4', snow:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 17.5h.01M12 19.5h.01M16 17.5h.01M10 21.5h.01M14 21.5h.01',
   storm:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M12 14l-2 4h4l-2 4', fog:'M4 8h16M3 12h18M5 16h14M7 20h10', wind:'M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h8',
   partly:'M8 3v1.5M3.5 5.5l1 1M2 10h1.5 M12.5 9.5A4 4 0 0 0 5 11.5 M9 20a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z', clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 7v5l3 2',
+  check:'M5 12.5l4.5 4.5L19 7.5',
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
 };
 const art = {
@@ -1068,6 +1073,8 @@ const art = {
   light:'M18 5h104 M50 5v23 M94 5v31 M38 39q12-17 24 0z M82 47q12-17 24 0z M47 39a3 3 0 0 0 6 0 M91 47a3 3 0 0 0 6 0 M42 46l-5 9 M50 48v11 M58 46l5 9 M86 54l-5 9 M94 56v11 M102 54l5 9 M133 81V38 M124 37h18l-3-10h-12z M126 81h14 M10 81h112',
   shield:'M74 5l34 11v24c0 22-13 34-34 42-21-8-34-20-34-42V16z M74 13l26 8v19c0 17-10 26-26 33-16-7-26-16-26-33V21z M63 42h22v17H63z M67 42v-5a7 7 0 0 1 14 0v5 M74 48v5 M18 81h30m52 0h30',
   rooms:'M10 82V38h33V11h49v26h48v45 M43 38h49v44 M92 60h48 M10 62h33',
+  // torba z zakupami i listą (kafelek Zakupy na Domu)
+  shop:'M62 36h40l6 42H56z M72 36v-5a10 10 0 0 1 20 0v5 M68 50h4m6 0h14 M68 58h4m6 0h10 M68 66h4m6 0h12 M48 81h96',
   // piłka przed bramką z siatką (kafelek Piłki na Domu)
   ball:'M66 78V24h74v54 M66 24l10 8h54l10-8 M76 32v46 M130 32v46 M89 32v46 M103 32v46 M117 32v46 M76 45h54 M76 58h54 M76 70h54'
     + ' M24 64a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M38 58l5 4-2 6h-6l-2-6z M38 58v-8 M43 62l7-3 M41 68l4 6 M35 68l-4 6 M33 62l-7-3 M8 81h136',
@@ -1110,6 +1117,7 @@ const EN = {
   'Schowanych: {n}. Nie są pokazywane w Aura domu.':'Hidden: {n}. They are not shown in Aura domu.','Pokaż listę ({n})':'Show list ({n})',
   '„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.':'"Estimate" is calculated from the fixed price; the other amounts are readings from Home Assistant.',
   'Nazwa zakładki':'Tab name','Zmień nazwę':'Rename','Zmień nazwę: {n}':'Rename: {n}','Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.':'Saved to your HA account, all devices. An empty field restores the default name.',
+  'Zakupy':'Shopping','Listy zakupów':'Shopping lists','Wszystkie listy z Home Assistant':'All lists from Home Assistant','Wybierz listy':'Choose lists','Wszystko kupione':'All bought','{n} listy':'{n} lists','Dopisz…':'Add…','Lista jest pusta.':'The list is empty.','Kupione':'Bought','Wyczyść kupione':'Clear bought','Nie udało się zmienić listy.':'Could not change the list.','rzecz':'item','rzeczy':'items',
   'Usuń':'Remove','Dodaj drużynę':'Add team','Chwilę…':'One moment…','Najpierw zainstaluj Team Tracker w Marketplace (dawniej HACS) i uruchom ponownie Home Assistant.':'Install Team Tracker from Marketplace (formerly HACS) first and restart Home Assistant.','Ta drużyna jest już dodana.':'This team is already added.','Nie udało się: {r}':'Could not do it: {r}',
   'Znajdź drużynę':'Find a team','Wybierz drużynę':'Choose a team','Drużyna':'Team','Własna liga':'Custom league','Zawodnik':'Athlete','Nazwa drużyny, np. Legia':'Team name, for example Arsenal','Skrót drużyny (np. LEG)':'Team abbreviation (for example ARS)','Nazwa (opcjonalnie)':'Name (optional)',
   'Nie znaleziono drużyny. Spróbuj innej nazwy.':'No team found. Try another name.','Nie udało się pobrać listy drużyn.':'Could not get the list of teams.','Dalej':'Next','Dodano: {n}':'Added: {n}','Drużyny dodaje administrator Home Assistant (Team Tracker).':'Teams are added by a Home Assistant administrator (Team Tracker).','Śledzone drużyny':'Followed teams','Stuknij ponownie, aby usunąć':'Tap again to remove','Usunięto':'Removed',
@@ -1442,7 +1450,7 @@ const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','m
   swing_upper:'Ruch: góra',swing_upper_middle:'Ruch: wyżej',swing_middle:'Ruch: środek',swing_lower_middle:'Ruch: niżej',swing_lower:'Ruch: dół',
   left:'Lewo',left_center:'Lewo-środek',center:'Środek',right_center:'Prawo-środek',right:'Prawo',
   boost:'Turbo',eco:'Eco',comfort:'Komfort',away:'Poza domem',none:'Normalny',sleep:'Sen',home:'W domu',activity:'Aktywność'};
-const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, football:{label:'Piłka nożna',glyph:'ball'}};
+const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, football:{label:'Piłka nożna',glyph:'ball'}, shopping:{label:'Zakupy',glyph:'bullets'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 // słowa wykryć kamery (UniFi Protect, Reolink, Nest, Frigate, Dahua): takie encje nie są naciśnięciem dzwonka
 const DOORBELL_NOT = ['motion','person','people','human','vehicle','car','animal','pet','dog','cat','package','parcel','face','license','licence','plate','smart','sound','audio','noise','speaking','speech','baby','cry','crossline','intrusion','linger','loitering','fence','object','occupancy','presence','detection','detected','detect','glass','ruch','osoba','osoby','pojazd','samochod','zwierze','paczka','dzwiek'];
@@ -1506,7 +1514,7 @@ const PREF_CLEAN = {
     : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
   // ustawienia z menu zamiast YAML: domownicy, kalendarze, kosze, czujnik na zewnątrz, pokoje na Domu, szybkie akcje
-  ui:(id,v)=>['people','calendars','quick'].includes(id) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
+  ui:(id,v)=>['people','calendars','quick','todo_lists'].includes(id) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
     : id === 'home_rooms' ? (Array.isArray(v) && v.length <= 60 && v.every(x=>typeof x === 'string' && x.length <= 64) ? v : undefined)
     : ['bins_calendar','outdoor_temp','energy_tile'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
     : id === 'quick_icons' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,g])=>ENTITY_REF.test(k) && QUICK_ICONS.some(([x])=>x === g)) ? v : undefined)
@@ -2025,7 +2033,7 @@ const DEVICE_ICONS = [...QUICK_ICONS,['sensor','Czujnik'],['water','Woda'],['doo
 const QUICK_GLYPH = {light:'light',switch:'power',input_boolean:'power',fan:'fan',button:'spark',input_button:'spark',script:'play',scene:'spark'};
 const SEC_LISTS = ['windows','motion','leaks','co','batteries','locks','cameras'];
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
-const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze']};
+const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze'],shopping:['bullets','Zakupy']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style','program','start','remote_start']);
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
@@ -2356,7 +2364,7 @@ class AuraDomu extends HTMLElement {
     this.root = this.shadowRoot.querySelector('main');
     this.root.addEventListener('click', ev => this.click(ev));
     // Enter w polu kreatora drużyn: jak „Dalej”, bez wysyłania formularza (to przeładowałoby stronę)
-    this.root.addEventListener('submit', ev => { if (ev.target.closest?.('.tab-name-form')) { ev.preventDefault(); this.$('[data-act=ed-tabname]')?.click(); return; } if (!ev.target.closest?.('.tt-form')) return; ev.preventDefault(); this.$('[data-act=tt-next]')?.click(); });
+    this.root.addEventListener('submit', ev => { if (ev.target.closest?.('.todo-form')) { ev.preventDefault(); const inp = this.$('.todo-new'), v = String(inp?.value || '').trim().slice(0,200); if (v) { inp.value = ''; void this.todoDo('add_item',{item:v}); } return; } if (ev.target.closest?.('.tab-name-form')) { ev.preventDefault(); this.$('[data-act=ed-tabname]')?.click(); return; } if (!ev.target.closest?.('.tt-form')) return; ev.preventDefault(); this.$('[data-act=tt-next]')?.click(); });
     // górny pasek na komputerze: kółko myszy przewija zakładki w poziomie, strzałki pokazują się, gdy coś jest schowane
     // nasłuch na całej karcie (pasek bywa budowany od nowa po zmianie zakładek)
     this.root.addEventListener('wheel', ev => {
@@ -2707,6 +2715,7 @@ class AuraDomu extends HTMLElement {
       }
       if (id === 'people') return multi('Domownicy',ents(r=>r.domain === 'person').map(r=>[r.id,this.labelFor(r)]));
       if (id === 'calendars') return multi('Kalendarze',ents(r=>r.domain === 'calendar').map(r=>[r.id,this.labelFor(r)]));
+      if (id === 'todo_lists') return multi('Listy zakupów',ents(r=>r.domain === 'todo').map(r=>[r.id,this.labelFor(r)]),10);
       if (id === 'quick') return multi('Szybkie akcje',ents(r=>QUICK_DOMAINS.includes(r.domain) && !this.readOnly(r.id)).map(r=>[r.id,`${this.labelFor(r)} · ${this.displayText(r.roomName)}`]),12);
       if (id === 'home_rooms') return multi('Pokoje na Domu',(this.allRooms || []).map(r=>[String(r.id),String(this.displayText(r.name || r.id))]),60);
       if (id === 'bins_calendar') return {title:T('Kalendarz koszy'),value:U.bins_calendar || '',options:[['',T('Automatycznie')],...ents(r=>r.domain === 'calendar').map(r=>[r.id,this.labelFor(r)])]};
@@ -3163,6 +3172,7 @@ class AuraDomu extends HTMLElement {
     const btn = (act,label,val = '',pressed = null,glyph = '') => `<button class="preset" data-act="${act}" data-val="${escapeHTML(val)}"${pressed == null ? '' : ` aria-pressed="${pressed}"`}>${glyph ? icon(glyph) : ''}${escapeHTML(label)}</button>`;
     const foot = extra => `<div class="ed-actions">${extra}<button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
     if (ed.type === 'teamtracker') { this.setHTML('.aura-dialog',this.ttDialog()); return; }
+    if (ed.type === 'todo') { this.setHTML('.aura-dialog',this.todoDialog()); return; }
     if (ed.type === 'tabname') {
       const own = this.uiPrefs().tab_names?.[ed.key] || '';
       this.setHTML('.aura-dialog',`<h2>${escapeHTML(T('Nazwa zakładki'))}</h2><p class="ed-sub">${escapeHTML(T(tabNames[ed.key]))}</p><form class="tab-name-form"><input class="ed-input tab-name" maxlength="24" value="${escapeHTML(own)}" placeholder="${escapeHTML(T(tabNames[ed.key]))}" autocomplete="off"></form>
@@ -4025,6 +4035,7 @@ class AuraDomu extends HTMLElement {
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
       football:overviewKeys.includes('football') && this.tabVisible('football') ? this.footballHomeCard() : '',
+      shopping:overviewKeys.includes('shopping') ? this.todoHomeCard() : '',
     };
     const list = overviewKeys.map(k=>cards[k]).filter(Boolean);
     this.overviewCount = list.length;
@@ -6175,6 +6186,72 @@ class AuraDomu extends HTMLElement {
     if (m.st === 'PRE' && m.t && m.t - Date.now() < 864e5 && m.t > Date.now()) return `${vs} · ${this.time(m.t)}`;
     return null;
   }
+  /* ---------- listy zakupów (todo.* z HA): kafelek na Domu i okno z dopisywaniem i odhaczaniem ---------- */
+  // listy wybrane w Ustawieniach (konto HA), a bez wyboru wszystkie listy todo z HA
+  todoLists() {
+    const own = strList(this.uiPrefs().todo_lists).filter(id=>this.row(id));
+    return own.length ? own : this.getModel().rows.filter(r=>r.domain === 'todo' && !r.hidden).map(r=>r.id);
+  }
+  // pozycje listy z HA; odświeżane, gdy zmieni się stan listy (liczba otwartych pozycji) albo po naszej zmianie
+  todoItems(id) {
+    const row = this.row(id), c = (this.todoCache ||= new Map()).get(id);
+    if (row && this._hass?.callWS && (!c || (c.state !== row.state && !c.busy))) void this.loadTodo(id);
+    return c?.items || [];
+  }
+  async loadTodo(id) {
+    const cache = (this.todoCache ||= new Map()), row = this.row(id), prev = cache.get(id);
+    cache.set(id,{items:prev?.items || [],state:row?.state,busy:true});
+    try {
+      const res = await this._hass.callWS({type:'todo/item/list',entity_id:id});
+      const items = (Array.isArray(res?.items) ? res.items : []).filter(isObj).map(x=>({uid:String(x.uid ?? x.summary),summary:String(x.summary ?? ''),done:x.status === 'completed'})).filter(x=>x.summary);
+      cache.set(id,{items,state:this.row(id)?.state ?? row?.state,busy:false});
+    } catch { cache.set(id,{items:prev?.items || [],state:row?.state,busy:false}); }
+    this.queue();
+    if (this.editing?.type === 'todo') { delete this.signatures['.aura-dialog']; this.renderEditor(); }
+  }
+  todoHomeCard() {
+    const lists = this.todoLists();
+    if (!lists.length) return '';
+    const open = lists.flatMap(id=>this.todoItems(id).filter(x=>!x.done));
+    const count = lists.reduce((n,id)=>{ const v = Number(this.row(id)?.state); return n + (Number.isFinite(v) ? v : 0); },0);
+    const value = count ? plN(count,'rzecz','rzeczy','rzeczy') : T('Wszystko kupione');
+    const note = open.length ? `${open.slice(0,3).map(x=>x.summary).join(', ')}${open.length > 3 ? '…' : ''}` : lists.length > 1 ? T('{n} listy',{n:lists.length}) : this.labelFor(this.row(lists[0]));
+    return this.card('shopping',count > 0,`<span class="value">${escapeHTML(value)}</span><small>${escapeHTML(note)}</small>`,drawing('shop'),true);
+  }
+  openTodo() {
+    const lists = this.todoLists();
+    if (!lists.length) return;
+    if (!lists.includes(this.todoList)) this.todoList = lists[0];
+    void this.loadTodo(this.todoList);
+    this.openEditor({type:'todo'});
+    requestAnimationFrame(()=>this.$('.todo-new')?.focus?.({preventScroll:true}));
+  }
+  todoDialog() {
+    const lists = this.todoLists(), id = this.todoList, row = this.row(id);
+    if (!row) return `<h2>${T('Zakupy')}</h2><div class="ed-actions"><button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
+    const items = this.todoItems(id), open = items.filter(x=>!x.done), done = items.filter(x=>x.done);
+    // funkcje listy z HA: 1 dodawanie, 2 usuwanie, 4 zmiana (odhaczanie)
+    const sf = Number(row.attrs.supported_features) || 0, canAdd = (sf & 1) > 0, canTick = (sf & 4) > 0, canClear = (sf & 2) > 0;
+    const tabs = lists.length > 1 ? `<div class="modes">${lists.map(l=>`<button class="preset" data-act="todo-list" data-val="${escapeHTML(l)}" aria-pressed="${l === id}">${escapeHTML(this.labelFor(this.row(l)))}</button>`).join('')}</div>` : '';
+    const item = x => `<button class="todo-item" data-act="todo-tick" data-val="${escapeHTML(x.uid)}" data-done="${x.done}" aria-pressed="${x.done}" ${canTick ? '' : 'disabled'}><span class="todo-box">${x.done ? icon('check') : ''}</span><span>${escapeHTML(x.summary)}</span></button>`;
+    const cache = this.todoCache?.get(id);
+    return `<h2>${escapeHTML(this.labelFor(row))}</h2>${tabs}
+      ${canAdd ? `<form class="todo-form"><input class="ed-input todo-new" maxlength="200" placeholder="${escapeHTML(T('Dopisz…'))}" autocomplete="off" enterkeyhint="done"></form>` : ''}
+      <div class="todo-list">${open.length ? open.map(item).join('') : `<p class="note-line">${T(cache?.busy && !items.length ? 'Chwilę…' : 'Lista jest pusta.')}</p>`}</div>
+      ${done.length ? `<p class="note-line">${T('Kupione')}</p><div class="todo-list todo-done">${done.map(item).join('')}</div>` : ''}
+      <div class="ed-actions">${done.length && canClear ? `<button class="mini" data-act="todo-clear">${T('Wyczyść kupione')}</button>` : ''}<button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
+  }
+  async todoDo(service,data) {
+    const id = this.todoList;
+    if (!id) return;
+    const c = this.todoCache?.get(id);
+    // od razu na ekranie, potem odświeżenie z HA
+    if (c && service === 'update_item') c.items = c.items.map(x=>x.uid === data.item ? {...x,done:data.status === 'completed'} : x);
+    if (c && service === 'remove_completed_items') c.items = c.items.filter(x=>!x.done);
+    if (this.editing?.type === 'todo') { delete this.signatures['.aura-dialog']; this.renderEditor(); }
+    await this.call(`todo:${id}`,'todo',service,{entity_id:id,...data},'Nie udało się zmienić listy.');
+    void this.loadTodo(id);
+  }
   footballHomeCard() {
     const row = this.footballTeam();
     if (!row) return '';
@@ -7065,7 +7142,7 @@ class AuraDomu extends HTMLElement {
     const homeList = this.homeCards(), noCovers = !this.coverSummary(), noBins = !this.tabAvailable('bins');
     const homeRows = homeList.map(({key,on},i)=>{
       const [glyph,label] = HOME_CARDS[key], name = escapeHTML(T(label));
-      const empty = (key === 'covers' && noCovers) || (key === 'bins' && noBins);
+      const empty = (key === 'covers' && noCovers) || (key === 'bins' && noBins) || (key === 'shopping' && !this.todoLists().length);
       const note = empty ? T('Brak danych, karta się nie pokaże') : key === 'bins' && this.hiddenTabs().includes('bins') ? T('Pokaż zakładkę {n}',{n:T('Kosze')}) : '';
       const btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:T(label)}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
       return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${name}</b>${note ? `<small>${escapeHTML(note)}</small>` : ''}</div>
@@ -7088,6 +7165,7 @@ class AuraDomu extends HTMLElement {
     const homeData = `<article class="tile wide-tile"><span class="label">${icon('home')}${T('Dom i domownicy')}</span><div class="card-body"><p class="note-line">${T('Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.')}</p>
       ${line('Szybkie akcje',T('Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.'),`<div class="card-list">${ordered('quick',entLabel)}</div>${pickBtn('quick',strList(U.quick).length ? T('Edytuj') : `+ ${T('Dodaj')}`)}`)}
       ${line('Pokoje na Domu',strList(U.home_rooms).length ? '' : T('Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.'),`<div class="card-list">${ordered('home_rooms',roomLabel)}</div>${pickBtn('home_rooms',strList(U.home_rooms).length ? T('Edytuj') : T('Wybierz pokoje'))}`)}
+      ${line('Listy zakupów',names(strList(U.todo_lists),entLabel,'Wszystkie listy z Home Assistant'),pickBtn('todo_lists',T('Wybierz listy')))}
       ${line('Domownicy',names(strList(U.people),entLabel,'Wszystkie osoby z Home Assistant'),pickBtn('people',T('Wybierz osoby')))}
       ${line('Adres na zakładce Osoby',T('Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.'),`<div class="modes">${[[false,'Ukryty'],[true,'Widoczny']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="persons_address" data-val="${v}" aria-pressed="${this.personAddressOn({}) === v}">${escapeHTML(T(l))}</button>`).join('')}</div>`)}
       ${line('Kalendarze',names(strList(U.calendars),entLabel,'Wszystkie kalendarze'),pickBtn('calendars',T('Wybierz kalendarze')))}
@@ -7609,6 +7687,9 @@ class AuraDomu extends HTMLElement {
     if (act === 'bat-all') { this.batAll = !this.batAll; this.queue(); }
     if (act === 'battery-list') this.openEditor({type:'batteries'});
     if (act === 'tt-add') void this.ttStart();
+    if (act === 'todo-list' && this.todoLists().includes(button.dataset.val)) { this.todoList = button.dataset.val; void this.loadTodo(this.todoList); delete this.signatures['.aura-dialog']; this.renderEditor(); }
+    if (act === 'todo-tick' && button.dataset.val) void this.todoDo('update_item',{item:button.dataset.val,status:button.dataset.done === 'true' ? 'needs_action' : 'completed'});
+    if (act === 'todo-clear') void this.todoDo('remove_completed_items',{});
     if (act === 'tab-rename' && Object.hasOwn(tabNames,button.dataset.val)) this.openEditor({type:'tabname',key:button.dataset.val});
     if (act === 'tt-del' && button.dataset.val) void this.ttDelete(button.dataset.val);
     if (act === 'tt-pick') void this.ttSubmit({[button.dataset.name]:button.dataset.val});
@@ -7699,7 +7780,7 @@ class AuraDomu extends HTMLElement {
     await this.call(`${id}:${cmd}`,'lock',cmd,{entity_id:id},'Zamek nie przyjął polecenia.');
   }
 
-  openGroup(group) { this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins',football:'football'}[group] || 'home'); }
+  openGroup(group) { if (group === 'shopping') { this.openTodo(); return; } this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins',football:'football'}[group] || 'home'); }
 
   details(id) {
     if (this.config?.demo) {

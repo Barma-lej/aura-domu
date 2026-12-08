@@ -1086,6 +1086,19 @@
     "Ekspres do kawy": "Kaffemaskine",
     "Piekarnik": "Ovn",
     "Kawa gotowa": "Kaffen er klar",
-    "Pieczenie zakończone": "Bagning færdig"
+    "Pieczenie zakończone": "Bagning færdig",
+    "Zakupy": "Indkøb",
+    "Listy zakupów": "Indkøbslister",
+    "Wszystkie listy z Home Assistant": "Alle lister fra Home Assistant",
+    "Wybierz listy": "Vælg lister",
+    "Wszystko kupione": "Alt er købt",
+    "{n} listy": "{n} lister",
+    "Dopisz…": "Tilføj…",
+    "Lista jest pusta.": "Listen er tom.",
+    "Kupione": "Købt",
+    "Wyczyść kupione": "Ryd købte",
+    "Nie udało się zmienić listy.": "Listen kunne ikke ændres.",
+    "rzecz": "vare",
+    "rzeczy": "varer"
   }
 }

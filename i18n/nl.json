@@ -1112,6 +1112,19 @@
     "Ekspres do kawy": "Koffiemachine",
     "Piekarnik": "Oven",
     "Kawa gotowa": "Koffie is klaar",
-    "Pieczenie zakończone": "Bakken klaar"
+    "Pieczenie zakończone": "Bakken klaar",
+    "Zakupy": "Boodschappen",
+    "Listy zakupów": "Boodschappenlijsten",
+    "Wszystkie listy z Home Assistant": "Alle lijsten uit Home Assistant",
+    "Wybierz listy": "Lijsten kiezen",
+    "Wszystko kupione": "Alles gekocht",
+    "{n} listy": "{n} lijsten",
+    "Dopisz…": "Toevoegen…",
+    "Lista jest pusta.": "De lijst is leeg.",
+    "Kupione": "Gekocht",
+    "Wyczyść kupione": "Gekochte wissen",
+    "Nie udało się zmienić listy.": "Kon de lijst niet wijzigen.",
+    "rzecz": "item",
+    "rzeczy": "items"
   }
 }

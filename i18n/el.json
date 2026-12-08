@@ -1086,6 +1086,19 @@
     "Ekspres do kawy": "Καφετιέρα",
     "Piekarnik": "Φούρνος",
     "Kawa gotowa": "Ο καφές είναι έτοιμος",
-    "Pieczenie zakończone": "Το ψήσιμο τελείωσε"
+    "Pieczenie zakończone": "Το ψήσιμο τελείωσε",
+    "Zakupy": "Ψώνια",
+    "Listy zakupów": "Λίστες αγορών",
+    "Wszystkie listy z Home Assistant": "Όλες οι λίστες από το Home Assistant",
+    "Wybierz listy": "Επιλογή λιστών",
+    "Wszystko kupione": "Όλα αγοράστηκαν",
+    "{n} listy": "{n} λίστες",
+    "Dopisz…": "Προσθήκη…",
+    "Lista jest pusta.": "Η λίστα είναι άδεια.",
+    "Kupione": "Αγοράστηκαν",
+    "Wyczyść kupione": "Καθαρισμός αγορασμένων",
+    "Nie udało się zmienić listy.": "Δεν ήταν δυνατή η αλλαγή της λίστας.",
+    "rzecz": "είδος",
+    "rzeczy": "είδη"
   }
 }

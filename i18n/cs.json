@@ -1114,6 +1114,19 @@
     "Ekspres do kawy": "Kávovar",
     "Piekarnik": "Trouba",
     "Kawa gotowa": "Káva je hotová",
-    "Pieczenie zakończone": "Pečení dokončeno"
+    "Pieczenie zakończone": "Pečení dokončeno",
+    "Zakupy": "Nákupy",
+    "Listy zakupów": "Nákupní seznamy",
+    "Wszystkie listy z Home Assistant": "Všechny seznamy z Home Assistantu",
+    "Wybierz listy": "Vybrat seznamy",
+    "Wszystko kupione": "Vše koupeno",
+    "{n} listy": "{n} seznamy",
+    "Dopisz…": "Přidat…",
+    "Lista jest pusta.": "Seznam je prázdný.",
+    "Kupione": "Koupeno",
+    "Wyczyść kupione": "Smazat koupené",
+    "Nie udało się zmienić listy.": "Seznam se nepodařilo změnit.",
+    "rzecz": "položka",
+    "rzeczy": "položek"
   }
 }

@@ -1086,7 +1086,20 @@
     "Ekspres do kawy": "Kaffemaskin",
     "Piekarnik": "Ugn",
     "Kawa gotowa": "Kaffet är klart",
-    "Pieczenie zakończone": "Bakningen är klar"
+    "Pieczenie zakończone": "Bakningen är klar",
+    "Zakupy": "Inköp",
+    "Listy zakupów": "Inköpslistor",
+    "Wszystkie listy z Home Assistant": "Alla listor från Home Assistant",
+    "Wybierz listy": "Välj listor",
+    "Wszystko kupione": "Allt är köpt",
+    "{n} listy": "{n} listor",
+    "Dopisz…": "Lägg till…",
+    "Lista jest pusta.": "Listan är tom.",
+    "Kupione": "Köpt",
+    "Wyczyść kupione": "Rensa köpta",
+    "Nie udało się zmienić listy.": "Det gick inte att ändra listan.",
+    "rzecz": "vara",
+    "rzeczy": "varor"
   },
   "countries": {
     "Australia": "Australien",

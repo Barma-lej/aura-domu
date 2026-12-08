@@ -1114,6 +1114,19 @@
     "Ekspres do kawy": "เครื่องชงกาแฟ",
     "Piekarnik": "เตาอบ",
     "Kawa gotowa": "กาแฟพร้อมแล้ว",
-    "Pieczenie zakończone": "อบเสร็จแล้ว"
+    "Pieczenie zakończone": "อบเสร็จแล้ว",
+    "Zakupy": "ซื้อของ",
+    "Listy zakupów": "รายการซื้อของ",
+    "Wszystkie listy z Home Assistant": "ทุกรายการจาก Home Assistant",
+    "Wybierz listy": "เลือกรายการ",
+    "Wszystko kupione": "ซื้อครบแล้ว",
+    "{n} listy": "{n} รายการ",
+    "Dopisz…": "เพิ่ม…",
+    "Lista jest pusta.": "รายการว่างเปล่า",
+    "Kupione": "ซื้อแล้ว",
+    "Wyczyść kupione": "ล้างที่ซื้อแล้ว",
+    "Nie udało się zmienić listy.": "เปลี่ยนรายการไม่สำเร็จ",
+    "rzecz": "ชิ้น",
+    "rzeczy": "ชิ้น"
   }
 }

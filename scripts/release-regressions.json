@@ -101,6 +101,10 @@
       "media.test.mjs",
       "i18n.test.mjs",
       "appliances.test.mjs"
+    ],
+    "0.19.6 shopping lists (todo) on Home": [
+      "shopping-0196.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [

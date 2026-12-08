@@ -1086,6 +1086,19 @@
     "Ekspres do kawy": "Machine à café",
     "Piekarnik": "Four",
     "Kawa gotowa": "Le café est prêt",
-    "Pieczenie zakończone": "Cuisson terminée"
+    "Pieczenie zakończone": "Cuisson terminée",
+    "Zakupy": "Courses",
+    "Listy zakupów": "Listes de courses",
+    "Wszystkie listy z Home Assistant": "Toutes les listes de Home Assistant",
+    "Wybierz listy": "Choisir les listes",
+    "Wszystko kupione": "Tout est acheté",
+    "{n} listy": "{n} listes",
+    "Dopisz…": "Ajouter…",
+    "Lista jest pusta.": "La liste est vide.",
+    "Kupione": "Acheté",
+    "Wyczyść kupione": "Effacer les achats",
+    "Nie udało się zmienić listy.": "Impossible de modifier la liste.",
+    "rzecz": "article",
+    "rzeczy": "articles"
   }
 }
