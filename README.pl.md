@@ -15,7 +15,7 @@
 
 Miękki, „wypukły” wygląd (neumorfizm), jasny i ciemny motyw, rysowane sceny zamiast zdjęć i kafelki, które przy wejściu na zakładkę wyłaniają się z wklęsłych dołków. Działa na komputerze, tablecie na ścianie i telefonie.
 
-> **Wersja 0.10 (beta).** Czekam na opinie i pomysły — [zgłoś błąd albo zaproponuj zmianę](../../issues/new/choose). Interfejs jest **po polsku, angielsku, niemiecku, rumuńsku, holendersku, francusku, czesku, szwedzku, włosku, grecku i duńsku**. Karta bierze język z profilu użytkownika HA, a gdy nie jest dostępny, używa angielskiego. Możesz też ustawić `language: pl`, `en`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el` albo `da` lub wybrać język na danym urządzeniu w **Ustawieniach**. Chcesz dodać swój język? Zobacz [przewodnik dla tłumaczy](i18n/README.md) (po angielsku).
+> **Wersja 0.10 (beta).** Czekam na opinie i pomysły — [zgłoś błąd albo zaproponuj zmianę](../../issues/new/choose). Interfejs jest **po polsku, angielsku, niemiecku, rumuńsku, holendersku, francusku, czesku, szwedzku, włosku, grecku, duńsku i tajsku**. Karta bierze język z profilu użytkownika HA, a gdy nie jest dostępny, używa angielskiego. Możesz też ustawić `language: pl`, `en`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el` albo `da` lub wybrać język na danym urządzeniu w **Ustawieniach**. Chcesz dodać swój język? Zobacz [przewodnik dla tłumaczy](i18n/README.md) (po angielsku).
 
 ## Spis treści
 [Co potrafi](#co-potrafi) · [Instalacja](#instalacja) · [Start bez konfiguracji](#start-bez-konfiguracji) · [Konfiguracja](#konfiguracja) · [Opcje](#wszystkie-opcje) · [Pełny ekran](#pulpit-na-cały-ekran) · [FAQ](#faq)
@@ -106,7 +106,7 @@ persons:                       # opcjonalnie; domyślnie wszystkie person.* (alb
 ![Osoby](docs/screenshots/persons.webp)
 
 ### Ustawienia
-Motyw (jasny, ciemny, jak w systemie), **język** (jedna lista: jak w Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk), **animacje** (zawsze, stop po 2 min bez dotyku, wyłączone), **włączanie i wyłączanie zakładek** (zapamiętuje je każde urządzenie, jak motyw; `hidden_tabs` ustawia domyślne dla wszystkich), **gotowa konfiguracja** do skopiowania i wejście do ustawień Home Assistanta.
+Motyw (jasny, ciemny, jak w systemie), **język** (jedna lista: jak w Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk, ไทย), **animacje** (zawsze, stop po 2 min bez dotyku, wyłączone), **włączanie i wyłączanie zakładek** (zapamiętuje je każde urządzenie, jak motyw; `hidden_tabs` ustawia domyślne dla wszystkich), **gotowa konfiguracja** do skopiowania i wejście do ustawień Home Assistanta.
 
 ![Ustawienia](docs/screenshots/settings.webp)
 

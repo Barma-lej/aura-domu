@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.4 (w przygotowaniu / in progress)
+
+- PL: **ไทย.** Tłumaczenie na tajski od społeczności. Przy tajskim profilu HA karta przełącza się sama.
+- EN: **ไทย.** A Thai translation from the community. With a Thai HA profile the card switches by itself.
+
 ## 0.19.3
 
 - PL: **Dansk.** Pełne tłumaczenie na duński, przysłane przez społeczność. Przy duńskim profilu HA karta przełącza się sama.

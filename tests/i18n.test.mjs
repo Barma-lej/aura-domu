@@ -18,7 +18,7 @@ function card(language, stored) {
 }
 
 test('kod języka HA trafia do dostępnego języka karty, nieznany do angielskiego', () => {
-  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','da'],['da-DK','da'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sv','sv'],['sv-SE','sv'],['sv_SE','sv'],['it','it'],['it-IT','it'],['it_CH','it'],['el','el'],['el-GR','el'],['sk','en']]) {
+  for (const [ha, want] of [['ro','ro'],['ro_RO','ro'],['ro-RO','ro'],['pl','pl'],['en-US','en'],['nl-BE','nl'],['nl','nl'],['da','da'],['da-DK','da'],['th','th'],['th-TH','th'],['de','de'],['de-AT','de'],['de_DE','de'],['fr','fr'],['fr-CA','fr'],['fr_FR','fr'],['cs','cs'],['cs-CZ','cs'],['sv','sv'],['sv-SE','sv'],['sv_SE','sv'],['it','it'],['it-IT','it'],['it_CH','it'],['el','el'],['el-GR','el'],['sk','en']]) {
     assert.equal(card(ha).c.lang, want, ha);
   }
 });
@@ -220,13 +220,13 @@ test('każdy tekst T(\'…\') w kodzie ma tłumaczenie EN (inaczej po angielsku 
 test('fr, cs, sv, it: kompletne słowniki, nazwy, format liczb', async () => {
   const fs = await import('node:fs');
   const tpl = JSON.parse(fs.readFileSync(new URL('../i18n/TEMPLATE.json', import.meta.url), 'utf8'));
-  for (const [code, name, locale] of [['fr','Français','fr-CA'],['cs','Čeština','cs-CZ'],['sv','Svenska','sv-SE'],['it','Italiano','it-IT'],['el','Ελληνικά','el-GR'],['da','Dansk','da-DK']]) {
+  for (const [code, name, locale] of [['fr','Français','fr-CA'],['cs','Čeština','cs-CZ'],['sv','Svenska','sv-SE'],['it','Italiano','it-IT'],['el','Ελληνικά','el-GR'],['da','Dansk','da-DK'],['th','ไทย','th-TH']]) {
     const l = JSON.parse(fs.readFileSync(new URL(`../i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.equal(l.name, name);
     assert.equal(l.locale, locale);
     assert.deepEqual(Object.keys(l.strings).sort(), Object.keys(tpl.strings).sort(), code);
     assert.equal(Object.values(l.strings).filter(v => !v).length, 0, code);
     assert.deepEqual(Object.keys(l).filter(k => !['name','locale','and','wind','countries','strings'].includes(k)), [], code);
-    assert.equal(new Intl.NumberFormat(l.locale).format(21.5), '21,5');
+    assert.equal(new Intl.NumberFormat(l.locale).format(21.5), code === 'th' ? '21.5' : '21,5');
   }
 });
