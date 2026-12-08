@@ -49,6 +49,10 @@
     "0.19.2 12/24 h clock, light switches by device model": [
       "clock-lights-0192.test.mjs"
     ],
+    "0.19.3 Danish, readable dates, device icons, Football tile drawing": [
+      "details-0193.test.mjs",
+      "i18n.test.mjs"
+    ],
     "0.18.3 house temperature modes, Climate tile without thermostat, Dutch": [
       "house-temp.test.mjs",
       "i18n.test.mjs",

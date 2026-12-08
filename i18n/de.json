@@ -1045,7 +1045,13 @@
     "Czujnik mocy": "Leistungssensor",
     "Zegar": "Uhr",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Sensor",
+    "Zamek": "Schloss",
+    "Ogień": "Feuer",
+    "Gotowanie": "Kochen",
+    "Kąpiel": "Bad",
+    "Pranie": "Wäsche"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

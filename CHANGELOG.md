@@ -4,6 +4,12 @@
 
 - PL: **Dansk.** Pełne tłumaczenie na duński, przysłane przez społeczność. Przy duńskim profilu HA karta przełącza się sama.
 - EN: **Dansk.** A full Danish translation from the community. With a Danish HA profile the card switches by itself.
+- PL: **Daty z czujników** podawane jako tekst (np. 2026-10-15T14:36:42…) są pokazywane czytelnie: dziś sama godzina, inny dzień data i godzina.
+- PL: **Ikona urządzenia:** w oknie urządzenia można wybrać ikonę Aury (36 do wyboru). Aura ma własne ikony w jednym stylu i nie używa ikon z HA.
+- PL: **Kafelek Piłki na Domu** ma swój rysunek.
+- EN: **Dates from sensors** sent as text (for example 2026-10-15T14:36:42…) now show in a readable way: only the time for today, the date and time for other days.
+- EN: **Device icon:** choose an Aura icon in the device window (36 to pick from). Aura has its own icons in one style and doesn't use HA icons.
+- EN: **The Football tile on Home** has its own drawing.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 

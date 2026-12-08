@@ -1046,7 +1046,13 @@
     "Czujnik mocy": "Senzor de putere",
     "Zegar": "Ceas",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Senzor",
+    "Zamek": "Încuietoare",
+    "Ogień": "Foc",
+    "Gotowanie": "Gătit",
+    "Kąpiel": "Baie",
+    "Pranie": "Rufe"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

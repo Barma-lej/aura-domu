@@ -1045,6 +1045,12 @@
     "Czujnik mocy": "Vermogenssensor",
     "Zegar": "Klok",
     "24 h": "24 u",
-    "12 h (AM/PM)": "12 u (AM/PM)"
+    "12 h (AM/PM)": "12 u (AM/PM)",
+    "Czujnik": "Sensor",
+    "Zamek": "Slot",
+    "Ogień": "Vuur",
+    "Gotowanie": "Koken",
+    "Kąpiel": "Bad",
+    "Pranie": "Was"
   }
 }

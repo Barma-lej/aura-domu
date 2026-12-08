@@ -1019,6 +1019,12 @@
     "Czujnik mocy": "Capteur de puissance",
     "Zegar": "Horloge",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Capteur",
+    "Zamek": "Serrure",
+    "Ogień": "Feu",
+    "Gotowanie": "Cuisine",
+    "Kąpiel": "Bain",
+    "Pranie": "Lessive"
   }
 }

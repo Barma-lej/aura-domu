@@ -1027,6 +1027,12 @@
     "Czujnik mocy": "Power sensor",
     "Zegar": "Clock",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Sensor",
+    "Zamek": "Lock",
+    "Ogień": "Fire",
+    "Gotowanie": "Cooking",
+    "Kąpiel": "Bath",
+    "Pranie": "Laundry"
   }
 }

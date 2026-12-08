@@ -1019,7 +1019,13 @@
     "Czujnik mocy": "Effektsensor",
     "Zegar": "Klocka",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Sensor",
+    "Zamek": "Lås",
+    "Ogień": "Eld",
+    "Gotowanie": "Matlagning",
+    "Kąpiel": "Bad",
+    "Pranie": "Tvätt"
   },
   "countries": {
     "Australia": "Australien",

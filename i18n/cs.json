@@ -1047,6 +1047,12 @@
     "Czujnik mocy": "Senzor výkonu",
     "Zegar": "Hodiny",
     "24 h": "24 h",
-    "12 h (AM/PM)": "12 h (AM/PM)"
+    "12 h (AM/PM)": "12 h (AM/PM)",
+    "Czujnik": "Senzor",
+    "Zamek": "Zámek",
+    "Ogień": "Oheň",
+    "Gotowanie": "Vaření",
+    "Kąpiel": "Koupel",
+    "Pranie": "Praní"
   }
 }
