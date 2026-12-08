@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.7 (w przygotowaniu / in progress)
+
+- PL: **Karta auta na zakładce Energia** (#30): duży procent baterii z zasięgiem i limitem ładowania, stan (ładowanie, podłączone, jazda, zaparkowane, uśpione), szczegóły tylko gdy są w HA (czas do pełna, dodana energia, zamki, otwarte drzwi i szyby, tryb strażnika, kabina, opony z przeliczeniem bar/psi/kPa, przebieg, oprogramowanie, ładowarka). Rysunek auta bez marki z animacją: kabel przy ładowaniu, kręcące się koła przy jeździe. Auta z HA (np. Tesla) są wykrywane same; więcej w `energy_page.ev`.
+- EN: **Car card on the Energy tab** (#30): big battery percentage with range and charge limit, status (charging, plugged in, driving, parked, asleep), details only when HA has them (time to full, energy added, locks, open doors and windows, sentry mode, cabin, tyres converted to bar/psi/kPa, odometer, software, charger). An unbranded car drawing with animation: the cable while charging, turning wheels while driving. Cars in HA (for example Tesla) are found by themselves; more in `energy_page.ev`.
+
 ## 0.19.6
 
 - PL: **Powitanie z czujnika HA:** Ustawienia → Dom i domownicy → Powitanie albo `greeting_entity`. Np. szablon „Dzień dobry, Ewa i Jan” na tablecie z kontem technicznym.
