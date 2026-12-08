@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.10
+
+- PL: **Ciemny motyw:** rysunki w nagłówkach zakładek i rysunek auta nie mają już jaśniejszego prostokąta, zlewają się z kartą.
+- EN: **Dark theme:** the tab header drawings and the car drawing no longer show a lighter rectangle; they blend into the card.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.9
 
 - PL: **Pokoje na telefonie:** rysunek na kafelku jest mniejszy i zostaje w prawym dolnym rogu, nie wchodzi pod przycisk żarówki.

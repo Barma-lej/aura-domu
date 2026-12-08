@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.19.9
+// Aura domu — karta Home Assistanta · v0.19.10
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.9 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.10 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -454,7 +454,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .ev-scene .glow{fill:var(--hot);opacity:.08;filter:blur(30px)}.ev-scene[data-s=charging] .glow,.ev-scene[data-s=driving] .glow{opacity:.16}
 .ev-scene .far{fill:none;stroke:currentColor;stroke-width:2;opacity:.35}
 .ev-scene .ev-car{mix-blend-mode:multiply}
-.aura[data-theme=dark] .ev-scene .ev-car:not(.own){filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05);mix-blend-mode:screen}
+.aura[data-theme=dark] .ev-scene .ev-car:not(.own){filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(1.08);mix-blend-mode:lighten}
 .ev-scene .box{fill:color-mix(in srgb,var(--high) 62%,transparent);stroke:color-mix(in srgb,currentColor 80%,var(--ink));stroke-width:2}
 .ev-scene .screen{fill:color-mix(in srgb,var(--symbol) 12%,transparent);stroke:currentColor;stroke-width:2}
 .ev-scene :is(.cable,.streak,.bolt,.rim){fill:none;display:none;stroke-linecap:round;stroke-linejoin:round}
@@ -619,7 +619,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .illustration .scene-cloud{fill:var(--high);stroke-width:1;filter:drop-shadow(1px 3px 2px #27314429)}
 .aura[data-theme=dark] .illustration .scene-cloud{fill:color-mix(in srgb,var(--high) 74%,var(--symbol))}
 .scene-img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;object-position:right bottom;mix-blend-mode:multiply;user-select:none;pointer-events:none}
-.aura[data-theme=dark] .scene-img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05);mix-blend-mode:screen}
+.aura[data-theme=dark] .scene-img{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(1.08);mix-blend-mode:lighten}
 .illustration .surface{fill:color-mix(in srgb,var(--high) 52%,transparent)}
 .illustration .focus-line{stroke:color-mix(in srgb,currentColor 85%,var(--ink));stroke-width:1.55}
 .illustration .grid-line{opacity:.55}
@@ -8137,7 +8137,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.9 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.10 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
