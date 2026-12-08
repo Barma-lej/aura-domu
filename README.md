@@ -15,7 +15,7 @@
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
 
-> **Version 0.10 (beta).** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech, Swedish, Italian and Greek**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it` or `el`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
+> **Version 0.10 (beta).** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech, Swedish, Italian, Greek and Danish**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el` or `da`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
 
 ## Contents
 [Features](#features) · [Installation](#installation) · [Zero-config start](#zero-config-start) · [Configuration](#configuration) · [Options](#all-options) · [Full screen](#full-screen-dashboard) · [FAQ](#faq)
@@ -78,7 +78,7 @@ How to start: install Team Tracker, add your team there (a league like Ekstrakla
 ![Football](docs/screenshots/football.webp)
 
 ### Settings
-Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
+Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -220,7 +220,7 @@ rooms:
 | `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
 | `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
-| `language` | `en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it` or `el`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
+| `language` | `en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el` or `da`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |
 | `load_font` | `false` disables the Inter Tight font from Google Fonts. |
 

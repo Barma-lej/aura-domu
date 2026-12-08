@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.3 (w przygotowaniu / in progress)
+
+- PL: **Dansk.** Pełne tłumaczenie na duński, przysłane przez społeczność. Przy duńskim profilu HA karta przełącza się sama.
+- EN: **Dansk.** A full Danish translation from the community. With a Danish HA profile the card switches by itself.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.2
 
 - PL: **Zegar 12 / 24 h.** Domyślnie jak w profilu użytkownika HA; w Ustawieniach → Ten ekran można wybrać 24 h albo 12 h (AM/PM) na danym urządzeniu. Dotyczy zegara i wszystkich godzin w Aurze.
