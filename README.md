@@ -77,6 +77,34 @@ How to start: install Team Tracker, add your team there (a league like Ekstrakla
 
 ![Football](docs/screenshots/football.webp)
 
+### People
+The header shows *At home 2/6* with an *At home: …* chip (only when someone is home) and a dimmed *Away: …* chip; long lists are shortened (*Anna, Ben +4*). One card per person: name, profile picture, zone badge, the **phone battery** (with a charging hint, red when low) and right below it **where the person is**: the HA zone name (Home, Work, School…) with the address underneath, or outside zones the postcode and town with the street underneath. Tapping it opens the person with the map. All data comes from the Home Assistant Companion app. Optional **health readings** per person, such as heart rate, SpO₂ or steps, appear only when you list them. Everything is detected automatically: Aura follows the `device_trackers` of each `person.*`, finds the phone in the device registry and uses its `battery_level`, `battery_state` and `geocoded_location` sensors (without the registry it tries `sensor.<tracker>_battery_level` etc., and falls back to the tracker's `battery_level` attribute). The tab only appears when Home Assistant has people. Hide it with `hidden_tabs: [persons]` or `persons: false`.
+
+**The address is off by default**, because guests can see a wall tablet. Turn it on in Settings → Home and household → *Address on the People tab*, or with `persons_address: true`. A person listed in YAML with its own `location` always shows it.
+
+In the Companion app, enable the **Battery level**, **Battery state** and **Geocoded location** sensors (App settings → Companion app → Manage sensors).
+
+```yaml
+persons:                       # optional, the default is every person.* (or the `people` list)
+  - entity: person.anna
+    name: Mum                  # optional, default: name from HA
+    battery: sensor.pixel_8_battery_level         # optional; false hides the row
+    battery_state: sensor.pixel_8_battery_state   # optional, for the charging hint
+    location: sensor.pixel_8_geocoded_location    # optional; false hides the row
+    health:                    # optional, shown only when listed
+      - entity: sensor.pixel_8_heart_rate
+        name: Heart rate
+      - entity: sensor.pixel_8_oxygen_saturation
+        name: SpO₂
+        icon: mdi:water-percent   # an Aura glyph (heart, steps, water, moon, fire…) or any mdi: icon
+      - entity: sensor.pixel_8_daily_steps
+        name: Steps
+        unit: steps               # optional, overrides the sensor's unit
+  - person.ben                  # short form: everything detected
+```
+
+![People](docs/screenshots/persons.webp)
+
 ### Settings
 Theme (light, dark, system), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, and a link to Home Assistant settings.
 
@@ -211,7 +239,7 @@ rooms:
 | `home_header` | Default for the top of Home: `auto` (default, fits low, wide screens), `full`, `compact` or `hidden`. A choice made in **Settings → This screen** wins on that device. |
 | `scale` | Default size of the whole card in percent: `80`, `90`, `100` (default), `110` or `120`. A choice made in **Settings → This screen** wins on that device. |
 | `room_menu` | Set to `true` to show the quick menu on room tiles (off by default). Tap a small icon, or hold the bulb, to open a round menu for lights, temperature or blinds. Gates, doors, locks and unrecognised covers are never in this menu. A choice made in **Settings → This screen** wins on that device. |
-| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `bins`, `f1`. |
+| `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `persons`, `bins`, `f1`, `football`. |
 | `media_pins` | Media players pinned to Home by default, for example `[media_player.kitchen_radio]` (up to 3). A choice made on the Media tab wins on that device. |
 | `tab_order` | Default order of the tabs, for example `[energy, rooms, climate]`. Tabs you don't list follow in the usual order. Home is always first and Settings last. A choice made in **Settings → Menu tabs** wins on that device. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
@@ -219,6 +247,10 @@ rooms:
 | `nav_bottom` | The four tabs of the bottom bar, e.g. `[home, rooms, heating, energy]`; the rest are under *More*. |
 | `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
+| `persons` | The **People** tab: a list of `{entity, name, battery, battery_state, location, health}` (see [People](#people)); every field except `entity` is optional and detected from the Companion app; `false` turns the tab off. Default: the `people` list or every `person.*`. |
+| `persons_header` | Top of the People tab: `auto` (default: *At home 2/6* with *At home: …* and a dimmed *Away: …* chip, shortened like *Anna, Ben +4*), `summary` (only the count) or `none` (no picture on top). The gear beside the title still wins on each screen. |
+| `persons_address` | `true` shows the street and town on the People cards. Off by default; also in Settings → Home and household. |
+| `persons_since` | `true` adds since when a person is in their zone to the People cards (*Away since 08:25*). Off by default. |
 | `people` | Household members for the Home chip (*At home 3/4*) and the Security tab; default: every `person.*`; `people: false` hides them. |
 | `language` | `en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el` or `da`. Default: the language of your HA profile, or `en` if it is not available. A choice made in **Settings → Language** on a device wins over this. |
 | `labels` | Optional translations for your own names and descriptions. For example, `labels: {en: {Salon: Living room}}`. Use the exact original text as the key. Missing labels keep the original name. |

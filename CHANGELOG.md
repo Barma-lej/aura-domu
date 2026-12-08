@@ -10,6 +10,8 @@
 - EN: **Dates from sensors** sent as text (for example 2026-10-15T14:36:42…) now show in a readable way: only the time for today, the date and time for other days.
 - EN: **Device icon:** choose an Aura icon in the device window (36 to pick from). Aura has its own icons in one style and doesn't use HA icons.
 - EN: **The Football tile on Home** has its own drawing.
+- PL: **Zakładka Osoby** (od społeczności): gdzie jest każdy domownik, bateria telefonu i ładowanie, opcjonalnie odczyty zdrowia (YAML). Dane z aplikacji Home Assistant na telefonie. **Adres jest domyślnie ukryty**; włączysz go w Ustawienia → Dom i domownicy.
+- EN: **People tab** (from the community): where each person is, phone battery and charging, optional health readings (YAML). Data from the Home Assistant app on the phone. **The address is hidden by default**; turn it on in Settings → Home and household.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 

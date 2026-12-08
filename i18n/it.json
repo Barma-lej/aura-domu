@@ -1054,6 +1054,20 @@
     "Ogień": "Fuoco",
     "Gotowanie": "Cucina",
     "Kąpiel": "Bagno",
-    "Pranie": "Bucato"
+    "Pranie": "Bucato",
+    "Widoczny": "Visibile",
+    "Adres na zakładce Osoby": "Indirizzo nella scheda Persone",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Via e città dall’app HA sul telefono. Nascosto di default, perché gli ospiti possono vedere la dashboard.",
+    "Osoby": "Persone",
+    "osoba": "persona",
+    "osób": "persone",
+    "Bateria telefonu": "Batteria del telefono",
+    "Ładuje się": "In carica",
+    "od {t}": "da {t}",
+    "Brak czujnika lokalizacji": "Nessun sensore di posizione",
+    "W domu: {n}": "A casa: {n}",
+    "Poza domem: {n}": "Fuori casa: {n}",
+    "Włącz w aplikacji HA: {s}": "Attiva nell’app HA: {s}",
+    "Brak osób w Home Assistant.": "Nessuna persona in Home Assistant."
   }
 }

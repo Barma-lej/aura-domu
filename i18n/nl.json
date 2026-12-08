@@ -1051,6 +1051,20 @@
     "Ogień": "Vuur",
     "Gotowanie": "Koken",
     "Kąpiel": "Bad",
-    "Pranie": "Was"
+    "Pranie": "Was",
+    "Widoczny": "Zichtbaar",
+    "Adres na zakładce Osoby": "Adres op het tabblad Personen",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Straat en plaats uit de HA-app op de telefoon. Standaard verborgen, omdat gasten het dashboard kunnen zien.",
+    "Osoby": "Personen",
+    "osoba": "persoon",
+    "osób": "personen",
+    "Bateria telefonu": "Telefoonbatterij",
+    "Ładuje się": "Laadt op",
+    "od {t}": "sinds {t}",
+    "Brak czujnika lokalizacji": "Geen locatiesensor",
+    "W domu: {n}": "Thuis: {n}",
+    "Poza domem: {n}": "Weg: {n}",
+    "Włącz w aplikacji HA: {s}": "Zet aan in de HA-app: {s}",
+    "Brak osób w Home Assistant.": "Geen personen in Home Assistant."
   }
 }

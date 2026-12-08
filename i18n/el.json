@@ -1025,6 +1025,20 @@
     "Ogień": "Φωτιά",
     "Gotowanie": "Μαγείρεμα",
     "Kąpiel": "Μπάνιο",
-    "Pranie": "Πλύσιμο"
+    "Pranie": "Πλύσιμο",
+    "Widoczny": "Ορατή",
+    "Adres na zakładce Osoby": "Διεύθυνση στην καρτέλα Άτομα",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Οδός και πόλη από την εφαρμογή HA στο τηλέφωνο. Κρυφή από προεπιλογή, γιατί επισκέπτες μπορεί να δουν τον πίνακα.",
+    "Osoby": "Άτομα",
+    "osoba": "άτομο",
+    "osób": "άτομα",
+    "Bateria telefonu": "Μπαταρία τηλεφώνου",
+    "Ładuje się": "Φορτίζει",
+    "od {t}": "από {t}",
+    "Brak czujnika lokalizacji": "Δεν υπάρχει αισθητήρας τοποθεσίας",
+    "W domu: {n}": "Στο σπίτι: {n}",
+    "Poza domem: {n}": "Εκτός σπιτιού: {n}",
+    "Włącz w aplikacji HA: {s}": "Ενεργοποιήστε στην εφαρμογή HA: {s}",
+    "Brak osób w Home Assistant.": "Δεν υπάρχουν άτομα στο Home Assistant."
   }
 }

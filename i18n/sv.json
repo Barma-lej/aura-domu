@@ -1025,7 +1025,21 @@
     "Ogień": "Eld",
     "Gotowanie": "Matlagning",
     "Kąpiel": "Bad",
-    "Pranie": "Tvätt"
+    "Pranie": "Tvätt",
+    "Widoczny": "Synlig",
+    "Adres na zakładce Osoby": "Adress på fliken Personer",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Gata och ort från HA-appen i telefonen. Dold som standard, eftersom gäster kan se instrumentpanelen.",
+    "Osoby": "Personer",
+    "osoba": "person",
+    "osób": "personer",
+    "Bateria telefonu": "Telefonens batteri",
+    "Ładuje się": "Laddar",
+    "od {t}": "sedan {t}",
+    "Brak czujnika lokalizacji": "Ingen platssensor",
+    "W domu: {n}": "Hemma: {n}",
+    "Poza domem: {n}": "Borta: {n}",
+    "Włącz w aplikacji HA: {s}": "Slå på i HA-appen: {s}",
+    "Brak osób w Home Assistant.": "Inga personer i Home Assistant."
   },
   "countries": {
     "Australia": "Australien",

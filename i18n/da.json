@@ -1025,6 +1025,20 @@
     "Ogień": "Ild",
     "Gotowanie": "Madlavning",
     "Kąpiel": "Bad",
-    "Pranie": "Vask"
+    "Pranie": "Vask",
+    "Widoczny": "Synlig",
+    "Adres na zakładce Osoby": "Adresse på fanen Personer",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Gade og by fra HA-appen på telefonen. Skjult som standard, fordi gæster kan se dashboardet.",
+    "Osoby": "Personer",
+    "osoba": "person",
+    "osób": "personer",
+    "Bateria telefonu": "Telefonbatteri",
+    "Ładuje się": "Oplader",
+    "od {t}": "siden {t}",
+    "Brak czujnika lokalizacji": "Ingen placeringssensor",
+    "W domu: {n}": "Hjemme: {n}",
+    "Poza domem: {n}": "Ude: {n}",
+    "Włącz w aplikacji HA: {s}": "Slå til i HA-appen: {s}",
+    "Brak osób w Home Assistant.": "Ingen personer i Home Assistant."
   }
 }

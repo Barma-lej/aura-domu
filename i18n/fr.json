@@ -1025,6 +1025,20 @@
     "Ogień": "Feu",
     "Gotowanie": "Cuisine",
     "Kąpiel": "Bain",
-    "Pranie": "Lessive"
+    "Pranie": "Lessive",
+    "Widoczny": "Visible",
+    "Adres na zakładce Osoby": "Adresse dans l’onglet Personnes",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Rue et ville depuis l’app HA du téléphone. Masquée par défaut, car des invités peuvent voir le tableau de bord.",
+    "Osoby": "Personnes",
+    "osoba": "personne",
+    "osób": "personnes",
+    "Bateria telefonu": "Batterie du téléphone",
+    "Ładuje się": "En charge",
+    "od {t}": "depuis {t}",
+    "Brak czujnika lokalizacji": "Aucun capteur de position",
+    "W domu: {n}": "À la maison : {n}",
+    "Poza domem: {n}": "Absents : {n}",
+    "Włącz w aplikacji HA: {s}": "Activez dans l’app HA : {s}",
+    "Brak osób w Home Assistant.": "Aucune personne dans Home Assistant."
   }
 }

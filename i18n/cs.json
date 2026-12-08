@@ -1053,6 +1053,20 @@
     "Ogień": "Oheň",
     "Gotowanie": "Vaření",
     "Kąpiel": "Koupel",
-    "Pranie": "Praní"
+    "Pranie": "Praní",
+    "Widoczny": "Viditelná",
+    "Adres na zakładce Osoby": "Adresa na kartě Osoby",
+    "Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.": "Ulice a město z aplikace HA v telefonu. Ve výchozím stavu skryté, protože nástěnku mohou vidět hosté.",
+    "Osoby": "Osoby",
+    "osoba": "osoba",
+    "osób": "osob",
+    "Bateria telefonu": "Baterie telefonu",
+    "Ładuje się": "Nabíjí se",
+    "od {t}": "od {t}",
+    "Brak czujnika lokalizacji": "Chybí senzor polohy",
+    "W domu: {n}": "Doma: {n}",
+    "Poza domem: {n}": "Mimo domov: {n}",
+    "Włącz w aplikacji HA: {s}": "Zapněte v aplikaci HA: {s}",
+    "Brak osób w Home Assistant.": "V Home Assistantu nejsou žádné osoby."
   }
 }
