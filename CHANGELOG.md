@@ -12,6 +12,10 @@
 - EN: **The Football tile on Home** has its own drawing.
 - PL: **Zakładka Osoby** (od społeczności): gdzie jest każdy domownik, bateria telefonu i ładowanie, opcjonalnie odczyty zdrowia (YAML). Dane z aplikacji Home Assistant na telefonie. **Adres jest domyślnie ukryty**; włączysz go w Ustawienia → Dom i domownicy.
 - EN: **People tab** (from the community): where each person is, phone battery and charging, optional health readings (YAML). Data from the Home Assistant app on the phone. **The address is hidden by default**; turn it on in Settings → Home and household.
+- PL: **Nowy obszar z HA** (jeszcze bez urządzeń) jest na liście pokoi w oknie urządzenia. Po przeniesieniu urządzenia pokój pojawia się w Aurze.
+- EN: **A new HA area** (still without devices) is in the room list in the device window. Move a device there and the room shows in Aura.
+- PL: **„Zeruj naliczanie”** w ustawieniach kosztów nie zwija już okna, więc od razu widać „Stuknij ponownie, aby wyzerować”.
+- EN: **"Reset counting"** in the energy cost settings no longer closes them, so "Tap again to reset" shows right away.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 

@@ -2506,7 +2506,9 @@ class AuraDomu extends HTMLElement {
     // bez własnej konfiguracji karta sama dobiera pokoje, ochronę i ogrzewanie z obszarów HA
     this.auto = this.buildAuto(areas,registry,byId);
     const own = Array.isArray(this.config?.rooms);
-    const roomsCfg = own ? this.withAutoSockets(this.config.rooms,areas) : this.auto.rooms;
+    // puste obszary HA wchodzą jako pokoje dopiero wtedy, gdy ktoś przeniósł do nich urządzenie
+    const target = new Set(Object.values(this.prefs().entities).filter(o=>isObj(o) && o.room != null && !o.hidden).map(o=>String(o.room)));
+    const roomsCfg = own ? this.withAutoSockets(this.config.rooms,areas) : [...this.auto.rooms,...this.auto.spare.filter(r=>target.has(String(r.id)))];
     const allRooms = roomsCfg.length ? this.sortRooms(this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId)) : null;
     this.allRooms = allRooms || [];
     const configured = allRooms ? allRooms.filter(r=>!this.roomOff(r)) : null;
@@ -2683,7 +2685,7 @@ class AuraDomu extends HTMLElement {
     }
     const row = kind === 'room' ? this.row(id) : null;
     if (!row) return null;
-    const own = this.prefs().entities[id], rooms = this.getModel().roomsCfg;
+    const own = this.prefs().entities[id], m = this.getModel(), rooms = Array.isArray(this.config?.rooms) ? m.roomsCfg : [...m.roomsCfg,...(this.auto?.spare || []).filter(r=>!m.roomsCfg.some(x=>String(x.id) === String(r.id)))].sort((a,b)=>collator.compare(String(a.name),String(b.name)));
     const auto = this.placeNeeds(row) === 'room' ? T('Wybierz pokój…') : `${T('Automatycznie')} (${this.displayText(this.haAreaName(id))})`;
     const value = isObj(own) && own.room != null && rooms.some(r=>String(r.id) === String(own.room)) ? String(own.room) : '';
     return {title:T('Pokój'),value,options:[['',auto],...rooms.map(r=>[String(r.id),String(this.displayText(r.name || r.id))])]};
@@ -3361,7 +3363,7 @@ class AuraDomu extends HTMLElement {
     const SEC = {window:'window',door:'window',garage_door:'window',opening:'window',moisture:'leak',carbon_monoxide:'co',smoke:'co',gas:'co',motion:'motion',occupancy:'motion',presence:'motion'};
     const sec = {windows:[],leaks:[],co:[],motion:[],batteries:[]}, secDevices = new Set();
     const heat = [];
-    const rooms = [];
+    const rooms = [], spare = [];
     const isAC = row => (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m));
     const list = [...areas.values()].sort((a,b)=>collator.compare(a.name,b.name));
     const cams = [], locks = [];
@@ -3459,6 +3461,8 @@ class AuraDomu extends HTMLElement {
       candidates[area.id] = {temperature:best(t,temps),humidity:best(h,hums)};
       for (const key of ['lights','sockets','climate','media','sensors','cameras','covers']) if (!cfg[key].length) delete cfg[key];
       if (cfg.lights || cfg.sockets || cfg.climate || cfg.media || cfg.sensors || cfg.cameras || cfg.covers || cfg.devices || cfg.temperature) rooms.push(cfg);
+      // pusty obszar HA (np. świeżo dodany): nie pokazujemy go, ale można do niego przenieść urządzenie w oknie urządzenia
+      else spare.push({id:area.id,name:area.name,...(cfg.floor ? {floor:cfg.floor} : {})});
     }
     // baterie czujników ochrony (te encje bywają diagnostyczne, więc bez filtra kategorii)
     for (const row of byId.values()) {
@@ -3489,7 +3493,7 @@ class AuraDomu extends HTMLElement {
       });
       heating = {source:pick.row.id,source_name:short(pick.row,pick.area.name),rooms:hRooms};
     }
-    return {rooms,security_page:security,heating_page:heating,candidates};
+    return {rooms,spare,security_page:security,heating_page:heating,candidates};
   }
 
   // konfiguracja, która faktycznie działa: własna albo dobrana automatycznie
@@ -5189,7 +5193,9 @@ class AuraDomu extends HTMLElement {
       const opt = (val,text) => `<button class="preset" type="button" data-act="cost-stat" data-key="${key}" data-val="${escapeHTML(val)}" aria-pressed="${own === val}">${escapeHTML(text)}</button>`;
       return `<div class="cost-stat"><span>${T(label)}</span><div class="modes">${opt('',haGrid && key !== 'cost' ? T('Z panelu Energia HA') : autoName ? `${T('Automatycznie')}: ${autoName}` : T('Automatycznie'))}${opt('none',T('Brak'))}${ids.map(id=>opt(id,this.row(id)?.name || id)).join('')}</div></div>`;
     };
-    this.setHTML('#energy-cost-settings',`<details class="tile wide-tile"><summary>${T('Ustawienia kosztów energii')}</summary>
+    // przerysowanie (np. „Stuknij ponownie, aby wyzerować”) nie może zwijać otwartych ustawień
+    const costOpen = Boolean(this.$('#energy-cost-settings > details')?.open);
+    this.setHTML('#energy-cost-settings',`<details class="tile wide-tile"${costOpen ? ' open' : ''}><summary>${T('Ustawienia kosztów energii')}</summary>
       <p class="note-line">${T('Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.')}</p>
       <div class="cost-sensors">${Object.entries(COST_SENSORS).map(([key,label])=>`<div class="ui-pref"><p>${escapeHTML(T(label))}</p>${this.pickButton('cost',`cost-pick`,key)}</div>`).join('')}</div>
       <p class="note-line">${T('Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.')}</p>
