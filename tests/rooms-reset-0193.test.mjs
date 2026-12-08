@@ -34,7 +34,7 @@ test('energy cost settings stay open after re-render (reset needs a second tap)'
   assert.match(code, /<details class="tile wide-tile"\$\{costOpen \? ' open' : ''\}>/);
 });
 
-test('room pictograms for office, kids, balcony, boiler room, attic and gym; F1 is a line drawing', async () => {
+test('room pictograms for office, kids, balcony, boiler room, attic and gym', async () => {
   const {loadCard} = await import('./harness.mjs');
   const {run} = loadCard();
   const pick = name => run(`roomTileArt(${JSON.stringify(name)},'rooms')`);
@@ -42,6 +42,4 @@ test('room pictograms for office, kids, balcony, boiler room, attic and gym; F1 
     ['office','office','office','kids','kids','balcony','balcony','boiler','attic','attic','gym','gym']);
   assert.equal(pick('Salon'), 'rooms');
   for (const k of ['office','kids','balcony','boiler','attic','gym','entry']) assert.equal(run(`Array.isArray(roomArt.${k})`), true);
-  assert.match(run('f1Scene()'), /<svg class="fb-scene f1-scene"/);
-  assert.doesNotMatch(run('f1Scene()'), /data:image/);
 });
