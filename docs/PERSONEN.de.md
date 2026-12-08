@@ -5,9 +5,9 @@ Dieser Fork baut auf [krystianokris/aura-domu](https://github.com/krystianokris/
 Der Reiter **Personen** zeigt pro Person eine Karte mit
 
 - Name und Profilbild aus Home Assistant,
-- Zone (*Zuhause*, *Abwesend* oder Name der Zone) und seit wann,
+- Zone (*Zuhause*, *Abwesend* oder Name der Zone), optional mit Uhrzeit (`persons_since: true`),
 - **Handy-Akku** in Prozent, mit Hinweis „Lädt“ und roter Markierung bei niedrigem Stand,
-- **aktuellem Standort** direkt unter dem Akku: PLZ und Ort, darunter die Straße (ein Tipp öffnet die Karte),
+- **aktuellem Standort** direkt unter dem Akku: in einer HA-Zone (Zuhause, Arbeit, Schule …) deren Name, sonst PLZ und Ort, darunter die Straße (ein Tipp öffnet die Karte),
 - optional **Gesundheitswerten** wie Herzfrequenz, SpO₂ oder Schritte.
 
 Ein Tipp auf eine Zeile öffnet den passenden Home-Assistant-Dialog (bei der Person mit Karte).
@@ -48,13 +48,14 @@ persons:
 ```
 
 - Ohne `persons:` wird alles automatisch erkannt.
-- `persons_header:` steuert den Kopfbereich: `auto` (Standard; bei einer Person groß der Ort mit „Abwesend: Name seit 07:48“, bei mehreren nur „2 zu Hause · 4 unterwegs“), `summary` (immer die kurze Zusammenfassung) oder `none` (kein Bild oben). Das Zahnrad neben dem Titel hat pro Gerät Vorrang.
+- `persons_since: true` zeigt auf den Karten zusätzlich, seit wann jemand in der Zone ist („Abwesend seit 08:25“). Standardmäßig aus.
+- `persons_header:` steuert den Kopfbereich: `auto` (Standard: „Zu Hause 2/6“ und darunter die Namen, wer zu Hause und wer unterwegs ist, bei vielen gekürzt wie „Anna, Ben +4“), `summary` (nur die Zahl) oder `none` (kein Bild oben). Das Zahnrad neben dem Titel hat pro Gerät Vorrang.
 - `persons: false` schaltet den Reiter ab, `hidden_tabs: [persons]` blendet ihn aus (pro Gerät auch unter Einstellungen → Reiter im Menü).
 - Die tatsächlichen Entitäts-IDs findest du unter Einstellungen → Geräte & Dienste → Mobile App → dein Handy.
 
 ## Statt des Originals einbinden
 
 1. `dist/aura-domu.js` aus diesem Fork nach `/config/www/aura-domu.js` kopieren (z. B. mit dem File-Editor- oder Samba-Add-on).
-2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen4` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
+2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen5` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
 3. Falls das Original über den Marketplace (früher HACS) installiert ist: dort entfernen oder nicht mehr aktualisieren, sonst sind zwei Versionen geladen.
 4. Browser bzw. App neu laden (in der Companion-App: Einstellungen → Companion-App → Frontend-Cache leeren).

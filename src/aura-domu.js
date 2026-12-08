@@ -1082,7 +1082,7 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
-  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','{n} w domu':'{n} at home','{n} poza domem':'{n} away','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
   'Wybrane czujniki mocy':'Selected power sensors',
   'Zapisz':'Save','Miesiąc':'Month',
@@ -4518,8 +4518,9 @@ class AuraDomu extends HTMLElement {
   personCard(p) {
     const {row} = p, home = row.state === 'home', pic = safePic(row.attrs.entity_picture);
     const ava = pic ? `<img src="${escapeHTML(pic)}" alt="" loading="lazy" onerror="this.remove()">` : escapeHTML(String(p.name).trim().charAt(0).toUpperCase());
-    const since = this.personSince(row);
-    const head = `<button class="person-head" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="person-txt"><span class="person-name">${escapeHTML(p.name)}</span>${since ? `<small>${escapeHTML(cap(since))}</small>` : ''}</span></button>`;
+    // od kiedy w tej strefie: tylko z `persons_since: true`, przy nazwie strefy (np. „Poza domem od 08:25”)
+    const since = this.config?.persons_since === true ? this.personSince(row) : '';
+    const head = `<button class="person-head" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="person-txt"><span class="person-name">${escapeHTML(p.name)}</span></span></button>`;
     const lines = [];
     const bat = this.personBattery(p);
     if (bat) {
@@ -4530,27 +4531,24 @@ class AuraDomu extends HTMLElement {
     if (p.item.location !== false && (p.location || p.tracker)) {
       const ad = p.location ? this.personAddress(p) : null;
       const obj = (p.tracker || '').split('.')[1];
-      const main = ad ? ad.city || ad.street : p.location ? T('Brak odczytu') : T('Brak czujnika lokalizacji');
-      const sub = ad ? (ad.city ? ad.street : '') : p.location ? '' : T('Włącz w aplikacji HA: {s}',{s:obj ? `sensor.${obj}_geocoded_location` : 'Geocoded location'});
+      // w strefie HA (dom, praca, szkoła…) najpierw jej nazwa, pod nią adres; poza strefami kod i miejscowość, pod nimi ulica
+      const zone = available(row) && row.state !== 'not_home' ? this.personWhere(row) : '';
+      const addr = ad ? [ad.city,ad.street].filter(Boolean).join(', ') : '';
+      const main = zone || (ad ? ad.city || ad.street : p.location ? T('Brak odczytu') : T('Brak czujnika lokalizacji'));
+      const sub = zone ? addr : ad ? (ad.city ? ad.street : '') : p.location ? '' : T('Włącz w aplikacji HA: {s}',{s:obj ? `sensor.${obj}_geocoded_location` : 'Geocoded location'});
       lines.push(`<button class="person-line" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(p.location || row.id)}">${icon('pin')}<span class="pl-txt"><b>${escapeHTML(main)}</b>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}</span></button>`);
     }
     const health = p.health.length ? `<div class="person-health">${p.health.map(h=>this.healthLine(h)).join('')}</div>` : '';
-    return `<article class="tile person-card${home ? ' active' : ''}" data-away="${!home}"><span class="label">${icon('person')}${escapeHTML(this.personWhere(row))}</span><div class="card-body">${head}${lines.length ? `<div class="person-lines">${lines.join('')}</div>` : ''}${health}</div></article>`;
-  }
-  // miejsce osoby do nagłówka: w domu, inaczej kod i miejscowość z geokodowania, a bez nich strefa
-  personPlace(p) {
-    if (p.row.state === 'home') return T('W domu');
-    const ad = p.location && p.item.location !== false ? this.personAddress(p) : null;
-    return ad?.city || ad?.street || this.personWhere(p.row);
+    return `<article class="tile person-card${home ? ' active' : ''}" data-away="${!home}"><span class="label">${icon('person')}${escapeHTML([this.personWhere(row),since].filter(Boolean).join(' '))}</span><div class="card-body">${head}${lines.length ? `<div class="person-lines">${lines.join('')}</div>` : ''}${health}</div></article>`;
   }
   renderPersons() {
     const list = this.personCards(), athome = list.filter(p=>p.row.state === 'home').length;
-    const status = p => [`${this.personWhere(p.row)}: ${p.name}`,this.personSince(p.row)].filter(Boolean).join(' ');
-    // `persons_header`: auto (domyślnie) — przy jednej osobie duży napis to jej miejsce, przy kilku krótkie podsumowanie;
-    // summary — zawsze podsumowanie; none — bez obrazka na górze. Szczegóły każdej osoby są na kartach.
+    // `persons_header`: auto (domyślnie) — liczba osób w domu i imiona (osobno w domu i poza domem, przy wielu skrócone);
+    // summary — sama liczba; none — bez obrazka na górze. Miejsce każdej osoby jest na jej karcie.
     const mode = ['auto','summary','none'].includes(this.config?.persons_header) ? this.config.persons_header : 'auto';
-    if (list.length === 1 && mode === 'auto') this.renderPageScene('persons','Osoby',this.personPlace(list[0]),status(list[0]),[],athome > 0);
-    else this.renderPageScene('persons','Osoby',[athome ? T('{n} w domu',{n:athome}) : '',list.length - athome ? T('{n} poza domem',{n:list.length - athome}) : ''].filter(Boolean).join(' · ') || T('Brak odczytu'),'',[],athome > 0);
+    const names = group => group.length > 3 ? `${group.slice(0,2).map(p=>p.name).join(', ')} +${group.length - 2}` : group.map(p=>p.name).join(', ');
+    const home = list.filter(p=>p.row.state === 'home'), away = list.filter(p=>p.row.state !== 'home');
+    this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',mode === 'auto' ? [['home',names(home)],['pin',names(away)]] : [],athome > 0);
     this.setHTML('#persons-body',list.length ? `<div class="cards person-cards">${list.map(p=>this.personCard(p)).join('')}</div>` : `<p class="empty">${T('Brak osób w Home Assistant.')}</p>`);
   }
   // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich

@@ -58,13 +58,13 @@ test('Personen: YAML überschreibt, false blendet aus, Gesundheitswerte nur wenn
   c.renderPersons();
   const body = html['#persons-body'];
   assert.match(body, /Mama/);
-  assert.match(body, /80331 München<\/b><small>Hauptstr\. 5/);
+  assert.match(body, /Zuhause<\/b><small>80331 München, Hauptstr\. 5/);
   assert.match(body, /62 bpm/);
   assert.match(body, /4\.312 Schritte/);
   assert.doesNotMatch(body, /Handy-Akku · 84/);
   // die Tracker-Batterie (51 %) bleibt aus, weil battery: false gesetzt ist
   assert.doesNotMatch(body, /Handy-Akku/);
-  assert.match(html['#persons-scene-copy'], /page-scene-value">Zuhause<\/strong><p class="note-line">Zuhause: Mama seit /);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/1<\/strong>.*Mama<\/span>/s);
 });
 
 test('Personen: ohne person.* oder mit persons: false kein Reiter; hidden_tabs blendet aus', () => {
@@ -83,12 +83,14 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(body, /Handy-Akku · 84 %/);
   assert.match(body, /Lädt/);
   assert.match(body, /data-level="low"/);
-  assert.match(body, /Handy-Akku.*Berlin<\/b><small>Musterstraße 12/);
-  assert.match(body, /Seit/);
+  assert.match(body, /Handy-Akku.*Zuhause<\/b><small>Berlin, Musterstraße 12/);
+  assert.doesNotMatch(body, /seit/i);
+  const c2 = cardWith(phone(), {persons_since:true}); const h2 = {}; c2.setHTML = (id, v) => { h2[id] = v; }; c2.renderPersons();
+  assert.match(h2['#persons-body'], /Abwesend seit \d\d:\d\d<\/span>/);
   assert.match(body, /Abwesend/);
   assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
-  assert.match(html['#persons-scene-copy'], /page-scene-value">1 zu Hause · 1 unterwegs<\/strong>/);
-  assert.doesNotMatch(html['#persons-scene-copy'], /state-chip/);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/2<\/strong>.*>Anna<\/span>.*>Ben<\/span>/s);
+  assert.doesNotMatch(html['#persons-scene-copy'], /\d Person/);
 });
 
 test('Personen: ohne Geocoding-Sensor ein Hinweis mit dem Sensornamen, Klick öffnet die Person (Karte)', () => {
@@ -106,7 +108,28 @@ test('Personen: persons_header summary/none', () => {
   const c = cardWith(phone(), {...one, persons_header:'summary'});
   const html = {}; c.setHTML = (id, v) => { html[id] = v; };
   c.renderPersons();
-  assert.match(html['#persons-scene-copy'], /page-scene-value">1 unterwegs</);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 0\/1</);
+  assert.doesNotMatch(html['#persons-scene-copy'], /state-chip/);
   assert.equal(cardWith(phone(), {...one, persons_header:'none'}).pageHeroSize('persons'), 'hidden');
   assert.equal(cardWith(phone(), one).pageHeroSize('persons'), 'large');
+});
+
+test('Personen: viele Namen im Kopf werden gekürzt', () => {
+  const h = phone();
+  for (const n of ['carl','dora','emil','fria']) h.states[`person.${n}`] = st(`person.${n}`,'not_home',{friendly_name:n[0].toUpperCase() + n.slice(1)});
+  const c = cardWith(h);
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/6.*>Anna<\/span>.*>Ben, Carl \+3<\/span>/s);
+});
+
+test('Personen: in einer Zone steht der Zonenname, sonst PLZ und Ort', () => {
+  const h = phone();
+  h.states['person.anna'].state = 'Schule';
+  h.states['zone.schule'] = st('zone.schule','0',{friendly_name:'Schule'});
+  const c = cardWith(h);
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  assert.match(html['#persons-body'], /Schule<\/b><small>Berlin, Musterstraße 12/);
+  assert.match(html['#persons-body'], /80331 München<\/b><small>Hauptstr\. 5/);
 });
