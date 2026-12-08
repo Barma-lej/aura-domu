@@ -1078,6 +1078,14 @@
     "Nazwa zakładki": "Nom de l’onglet",
     "Zmień nazwę": "Renommer",
     "Zmień nazwę: {n}": "Renommer : {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Enregistré dans votre compte HA, sur tous les appareils. Un champ vide rétablit le nom par défaut."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Enregistré dans votre compte HA, sur tous les appareils. Un champ vide rétablit le nom par défaut.",
+    "Czas trwania": "Durée",
+    "Program": "Programme",
+    "Wybierz program": "Choisir un programme",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Activez le démarrage à distance sur l’appareil pour lancer un programme depuis Aura.",
+    "Ekspres do kawy": "Machine à café",
+    "Piekarnik": "Four",
+    "Kawa gotowa": "Le café est prêt",
+    "Pieczenie zakończone": "Cuisson terminée"
   }
 }

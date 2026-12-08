@@ -54,3 +54,21 @@ test('own tab name from Settings replaces the label in the menu and the page tit
   c.editorAction('ed-tabname');
   assert.equal(prefs.ui.tab_names, undefined);
 });
+
+test('appliance Start and Stop need a second tap', () => {
+  const h = makeHass({language:'en', entities:[{id:'button.dishwasher_start', name:'Start', state:'unknown'}]});
+  const c = cardWith(h, {});
+  const calls = [];
+  c.call = (...a) => { calls.push(a); return Promise.resolve(); };
+  c._hass.callService = (...a) => { calls.push(a); return Promise.resolve(); };
+  c.queue = () => {};
+  const btn = {dataset:{act:'press', id:'button.dishwasher_start', confirm:'1'}, closest(){ return null; }};
+  const ev = {target:{closest:sel => sel === 'button' ? btn : null}, preventDefault(){}, stopPropagation(){}};
+  c.click(ev);
+  assert.equal(calls.length, 0);
+  assert.equal(c.lockArm, 'confirm:button.dishwasher_start');
+  assert.equal(c.confirmLabel('button.dishwasher_start','Start'), 'Tap again');
+  c.click(ev);
+  assert.equal(calls.length, 1);
+  assert.equal(c.lockArm, null);
+});

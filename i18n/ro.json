@@ -1105,7 +1105,15 @@
     "Nazwa zakładki": "Numele filei",
     "Zmień nazwę": "Redenumește",
     "Zmień nazwę: {n}": "Redenumește: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Salvat în contul tău HA, pe toate dispozitivele. Un câmp gol readuce numele implicit."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Salvat în contul tău HA, pe toate dispozitivele. Un câmp gol readuce numele implicit.",
+    "Czas trwania": "Durată",
+    "Program": "Program",
+    "Wybierz program": "Alege programul",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Activați pornirea de la distanță pe aparat pentru a porni un program din Aura.",
+    "Ekspres do kawy": "Espressor",
+    "Piekarnik": "Cuptor",
+    "Kawa gotowa": "Cafeaua e gata",
+    "Pieczenie zakończone": "Coacerea s-a terminat"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

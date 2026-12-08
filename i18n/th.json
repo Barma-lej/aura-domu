@@ -1106,6 +1106,14 @@
     "Nazwa zakładki": "ชื่อแท็บ",
     "Zmień nazwę": "เปลี่ยนชื่อ",
     "Zmień nazwę: {n}": "เปลี่ยนชื่อ: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "บันทึกในบัญชี HA ของคุณ ใช้ได้ทุกอุปกรณ์ ช่องว่างจะคืนชื่อเริ่มต้น"
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "บันทึกในบัญชี HA ของคุณ ใช้ได้ทุกอุปกรณ์ ช่องว่างจะคืนชื่อเริ่มต้น",
+    "Czas trwania": "ระยะเวลา",
+    "Program": "โปรแกรม",
+    "Wybierz program": "เลือกโปรแกรม",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "เปิดการสั่งเริ่มจากระยะไกลที่เครื่องก่อน จึงจะเริ่มโปรแกรมจาก Aura ได้",
+    "Ekspres do kawy": "เครื่องชงกาแฟ",
+    "Piekarnik": "เตาอบ",
+    "Kawa gotowa": "กาแฟพร้อมแล้ว",
+    "Pieczenie zakończone": "อบเสร็จแล้ว"
   }
 }

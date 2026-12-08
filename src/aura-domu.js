@@ -483,6 +483,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .blind .label > span{display:flex;flex-direction:column;min-width:0}.blind .label small{font-size:11px;color:var(--muted);font-weight:400}
 .cards .tile{min-height:180px;justify-content:flex-start}
 .cards .card-body{justify-content:flex-start}
+.device-program{display:flex;gap:8px;align-items:center;width:100%;position:relative;z-index:1;margin-top:4px}
+.device-program .pick{flex:1;min-width:0}
 .device-rows{display:grid;gap:5px;width:100%;position:relative;z-index:1;margin-top:4px}
 .device-rows div{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px solid color-mix(in srgb,var(--muted) 14%,transparent);padding-bottom:4px}
 .device-rows span{color:var(--muted)}
@@ -1035,6 +1037,7 @@ const glyphs = {
   person:'M12 11.5a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6z M4.5 20.5a7.5 7.5 0 0 1 15 0',
   heart:'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z',
   steps:'M8.5 3.5c1.8 0 2.6 2 2.3 4.4-.3 2-1 3.2-2.3 3.2s-2-1.2-2.3-3.2C5.9 5.5 6.7 3.5 8.5 3.5z M6.6 13.5h3.8l-.3 2.6a1.6 1.6 0 0 1-3.2 0z M15.5 8c1.8 0 2.6 2 2.3 4.4-.3 2-1 3.2-2.3 3.2s-2-1.2-2.3-3.2c-.3-2.4.5-4.4 2.3-4.4z M13.6 18h3.8l-.3 1.6a1.6 1.6 0 0 1-3.2 0z',
+  coffee:'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16 M8 3.5c-.8 1 .8 2 0 3m3-3c-.8 1 .8 2 0 3m3-3c-.8 1 .8 2 0 3 M4 21h14',
   calendar:'M4 6.5h16v13.5H4z M4 10.5h16 M8.5 4v4.5m7-4.5v4.5 M8 14h2m3 0h2m-7 3h2',
   vacuum:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M7.5 9.5h9 M12 14.5h.01 M12 4v2.5',
   home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6', rooms:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -1114,6 +1117,9 @@ const EN = {
   'Wyciszona bateria nie liczy się do chipa na ekranie głównym. Nadal widać ją w zakładce Ochrona.':'A muted battery is not counted in the chip on the home screen. It still shows on the Security tab.',
   'Widoczny':'Visible','Adres na zakładce Osoby':'Address on the People tab','Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.':'Street and town from the HA app on the phone. Hidden by default, because guests may see the dashboard.',
   'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','W domu: {n}':'At home: {n}','Poza domem: {n}':'Away: {n}','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Czas trwania':'Duration',
+  'Program':'Programme','Wybierz program':'Choose a programme','Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.':'Turn on remote start on the appliance to start a programme from Aura.',
+  'Ekspres do kawy':'Coffee machine','Piekarnik':'Oven','Kawa gotowa':'Coffee is ready','Pieczenie zakończone':'Baking finished',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
   'Wybrane czujniki mocy':'Selected power sensors',
   'Zapisz':'Save','Miesiąc':'Month',
@@ -1448,6 +1454,16 @@ const APPLIANCE_PLATFORMS = /^(miele|home_connect|home_connect_alt|whirlpool|hon
 const APPLIANCE_NAME = /washing machine|(^|[\s_.-])(dish)?washer([\s_.-]|$)|(^|[\s_.-])(tumble )?dryer([\s_.-]|$)|coffee (maker|machine)|espresso|(^|[\s_.-])oven([\s_.-]|$)|microwave|fridge|refrigerator|freezer|pralka|suszarka|zmywarka|ekspres do kawy|piekarnik|mikrofal|lodowka|zamrazarka|waschmaschine|trockner|geschirrspuler|backofen|kuhlschrank/;
 const APPLIANCE_PLACE = /room|pokoj|pomieszczen|laundry|pralnia|utility|garage|garaz|gate|brama|entry|entrance|front|wejsci|cellar|piwnic|basement|keller|raum/;
 const APPLIANCE_DATA = /(^|_)(operation_state|machine_state|job_state|program|cycle|remaining_time|time_remaining|completion_time|spin_speed)(_|$)/;
+// AGD: rodzaj z nazwy urządzenia (PL, EN, DE); kolejność ma znaczenie (zmywarka przed pralką, suszarka przed pralką)
+const APPLIANCE_KINDS = [[/zmywar|dishwash|geschirr|spulmaschine|spuler/,'dishwasher'],[/susz|dryer|tumble|trockn/,'dryer'],[/pralk|washer|washing|laundry|wasch/,'washer'],[/ekspres|kaw[ay]|coffee|espresso|kaffee|barista/,'coffee'],[/piekarn|(^|[\s_.-])oven([\s_.-]|$)|backofen|dampfgar|steam oven/,'oven']];
+// Home Connect (Bosch, Siemens): bez nazwy rodzaj z kodu modelu, np. SN63… zmywarka, WT… suszarka, TI… ekspres, HB… piekarnik
+const HC_MODELS = [[/^s[a-z]\d/,'dishwasher'],[/^w[tq][a-z0-9]/,'dryer'],[/^w[a-z]\d/,'washer'],[/^(t[iqe]|ctl?)\d/,'coffee'],[/^(h[bmnrsg]|c[bmns])\d/,'oven']];
+// stan programu niezależnie od języka: klucz tłumaczenia z rejestru albo czujnik enum z typowymi stanami cyklu
+const APPLIANCE_STATUS_KEYS = /^(operation_state|machine_state|machine_status|job_state|run_state|current_status|program_phase|status|state|appliance_state)$/;
+const APPLIANCE_END_KEYS = /^(program_finish_time|finish_time|end_time|program_end_time|estimated_end_time|completion_time)$/;
+const APPLIANCE_LEFT_KEYS = /^(remaining_program_time|remaining_time|time_remaining|program_remaining_time)$/;
+const APPLIANCE_START_KEYS = /^(start_time|program_start_time|delayed_start_time|reserve_time)$/;
+const APPLIANCE_TOTAL_KEYS = /^(program_duration|duration|total_time|estimated_program_time|elapsed_time|elapsed_program_time)$/;
 const toggleDomains = new Set(['light','switch','fan','input_boolean']);
 const oid = row => row.id.split('.').slice(1).join('.');
 const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /light|swiatl|oswietl|lamp|(^|[\s_.\-])led([\s_.\-]|$)|sufit|kinkiet|zarowk|bulb|ceiling|zyrandol/.test(t) && !/standby|status|indicator|wskaznik|kontrolk|do not disturb|child lock/.test(t) && !notLight(row); };
@@ -1967,8 +1983,8 @@ const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" str
 </svg>`;
 const pageOfHash = Object.fromEntries(Object.entries(pages).map(([k,v])=>[v,k]));
 const sensorGlyph = {window:'door',door:'door',leak:'water',motion:'sensor',co:'shield',battery:'bolt',pm:'fan',aq:'fan',temperature:'thermo',humidity:'water'};
-const deviceGlyph = {washer:'wash',dryer:'wash',dishwasher:'wash',vacuum:'vacuum',purifier:'fan',printer:'device',pet_feeder:'device',litter_box:'device'};
-const deviceLabels = {status:'Stan',stage:'Etap',remaining:'Pozostało',progress:'Postęp',end_time:'Koniec',layer:'Warstwa',total_layers:'Warstw',task:'Zadanie',nozzle:'Dysza',nozzle_target:'Dysza · cel',bed:'Stół',bed_target:'Stół · cel',pm25:'PM2.5',filter:'Filtr',portions:'Porcje',visits:'Wizyty dziś',weight:'Waga kota',duration:'Czas wizyty',uses:'Użycia',last:'Ostatnia porcja',battery:'Bateria',bin_full:'Pojemnik',water_full:'Zbiornik wody',program:'Program',temperature:'Temperatura',entity:'Urządzenie'};
+const deviceGlyph = {washer:'wash',dryer:'wash',dishwasher:'wash',coffee:'coffee',oven:'fire',vacuum:'vacuum',purifier:'fan',printer:'device',pet_feeder:'device',litter_box:'device'};
+const deviceLabels = {door:'Drzwi',start_time:'Start',duration:'Czas trwania',status:'Stan',stage:'Etap',remaining:'Pozostało',progress:'Postęp',end_time:'Koniec',layer:'Warstwa',total_layers:'Warstw',task:'Zadanie',nozzle:'Dysza',nozzle_target:'Dysza · cel',bed:'Stół',bed_target:'Stół · cel',pm25:'PM2.5',filter:'Filtr',portions:'Porcje',visits:'Wizyty dziś',weight:'Waga kota',duration:'Czas wizyty',uses:'Użycia',last:'Ostatnia porcja',battery:'Bateria',bin_full:'Pojemnik',water_full:'Zbiornik wody',program:'Program',temperature:'Temperatura',entity:'Urządzenie'};
 const deviceActions = {clean:'Czyszczenie',feed:'Nakarm',pause:'Wstrzymaj',resume:'Wznów',stop:'Zatrzymaj',power:'Zasilanie',light:'Światło'};
 const HEADER_MODES = ['auto','full','compact','hidden'];
 const SCALES = [80,90,100,110,120];
@@ -2010,7 +2026,7 @@ const QUICK_GLYPH = {light:'light',switch:'power',input_boolean:'power',fan:'fan
 const SEC_LISTS = ['windows','motion','leaks','co','batteries','locks','cameras'];
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],football:['ball','Piłka nożna'],bins:['bin','Kosze']};
-const deviceSkip = new Set(['type','name','switches','problems','camera','image','style']);
+const deviceSkip = new Set(['type','name','switches','problems','camera','image','style','program','start','remote_start']);
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
   const unit = String(value ?? '').trim();
@@ -2657,6 +2673,12 @@ class AuraDomu extends HTMLElement {
   }
   // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
   pickOptions(kind,id) {
+    // program AGD: lista z encji select (np. Home Connect), nazwy przetłumaczone przez Home Assistant
+    if (kind === 'program') {
+      const sel = this.row(id), list = sel && available(sel) && Array.isArray(sel.attrs.options) ? sel.attrs.options.map(String) : [];
+      if (!list.length) return null;
+      return {title:T('Program'),value:list.includes(sel.state) ? sel.state : '',options:[...(list.includes(sel.state) ? [] : [['',T('Wybierz program')]]),...list.map(o=>[o,this.programLabel(sel,o)])]};
+    }
     if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
     if (kind === 'media') {
       const row = this.row(id);
@@ -2786,6 +2808,7 @@ class AuraDomu extends HTMLElement {
       // zmiana języka buduje kartę od nowa: fokus wraca na przycisk języka
       setTimeout(()=>{ if (this.isConnected && this.ui.page === 'settings' && !this.shadowRoot.activeElement) this.$('.lang-pick')?.focus({preventScroll:true}); },120);
     }
+    if (pick.kind === 'program' && val) void this.call(pick.id,'select','select_option',{entity_id:pick.id,option:val},'Nie udało się zmienić trybu.');
     if (pick.kind === 'room') this.editEntity(pick.id,o=>{ if (val) o.room = val; else delete o.room; });
     if (pick.kind === 'media') {
       this.editEntity(pick.id,o=>{
@@ -3503,17 +3526,39 @@ class AuraDomu extends HTMLElement {
       }
       // AGD w obszarze: pralka, suszarka, zmywarka — urządzenie HA z czujnikiem stanu (i czasem do końca, postępem)
       const devs = devices, byDev = new Map();
-      for (const row of area.rows) { const e = registry[row.id], dev = e?.device_id; if (!dev || e.hidden || e.hidden_by || e.disabled_by || !['sensor','binary_sensor'].includes(row.domain)) continue; if (!byDev.has(dev)) byDev.set(dev,[]); byDev.get(dev).push(row); }
+      for (const row of area.rows) { const e = registry[row.id], dev = e?.device_id; if (!dev || e.hidden || e.hidden_by || e.disabled_by || !['sensor','binary_sensor','select','button','switch'].includes(row.domain)) continue; if (!byDev.has(dev)) byDev.set(dev,[]); byDev.get(dev).push(row); }
       for (const [dev,list] of byDev) {
         const d = devs[dev] || {}, label = fold(`${d.name_by_user || ''} ${d.name || ''} ${d.model || ''} ${list.map(r=>r.id).join(' ')}`);
-        const kind = [[/zmywar|dishwash/,'dishwasher'],[/susz|dryer|tumble/,'dryer'],[/pralk|washer|washing|laundry/,'washer']].find(([re])=>re.test(label))?.[1];
+        const hc = list.some(r=>/^home_connect/.test(registry[r.id]?.platform || ''));
+        const kind = APPLIANCE_KINDS.find(([re])=>re.test(label))?.[1] || (hc ? HC_MODELS.find(([re])=>re.test(fold(d.model || '').replace(/\s+/g,'')))?.[1] : '');
         if (!kind) continue;
-        const pick = re => list.find(r=>r.domain === 'sensor' && re.test(fold(`${r.id.split('.')[1]} ${r.name}`)));
-        const status = pick(/operation_state|machine_state|machine_status|job_state|program_phase|program_progress|(^|[_. ])(status|state|stan|phase|faza|operation)([_. ]|$)/);
+        const tk = r => String(registry[r.id]?.translation_key || '');
+        const sens = list.filter(r=>r.domain === 'sensor');
+        const pick = re => sens.find(r=>re.test(fold(`${r.id.split('.')[1]} ${tk(r)} ${r.name}`)));
+        const cycle = r => Array.isArray(r.attrs.options) && r.attrs.options.some(o=>/^(run|running|in_use|finished|end|program_ended|delayedstart|delayed_start)$/.test(fold(o)));
+        const status = sens.find(r=>APPLIANCE_STATUS_KEYS.test(tk(r))) || sens.find(cycle)
+          || pick(/operation_state|machine_state|machine_status|job_state|program_phase|betriebszustand|(^|[_. ])(status|state|stan|phase|faza|operation|zustand)([_. ]|$)/) || pick(/program_progress/);
         if (!status) continue;
-        const remaining = pick(/remaining|pozosta|time_left|finish|end_time|zakoncz|koniec/), progress = pick(/progress|postep/);
-        const fallback = {washer:'Pralka',dryer:'Suszarka',dishwasher:'Zmywarka'}[kind];
-        (cfg.devices ||= []).push({type:kind,name:d.name_by_user || d.name || T(fallback),status:status.id,...(remaining ? {remaining:remaining.id} : {}),...(progress ? {progress:progress.id} : {})});
+        // koniec programu (godzina) i pozostały czas to dwa różne wiersze
+        const isTime = r => r.attrs.device_class === 'timestamp';
+        const end = sens.find(r=>r !== status && APPLIANCE_END_KEYS.test(tk(r))) || sens.find(r=>r !== status && isTime(r) && /finish|end|koniec|zakoncz|ende|fertig/.test(fold(`${r.id} ${tk(r)} ${r.name}`)));
+        const left = sens.find(r=>r !== status && APPLIANCE_LEFT_KEYS.test(tk(r))) || sens.find(r=>r !== status && r !== end && !isTime(r) && /remaining|pozosta|time_left|restzeit|verbleib/.test(fold(`${r.id} ${tk(r)} ${r.name}`)));
+        const used = new Set([status,end,left].filter(Boolean));
+        const startAt = list.find(r=>['sensor','number'].includes(r.domain) && !used.has(r) && APPLIANCE_START_KEYS.test(tk(r))) || list.find(r=>['sensor','number'].includes(r.domain) && !used.has(r) && /start_time|startzeit|delay(ed)?_start_time|godzina_startu/.test(fold(`${r.id} ${tk(r)} ${r.name}`)));
+        const total = sens.find(r=>!used.has(r) && r !== startAt && APPLIANCE_TOTAL_KEYS.test(tk(r))) || sens.find(r=>!used.has(r) && r !== startAt && /duration|dauer|laufzeit|czas_trwania|elapsed|total_time/.test(fold(`${r.id} ${tk(r)} ${r.name}`)));
+        const progress = sens.find(r=>r !== status && tk(r) === 'program_progress') || sens.find(r=>r !== status && /progress|postep|fortschritt/.test(fold(`${r.id} ${tk(r)} ${r.name}`)));
+        const temp = kind === 'oven' ? sens.find(r=>r.attrs.device_class === 'temperature') : null;
+        // sterowanie (Home Connect i podobne): wybór programu, start przez „aktywny program”, stop, drzwi, zgoda na zdalny start
+        const by = (domain,keys,re,not) => list.find(r=>r.domain === domain && r !== not && keys.includes(tk(r))) || (re ? list.find(r=>r.domain === domain && r !== not && re.test(fold(`${r.id.split('.')[1]} ${tk(r)} ${r.name}`))) : null);
+        const start = by('select',['active_program'],/active_program|aktives_programm|aktywny_program/) || by('button',['start','start_program','start_stop'],/(^|_)(start|starten|uruchom)(_program|_programm)?$/);
+        const program = by('select',['selected_program','program','programs','program_select','washer_program','dryer_program','dishwasher_program'],/selected_program|ausgewahltes_programm|wybrany_program|(^|_)(program|programm|programme)(_|$)/,start);
+        const stop = by('button',['stop_program','stop','cancel_program'],/stop_program|programm_stoppen|zatrzymaj_program|(^|_)(stop|stopp|stoppen|cancel|abbrechen)$/);
+        const pause = by('button',['pause_program'],/pause_program|programm_pausieren/), resume = by('button',['resume_program'],/resume_program|programm_fortsetzen/);
+        const door = list.find(r=>r.domain === 'binary_sensor' && (tk(r) === 'door' || r.attrs.device_class === 'door'));
+        const remote = by('binary_sensor',['remote_start','remote_control_start_allowed','remote_control','remote_control_enabled'],/remote_start|fernstart|zdalny_start|remote_control/);
+        const fallback = {washer:'Pralka',dryer:'Suszarka',dishwasher:'Zmywarka',coffee:'Ekspres do kawy',oven:'Piekarnik'}[kind];
+        const ids = {start_time:startAt,duration:total,remaining:left,end_time:end,progress,temperature:temp,door,program,start,remote_start:remote,pause,resume,stop};
+        (cfg.devices ||= []).push({type:kind,name:d.name_by_user || d.name || T(fallback),status:status.id,...Object.fromEntries(Object.entries(ids).filter(([,r])=>r).map(([k,r])=>[k,r.id]))});
       }
       // temperatura pokoju: ranking czujników (czujnik pokojowy z wilgotnością > mały czujnik > elektronika), wybór nie zależy
       // od chwilowej dostępności — niedostępny czujnik daje „—”, a nie przeskok na inny; bez czujnika: termostat pokoju
@@ -4859,32 +4904,70 @@ class AuraDomu extends HTMLElement {
       <div class="card-body"><span class="big-value">${escapeHTML(this.stateText(row))}</span>${rows ? `<div class="device-rows">${rows}</div>` : ''}${actions ? `<div class="device-actions">${actions}</div>` : ''}</div></article>`;
   }
 
+  // stan AGD: czujnik enum (np. Home Connect „run”) w tłumaczeniu z Home Assistanta, gdy HA je podaje
+  applianceState(row) {
+    const st = this._hass?.states?.[row.id];
+    if (row.domain === 'sensor' && row.attrs.device_class === 'enum' && available(row) && st && typeof this._hass.formatEntityState === 'function') {
+      try { const t = this._hass.formatEntityState(st); if (typeof t === 'string' && t.trim()) return t; } catch {}
+    }
+    return this.stateText(row);
+  }
   deviceCard(device) {
     if (device.type === 'vacuum') return this.vacuumCard(device);
     const status = this.row(device.status) || this.row(device.entity);
     const main = this.row(device.entity);
+    const appliance = ['washer','dryer','dishwasher','coffee','oven'].includes(device.type);
+    // AGD: „on” (Miele), „programmed”, „initial” (LG) itp. to gotowość, nie praca
+    const busy = status && available(status) && !/^(off|idle|standby|finished|zakonczony|gotowa|gotowy|ready|none|unknown|inactive|program_ended|end|delayedstart|delayed_start|stop|stopped|power_off|poweroff)$/i.test(fold(status.state))
+      && !(appliance && /^(on|programmed|waiting_to_start|initial|reservation|not_connected|failure|service|program_interrupted)$/.test(fold(status.state)));
     const rowsHTML = Object.entries(device).filter(([key,value])=>!deviceSkip.has(key) && key !== 'status' && key !== 'entity' && !deviceActions[key] && typeof value === 'string').map(([key,id])=>{
       const row = this.row(id);
-      if (!row || ['button','switch','light'].includes(row.domain)) return '';
-      const text = row.domain === 'binary_sensor' ? T(row.state === 'on' ? (key === 'bin_full' ? 'Pełny' : key === 'water_full' ? 'Pełny' : 'Tak') : (key === 'bin_full' || key === 'water_full') ? 'OK' : 'Nie') : this.stateText(row);
+      if (!row || ['button','switch','light','select'].includes(row.domain)) return '';
+      // AGD w spoczynku: koniec, pozostały czas i postęp są niedostępne do startu programu, więc ich nie pokazujemy
+      if (appliance && !busy && !available(row)) return '';
+      const text = row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class) ? this.stateText(row) : row.domain === 'binary_sensor' ? T(row.state === 'on' ? (key === 'bin_full' ? 'Pełny' : key === 'water_full' ? 'Pełny' : 'Tak') : (key === 'bin_full' || key === 'water_full') ? 'OK' : 'Nie') : this.stateText(row);
       return `<div><span>${escapeHTML(deviceLabels[key] ? T(deviceLabels[key]) : key)}</span><b>${escapeHTML(text)}</b></div>`;
     }).join('');
     const problems = listOf(device.problems).map(item=>this.row(item.entity)).filter(row=>row?.state === 'on');
     const actions = [
       ...(main && toggleDomains.has(main.domain) ? [{key:'entity',row:main,name:T('Zasilanie')}] : []),
-      ...Object.entries(device).filter(([key,value])=>deviceActions[key] && typeof value === 'string').map(([key,id])=>({key,row:this.row(id),name:T(deviceActions[key])})),
+      ...Object.entries(device).filter(([key,value])=>deviceActions[key] && typeof value === 'string' && !(appliance && ['stop','pause','resume'].includes(key) && !busy)).map(([key,id])=>({key,row:this.row(id),name:T(deviceActions[key])})),
       ...listOf(device.switches).map(item=>({key:'switch',row:this.row(item.entity),name:item.name})),
-    ].filter(a=>a.row).map(({row,name})=>{
-      const id = escapeHTML(row.id);
-      if (row.domain === 'button') return `<button class="mini" data-act="press" data-id="${id}" ${!available(row) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('arrow')}${escapeHTML(this.displayText(name))}</button>`;
+    ].filter(a=>a.row).map(({key,row,name})=>{
+      const id = escapeHTML(row.id), sure = appliance && key === 'stop';
+      if (row.domain === 'button') return `<button class="mini${sure && this.lockArm === `confirm:${row.id}` ? ' arm' : ''}" data-act="press" data-id="${id}"${sure ? this.confirmAttrs(row.id) : ''} ${!available(row) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('arrow')}${escapeHTML(sure ? this.confirmLabel(row.id,this.displayText(name)) : this.displayText(name))}</button>`;
       if (toggleDomains.has(row.domain)) return `<button class="mini" data-act="toggle" data-id="${id}" aria-pressed="${row.state === 'on'}" ${!['on','off'].includes(row.state) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}${escapeHTML(this.displayText(name))}</button>`;
       return '';
     }).join('');
-    const busy = status && available(status) && !/^(off|idle|standby|finished|zakonczony|gotowa|gotowy|ready|none|unknown)$/i.test(fold(status.state));
     const glyph = deviceGlyph[device.type] || 'device';
+    const program = appliance && !busy ? this.programPicker(device) : '';
     return `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(this.displayText(device.name || T('Urządzenie')))}</span>
-      <div class="card-body"><span class="big-value">${escapeHTML(status ? this.stateText(status) : '—')}</span>${problems.length ? `<small class="warn">Problem: ${escapeHTML(problems.map(r=>this.labelFor(r)).join(', '))}</small>` : ''}
-      ${rowsHTML ? `<div class="device-rows">${rowsHTML}</div>` : ''}${actions ? `<div class="device-actions">${actions}</div>` : ''}</div></article>`;
+      <div class="card-body"><span class="big-value">${escapeHTML(status ? this.applianceState(status) : '—')}</span>${problems.length ? `<small class="warn">Problem: ${escapeHTML(problems.map(r=>this.labelFor(r)).join(', '))}</small>` : ''}
+      ${rowsHTML ? `<div class="device-rows">${rowsHTML}</div>` : ''}${program}${actions ? `<div class="device-actions">${actions}</div>` : ''}</div></article>`;
+  }
+  // wybór programu i start (Home Connect: wybór w „wybranym programie”, start = ten sam program w „aktywnym programie”);
+  // start tylko przy włączonym na urządzeniu zdalnym starcie (Fernstart), inaczej podpowiedź
+  programLabel(sel,o) {
+    const st = this._hass?.states?.[sel.id];
+    try { const t = typeof this._hass?.formatEntityState === 'function' && st ? this._hass.formatEntityState(st,o) : ''; if (typeof t === 'string' && t.trim() && t !== o) return t; } catch {}
+    return cap(this.displayText(String(o).replace(/^.*_program_/,'').replace(/_/g,' ')));
+  }
+  // Start i Stop AGD wymagają drugiego stuknięcia (przypadkowe stuknięcie na tablecie nie zatrzyma prania ani nie włączy piekarnika)
+  confirmLabel(id,label) { return this.lockArm === `confirm:${id}` ? T('Stuknij ponownie') : label; }
+  confirmAttrs(id) { return ` data-confirm="1"${this.lockArm === `confirm:${id}` ? ' data-armed="1"' : ''}`; }
+  programPicker(device) {
+    const sel = this.row(device.program), start = this.row(device.start), remote = this.row(device.remote_start);
+    const list = sel && available(sel) && Array.isArray(sel.attrs.options) && sel.attrs.options.length ? sel.attrs.options : null;
+    if (!list && !start) return '';
+    const chosen = list ? list.includes(sel.state) : true;
+    const pick = list ? this.pickButton('program','dev-program-pick',sel.id) : '';
+    const allowed = !remote || remote.state === 'on', off = !start || start.state === 'unavailable' || this.pending.has(start.id) || !allowed;
+    // Home Connect: start = ten sam program w „aktywnym programie”; inne integracje: przycisk startu
+    const go = !start ? '' : start.domain === 'select'
+      ? (list ? `<button class="mini${this.lockArm === `confirm:${start.id}` ? ' arm' : ''}" data-act="select" data-id="${escapeHTML(start.id)}" data-option="${escapeHTML(sel.state)}"${this.confirmAttrs(start.id)} ${off || !chosen ? 'disabled' : ''}>${icon('play')}${escapeHTML(this.confirmLabel(start.id,T('Start')))}</button>` : '')
+      : `<button class="mini${this.lockArm === `confirm:${start.id}` ? ' arm' : ''}" data-act="press" data-id="${escapeHTML(start.id)}"${this.confirmAttrs(start.id)} ${off ? 'disabled' : ''}>${icon('play')}${escapeHTML(this.confirmLabel(start.id,T('Start')))}</button>`;
+    const hint = start && !allowed ? `<small class="note-line">${escapeHTML(T('Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.'))}</small>` : '';
+    return pick || go ? `<div class="device-program">${pick}${go}</div>${hint}` : '';
   }
 
   /* ---------- zakładka Klimat ---------- */
@@ -7409,6 +7492,11 @@ class AuraDomu extends HTMLElement {
       if (btn && body.contains(btn) && !['edit','edit-room-sensor'].includes(btn.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); return; }
     }
     const button = ev.target.closest('button') || this.hitDuringEnter(ev);
+    if (button?.dataset.confirm && button.dataset.id) {
+      const key = `confirm:${button.dataset.id}`;
+      if (this.lockArm !== key) { this.lockArm = key; clearTimeout(this.lockArmTimer); this.lockArmTimer = setTimeout(()=>{ this.lockArm = null; this.queue(); },5000); this.queue(); return; }
+      this.lockArm = null; clearTimeout(this.lockArmTimer);
+    }
     if (button?.dataset.act === 'nav-scroll') { const nav = this.$('.nav'); nav.scrollBy({left:Number(button.dataset.dir) * nav.clientWidth * .6,behavior:'smooth'}); return; }
     if (button && (button.dataset.go || button.dataset.room)) {
       if (this.navOpen && button.dataset.slot === 'more') requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true}));
@@ -7733,6 +7821,13 @@ class AuraDomu extends HTMLElement {
     return !this.bellClass;
   }
 
+  // rodzaj AGD, którego czujnikiem stanu jest ta encja (pokoje z automatu albo `devices` z YAML)
+  applianceKindOf(id) {
+    try {
+      for (const room of this.getModel().roomsCfg) for (const d of Array.isArray(room.devices) ? room.devices : []) if (d?.status === id && APPLIANCE_KINDS.some(([,k])=>k === d.type)) return d.type;
+    } catch {}
+    return '';
+  }
   observeEvents(previous,current) {
     const next = [];
     for (const [id,state] of Object.entries(current)) {
@@ -7745,10 +7840,13 @@ class AuraDomu extends HTMLElement {
       const priority = (detected && criticalClasses.has(deviceClass)) || domain === 'alarm_control_panel' && state.state === 'triggered';
       const doorbell = (domain === 'event' || detected) && this.isDoorbellPress(id,state,current);
       const matched = typeof custom?.to === 'string' && fold(state.state) === fold(custom.to);
-      const laundry = domain === 'sensor' && /pralka|washer|suszarka|dryer|zmywarka|dishwasher/.test(fold(`${id} ${name}`)) && /(?:^|[_. ])(?:status|state|stan|phase|faza|job_state)(?:[_. ]|$)/.test(fold(`${id} ${name}`)) && /^(finished|complete|completed|program_finished|end|ended|zakonczono|koniec)$/.test(fold(state.state));
+      // koniec programu AGD: czujnik stanu urządzenia z pokoju albo nazwa (PL, EN, DE) z wyrazem „stan”
+      const ended = /^(finished|complete|completed|program_finished|program_ended|end|ended|zakonczono|koniec|beendet|fertig)$/.test(fold(state.state));
+      const appKind = ended && domain === 'sensor' ? this.applianceKindOf(id) || APPLIANCE_KINDS.find(([re])=>re.test(fold(`${id} ${name}`)))?.[1] : '';
+      const laundry = Boolean(appKind) && (this.applianceKindOf(id) || /(?:^|[_. ])(?:status|state|stan|phase|faza|job_state|operation_state|betriebszustand|zustand)(?:[_. ]|$)/.test(fold(`${id} ${name}`)));
       if ((!available(before) && !priority && !(domain === 'event' && doorbell)) || (!priority && !doorbell && !matched && !laundry)) continue;
       const at = Date.parse(state.last_changed) || Date.now();
-      const laundryTitle = T(/dryer|suszarka/.test(fold(`${id} ${name}`)) ? 'Suszenie zakończone' : /dishwasher|zmywarka/.test(fold(`${id} ${name}`)) ? 'Zmywanie zakończone' : 'Pranie zakończone');
+      const laundryTitle = T({dryer:'Suszenie zakończone',dishwasher:'Zmywanie zakończone',coffee:'Kawa gotowa',oven:'Pieczenie zakończone'}[appKind] || 'Pranie zakończone');
       const title = custom?.title || (doorbell ? T('Dzwonek do drzwi') : laundry ? laundryTitle : name);
       const details = priority ? T('Czujnik wykrył zdarzenie alarmowe') : doorbell ? T('Zarejestrowano naciśnięcie dzwonka') : laundry ? T('Program dobiegł końca') : `${name} · ${stl(state.state)}`;
       const kind = priority ? 'alert' : doorbell ? 'bell' : laundry || custom?.kind === 'laundry' ? 'laundry' : custom?.kind === 'energy' ? 'energy' : 'status';

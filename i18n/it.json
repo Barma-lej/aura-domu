@@ -1107,6 +1107,14 @@
     "Nazwa zakładki": "Nome della scheda",
     "Zmień nazwę": "Rinomina",
     "Zmień nazwę: {n}": "Rinomina: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Salvato nel tuo account HA, su tutti i dispositivi. Un campo vuoto ripristina il nome predefinito."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Salvato nel tuo account HA, su tutti i dispositivi. Un campo vuoto ripristina il nome predefinito.",
+    "Czas trwania": "Durata",
+    "Program": "Programma",
+    "Wybierz program": "Scegli un programma",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Attiva l’avvio remoto sull’elettrodomestico per avviare un programma da Aura.",
+    "Ekspres do kawy": "Macchina del caffè",
+    "Piekarnik": "Forno",
+    "Kawa gotowa": "Il caffè è pronto",
+    "Pieczenie zakończone": "Cottura terminata"
   }
 }

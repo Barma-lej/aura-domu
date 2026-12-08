@@ -1104,6 +1104,14 @@
     "Nazwa zakładki": "Naam van het tabblad",
     "Zmień nazwę": "Hernoemen",
     "Zmień nazwę: {n}": "Hernoemen: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Opgeslagen in je HA-account, op alle apparaten. Een leeg veld zet de standaardnaam terug."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Opgeslagen in je HA-account, op alle apparaten. Een leeg veld zet de standaardnaam terug.",
+    "Czas trwania": "Duur",
+    "Program": "Programma",
+    "Wybierz program": "Kies een programma",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Zet starten op afstand aan op het apparaat om een programma vanuit Aura te starten.",
+    "Ekspres do kawy": "Koffiemachine",
+    "Piekarnik": "Oven",
+    "Kawa gotowa": "Koffie is klaar",
+    "Pieczenie zakończone": "Bakken klaar"
   }
 }

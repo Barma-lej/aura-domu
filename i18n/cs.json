@@ -1106,6 +1106,14 @@
     "Nazwa zakładki": "Název karty",
     "Zmień nazwę": "Přejmenovat",
     "Zmień nazwę: {n}": "Přejmenovat: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Uloženo ve vašem účtu HA, na všech zařízeních. Prázdné pole vrátí výchozí název."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Uloženo ve vašem účtu HA, na všech zařízeních. Prázdné pole vrátí výchozí název.",
+    "Czas trwania": "Doba trvání",
+    "Program": "Program",
+    "Wybierz program": "Vyberte program",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Zapněte na spotřebiči dálkový start, abyste mohli spustit program z Aury.",
+    "Ekspres do kawy": "Kávovar",
+    "Piekarnik": "Trouba",
+    "Kawa gotowa": "Káva je hotová",
+    "Pieczenie zakończone": "Pečení dokončeno"
   }
 }

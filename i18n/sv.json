@@ -1078,7 +1078,15 @@
     "Nazwa zakładki": "Flikens namn",
     "Zmień nazwę": "Byt namn",
     "Zmień nazwę: {n}": "Byt namn: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Sparas på ditt HA-konto, på alla enheter. Ett tomt fält återställer standardnamnet."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Sparas på ditt HA-konto, på alla enheter. Ett tomt fält återställer standardnamnet.",
+    "Czas trwania": "Varaktighet",
+    "Program": "Program",
+    "Wybierz program": "Välj program",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Slå på fjärrstart på apparaten för att starta ett program från Aura.",
+    "Ekspres do kawy": "Kaffemaskin",
+    "Piekarnik": "Ugn",
+    "Kawa gotowa": "Kaffet är klart",
+    "Pieczenie zakończone": "Bakningen är klar"
   },
   "countries": {
     "Australia": "Australien",

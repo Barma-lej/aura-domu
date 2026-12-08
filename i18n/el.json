@@ -1078,6 +1078,14 @@
     "Nazwa zakładki": "Όνομα καρτέλας",
     "Zmień nazwę": "Μετονομασία",
     "Zmień nazwę: {n}": "Μετονομασία: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Αποθηκεύεται στον λογαριασμό σας HA, σε όλες τις συσκευές. Κενό πεδίο επαναφέρει το προεπιλεγμένο όνομα."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Αποθηκεύεται στον λογαριασμό σας HA, σε όλες τις συσκευές. Κενό πεδίο επαναφέρει το προεπιλεγμένο όνομα.",
+    "Czas trwania": "Διάρκεια",
+    "Program": "Πρόγραμμα",
+    "Wybierz program": "Επιλέξτε πρόγραμμα",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Ενεργοποιήστε την απομακρυσμένη εκκίνηση στη συσκευή για να ξεκινήσετε πρόγραμμα από το Aura.",
+    "Ekspres do kawy": "Καφετιέρα",
+    "Piekarnik": "Φούρνος",
+    "Kawa gotowa": "Ο καφές είναι έτοιμος",
+    "Pieczenie zakończone": "Το ψήσιμο τελείωσε"
   }
 }

@@ -99,7 +99,8 @@
     "0.19.5 PV retired source #25, hidden media #26, no tilt #15, -0, generic names, tab names": [
       "fixes-0195.test.mjs",
       "media.test.mjs",
-      "i18n.test.mjs"
+      "i18n.test.mjs",
+      "appliances.test.mjs"
     ]
   },
   "translationKeys": [

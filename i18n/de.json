@@ -1104,7 +1104,15 @@
     "Nazwa zakładki": "Name des Reiters",
     "Zmień nazwę": "Umbenennen",
     "Zmień nazwę: {n}": "Umbenennen: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gespeichert in deinem HA-Konto, auf allen Geräten. Ein leeres Feld stellt den Standardnamen wieder her."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gespeichert in deinem HA-Konto, auf allen Geräten. Ein leeres Feld stellt den Standardnamen wieder her.",
+    "Ekspres do kawy": "Kaffeevollautomat",
+    "Piekarnik": "Backofen",
+    "Kawa gotowa": "Kaffee ist fertig",
+    "Pieczenie zakończone": "Backen beendet",
+    "Program": "Programm",
+    "Wybierz program": "Programm wählen",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Fernstart am Gerät aktivieren, um ein Programm aus Aura zu starten.",
+    "Czas trwania": "Dauer"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

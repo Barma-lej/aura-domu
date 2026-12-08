@@ -1078,6 +1078,14 @@
     "Nazwa zakładki": "Fanens navn",
     "Zmień nazwę": "Omdøb",
     "Zmień nazwę: {n}": "Omdøb: {n}",
-    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gemmes på din HA-konto, på alle enheder. Et tomt felt gendanner standardnavnet."
+    "Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.": "Gemmes på din HA-konto, på alle enheder. Et tomt felt gendanner standardnavnet.",
+    "Czas trwania": "Varighed",
+    "Program": "Program",
+    "Wybierz program": "Vælg program",
+    "Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.": "Slå fjernstart til på apparatet for at starte et program fra Aura.",
+    "Ekspres do kawy": "Kaffemaskine",
+    "Piekarnik": "Ovn",
+    "Kawa gotowa": "Kaffen er klar",
+    "Pieczenie zakończone": "Bagning færdig"
   }
 }
