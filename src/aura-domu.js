@@ -1082,7 +1082,7 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
-  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Najniższa bateria: {n}':'Lowest battery: {n}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
   'Wybrane czujniki mocy':'Selected power sensors',
   'Zapisz':'Save','Miesiąc':'Month',
@@ -4457,7 +4457,7 @@ class AuraDomu extends HTMLElement {
     const auto = this.personPhone(row);
     const ref = key => item[key] === false ? '' : typeof item[key] === 'string' ? item[key] : auto[key] || '';
     const health = listOf(item.health).filter(h=>this.row(h.entity));
-    return {row,item,name:typeof item.name === 'string' && item.name ? this.displayText(item.name) : this.labelFor(row),
+    return {row,item,name:typeof item.name === 'string' && item.name ? this.displayText(item.name) : row.alias ? this.displayText(row.alias) : this.displayText(row.attrs.friendly_name || this.labelFor(row)),
       battery:ref('battery'),battery_state:ref('battery_state'),location:ref('location'),tracker:auto.tracker,health};
   }
   // bateria w %: czujnik, a bez niego atrybut battery_level trackera
@@ -4478,13 +4478,15 @@ class AuraDomu extends HTMLElement {
     if (!r || !available(r)) return null;
     const a = r.attrs || {}, txt = v => typeof v === 'string' && v.trim() && v.trim() !== 'null' ? v.trim() : '';
     const street = [txt(a.Thoroughfare),txt(a['Sub Thoroughfare'])].filter(Boolean).join(' ') || txt(a.Name);
-    const city = txt(a.Locality) || txt(a['Sub Administrative Area']) || txt(a['Administrative Area']);
-    if (r.domain === 'sensor' && (street || city)) return {street:street || city,city:street ? city : txt(a.Country),id:r.id};
-    // zwykły tekst (np. „Ulica 1, 00-001 Miasto, Kraj”): pierwsza część i miejscowość bez kodu pocztowego
+    const town = txt(a.Locality) || txt(a['Sub Administrative Area']) || txt(a['Administrative Area']);
+    const city = [txt(a['Postal Code']),town].filter(Boolean).join(' ');
+    if (r.domain === 'sensor' && (street || town)) return {street,city:city || txt(a.Country),id:r.id};
+    // zwykły tekst (np. „Ulica 1, 00-001 Miasto, Kraj”): pierwsza część to ulica, dalej kod pocztowy i miejscowość
     const parts = String(r.domain === 'sensor' ? r.state : this.stateText(r)).split(/\s*[,\n]\s*/).filter(Boolean);
     const country = txt(a.Country);
     if (parts.length > 2 && country && parts[parts.length - 1] === country) parts.pop();
-    return {street:parts[0] || '',city:parts.slice(1).join(', ').replace(/^\d[\d\s-]*\s+/,''),id:r.id};
+    if (parts.length === 1) return {street:'',city:parts[0],id:r.id};
+    return {street:parts[0] || '',city:parts.slice(1).join(', '),id:r.id};
   }
   personWhere(row) {
     if (!available(row)) return T('Brak odczytu');
@@ -4518,24 +4520,26 @@ class AuraDomu extends HTMLElement {
     const since = this.personSince(row);
     const head = `<button class="person-head" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="person-txt"><span class="person-name">${escapeHTML(p.name)}</span>${since ? `<small>${escapeHTML(cap(since))}</small>` : ''}</span></button>`;
     const lines = [];
-    if (p.location) {
-      const ad = this.personAddress(p);
-      lines.push(`<button class="person-line" data-act="details" data-id="${escapeHTML(p.location)}" title="${escapeHTML(p.location)}">${icon('pin')}<span class="pl-txt"><b>${escapeHTML(ad?.street || T('Brak odczytu'))}</b>${ad?.city ? `<small>${escapeHTML(ad.city)}</small>` : ''}</span></button>`);
-    }
     const bat = this.personBattery(p);
     if (bat) {
       const pct = Math.max(0,Math.min(100,bat.pct)), level = pct <= 15 ? 'low' : pct <= 35 ? 'mid' : 'ok', charging = this.personCharging(p);
       lines.push(`<button class="person-line" data-act="details" data-id="${escapeHTML(bat.id)}" data-warn="${level === 'low' && !charging}" title="${escapeHTML(bat.id)}">${icon(charging ? 'bolt' : 'battery')}<span class="pl-txt"><b>${escapeHTML(T('Bateria telefonu'))} · ${escapeHTML(format(pct,'%'))}</b>${charging ? `<small>${escapeHTML(T('Ładuje się'))}</small>` : ''}<span class="person-bar" data-level="${level}"><i style="width:${pct}%"></i></span></span></button>`);
+    }
+    // miejsce: kod i miejscowość (pod spodem ulica); stuknięcie otwiera osobę w HA, czyli mapę
+    if (p.item.location !== false && (p.location || p.tracker)) {
+      const ad = p.location ? this.personAddress(p) : null;
+      const obj = (p.tracker || '').split('.')[1];
+      const main = ad ? ad.city || ad.street : p.location ? T('Brak odczytu') : T('Brak czujnika lokalizacji');
+      const sub = ad ? (ad.city ? ad.street : '') : p.location ? '' : T('Włącz w aplikacji HA: {s}',{s:obj ? `sensor.${obj}_geocoded_location` : 'Geocoded location'});
+      lines.push(`<button class="person-line" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(p.location || row.id)}">${icon('pin')}<span class="pl-txt"><b>${escapeHTML(main)}</b>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}</span></button>`);
     }
     const health = p.health.length ? `<div class="person-health">${p.health.map(h=>this.healthLine(h)).join('')}</div>` : '';
     return `<article class="tile person-card${home ? ' active' : ''}" data-away="${!home}"><span class="label">${icon('person')}${escapeHTML(this.personWhere(row))}</span><div class="card-body">${head}${lines.length ? `<div class="person-lines">${lines.join('')}</div>` : ''}${health}</div></article>`;
   }
   renderPersons() {
     const list = this.personCards(), athome = list.filter(p=>p.row.state === 'home').length;
-    const bats = list.map(p=>({p,b:this.personBattery(p)})).filter(x=>x.b).sort((a,b)=>a.b.pct - b.b.pct), low = bats[0];
     this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',[
-      ['person',plN(list.length,'osoba','osoby','osób')],
-      ['battery',low ? T('Najniższa bateria: {n}',{n:`${low.p.name} ${format(low.b.pct,'%')}`}) : '']
+      ['person',plN(list.length,'osoba','osoby','osób')]
     ],athome > 0);
     this.setHTML('#persons-body',list.length ? `<div class="cards person-cards">${list.map(p=>this.personCard(p)).join('')}</div>` : `<p class="empty">${T('Brak osób w Home Assistant.')}</p>`);
   }

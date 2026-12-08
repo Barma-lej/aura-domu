@@ -42,7 +42,7 @@ test('Personen: Auto-Erkennung von Akku, Ladezustand und Adresse aus der Compani
   // ohne Geräteregister: Sensor nach Namen, Akku aus dem Tracker-Attribut, Adresse aus dem Text
   assert.equal(ben.location, 'sensor.bens_phone_geocoded_location');
   assert.deepEqual(JSON.parse(JSON.stringify(c.personBattery(ben))), {pct:9,id:'device_tracker.bens_phone'});
-  assert.deepEqual([c.personAddress(ben).street, c.personAddress(ben).city], ['Hauptstr. 5','München']);
+  assert.deepEqual([c.personAddress(ben).street, c.personAddress(ben).city], ['Hauptstr. 5','80331 München']);
   assert.equal(c.tabAvailable('persons'), true);
 });
 
@@ -58,7 +58,7 @@ test('Personen: YAML überschreibt, false blendet aus, Gesundheitswerte nur wenn
   c.renderPersons();
   const body = html['#persons-body'];
   assert.match(body, /Mama/);
-  assert.match(body, /Hauptstr\. 5/);
+  assert.match(body, /80331 München<\/b><small>Hauptstr\. 5/);
   assert.match(body, /62 bpm/);
   assert.match(body, /4\.312 Schritte/);
   assert.doesNotMatch(body, /Handy-Akku · 84/);
@@ -83,8 +83,18 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(body, /Handy-Akku · 84 %/);
   assert.match(body, /Lädt/);
   assert.match(body, /data-level="low"/);
-  assert.match(body, /Musterstraße 12<\/b><small>Berlin/);
+  assert.match(body, /Handy-Akku.*Berlin<\/b><small>Musterstraße 12/);
   assert.match(body, /Seit/);
   assert.match(body, /Abwesend/);
-  assert.match(html['#persons-scene-copy'], /Niedrigster Akku: Ben 9 %/);
+  assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
+});
+
+test('Personen: ohne Geocoding-Sensor ein Hinweis mit dem Sensornamen, Klick öffnet die Person (Karte)', () => {
+  const h = phone();
+  delete h.states['sensor.bens_phone_geocoded_location'];
+  const c = cardWith(h);
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  assert.match(html['#persons-body'], /data-id="person\.ben" title="person\.ben">.*Kein Standort-Sensor<\/b><small>In der HA-App aktivieren: sensor\.bens_phone_geocoded_location/);
+  assert.match(html['#persons-body'], /data-id="person\.anna" title="sensor\.pixel_8_geocoded_location"/);
 });

@@ -7,7 +7,7 @@ Der Reiter **Personen** zeigt pro Person eine Karte mit
 - Name und Profilbild aus Home Assistant,
 - Zone (*Zuhause*, *Abwesend* oder Name der Zone) und seit wann,
 - **Handy-Akku** in Prozent, mit Hinweis „Lädt“ und roter Markierung bei niedrigem Stand,
-- **aktuellem Standort** als Straße mit Hausnummer und Ort,
+- **aktuellem Standort** direkt unter dem Akku: PLZ und Ort, darunter die Straße (ein Tipp öffnet die Karte),
 - optional **Gesundheitswerten** wie Herzfrequenz, SpO₂ oder Schritte.
 
 Ein Tipp auf eine Zeile öffnet den passenden Home-Assistant-Dialog (bei der Person mit Karte).
@@ -54,6 +54,6 @@ persons:
 ## Statt des Originals einbinden
 
 1. `dist/aura-domu.js` aus diesem Fork nach `/config/www/aura-domu.js` kopieren (z. B. mit dem File-Editor- oder Samba-Add-on).
-2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen1` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
+2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen2` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
 3. Falls das Original über den Marketplace (früher HACS) installiert ist: dort entfernen oder nicht mehr aktualisieren, sonst sind zwei Versionen geladen.
 4. Browser bzw. App neu laden (in der Companion-App: Einstellungen → Companion-App → Frontend-Cache leeren).
