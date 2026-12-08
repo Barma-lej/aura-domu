@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.8 (w przygotowaniu / in progress)
+
+- PL: **Nowe rysunki** w nagłówkach Multimediów i Ustawień.
+- EN: **New drawings** in the Media and Settings headers.
+
 ## 0.19.7
 
 - PL: **Nowe rysunki w nagłówkach zakładek:** Pokoje, Klimat, Ogrzewanie, Kalendarz, Energia, Ochrona, Osoby, Kosze i Piłka. W ciemnym motywie odwracają się same.

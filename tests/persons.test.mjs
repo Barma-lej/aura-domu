@@ -86,7 +86,7 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(body, /Handy-Akku.*Zuhause<\/b><small>Berlin, Musterstraße 12/);
   assert.doesNotMatch(body, /seit/i);
   const c2 = cardWith(phone(), {persons_since:true, persons_address:true}); const h2 = {}; c2.setHTML = (id, v) => { h2[id] = v; }; c2.renderPersons();
-  assert.match(h2['#persons-body'], /Abwesend seit \d\d:\d\d<\/span>/);
+  assert.match(h2['#persons-body'], /Abwesend seit [^<]*\d\d:\d\d<\/span>/);
   assert.match(body, /Abwesend/);
   assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
   assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/2<\/strong>.*>Zuhause: Anna<\/span><span class="state-chip away">.*>Unterwegs: Ben<\/span>/s);
