@@ -16,6 +16,8 @@
 - EN: **A new HA area** (still without devices) is in the room list in the device window. Move a device there and the room shows in Aura.
 - PL: **„Zeruj naliczanie”** w ustawieniach kosztów nie zwija już okna, więc od razu widać „Stuknij ponownie, aby wyzerować”.
 - EN: **"Reset counting"** in the energy cost settings no longer closes them, so "Tap again to reset" shows right away.
+- PL: **Nowe rysunki:** bolid F1 narysowany linią jak reszta Aury (zamiast zdjęcia, plik jest też mniejszy), czytelniejsze Wejście, Światła i Ochrona na Domu oraz nowe piktogramy pokoi: Biuro, Pokój dziecka, Balkon / Taras, Kotłownia, Strych i Siłownia.
+- EN: **New drawings:** the F1 car drawn in lines like the rest of Aura (instead of a picture, the file is also smaller), clearer Entrance, Lights and Security on Home, and new room pictures: Office, Kids room, Balcony / Terrace, Boiler room, Attic and Gym.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 
