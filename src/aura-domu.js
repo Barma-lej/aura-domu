@@ -6026,8 +6026,10 @@ class AuraDomu extends HTMLElement {
     return this.fbList(id,keys).filter(isObj).map(x=>{
       const t = fbTime(x.date ?? x.datetime ?? x.kickoff), home = txt(x.home ?? x.home_team ?? x.homeTeam), away = txt(x.away ?? x.away_team ?? x.awayTeam);
       const meHome = me.some(n=>fold(home).includes(n)), opp = txt(x.opponent) || (meHome ? away : home);
-      return {t,opp,abbr:String((meHome ? x.away_abbrev : x.home_abbrev) || '').toUpperCase().slice(0,4),home:x.home_away ? x.home_away === 'home' : meHome};
-    }).filter(x=>Number.isFinite(x.t) && x.t > Date.now() && x.opp).sort((a,b)=>a.t - b.t).slice(0,3);
+      // lista meczów całej ligi: tylko mecze tej drużyny
+      const mine = Boolean(x.opponent) || !me.length || me.some(n=>fold(home).includes(n) || fold(away).includes(n));
+      return {t,opp,mine,abbr:String((meHome ? x.away_abbrev : x.home_abbrev) || '').toUpperCase().slice(0,4),home:x.home_away ? x.home_away === 'home' : meHome};
+    }).filter(x=>x.mine && Number.isFinite(x.t) && x.t > Date.now() && x.opp).sort((a,b)=>a.t - b.t).slice(0,3);
   }
   fbCountdown(t) {
     const left = Math.max(0,t - Date.now()), d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5), m = Math.floor(left % 36e5 / 6e4), sec = Math.floor(left % 6e4 / 1e3);
@@ -6140,8 +6142,11 @@ class AuraDomu extends HTMLElement {
     const cfg = this.footballCfg();
     if (this.row(cfg.standings)) return this.row(cfg.standings);
     const all = this.getModel().rows.filter(r=>r.domain === 'sensor' && this.fbStandingsOf(r).length), team = this.footballTeam();
-    const league = fold(team?.attrs.league_name || '');
-    return all.find(r=>league && fold(r.attrs.league_name || '') === league) || all[0];
+    // liga drużyny (np. esp.1 / Spanish LALIGA) musi pasować do tabeli; tabela innej ligi się nie pokazuje
+    const league = fold(team?.attrs.league_name || ''), path = String(team?.attrs.league_path || '').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    const fits = r => (league && fold(r.attrs.league_name || '') === league) || (path && r.id.includes(`_${path}_`));
+    const known = r => Boolean(r.attrs.league_name || r.attrs.league_abbreviation) || /_[a-z]{3}_d+_/.test(r.id);
+    return all.find(fits) || (league || path ? all.find(r=>!known(r)) : all[0]);
   }
   f1DayShort(t) { return new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:this._hass?.config?.time_zone}); }
   // Ustawienia → Sport: co śledzić, ulubiona drużyna, bez spoilerów, herby

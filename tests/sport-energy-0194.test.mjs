@@ -80,3 +80,17 @@ test('Energy tile big number follows the sensor chosen in Settings', () => {
   const p = c.pickOptions('ui','energy_tile');
   assert.ok(p.options.some(([v])=>v === 'sensor.grid_power'));
 });
+
+test('Football: a table or fixtures from another league are not shown for the favourite team', () => {
+  const h = makeHass({language:'en', entities:[
+    {id:'sensor.liga_barcelona', name:'Barcelona', state:'PRE', attrs:{sport:'soccer', league:'LIGA', league_name:'Spanish LALIGA', league_path:'esp.1', team_name:'Barcelona', team_abbr:'BAR'}},
+    {id:'sensor.soccer_live_eng_1_standings', name:'EPL table', state:'ok', attrs:{league_name:'English Premier League', standings:[{rank:1, team_name:'Arsenal', points:40}]}},
+    {id:'sensor.epl_fixtures', name:'EPL fixtures', state:'ok', attrs:{fixtures:[{date:'2099-01-01T15:00:00Z', home:'Arsenal', away:'Chelsea'}]}}]});
+  const c = cardWith(h, {});
+  c.footballTeam = () => c.row('sensor.liga_barcelona');
+  assert.equal(c.footballTableRow(), undefined);
+  assert.deepEqual(c.footballFixtures(c.row('sensor.liga_barcelona')), []);
+  h.states['sensor.soccer_live_esp_1_standings'] = {entity_id:'sensor.soccer_live_esp_1_standings', state:'ok', attributes:{league_name:'Spanish LALIGA', standings:[{rank:1, team_name:'Barcelona', points:42}]}};
+  c.invalidate?.(); c.model = null;
+  assert.equal(c.footballTableRow()?.id, 'sensor.soccer_live_esp_1_standings');
+});
