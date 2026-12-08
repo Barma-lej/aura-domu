@@ -2,7 +2,9 @@
 
 Dieser Fork baut auf [krystianokris/aura-domu](https://github.com/krystianokris/aura-domu) auf (MIT-Lizenz, Originalautor krystianokris) und ergänzt den optionalen Reiter **Personen**. Polnische Beschreibung: [README.pl.md](../README.pl.md#osoby).
 
-Der Reiter **Personen** zeigt pro Person eine Karte mit
+Oben steht „Zu Hause 2/6“, darunter ein Chip „Zuhause: …“ (nur wenn jemand da ist) und ein gedämpfter Chip „Unterwegs: …“. Lange Listen werden gekürzt („Anna, Ben +4“).
+
+Darunter zeigt der Reiter **Personen** pro Person eine Karte mit
 
 - Name und Profilbild aus Home Assistant,
 - Zone (*Zuhause*, *Abwesend* oder Name der Zone), optional mit Uhrzeit (`persons_since: true`),
