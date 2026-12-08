@@ -47,7 +47,7 @@ test('the window adds, ticks and clears items through HA todo services', async (
 });
 
 test('several lists: switch buttons in the window; lists chosen in Settings win', async () => {
-  const {c, html} = setup([['todo.shopping_list','Shopping list','2'],['todo.mealie','Mealie','1']]);
+  const {c, html} = setup([['todo.shopping_list','Shopping list','2'],['todo.mealie','Mealie shopping list','1']]);
   assert.deepEqual([...c.todoLists()], ['todo.mealie','todo.shopping_list'].sort());
   c.openTodo(); await flush();
   assert.match(html['.aura-dialog'], /data-act="todo-list" data-val="todo.mealie"/);
@@ -72,4 +72,11 @@ test('#28: greeting from a HA sensor (YAML or Settings), back to automatic when 
   d.prefs = () => ({entities:{}, rooms:{}, cameras:{}, energy:{}, ui:{greeting_entity:'sensor.aura_greeting'}});
   assert.equal(d.greeting(), 'Hi all');
   assert.ok(d.pickOptions('ui','greeting_entity').options.some(([v])=>v === 'sensor.aura_greeting'));
+});
+
+test('without a choice in Settings, shopping lists come first and to-do lists stay out', () => {
+  const {c} = setup([['todo.shopping_list','Shopping list','2'],['todo.to_do_list','To-do list','3'],['todo.lista_zakupow','Lista zakupów','1']]);
+  assert.deepEqual([...c.todoLists()].sort(), ['todo.lista_zakupow','todo.shopping_list']);
+  const {c: d} = setup([['todo.chores','Chores','3']]);
+  assert.deepEqual([...d.todoLists()], ['todo.chores']);
 });

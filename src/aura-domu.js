@@ -6196,7 +6196,10 @@ class AuraDomu extends HTMLElement {
   // listy wybrane w Ustawieniach (konto HA), a bez wyboru wszystkie listy todo z HA
   todoLists() {
     const own = strList(this.uiPrefs().todo_lists).filter(id=>this.row(id));
-    return own.length ? own : this.getModel().rows.filter(r=>r.domain === 'todo' && !r.hidden).map(r=>r.id);
+    if (own.length) return own;
+    // bez wyboru: najpierw listy zakupów (po nazwie), a gdy takich nie ma, wszystkie listy todo (np. same „Do zrobienia”)
+    const all = this.getModel().rows.filter(r=>r.domain === 'todo' && !r.hidden), shop = all.filter(r=>/shopping|zakup|einkauf|course|boodschap|spesa|nakup|nákup|indkob|indkøb|inkop|inköp|cumpar|bring|ψων|ซื้อ/.test(fold(`${r.id} ${r.name}`)));
+    return (shop.length ? shop : all).map(r=>r.id);
   }
   // pozycje listy z HA; odświeżane, gdy zmieni się stan listy (liczba otwartych pozycji) albo po naszej zmianie
   todoItems(id) {
