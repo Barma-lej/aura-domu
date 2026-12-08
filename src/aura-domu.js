@@ -1082,7 +1082,7 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
-  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','{n} w domu':'{n} at home','{n} poza domem':'{n} away','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
   'Wybrane czujniki mocy':'Selected power sensors',
   'Zapisz':'Save','Miesiąc':'Month',
@@ -4277,7 +4277,8 @@ class AuraDomu extends HTMLElement {
   pageHeroSize(key) {
     let saved = this.pageHeroSizes?.[key];
     if (saved == null) try { saved = localStorage.getItem(`aura-domu:hero-size:${key}`); } catch {}
-    return Object.hasOwn(heroSizes,saved) ? saved : 'large';
+    // Osoby: `persons_header: none` chowa obrazek domyślnie (wybór z koła zębatego na ekranie dalej wygrywa)
+    return Object.hasOwn(heroSizes,saved) ? saved : key === 'persons' && this.config?.persons_header === 'none' ? 'hidden' : 'large';
   }
 
   setPageHeroSize(key,size) {
@@ -4545,9 +4546,11 @@ class AuraDomu extends HTMLElement {
   renderPersons() {
     const list = this.personCards(), athome = list.filter(p=>p.row.state === 'home').length;
     const status = p => [`${this.personWhere(p.row)}: ${p.name}`,this.personSince(p.row)].filter(Boolean).join(' ');
-    // jedna osoba: duży napis to jej miejsce; kilka: liczba w domu i chip z miejscem każdej osoby
-    if (list.length === 1) this.renderPageScene('persons','Osoby',this.personPlace(list[0]),status(list[0]),[],athome > 0);
-    else this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',list.map(p=>[p.row.state === 'home' ? 'home' : 'pin',`${p.name}: ${this.personPlace(p)}`]),athome > 0);
+    // `persons_header`: auto (domyślnie) — przy jednej osobie duży napis to jej miejsce, przy kilku krótkie podsumowanie;
+    // summary — zawsze podsumowanie; none — bez obrazka na górze. Szczegóły każdej osoby są na kartach.
+    const mode = ['auto','summary','none'].includes(this.config?.persons_header) ? this.config.persons_header : 'auto';
+    if (list.length === 1 && mode === 'auto') this.renderPageScene('persons','Osoby',this.personPlace(list[0]),status(list[0]),[],athome > 0);
+    else this.renderPageScene('persons','Osoby',[athome ? T('{n} w domu',{n:athome}) : '',list.length - athome ? T('{n} poza domem',{n:list.length - athome}) : ''].filter(Boolean).join(' · ') || T('Brak odczytu'),'',[],athome > 0);
     this.setHTML('#persons-body',list.length ? `<div class="cards person-cards">${list.map(p=>this.personCard(p)).join('')}</div>` : `<p class="empty">${T('Brak osób w Home Assistant.')}</p>`);
   }
   // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich

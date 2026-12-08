@@ -1054,7 +1054,9 @@
     "od {t}": "seit {t}",
     "Brak osób w Home Assistant.": "Keine Personen in Home Assistant.",
     "Brak czujnika lokalizacji": "Kein Standort-Sensor",
-    "Włącz w aplikacji HA: {s}": "In der HA-App aktivieren: {s}"
+    "Włącz w aplikacji HA: {s}": "In der HA-App aktivieren: {s}",
+    "{n} w domu": "{n} zu Hause",
+    "{n} poza domem": "{n} unterwegs"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

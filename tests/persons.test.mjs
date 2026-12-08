@@ -87,7 +87,8 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(body, /Seit/);
   assert.match(body, /Abwesend/);
   assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
-  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/2.*Anna: Zuhause.*Ben: 80331 München/s);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">1 zu Hause · 1 unterwegs<\/strong>/);
+  assert.doesNotMatch(html['#persons-scene-copy'], /state-chip/);
 });
 
 test('Personen: ohne Geocoding-Sensor ein Hinweis mit dem Sensornamen, Klick öffnet die Person (Karte)', () => {
@@ -98,4 +99,14 @@ test('Personen: ohne Geocoding-Sensor ein Hinweis mit dem Sensornamen, Klick öf
   c.renderPersons();
   assert.match(html['#persons-body'], /data-id="person\.ben" title="person\.ben">.*Kein Standort-Sensor<\/b><small>In der HA-App aktivieren: sensor\.bens_phone_geocoded_location/);
   assert.match(html['#persons-body'], /data-id="person\.anna" title="sensor\.pixel_8_geocoded_location"/);
+});
+
+test('Personen: persons_header summary/none', () => {
+  const one = {persons:['person.ben']};
+  const c = cardWith(phone(), {...one, persons_header:'summary'});
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  assert.match(html['#persons-scene-copy'], /page-scene-value">1 unterwegs</);
+  assert.equal(cardWith(phone(), {...one, persons_header:'none'}).pageHeroSize('persons'), 'hidden');
+  assert.equal(cardWith(phone(), one).pageHeroSize('persons'), 'large');
 });

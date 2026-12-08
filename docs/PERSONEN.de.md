@@ -48,12 +48,13 @@ persons:
 ```
 
 - Ohne `persons:` wird alles automatisch erkannt.
+- `persons_header:` steuert den Kopfbereich: `auto` (Standard; bei einer Person groß der Ort mit „Abwesend: Name seit 07:48“, bei mehreren nur „2 zu Hause · 4 unterwegs“), `summary` (immer die kurze Zusammenfassung) oder `none` (kein Bild oben). Das Zahnrad neben dem Titel hat pro Gerät Vorrang.
 - `persons: false` schaltet den Reiter ab, `hidden_tabs: [persons]` blendet ihn aus (pro Gerät auch unter Einstellungen → Reiter im Menü).
 - Die tatsächlichen Entitäts-IDs findest du unter Einstellungen → Geräte & Dienste → Mobile App → dein Handy.
 
 ## Statt des Originals einbinden
 
 1. `dist/aura-domu.js` aus diesem Fork nach `/config/www/aura-domu.js` kopieren (z. B. mit dem File-Editor- oder Samba-Add-on).
-2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen3` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
+2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen4` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
 3. Falls das Original über den Marketplace (früher HACS) installiert ist: dort entfernen oder nicht mehr aktualisieren, sonst sind zwei Versionen geladen.
 4. Browser bzw. App neu laden (in der Companion-App: Einstellungen → Companion-App → Frontend-Cache leeren).

@@ -103,7 +103,7 @@ persons:                       # opcjonalnie; domyślnie wszystkie person.* (alb
   - person.ben                  # krótko: wszystko wykrywane samo
 ```
 
-**Instalacja zamiast oryginału:** skopiuj `dist/aura-domu.js` z tego forka do `/config/www/aura-domu.js`, w Ustawienia → Pulpity → ⋮ → Zasoby ustaw `/local/aura-domu.js?v=0.19.2-personen3` (Moduł JavaScript) i usuń wersję z Marketplace, żeby nie ładowały się dwie karty. Przy każdej nowej wersji zmień liczbę po `?v=`.
+**Instalacja zamiast oryginału:** skopiuj `dist/aura-domu.js` z tego forka do `/config/www/aura-domu.js`, w Ustawienia → Pulpity → ⋮ → Zasoby ustaw `/local/aura-domu.js?v=0.19.2-personen4` (Moduł JavaScript) i usuń wersję z Marketplace, żeby nie ładowały się dwie karty. Przy każdej nowej wersji zmień liczbę po `?v=`.
 
 ![Osoby](docs/screenshots/persons.webp)
 
@@ -260,6 +260,7 @@ Więcej przykładów:
 | `air_quality` | `{entities: [...]}` — czujniki jakości powietrza na zewnątrz dla zakładki Pogoda; domyślnie wykrywane z GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` wyłącza. |
 | `idle_animations` | Po ilu sekundach bez dotyku zatrzymać animacje w pętli (domyślnie `120`; `0` = zawsze w ruchu; `false` = bez animacji w pętli). Dotyk, dzwonek albo alarm je budzi. Na danym urządzeniu można to zmienić w **Ustawienia → Animacje**. |
 | `persons` | Zakładka **Osoby**: lista `{entity, name, battery, battery_state, location, health}`; każde pole poza `entity` jest opcjonalne i wykrywane z aplikacji Companion; `false` wyłącza zakładkę. Domyślnie lista `people` albo wszystkie `person.*`. |
+| `persons_header` | Góra zakładki Osoby: `auto` (domyślnie; jedna osoba: jej miejsce, kilka: *2 w domu · 4 poza domem*), `summary` (zawsze krótkie podsumowanie) albo `none` (bez obrazka). Wybór z koła zębatego obok tytułu wygrywa na danym ekranie. |
 | `people` | Domownicy do chipu na ekranie Dom (*W domu 3/4*) i na zakładce Ochrona; domyślnie wszystkie `person.*`; `people: false` je ukrywa. |
 | `language` | `pl`, `en`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it` albo `el`. Domyślnie język z profilu użytkownika HA, a gdy nie jest dostępny, `en`. Wybór w **Ustawienia → Język** na danym urządzeniu ma pierwszeństwo. |
 | `labels` | Opcjonalne tłumaczenia własnych nazw i opisów, np. `labels: {en: {Salon: Living room}}`. Kluczem jest dokładny oryginalny napis. Bez wpisu karta pokazuje oryginał. |
