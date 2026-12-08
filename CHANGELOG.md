@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.19.4 (w przygotowaniu / in progress)
+## 0.19.4
 
 - PL: **ไทย.** Tłumaczenie na tajski od społeczności. Przy tajskim profilu HA karta przełącza się sama.
 - EN: **ไทย.** A Thai translation from the community. With a Thai HA profile the card switches by itself.
@@ -12,6 +12,8 @@
 - EN: **The "low batteries" chip** on Home can be tapped: a list of low batteries, "Mute" for a single battery and turning the whole chip off. Security still shows all of them.
 - PL: **Kafelek Energia:** w Ustawienia → Dom i domownicy wybierzesz czujnik dla dużej liczby i wykresu, np. pobór z sieci zamiast poboru domu.
 - EN: **Energy tile:** in Settings → Home and household choose the sensor for the big number and the chart, for example grid import instead of home use.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
 
 ## 0.19.3
 
