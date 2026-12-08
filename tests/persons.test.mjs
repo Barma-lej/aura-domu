@@ -64,7 +64,7 @@ test('Personen: YAML überschreibt, false blendet aus, Gesundheitswerte nur wenn
   assert.doesNotMatch(body, /Handy-Akku · 84/);
   // die Tracker-Batterie (51 %) bleibt aus, weil battery: false gesetzt ist
   assert.doesNotMatch(body, /Handy-Akku/);
-  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/1/);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zuhause<\/strong><p class="note-line">Zuhause: Mama seit /);
 });
 
 test('Personen: ohne person.* oder mit persons: false kein Reiter; hidden_tabs blendet aus', () => {
@@ -87,6 +87,7 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(body, /Seit/);
   assert.match(body, /Abwesend/);
   assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
+  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/2.*Anna: Zuhause.*Ben: 80331 München/s);
 });
 
 test('Personen: ohne Geocoding-Sensor ein Hinweis mit dem Sensornamen, Klick öffnet die Person (Karte)', () => {

@@ -4536,11 +4536,18 @@ class AuraDomu extends HTMLElement {
     const health = p.health.length ? `<div class="person-health">${p.health.map(h=>this.healthLine(h)).join('')}</div>` : '';
     return `<article class="tile person-card${home ? ' active' : ''}" data-away="${!home}"><span class="label">${icon('person')}${escapeHTML(this.personWhere(row))}</span><div class="card-body">${head}${lines.length ? `<div class="person-lines">${lines.join('')}</div>` : ''}${health}</div></article>`;
   }
+  // miejsce osoby do nagłówka: w domu, inaczej kod i miejscowość z geokodowania, a bez nich strefa
+  personPlace(p) {
+    if (p.row.state === 'home') return T('W domu');
+    const ad = p.location && p.item.location !== false ? this.personAddress(p) : null;
+    return ad?.city || ad?.street || this.personWhere(p.row);
+  }
   renderPersons() {
     const list = this.personCards(), athome = list.filter(p=>p.row.state === 'home').length;
-    this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',[
-      ['person',plN(list.length,'osoba','osoby','osób')]
-    ],athome > 0);
+    const status = p => [`${this.personWhere(p.row)}: ${p.name}`,this.personSince(p.row)].filter(Boolean).join(' ');
+    // jedna osoba: duży napis to jej miejsce; kilka: liczba w domu i chip z miejscem każdej osoby
+    if (list.length === 1) this.renderPageScene('persons','Osoby',this.personPlace(list[0]),status(list[0]),[],athome > 0);
+    else this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',list.map(p=>[p.row.state === 'home' ? 'home' : 'pin',`${p.name}: ${this.personPlace(p)}`]),athome > 0);
     this.setHTML('#persons-body',list.length ? `<div class="cards person-cards">${list.map(p=>this.personCard(p)).join('')}</div>` : `<p class="empty">${T('Brak osób w Home Assistant.')}</p>`);
   }
   // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich

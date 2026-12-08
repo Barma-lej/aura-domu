@@ -103,7 +103,7 @@ persons:                       # opcjonalnie; domyślnie wszystkie person.* (alb
   - person.ben                  # krótko: wszystko wykrywane samo
 ```
 
-**Instalacja zamiast oryginału:** skopiuj `dist/aura-domu.js` z tego forka do `/config/www/aura-domu.js`, w Ustawienia → Pulpity → ⋮ → Zasoby ustaw `/local/aura-domu.js?v=0.19.2-personen2` (Moduł JavaScript) i usuń wersję z Marketplace, żeby nie ładowały się dwie karty. Przy każdej nowej wersji zmień liczbę po `?v=`.
+**Instalacja zamiast oryginału:** skopiuj `dist/aura-domu.js` z tego forka do `/config/www/aura-domu.js`, w Ustawienia → Pulpity → ⋮ → Zasoby ustaw `/local/aura-domu.js?v=0.19.2-personen3` (Moduł JavaScript) i usuń wersję z Marketplace, żeby nie ładowały się dwie karty. Przy każdej nowej wersji zmień liczbę po `?v=`.
 
 ![Osoby](docs/screenshots/persons.webp)
 
