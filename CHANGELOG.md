@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.9
+
+- PL: **Pokoje na telefonie:** rysunek na kafelku jest mniejszy i zostaje w prawym dolnym rogu, nie wchodzi pod przycisk żarówki.
+- EN: **Rooms on a phone:** the tile drawing is smaller and stays in the bottom-right corner, not under the bulb button.
+- PL: **Nagłówek pokoju** ma ten sam rysunek co kafelek (np. Drukarka 3D, Kocia strefa, WC, Korytarz), a nie ogólny.
+- EN: **The room header** has the same drawing as its tile (for example 3D printer, cat corner, WC, hallway), not a generic one.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.8
 
 - PL: **Nowe rysunki** w nagłówkach Multimediów i Ustawień.
