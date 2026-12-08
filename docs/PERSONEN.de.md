@@ -49,13 +49,13 @@ persons:
 
 - Ohne `persons:` wird alles automatisch erkannt.
 - `persons_since: true` zeigt auf den Karten zusätzlich, seit wann jemand in der Zone ist („Abwesend seit 08:25“). Standardmäßig aus.
-- `persons_header:` steuert den Kopfbereich: `auto` (Standard: „Zu Hause 2/6“ und darunter die Namen, wer zu Hause und wer unterwegs ist, bei vielen gekürzt wie „Anna, Ben +4“), `summary` (nur die Zahl) oder `none` (kein Bild oben). Das Zahnrad neben dem Titel hat pro Gerät Vorrang.
+- `persons_header:` steuert den Kopfbereich: `auto` (Standard: „Zu Hause 2/6“, darunter „Zuhause: …“ (nur wenn jemand da ist) und gedämpft „Unterwegs: …“, bei vielen gekürzt wie „Anna, Ben +4“), `summary` (nur die Zahl) oder `none` (kein Bild oben). Das Zahnrad neben dem Titel hat pro Gerät Vorrang.
 - `persons: false` schaltet den Reiter ab, `hidden_tabs: [persons]` blendet ihn aus (pro Gerät auch unter Einstellungen → Reiter im Menü).
 - Die tatsächlichen Entitäts-IDs findest du unter Einstellungen → Geräte & Dienste → Mobile App → dein Handy.
 
 ## Statt des Originals einbinden
 
 1. `dist/aura-domu.js` aus diesem Fork nach `/config/www/aura-domu.js` kopieren (z. B. mit dem File-Editor- oder Samba-Add-on).
-2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen5` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
+2. Einstellungen → Dashboards → ⋮ → Ressourcen: vorhandenen Eintrag des Originals (`/hacsfiles/aura-domu/…` oder `/local/aura-domu.js`) bearbeiten bzw. entfernen und `/local/aura-domu.js?v=0.19.2-personen6` als **JavaScript-Modul** eintragen. Bei jeder neuen Version die Zahl hinter `?v=` ändern.
 3. Falls das Original über den Marketplace (früher HACS) installiert ist: dort entfernen oder nicht mehr aktualisieren, sonst sind zwei Versionen geladen.
 4. Browser bzw. App neu laden (in der Companion-App: Einstellungen → Companion-App → Frontend-Cache leeren).

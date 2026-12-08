@@ -64,7 +64,7 @@ test('Personen: YAML überschreibt, false blendet aus, Gesundheitswerte nur wenn
   assert.doesNotMatch(body, /Handy-Akku · 84/);
   // die Tracker-Batterie (51 %) bleibt aus, weil battery: false gesetzt ist
   assert.doesNotMatch(body, /Handy-Akku/);
-  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/1<\/strong>.*Mama<\/span>/s);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/1<\/strong>.*Zuhause: Mama<\/span>/s);
 });
 
 test('Personen: ohne person.* oder mit persons: false kein Reiter; hidden_tabs blendet aus', () => {
@@ -89,7 +89,7 @@ test('Personen: Karte zeigt Akku mit Ladehinweis, Ort und Zeitpunkt', () => {
   assert.match(h2['#persons-body'], /Abwesend seit \d\d:\d\d<\/span>/);
   assert.match(body, /Abwesend/);
   assert.doesNotMatch(html['#persons-scene-copy'], /Akku/);
-  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/2<\/strong>.*>Anna<\/span>.*>Ben<\/span>/s);
+  assert.match(html['#persons-scene-copy'], /page-scene-value">Zu Hause 1\/2<\/strong>.*>Zuhause: Anna<\/span><span class="state-chip away">.*>Unterwegs: Ben<\/span>/s);
   assert.doesNotMatch(html['#persons-scene-copy'], /\d Person/);
 });
 
@@ -120,7 +120,7 @@ test('Personen: viele Namen im Kopf werden gekürzt', () => {
   const c = cardWith(h);
   const html = {}; c.setHTML = (id, v) => { html[id] = v; };
   c.renderPersons();
-  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/6.*>Anna<\/span>.*>Ben, Carl \+3<\/span>/s);
+  assert.match(html['#persons-scene-copy'], /Zu Hause 1\/6.*>Zuhause: Anna<\/span>.*>Unterwegs: Ben, Carl \+3<\/span>/s);
 });
 
 test('Personen: in einer Zone steht der Zonenname, sonst PLZ und Ort', () => {
@@ -132,4 +132,12 @@ test('Personen: in einer Zone steht der Zonenname, sonst PLZ und Ort', () => {
   c.renderPersons();
   assert.match(html['#persons-body'], /Schule<\/b><small>Berlin, Musterstraße 12/);
   assert.match(html['#persons-body'], /80331 München<\/b><small>Hauptstr\. 5/);
+});
+
+test('Personen: niemand zu Hause – kein Zuhause-Chip, nur gedämpftes Unterwegs', () => {
+  const c = cardWith(phone(), {persons:[{entity:'person.ben'}]});
+  const html = {}; c.setHTML = (id, v) => { html[id] = v; };
+  c.renderPersons();
+  assert.doesNotMatch(html['#persons-scene-copy'], /Zuhause:/);
+  assert.match(html['#persons-scene-copy'], /state-chip away.*Unterwegs: Ben/s);
 });

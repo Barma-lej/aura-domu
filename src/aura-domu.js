@@ -62,6 +62,7 @@ button svg{flex:none}
 .person-bar[data-level=mid] i{background:var(--warn)}.person-bar[data-level=low] i{background:var(--bad)}
 .person-health{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;width:100%}
 .person-health .person-line{min-height:46px}
+.state-chip.away{opacity:.72}.state-chip.away svg{color:var(--warn)}
 
 /* ---------- materiał: jedna paleta, jedno światło ---------- */
 .aura{
@@ -1082,7 +1083,7 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
-  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Osoby':'People','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','W domu: {n}':'At home: {n}','Poza domem: {n}':'Away: {n}','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
   'Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.':'Select the total sensor or its components to avoid counting power twice.',
   'Wybrane czujniki mocy':'Selected power sensors',
   'Zapisz':'Save','Miesiąc':'Month',
@@ -4307,7 +4308,7 @@ class AuraDomu extends HTMLElement {
   }
 
   renderPageScene(key, label, value, note = '', chips = [], active = false) {
-    const tags = chips.filter(([,text])=>text).map(([glyph,text])=>`<span class="state-chip">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
+    const tags = chips.filter(([,text])=>text).map(([glyph,text,cls])=>`<span class="state-chip${cls ? ` ${cls}` : ''}">${icon(glyph)}${escapeHTML(text)}</span>`).join('');
     this.setHTML(`#${key}-scene-copy`,`<span class="date" data-active="${active}">${escapeHTML(T(label))}</span>
       <strong class="page-scene-value">${escapeHTML(value)}</strong>${note ? `<p class="note-line">${escapeHTML(note)}</p>` : ''}
       ${tags ? `<div class="chips">${tags}</div>` : ''}`);
@@ -4548,7 +4549,7 @@ class AuraDomu extends HTMLElement {
     const mode = ['auto','summary','none'].includes(this.config?.persons_header) ? this.config.persons_header : 'auto';
     const names = group => group.length > 3 ? `${group.slice(0,2).map(p=>p.name).join(', ')} +${group.length - 2}` : group.map(p=>p.name).join(', ');
     const home = list.filter(p=>p.row.state === 'home'), away = list.filter(p=>p.row.state !== 'home');
-    this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',mode === 'auto' ? [['home',names(home)],['pin',names(away)]] : [],athome > 0);
+    this.renderPageScene('persons','Osoby',T('W domu {n}/{m}',{n:athome,m:list.length}),'',mode === 'auto' ? [['home',home.length ? T('W domu: {n}',{n:names(home)}) : ''],['pin',away.length ? T('Poza domem: {n}',{n:names(away)}) : '','away']] : [],athome > 0);
     this.setHTML('#persons-body',list.length ? `<div class="cards person-cards">${list.map(p=>this.personCard(p)).join('')}</div>` : `<p class="empty">${T('Brak osób w Home Assistant.')}</p>`);
   }
   // rolety w pokojach (bez bram i drzwi garażowych): średnie otwarcie i przyciski dla wszystkich
