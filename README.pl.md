@@ -127,7 +127,7 @@ Marketplace i HACS same dodają zasób pulpitu i informują o nowych wersjach. J
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.11`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.12`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -252,6 +252,7 @@ Więcej przykładów:
 | `scale` | Domyślna wielkość całej karty w procentach: `80`, `90`, `100` (domyślnie), `110` albo `120`. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `room_menu` | Ustaw `true`, aby pokazać szybkie menu na kafelkach pokoi (domyślnie wyłączone). Stuknięcie małej ikony albo przytrzymanie żarówki otwiera okrągłe menu świateł, temperatury lub rolet. Nigdy nie ma w nim bram, drzwi, zamków ani nierozpoznanych napędów. Wybór w **Ustawienia → Ten ekran** ma pierwszeństwo na danym urządzeniu. |
 | `hidden_tabs` | Ukryte zakładki: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `persons`, `bins`, `f1`, `football`. |
+| `confirm_toggles` | Pytaj przed przełączeniem (stuknij ponownie w ciągu 5 s): `true` dla wszystkich świateł i przełączników albo lista encji, np. `[light.hall, switch.heater]`. Możesz to też włączyć dla jednego urządzenia w karcie: **Dostosuj** → stuknij urządzenie → **Pytaj przed przełączeniem**. Domyślnie wyłączone. |
 | `media_pins` | Odtwarzacze domyślnie przypięte do Domu, np. `[media_player.radio_kuchnia]` (najwyżej 3). Wybór w zakładce Multimedia ma pierwszeństwo na danym urządzeniu. |
 | `tab_order` | Domyślna kolejność zakładek, np. `[energy, rooms, climate]`. Pozostałe zakładki są dalej w zwykłej kolejności. Dom jest zawsze pierwszy, a Ustawienia ostatnie. Wybór w **Ustawienia → Zakładki w menu** ma pierwszeństwo na danym urządzeniu. |
 | `event_entities` | Własne zdarzenia na kuli: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
@@ -278,7 +279,7 @@ Kołem zębatym obok tytułu zakładki wybierz **Duży**, **Mały** lub **Ukryty
 
 **Ustawienia przetrwają aktualizację.** Ustawienia Aury (na koncie HA albo na tym ekranie) i YAML pulpitu zostają. Aktualizacja podmienia tylko `aura-domu.js`, więc nie zmieniaj tego pliku ręcznie: zmiany wpisuj w YAML albo w Ustawieniach.
 
-Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.11`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
+Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.12`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
 
 ### Pokój (`rooms[]`)
 | Opcja | Opis |

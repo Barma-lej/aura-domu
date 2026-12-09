@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.19.11
+// Aura domu — karta Home Assistanta · v0.19.12
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.11 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.12 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -1239,7 +1239,7 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
-  'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
@@ -1535,7 +1535,7 @@ const isObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const ENTITY_REF = /^[a-z0-9_]+\.[a-z0-9_]+(#[a-z0-9_]+)?$/;
 const prim = v => typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v) || typeof v === 'string' && v.length <= 200;
 const PREF_FIELD = {
-  hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',readonly:v=>typeof v === 'boolean',nosec:v=>typeof v === 'boolean',batmute:v=>typeof v === 'boolean',power:v=>typeof v === 'string' && ENTITY_REF.test(v),icon:v=>typeof v === 'string' && DEVICE_ICONS.some(([g])=>g === v),name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
+  hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',readonly:v=>typeof v === 'boolean',confirm:v=>typeof v === 'boolean',nosec:v=>typeof v === 'boolean',batmute:v=>typeof v === 'boolean',power:v=>typeof v === 'string' && ENTITY_REF.test(v),icon:v=>typeof v === 'string' && DEVICE_ICONS.some(([g])=>g === v),name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
   kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','socket','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
   pos:v=>Number.isInteger(v) && v >= 0 && v < 1000,
@@ -1548,7 +1548,7 @@ const cleanFields = (o,keys) => {
 };
 const refList = v => (Array.isArray(v) ? v : [v]).every(x=>typeof x === 'string' && ENTITY_REF.test(x)) && (!Array.isArray(v) || v.length <= 10);
 const PREF_CLEAN = {
-  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','nosec','power','icon','batmute']) : undefined,
+  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','confirm','nosec','power','icon','batmute']) : undefined,
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos','hidden']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
   energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','usage_energy','invert'].includes(id) ? (refList(v) ? v : undefined)
@@ -3235,6 +3235,7 @@ class AuraDomu extends HTMLElement {
     }
     if (act === 'ed-kind') this.editEntity(id,o=>{ if (val) o.kind = val; else delete o.kind; });
     if (act === 'ed-ro') this.editEntity(id,o=>{ if (o.readonly) delete o.readonly; else o.readonly = true; });
+    if (act === 'ed-confirm') this.editEntity(id,o=>{ if (o.confirm) delete o.confirm; else o.confirm = true; });
     if (act === 'ed-nosec') this.editEntity(id,o=>{ if (o.nosec) delete o.nosec; else o.nosec = true; });
     if (act === 'ed-vehicle') { const row = this.row(id); this.editEntity(id,o=>{ if (row?.vehicle) o.vehicle = false; else delete o.vehicle; }); }
     if (act === 'ed-stream') { const g = this.camGroupOf(id); if (g) this.setPrefs(p=>{ if (val) p.cameras[g.key] = val; else delete p.cameras[g.key]; }); if (val) this.editing = {...ed,id:val}; }
@@ -3306,7 +3307,7 @@ class AuraDomu extends HTMLElement {
       ${row.domain === 'switch' && this.socketPowerOptions(row.id).length > 1 ? `<p class="note-line">${T('Czujnik mocy')}</p>${this.pickButton('sockpow','sockpow-pick',row.id)}` : ''}
       ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}${this.pickButton('room',`ed-room${needs === 'room' ? ' need' : ''}`,row.id)}` : ''}
       ${group ? `<p class="note-line">${T('Strumień kamery')}</p><div class="modes">${btn('ed-stream',T('Automatycznie'),'',!stream)}${group.options.map(o=>btn('ed-stream',this.row(o)?.name || o,o,stream === o)).join('')}</div>` : ''}
-      ${foot(`${this.canControl(row) ? `<button class="mini" data-act="ed-ro" aria-pressed="${own.readonly === true}">${icon('eye')}${T(own.readonly ? 'Pozwól sterować' : 'Tylko podgląd')}</button>` : ''}${this.securityKind(row) ? `<button class="mini" data-act="ed-nosec" aria-pressed="${own.nosec === true}">${icon('shield')}${T(own.nosec ? 'Licz w ocenie Ochrony' : 'Nie licz w ocenie Ochrony')}</button>` : ''}<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
+      ${foot(`${this.canControl(row) && toggleDomains.has(row.domain) && !own.readonly ? `<button class="mini" data-act="ed-confirm" aria-pressed="${own.confirm === true}">${icon('check')}${T('Pytaj przed przełączeniem')}</button>` : ''}${this.canControl(row) ? `<button class="mini" data-act="ed-ro" aria-pressed="${own.readonly === true}">${icon('eye')}${T(own.readonly ? 'Pozwól sterować' : 'Tylko podgląd')}</button>` : ''}${this.securityKind(row) ? `<button class="mini" data-act="ed-nosec" aria-pressed="${own.nosec === true}">${icon('shield')}${T(own.nosec ? 'Licz w ocenie Ochrony' : 'Nie licz w ocenie Ochrony')}</button>` : ''}<button class="mini" data-act="ed-hide">${icon('power')}${T(own.hidden ? 'Pokaż w Aura domu' : 'Ukryj w Aura domu')}</button>${row.vehicle || own.vehicle === false ? `<button class="mini" data-act="ed-vehicle">${icon('spark')}${T(row.vehicle ? 'To nie jest samochód' : 'To jest samochód')}</button>` : ''}${changed ? `<button class="mini" data-act="ed-reset">${icon('arrow')}${T('Przywróć automat')}</button>` : ''}<button class="mini" data-act="ed-ha">${icon('settings')}${T('Szczegóły w Home Assistant')}</button>`)}`);
   }
   // własne `rooms` z YAML: pokój bez klucza `sockets` dostaje gniazdka wykryte w obszarze HA o tym samym id (albo nazwie).
   // Pomija encje użyte już gdziekolwiek w konfiguracji pokoi (np. gniazdko wpisane jako światło); `sockets: []` wyłącza.
@@ -3719,6 +3720,19 @@ class AuraDomu extends HTMLElement {
   canControl(row) { return Boolean(row) && ['light','switch','fan','input_boolean','cover','climate','media_player','lock','vacuum','humidifier','water_heater','valve','siren','button','input_button','scene','script','number','select'].includes(row.domain); }
   securityKind(row) { return Boolean(row) && (['lock','alarm_control_panel','camera'].includes(row.domain) || row.domain === 'binary_sensor' && (securityClasses.has(row.attrs.device_class) || openingClasses.has(row.attrs.device_class))); }
   uiPrefs() { const u = this.prefs().ui; return isObj(u) ? u : {}; }
+  // #34: potwierdzenie przed przełączeniem: ustawienie urządzenia w karcie albo confirm_toggles (true lub lista encji)
+  needsConfirm(id) {
+    const o = this.prefs().entities[id], c = this.config?.confirm_toggles;
+    return (isObj(o) && o.confirm === true) || c === true || (Array.isArray(c) && c.includes(id));
+  }
+  // pierwsze stuknięcie uzbraja (5 s), drugie wykonuje; true = można działać
+  confirmTap(id,key = `confirm:${id}`) {
+    if (this.lockArm === key) { this.lockArm = null; clearTimeout(this.lockArmTimer); return true; }
+    this.lockArm = key; clearTimeout(this.lockArmTimer);
+    this.lockArmTimer = setTimeout(()=>{ if (this.lockArm === key) { this.lockArm = null; this.queue(); } },5000);
+    this.toast(T('Stuknij ponownie, aby przełączyć'));
+    return false;
+  }
   readOnly(id) { const o = this.prefs().entities[id]; return isObj(o) && o.readonly === true; }
 
   isLight(row) {
@@ -8023,6 +8037,7 @@ class AuraDomu extends HTMLElement {
     const entity = this._hass?.states?.[id];
     const domain = id.split('.')[0];
     if (!toggleDomains.has(domain) || !['on','off'].includes(entity?.state) || this.pending.has(id)) return;
+    if (this.needsConfirm(id) && !this.confirmTap(id)) return;
     await this.call(id,domain,entity.state === 'on' ? 'turn_off' : 'turn_on',{entity_id:id},'Home Assistant nie przyjął polecenia.');
   }
 
@@ -8037,6 +8052,7 @@ class AuraDomu extends HTMLElement {
     if (!room || this.pending.has(key)) return;
     const lights = this.roomLights(room);
     if (!lights.length) return this.navigate('room',id);
+    if (lights.some(r=>this.needsConfirm(r.id)) && !this.confirmTap(id,key)) return;
     const turnOn = !lights.some(row=>row.state === 'on');
     const ids = (turnOn ? lights : lights.filter(row=>row.state === 'on')).map(row=>row.id);
     const tile = ev?.target.closest('.room');
@@ -8154,7 +8170,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.11 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.12 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

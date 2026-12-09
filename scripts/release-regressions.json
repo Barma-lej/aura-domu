@@ -114,6 +114,10 @@
     "0.19.11 Slovak #33, doors and windows heading #32": [
       "doors-heading-01911.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.12 confirm before switching #34": [
+      "confirm-toggle-01912.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [

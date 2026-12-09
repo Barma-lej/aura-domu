@@ -1143,6 +1143,8 @@
     "Własne źródło (zaawansowane)": "Egen kilde (avanceret)",
     "Piłka nożna ma pełny widok: mecz, wynik, tabelę i formę. Inne sporty pokazują najbliższy mecz i wynik.": "Fodbold har den fulde visning: kamp, resultat, tabel og form. Andre sportsgrene viser næste kamp og resultatet.",
     "Czujniki drzwi": "Døre",
-    "Drzwi i okna": "Døre og vinduer"
+    "Drzwi i okna": "Døre og vinduer",
+    "Stuknij ponownie, aby przełączyć": "Tryk igen for at skifte",
+    "Pytaj przed przełączeniem": "Bekræft før skift"
   }
 }

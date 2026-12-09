@@ -127,7 +127,7 @@ Marketplace and HACS add the dashboard resource for you and tell you about new v
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.11`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.12`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -242,6 +242,7 @@ rooms:
 | `scale` | Default size of the whole card in percent: `80`, `90`, `100` (default), `110` or `120`. A choice made in **Settings → This screen** wins on that device. |
 | `room_menu` | Set to `true` to show the quick menu on room tiles (off by default). Tap a small icon, or hold the bulb, to open a round menu for lights, temperature or blinds. Gates, doors, locks and unrecognised covers are never in this menu. A choice made in **Settings → This screen** wins on that device. |
 | `hidden_tabs` | Hidden tabs: `rooms`, `climate`, `heating`, `covers`, `media`, `weather`, `calendar`, `energy`, `security`, `persons`, `bins`, `f1`, `football`. |
+| `confirm_toggles` | Ask before switching (tap again within 5 s): `true` for all lights and switches, or a list of entities, e.g. `[light.hall, switch.heater]`. You can also turn it on for one device in the card: **Customise** → tap the device → **Confirm before switching**. Off by default. |
 | `media_pins` | Media players pinned to Home by default, for example `[media_player.kitchen_radio]` (up to 3). A choice made on the Media tab wins on that device. |
 | `tab_order` | Default order of the tabs, for example `[energy, rooms, climate]`. Tabs you don't list follow in the usual order. Home is always first and Settings last. A choice made in **Settings → Menu tabs** wins on that device. |
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
@@ -268,7 +269,7 @@ Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. T
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.11`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.12`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |

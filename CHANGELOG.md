@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.12
+
+- PL: **Pytaj przed przełączeniem:** opcjonalnie światło lub przełącznik zmienia stan dopiero po drugim stuknięciu (w ciągu 5 s). Włączysz to dla jednego urządzenia w karcie (Dostosuj → urządzenie → „Pytaj przed przełączeniem”) albo w YAML: `confirm_toggles: true` lub lista encji. Domyślnie wyłączone.
+- EN: **Confirm before switching:** optionally a light or switch changes only after a second tap (within 5 s). Turn it on for one device in the card (Customise → device → "Confirm before switching") or in YAML: `confirm_toggles: true` or a list of entities. Off by default.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.11
 
 - PL: **Nowy język: słowacki** (Slovenčina).
