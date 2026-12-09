@@ -152,6 +152,11 @@
       "settings-0189.test.mjs",
       "security-jump-67.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.19 Russian #45, Home comfort tab name": [
+      "i18n.test.mjs",
+      "picker.test.mjs",
+      "fixes-0195.test.mjs"
     ]
   },
   "translationKeys": [

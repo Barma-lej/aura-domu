@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.19
+
+- PL: **Nowy język: rosyjski** (Русский).
+- EN: **New language: Russian** (Русский).
+- PL: **Zakładka Klimat nazywa się teraz „Domowy komfort”.** Własna nazwa zakładki ustawiona w Ustawieniach zostaje bez zmian.
+- EN: **The Climate tab is now called "Home comfort".** A tab name you set yourself in Settings stays as it is.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.18
 
 - PL: **Wyszukiwarka w Ustawieniach:** wpisz słowo, a zostaną tylko pasujące kafelki. Enter przewija do pierwszego, Esc czyści pole.
