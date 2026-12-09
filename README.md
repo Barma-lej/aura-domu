@@ -11,6 +11,8 @@
 
 <p align="center"><b>English</b> · <a href="README.pl.md">Polski</a> · <a href="https://krystianokris.github.io/aura-domu/demo/">Live demo</a></p>
 
+<p align="center"><a href="https://buymeacoffee.com/krystianokris"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="40"></a><br><sub>Aura domu is free, and all features are available to everyone. If you enjoy it, you can buy me a coffee. It's completely optional. Ideas, bug reports and translations help just as much. Thank you!</sub></p>
+
 ![Aura domu — home screen](docs/screenshots/home.webp)
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
@@ -131,7 +133,7 @@ Marketplace and HACS add the dashboard resource for you and tell you about new v
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.16`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.17`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -234,7 +236,7 @@ rooms:
 | `energy_page.costs` | Optional `energy_page.costs` object with `price`, `currency`, `grid`, `home`, `cost` and `devices`. Use `costs: false` to disable this section. Grid and home are energy statistic IDs. The cost and device mappings point to cumulative currency statistics, not live prices or power. |
 | `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |
 | `energy_page.ev` | Cars: `[{name, soc, power, range, charging}]`. Teslas and other cars in HA are found by themselves. Add any of `subtitle, charge_limit, time_to_full, energy_added, plugged_in, state, shift_state, speed, location, locked, sentry, openings {label: entity}, inside_temp, outside_temp, climate_on, tyres {fl, fr, rl, rr}, tyre_unit (bar, psi, kpa), tyre_warnings, odometer, software, update, charger_status, image` and the Energy tab shows a full car card with a picture, charging and driving animations. `card: false` keeps only the small tile; `ev: false` hides cars. |
-| `heating_page.boiler_on_power` | With a power sensor as `boiler:` (for example a Shelly 1PM), the boiler counts as heating only above this many watts. Default: 30. `pump_name` gives the `pump:` row your own name. |
+| `heating_page.boiler_on_power` | With a power sensor as `boiler:` (for example a Shelly 1PM), the boiler counts as heating only above this many watts. Default: 30. `pump_name` gives the `pump:` row your own name. With a `pump:` set, active circuits follow the pump, so an on/off burner does not make them blink. The "Gas today" tile shows only when there is gas (`gas_kwh`, `energy_page.gas_today_kwh` or gas in the HA Energy dashboard). `comfort` / `eco` (default 22/21 and 18/18 °C) are set on all thermostats, so match them to your presets. |
 | `heating_page.system` | `boiler` (default for your own `heating_page`): boiler card, circuits and boiler run time. `rooms`: room thermostats only, for a flat or district heating without a boiler in HA. `auto`: decide like the automatic setup. Set here, it wins over Settings → Home type. |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule is detected automatically. **No integration?** Use `schedule`: a list of bins with `color`, `type`, `start` (first collection) and `every` (days) or `weeks`, or one-off `dates` — see [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Override F1 Sensor entities, e.g. `{led: automation.f1_flags}`. |
@@ -274,7 +276,7 @@ Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. T
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.16`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.17`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |
@@ -317,12 +319,9 @@ This is a beta — every comment helps: [report a bug or suggest a change](../..
 ## 💛 Special thanks
 A big thank you to the people who help make Aura domu better:
 
-- **Sebastian Plesh** ([@phx2k5](https://github.com/phx2k5)): contributor. For code, translations and fixes, and for collecting feedback from the German Home Assistant community.
+- **Sebastian Plesh** ([@phx2k5](https://github.com/phx2k5)): co-developer of Aura domu. He builds new features and fixes through pull requests on GitHub, completes the translations, and turns ideas and feedback from users into real improvements.
 - **Michael Dias**: for testing Aura domu, finding bugs, and sharing detailed feedback and great ideas.
 - **Leszek Koźmiński**: for suggestions, tips and ideas that made Aura domu better.
-
-## ☕ Support the project
-Aura domu is free, and all features are available to everyone. If you enjoy it, you can [buy me a coffee](https://buymeacoffee.com/krystianokris). It's completely optional. Ideas, bug reports and translations help just as much. Thank you!
 
 ## License
 [MIT](LICENSE)

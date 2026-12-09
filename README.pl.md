@@ -11,6 +11,8 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Polski</b> · <a href="https://krystianokris.github.io/aura-domu/demo/">Demo w przeglądarce</a></p>
 
+<p align="center"><a href="https://buymeacoffee.com/krystianokris"><img alt="Postaw mi kawę" src="https://img.shields.io/badge/Postaw%20mi%20kaw%C4%99-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="40"></a><br><sub>Aura domu jest darmowa, a wszystkie funkcje są dostępne dla każdego. Jeśli Ci się podoba, możesz postawić mi kawę. To całkowicie dobrowolne. Pomysły, zgłoszenia błędów i tłumaczenia pomagają tak samo. Dziękuję!</sub></p>
+
 ![Aura domu — strona główna](docs/screenshots/home.webp)
 
 Miękki, „wypukły” wygląd (neumorfizm), jasny i ciemny motyw, rysowane sceny zamiast zdjęć i kafelki, które przy wejściu na zakładkę wyłaniają się z wklęsłych dołków. Działa na komputerze, tablecie na ścianie i telefonie.
@@ -131,7 +133,7 @@ Marketplace i HACS same dodają zasób pulpitu i informują o nowych wersjach. J
 
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.16`, typ **Moduł JavaScript**.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.17`, typ **Moduł JavaScript**.
 3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
 
 ### Dodanie pulpitu
@@ -244,7 +246,7 @@ Więcej przykładów:
 | `energy_page.costs` | Opcjonalne `energy_page.costs` zawiera `price`, `currency`, `grid`, `home`, `cost` i `devices`. `costs: false` wyłącza sekcję. Grid i home to identyfikatory statystyk energii. Cost i mapowanie urządzeń wskazują narastające statystyki pieniężne, bez stawek chwilowych i mocy. |
 | `energy_page.invert` | Czujniki mocy liczące odwrotnie (np. magazyn, który pokazuje plus przy ładowaniu). To samo co przycisk ⇅ w **Ustawienia → Czujniki energii**, gdzie wybierzesz też czujniki mocy bez YAML. |
 | `energy_page.ev` | Samochody: `[{name, soc, power, range, charging}]`. Tesle i inne auta w HA są wykrywane same. Dodaj dowolne z `subtitle, charge_limit, time_to_full, energy_added, plugged_in, state, shift_state, speed, location, locked, sentry, openings {etykieta: encja}, inside_temp, outside_temp, climate_on, tyres {fl, fr, rl, rr}, tyre_unit (bar, psi, kpa), tyre_warnings, odometer, software, update, charger_status, image`, a zakładka Energia pokaże pełną kartę auta z rysunkiem i animacją ładowania oraz jazdy. `card: false` zostawia mały kafelek; `ev: false` ukrywa auta. |
-| `heating_page.boiler_on_power` | Gdy `boiler:` to czujnik mocy (np. Shelly 1PM), kocioł liczy się jako grzejący dopiero powyżej tylu watów. Domyślnie 30. `pump_name` nadaje wierszowi `pump:` własną nazwę. |
+| `heating_page.boiler_on_power` | Gdy `boiler:` to czujnik mocy (np. Shelly 1PM), kocioł liczy się jako grzejący dopiero powyżej tylu watów. Domyślnie 30. `pump_name` nadaje wierszowi `pump:` własną nazwę. Gdy jest `pump:`, aktywne obiegi idą za pompą, więc palnik włączający się i wyłączający nie miga obiegami. Kafelek „Gaz dziś” pokazuje się tylko, gdy jest gaz (`gas_kwh`, `energy_page.gas_today_kwh` albo gaz w panelu Energia HA). `comfort` / `eco` (domyślnie 22/21 i 18/18 °C) ustawiają wszystkie termostaty, więc dopasuj je do swoich ustawień. |
 | `heating_page.system` | `boiler` (domyślnie przy własnym `heating_page`): karta kotła, obiegi i czas pracy kotła. `rooms`: same termostaty pokojowe, dla mieszkania albo ciepła sieciowego bez kotła w HA. `auto`: wybór jak w konfiguracji automatycznej. Ustawione tutaj ma pierwszeństwo przed Ustawieniami → Rodzaj domu. |
 | `bins` | `{calendar, sensor, types, schedule}` — Waste Collection Schedule jest wykrywany sam. **Bez integracji?** Użyj `schedule`: lista koszy z `color`, `type`, `start` (pierwszy odbiór) i `every` (co ile dni) albo `weeks`, albo pojedyncze `dates` — zobacz [`examples/bins.yaml`](examples/bins.yaml). |
 | `f1` | Nadpisanie encji F1 Sensor, np. `{led: automation.flagi_f1}`. |
@@ -284,7 +286,7 @@ Kołem zębatym obok tytułu zakładki wybierz **Duży**, **Mały** lub **Ukryty
 
 **Ustawienia przetrwają aktualizację.** Ustawienia Aury (na koncie HA albo na tym ekranie) i YAML pulpitu zostają. Aktualizacja podmienia tylko `aura-domu.js`, więc nie zmieniaj tego pliku ręcznie: zmiany wpisuj w YAML albo w Ustawieniach.
 
-Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.16`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
+Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.17`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
 
 ### Pokój (`rooms[]`)
 | Opcja | Opis |
@@ -329,12 +331,9 @@ To wersja beta — każda uwaga pomaga: [zgłoś błąd albo zaproponuj zmianę]
 ## 💛 Podziękowania
 Dziękuję osobom, które pomagają ulepszać Aurę domu:
 
-- **Sebastian Plesh** ([@phx2k5](https://github.com/phx2k5)): współtwórca. Za kod, tłumaczenia i poprawki oraz za zbieranie opinii w niemieckiej społeczności Home Assistant.
+- **Sebastian Plesh** ([@phx2k5](https://github.com/phx2k5)): współtwórca Aury domu. Tworzy nowe funkcje i poprawki w pull requestach na GitHubie, uzupełnia tłumaczenia i zamienia pomysły oraz uwagi użytkowników w konkretne ulepszenia.
 - **Michael Dias**: za testowanie Aury, znajdowanie błędów, szczegółowe uwagi i świetne pomysły.
 - **Leszek Koźmiński**: za sugestie, podpowiedzi i pomysły, dzięki którym Aura jest lepsza.
-
-## ☕ Wsparcie projektu
-Aura domu jest darmowa, a wszystkie funkcje są dostępne dla każdego. Jeśli Ci się podoba, możesz [postawić mi kawę](https://buymeacoffee.com/krystianokris). To całkowicie dobrowolne. Pomysły, zgłoszenia błędów i tłumaczenia pomagają tak samo. Dziękuję!
 
 ## Licencja
 [MIT](LICENSE)
