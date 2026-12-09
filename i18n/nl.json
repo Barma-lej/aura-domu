@@ -1172,6 +1172,13 @@
     "Drzwi i okna": "Deuren en ramen",
     "Stuknij ponownie, aby przełączyć": "Tik nogmaals om te schakelen",
     "Pytaj przed przełączeniem": "Bevestigen voor schakelen",
-    "Wentylatory": "Ventilatoren"
+    "Wentylatory": "Ventilatoren",
+    "Zapisz jako plik": "Opslaan als bestand",
+    "Wczytaj z pliku": "Laden uit bestand",
+    "Kopia zapasowa Home Assistanta (Ustawienia → System → Kopie zapasowe) zawiera też te ustawienia, więc automatyczne kopie HA chronią je bez dodatkowej konfiguracji.": "Home Assistant-back-ups (Instellingen → Systeem → Back-ups) bevatten deze instellingen ook, dus automatische HA-back-ups beschermen ze zonder extra instellingen.",
+    "Kopie zapasowe HA": "HA-back-ups",
+    "Zapisano plik z kopią ustawień.": "Back-upbestand opgeslagen.",
+    "Nie udało się zapisać pliku. Użyj „Kopia ustawień”.": "Kon het bestand niet opslaan. Gebruik ‘Back-up van instellingen’.",
+    "Nie udało się odczytać pliku.": "Kon het bestand niet lezen."
   }
 }

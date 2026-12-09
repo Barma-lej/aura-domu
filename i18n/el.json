@@ -1146,6 +1146,13 @@
     "Drzwi i okna": "Πόρτες και παράθυρα",
     "Stuknij ponownie, aby przełączyć": "Πατήστε ξανά για εναλλαγή",
     "Pytaj przed przełączeniem": "Επιβεβαίωση πριν την εναλλαγή",
-    "Wentylatory": "Ανεμιστήρες"
+    "Wentylatory": "Ανεμιστήρες",
+    "Zapisz jako plik": "Αποθήκευση ως αρχείο",
+    "Wczytaj z pliku": "Επαναφορά από αρχείο",
+    "Kopia zapasowa Home Assistanta (Ustawienia → System → Kopie zapasowe) zawiera też te ustawienia, więc automatyczne kopie HA chronią je bez dodatkowej konfiguracji.": "Τα αντίγραφα ασφαλείας του Home Assistant (Ρυθμίσεις → Σύστημα → Αντίγραφα ασφαλείας) περιέχουν και αυτές τις ρυθμίσεις, οπότε τα αυτόματα αντίγραφα του HA τις προστατεύουν χωρίς επιπλέον ρύθμιση.",
+    "Kopie zapasowe HA": "Αντίγραφα ασφαλείας HA",
+    "Zapisano plik z kopią ustawień.": "Το αρχείο αντιγράφου αποθηκεύτηκε.",
+    "Nie udało się zapisać pliku. Użyj „Kopia ustawień”.": "Δεν ήταν δυνατή η αποθήκευση του αρχείου. Χρησιμοποιήστε «Αντίγραφο ασφαλείας ρυθμίσεων».",
+    "Nie udało się odczytać pliku.": "Δεν ήταν δυνατή η ανάγνωση του αρχείου."
   }
 }
