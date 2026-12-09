@@ -1174,6 +1174,9 @@
     "Drzwi i okna": "Dveře a okna",
     "Stuknij ponownie, aby przełączyć": "Klepněte znovu pro přepnutí",
     "Pytaj przed przełączeniem": "Potvrdit před přepnutím",
-    "Wentylatory": "Ventilátory"
+    "Wentylatory": "Ventilátory",
+    "Szukaj w ustawieniach…": "Hledat v nastavení…",
+    "Nie ma takiego ustawienia.": "Žádné odpovídající nastavení.",
+    "Szukaj wśród urządzeń": "Hledat raději zařízení"
   }
 }

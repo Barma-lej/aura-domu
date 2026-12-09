@@ -1146,6 +1146,9 @@
     "Drzwi i okna": "Πόρτες και παράθυρα",
     "Stuknij ponownie, aby przełączyć": "Πατήστε ξανά για εναλλαγή",
     "Pytaj przed przełączeniem": "Επιβεβαίωση πριν την εναλλαγή",
-    "Wentylatory": "Ανεμιστήρες"
+    "Wentylatory": "Ανεμιστήρες",
+    "Szukaj w ustawieniach…": "Αναζήτηση στις ρυθμίσεις…",
+    "Nie ma takiego ustawienia.": "Δεν βρέθηκε ρύθμιση.",
+    "Szukaj wśród urządzeń": "Αναζήτηση στις συσκευές"
   }
 }

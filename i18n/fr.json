@@ -1146,6 +1146,9 @@
     "Drzwi i okna": "Portes et fenêtres",
     "Stuknij ponownie, aby przełączyć": "Touchez à nouveau pour basculer",
     "Pytaj przed przełączeniem": "Confirmer avant de basculer",
-    "Wentylatory": "Ventilateurs"
+    "Wentylatory": "Ventilateurs",
+    "Szukaj w ustawieniach…": "Rechercher dans les réglages…",
+    "Nie ma takiego ustawienia.": "Aucun réglage correspondant.",
+    "Szukaj wśród urządzeń": "Chercher plutôt un appareil"
   }
 }

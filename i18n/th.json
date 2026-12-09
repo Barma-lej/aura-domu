@@ -1174,6 +1174,9 @@
     "Drzwi i okna": "ประตูและหน้าต่าง",
     "Stuknij ponownie, aby przełączyć": "แตะอีกครั้งเพื่อสลับ",
     "Pytaj przed przełączeniem": "ยืนยันก่อนสลับ",
-    "Wentylatory": "พัดลม"
+    "Wentylatory": "พัดลม",
+    "Szukaj w ustawieniach…": "ค้นหาในการตั้งค่า…",
+    "Nie ma takiego ustawienia.": "ไม่พบการตั้งค่าที่ตรงกัน",
+    "Szukaj wśród urządzeń": "ค้นหาในอุปกรณ์แทน"
   }
 }

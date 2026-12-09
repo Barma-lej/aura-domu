@@ -1146,7 +1146,10 @@
     "Drzwi i okna": "Dörrar och fönster",
     "Stuknij ponownie, aby przełączyć": "Tryck igen för att växla",
     "Pytaj przed przełączeniem": "Bekräfta innan växling",
-    "Wentylatory": "Fläktar"
+    "Wentylatory": "Fläktar",
+    "Szukaj w ustawieniach…": "Sök i inställningar…",
+    "Nie ma takiego ustawienia.": "Ingen matchande inställning.",
+    "Szukaj wśród urządzeń": "Sök bland enheter i stället"
   },
   "countries": {
     "Australia": "Australien",

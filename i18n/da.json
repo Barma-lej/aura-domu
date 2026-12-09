@@ -1146,6 +1146,9 @@
     "Drzwi i okna": "Døre og vinduer",
     "Stuknij ponownie, aby przełączyć": "Tryk igen for at skifte",
     "Pytaj przed przełączeniem": "Bekræft før skift",
-    "Wentylatory": "Ventilatorer"
+    "Wentylatory": "Ventilatorer",
+    "Szukaj w ustawieniach…": "Søg i indstillinger…",
+    "Nie ma takiego ustawienia.": "Ingen matchende indstilling.",
+    "Szukaj wśród urządzeń": "Søg i enheder i stedet"
   }
 }

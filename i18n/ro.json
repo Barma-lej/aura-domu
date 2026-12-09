@@ -1173,7 +1173,10 @@
     "Drzwi i okna": "Uși și ferestre",
     "Stuknij ponownie, aby przełączyć": "Atingeți din nou pentru a comuta",
     "Pytaj przed przełączeniem": "Confirmă înainte de comutare",
-    "Wentylatory": "Ventilatoare"
+    "Wentylatory": "Ventilatoare",
+    "Szukaj w ustawieniach…": "Caută în setări…",
+    "Nie ma takiego ustawienia.": "Nicio setare potrivită.",
+    "Szukaj wśród urządzeń": "Caută în dispozitive"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
