@@ -2,8 +2,8 @@
 
 ## 0.19.10
 
-- PL: **Ciemny motyw:** rysunki w nagłówkach zakładek i rysunek auta nie mają już jaśniejszego prostokąta, zlewają się z kartą.
-- EN: **Dark theme:** the tab header drawings and the car drawing no longer show a lighter rectangle; they blend into the card.
+- PL: **Ciemny motyw:** osobne rysunki nagłówków zakładek do ciemnego tła, ostre i bez prostokąta. Rysunki są też ostrzejsze w jasnym motywie.
+- EN: **Dark theme:** separate tab header drawings made for the dark background, sharp and without a rectangle. Drawings are also sharper in the light theme.
 - PL: Dziękuję wszystkim za sugestie i zgłoszenia!
 - EN: Thank you all for your suggestions and reports!
 
