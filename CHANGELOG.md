@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.14
+
+- PL: **Kopia ustawień w pliku:** w Ustawieniach Aura domu możesz zapisać kopię jako plik `.json` i wczytać ją z pliku, np. na tablecie ściennym. Dotychczasowe przyciski to teraz „Kopiuj jako tekst” i „Wczytaj z tekstu”.
+- EN: **Settings backup as a file:** in Aura domu settings you can save the backup as a `.json` file and restore it from a file, for example on a wall tablet. The existing buttons are now "Copy as text" and "Restore from text".
+- PL: **Rolety:** większy suwak pozycji, wygodniejszy do palca.
+- EN: **Blinds:** a bigger position slider that is easier to use with a finger.
+- PL: **Pogoda na ekranie głównym:** chip pokazuje nazwę pogody dla każdego stanu (np. deszcz ze śniegiem, grad) zamiast surowego tekstu.
+- EN: **Weather on Home:** the chip shows the weather name for every state (e.g. snowy-rainy, hail) instead of the raw text.
+- PL: **Pomoc:** nowe FAQ dla błędów widocznych tylko w aplikacji Home Assistant (wyczyść pamięć podręczną aplikacji), także po niemiecku.
+- EN: **Help:** new FAQ for errors that only show in the Home Assistant app (reset the app's frontend cache), also in German.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.13
 
 - PL: **Wentylatory w pokoju:** wentylatory (także przełączniki z kategorią „Wentylator”) mają własną sekcję „Wentylatory” zamiast „Światła”.
