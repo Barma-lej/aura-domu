@@ -1245,6 +1245,9 @@
     "Kąpiel": "Kúpeľ",
     "Pranie": "Pranie",
     "Waluta": "Mena",
-    "Jednostka": "Jednotka"
+    "Jednostka": "Jednotka",
+    "Szukaj w ustawieniach…": "Hľadať v nastaveniach…",
+    "Nie ma takiego ustawienia.": "Žiadne zodpovedajúce nastavenie.",
+    "Szukaj wśród urządzeń": "Hľadať radšej zariadenie"
   }
 }

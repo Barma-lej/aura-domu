@@ -1216,6 +1216,9 @@
     "Ogień": "Ild",
     "Gotowanie": "Madlavning",
     "Kąpiel": "Bad",
-    "Pranie": "Vask"
+    "Pranie": "Vask",
+    "Szukaj w ustawieniach…": "Søg i indstillinger…",
+    "Nie ma takiego ustawienia.": "Ingen matchende indstilling.",
+    "Szukaj wśród urządzeń": "Søg i enheder i stedet"
   }
 }

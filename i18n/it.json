@@ -1245,6 +1245,9 @@
     "Ogień": "Fuoco",
     "Gotowanie": "Cucina",
     "Kąpiel": "Bagno",
-    "Pranie": "Bucato"
+    "Pranie": "Bucato",
+    "Szukaj w ustawieniach…": "Cerca nelle impostazioni…",
+    "Nie ma takiego ustawienia.": "Nessuna impostazione trovata.",
+    "Szukaj wśród urządzeń": "Cerca tra i dispositivi"
   }
 }

@@ -1216,7 +1216,10 @@
     "Ogień": "Eld",
     "Gotowanie": "Matlagning",
     "Kąpiel": "Bad",
-    "Pranie": "Tvätt"
+    "Pranie": "Tvätt",
+    "Szukaj w ustawieniach…": "Sök i inställningar…",
+    "Nie ma takiego ustawienia.": "Ingen matchande inställning.",
+    "Szukaj wśród urządzeń": "Sök bland enheter i stället"
   },
   "countries": {
     "Australia": "Australien",

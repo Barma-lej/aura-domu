@@ -1242,6 +1242,9 @@
     "Ogień": "Vuur",
     "Gotowanie": "Koken",
     "Kąpiel": "Bad",
-    "Pranie": "Was"
+    "Pranie": "Was",
+    "Szukaj w ustawieniach…": "Instellingen doorzoeken…",
+    "Nie ma takiego ustawienia.": "Geen passende instelling.",
+    "Szukaj wśród urządzeń": "Zoek in apparaten"
   }
 }

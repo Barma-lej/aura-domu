@@ -1216,6 +1216,9 @@
     "Ogień": "Φωτιά",
     "Gotowanie": "Μαγείρεμα",
     "Kąpiel": "Μπάνιο",
-    "Pranie": "Πλύσιμο"
+    "Pranie": "Πλύσιμο",
+    "Szukaj w ustawieniach…": "Αναζήτηση στις ρυθμίσεις…",
+    "Nie ma takiego ustawienia.": "Δεν βρέθηκε ρύθμιση.",
+    "Szukaj wśród urządzeń": "Αναζήτηση στις συσκευές"
   }
 }

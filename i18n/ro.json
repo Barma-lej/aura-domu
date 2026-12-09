@@ -1243,7 +1243,10 @@
     "Ogień": "Foc",
     "Gotowanie": "Gătit",
     "Kąpiel": "Baie",
-    "Pranie": "Rufe"
+    "Pranie": "Rufe",
+    "Szukaj w ustawieniach…": "Caută în setări…",
+    "Nie ma takiego ustawienia.": "Nicio setare potrivită.",
+    "Szukaj wśród urządzeń": "Caută în dispozitive"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
