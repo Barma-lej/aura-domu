@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.11
+
+- PL: **Nowy język: słowacki** (Slovenčina).
+- EN: **New language: Slovak** (Slovenčina).
+- PL: **Ochrona:** nagłówek sekcji czujników dopasowuje się sam: „Okna”, „Drzwi” albo „Drzwi i okna”, zależnie od typu czujników w Home Assistant.
+- EN: **Security:** the contact sensor heading now fits the sensors: "Windows", "Doors" or "Doors and windows", based on their device class in Home Assistant.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.10
 
 - PL: **Ciemny motyw:** osobne rysunki nagłówków zakładek do ciemnego tła, ostre i bez prostokąta. Rysunki są też ostrzejsze w jasnym motywie.

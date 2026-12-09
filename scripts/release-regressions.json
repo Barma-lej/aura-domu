@@ -110,6 +110,10 @@
       "ev-card-0197.test.mjs",
       "ev.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.11 Slovak #33, doors and windows heading #32": [
+      "doors-heading-01911.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [
