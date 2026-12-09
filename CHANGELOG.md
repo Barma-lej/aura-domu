@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.13
+
+- PL: **Wentylatory w pokoju:** wentylatory (także przełączniki z kategorią „Wentylator”) mają własną sekcję „Wentylatory” zamiast „Światła”.
+- EN: **Fans in a room:** fans (also switches with the "Fan" category) have their own "Fans" section instead of "Lights".
+- PL: **Kategoria „Inne”:** przełącznik z kategorią „Inne” nie znika z pokoju, tylko pokazuje się w sekcji „Inne”.
+- EN: **"Other" category:** a switch set to "Other" no longer disappears from its room; it shows in an "Other" section.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.12
 
 - PL: **Pytaj przed przełączeniem:** opcjonalnie światło lub przełącznik zmienia stan dopiero po drugim stuknięciu (w ciągu 5 s). Włączysz to dla jednego urządzenia w karcie (Dostosuj → urządzenie → „Pytaj przed przełączeniem”) albo w YAML: `confirm_toggles: true` lub lista encji. Domyślnie wyłączone.

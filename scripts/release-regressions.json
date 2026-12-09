@@ -118,6 +118,10 @@
     "0.19.12 confirm before switching #34": [
       "confirm-toggle-01912.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.13 fans section, Other category visible": [
+      "fans-other-01913.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [
