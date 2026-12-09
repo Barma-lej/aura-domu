@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.17
+
+- PL: **Kosze w wielu językach:** nazwy odpadów po norwesku, szwedzku, duńsku, niemiecku, holendersku, francusku, włosku, czesku, słowacku i rumuńsku dostają właściwy kolor. „Glass/Metallemballasje” to szkło.
+- EN: **Bins in many languages:** waste type names in Norwegian, Swedish, Danish, German, Dutch, French, Italian, Czech, Slovak and Romanian get the right colour. "Glass/Metallemballasje" is glass.
+- PL: **Ogrzewanie bez gazu:** kafelek „Gaz dziś” pokazuje się tylko, gdy jest gaz. Z ustawioną pompą aktywne obiegi idą za pompą, więc nie migają przy palniku włączającym się i wyłączającym.
+- EN: **Heating without gas:** the "Gas today" tile shows only when there is gas. With a pump set, active circuits follow the pump, so they do not blink with an on/off burner.
+- PL: **Cena prądu:** waluta z Home Assistant jest wybrana od razu, a jednostka zależy od kraju (np. ct/kWh w Niemczech). Dostępne PLN, GBP i EUR.
+- EN: **Electricity price:** the currency from Home Assistant is selected by default and the unit follows the country (e.g. ct/kWh in Germany). PLN, GBP and EUR are available.
+- PL: **Ustawienia:** kafelki „Pulpit” i „Home Assistant” są teraz na samym dole.
+- EN: **Settings:** the "Dashboard" and "Home Assistant" tiles are now at the bottom.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.16
 
 - PL: **Ogrzewanie w mieszkaniu bez kotła:** nowe ustawienie Rodzaj domu (Automatycznie, Dom z kotłem, Mieszkanie bez kotła). W mieszkaniu zakładka Ogrzewanie pokazuje przegląd pokoi zamiast kotła, przyciski Ciepło, Oszczędnie, Dogrzej, Harmonogram oraz −/+ dla wszystkich pokoi.

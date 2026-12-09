@@ -140,6 +140,12 @@
       "security-state.test.mjs",
       "house-temp.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.17 PRs #47 #49 #56, Settings tiles at the bottom": [
+      "bin-names.test.mjs",
+      "heating-no-gas-pump.test.mjs",
+      "rate-currency.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [
