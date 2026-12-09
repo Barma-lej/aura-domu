@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.19.16
+
+- PL: **Ogrzewanie w mieszkaniu bez kotła:** nowe ustawienie Rodzaj domu (Automatycznie, Dom z kotłem, Mieszkanie bez kotła). W mieszkaniu zakładka Ogrzewanie pokazuje przegląd pokoi zamiast kotła, przyciski Ciepło, Oszczędnie, Dogrzej, Harmonogram oraz −/+ dla wszystkich pokoi.
+- EN: **Heating in a flat without a boiler:** new Home type setting (Automatic, House with boiler, Flat without boiler). In a flat the Heating tab shows a room overview instead of the boiler, Warm, Save, Heat up and Schedule buttons, and −/+ for all rooms.
+- PL: **Plan ogrzewania:** administrator ustawia godziny i temperatury (także dla pojedynczych pokoi). Aura zapisuje w HA pomocnika Harmonogram i jedną automatyzację, więc plan działa także przy zamkniętym panelu.
+- EN: **Heating plan:** an administrator sets times and temperatures (also per room). Aura saves a Schedule helper and one automation in HA, so the plan runs even when the dashboard is closed.
+- PL: **Klimat i Ogrzewanie bez powtórzeń:** gdy zakładka Ogrzewanie jest widoczna, Klimat nie pokazuje drugi raz termostatów grzejników, tylko odnośnik.
+- EN: **Climate and Heating without duplicates:** when the Heating tab is visible, Climate no longer repeats the radiator thermostats and links to Heating instead.
+- PL: **Ochrona:** stan alarmu jest zawsze widoczny w zakładce (np. przy niepełnych danych), a kafelek na Domu pokazuje stan jak zakładka oraz liczbę kamer i czujników.
+- EN: **Security:** the alarm state always stays visible on the tab (e.g. with incomplete data), and the Home tile shows the state like the tab plus the number of cameras and sensors.
+- PL: **Kafelek Klimat bez termostatu:** pod średnią temperaturą do 4 pomieszczeń z temperaturą.
+- EN: **Climate tile without a thermostat:** up to 4 rooms with their temperature under the average.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.15
 
 - PL: **Karta Kalendarz na Domu (opcjonalna):** najbliższe wydarzenie i kolejne trzy z kolorami kalendarzy. Włączysz ją w Ustawienia → Karty na Domu → Kalendarz albo przez `calendar` w `overview`. Gdy jest włączona, chip wydarzenia znika z nagłówka.

@@ -134,6 +134,12 @@
       "sun-tile.test.mjs",
       "calendar-home.test.mjs",
       "tablet.test.mjs"
+    ],
+    "0.19.16 PRs #61 #65 #66": [
+      "heating-rooms.test.mjs",
+      "security-state.test.mjs",
+      "house-temp.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [
