@@ -1174,6 +1174,13 @@
     "Drzwi i okna": "Dveře a okna",
     "Stuknij ponownie, aby przełączyć": "Klepněte znovu pro přepnutí",
     "Pytaj przed przełączeniem": "Potvrdit před přepnutím",
-    "Wentylatory": "Ventilátory"
+    "Wentylatory": "Ventilátory",
+    "Zapisz jako plik": "Uložit jako soubor",
+    "Wczytaj z pliku": "Načíst ze souboru",
+    "Kopia zapasowa Home Assistanta (Ustawienia → System → Kopie zapasowe) zawiera też te ustawienia, więc automatyczne kopie HA chronią je bez dodatkowej konfiguracji.": "Zálohy Home Assistantu (Nastavení → Systém → Zálohy) obsahují i tato nastavení, takže je automatické zálohy HA chrání bez dalšího nastavování.",
+    "Kopie zapasowe HA": "Zálohy HA",
+    "Zapisano plik z kopią ustawień.": "Soubor se zálohou uložen.",
+    "Nie udało się zapisać pliku. Użyj „Kopia ustawień”.": "Soubor se nepodařilo uložit. Použijte „Zálohovat nastavení“.",
+    "Nie udało się odczytać pliku.": "Soubor se nepodařilo přečíst."
   }
 }
