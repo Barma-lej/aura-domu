@@ -146,6 +146,12 @@
       "heating-no-gas-pump.test.mjs",
       "rate-currency.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.18 PRs #54 #64, security jumps #67": [
+      "bins-multi-calendar.test.mjs",
+      "settings-0189.test.mjs",
+      "security-jump-67.test.mjs",
+      "i18n.test.mjs"
     ]
   },
   "translationKeys": [

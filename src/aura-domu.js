@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.19.17
+// Aura domu — karta Home Assistanta · v0.19.18
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.17 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.18 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -29,6 +29,8 @@ const AURA_CSS = `
 .settings-side{display:grid;gap:16px}.settings-top.solo{grid-template-columns:minmax(0,1fr)}.settings-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.settings-bottom .tile{min-height:0}
 .settings-top .tile{min-height:0}
 .settings-layout [data-settings-section]{scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
+#security [data-sec]{scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
+.sec-flash{animation:sec-flash 2.4s ease-out}@keyframes sec-flash{0%,40%{box-shadow:0 0 0 3px var(--hot)}100%{box-shadow:0 0 0 3px transparent}}
 .settings-layout [data-settings-section]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:700px){.settings-top,.settings-bottom{grid-template-columns:minmax(0,1fr)}.settings-links{gap:6px}}
 @media(max-width:600px){
@@ -1265,7 +1267,7 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
-  'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
@@ -6225,6 +6227,15 @@ class AuraDomu extends HTMLElement {
   }
   secHero() { try { const v = localStorage.getItem('aura-domu:sechero'); return ['large','small','hidden'].includes(v) ? v : 'large'; } catch { return 'large'; } }
   secJump(key) {
+    // #67: „N bez odczytu” przewija do pierwszego czujnika bez odczytu i na chwilę podświetla wszystkie takie kafelki
+    if (key === 'offline') {
+      const tiles = (this.secOffline || []).map(id=>this.shadowRoot.querySelector(`#security [data-id="${String(id).replace(/["\\]/g,'')}"]`)?.closest('article')).filter(Boolean);
+      if (!tiles.length) { this.toast(T('Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.')); return; }
+      tiles[0].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'center'});
+      tiles.forEach(t=>{ t.classList.remove('sec-flash'); void t.offsetWidth; t.classList.add('sec-flash'); });
+      clearTimeout(this.secFlashTimer); this.secFlashTimer = setTimeout(()=>tiles.forEach(t=>t.classList.remove('sec-flash')),2600);
+      return;
+    }
     const el = this.shadowRoot.querySelector(`#security [data-sec="${key}"]`);
     if (el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'});
     else if (key !== 'guard') this.toast(T('Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.'));
@@ -6299,7 +6310,8 @@ class AuraDomu extends HTMLElement {
         alarmText && alarmText !== big && `<span class="state-chip${triggered ? ' hot' : ''}">${icon('shield')}${escapeHTML(`${T('Alarm')}: ${alarmText}`)}</span>`,
         people.length && jump('people','person',T('W domu {n}/{m}',{n:athome,m:people.length})),
         camRows.length && jump('cameras','shield',plN(camRows.length,'kamera','kamery','kamer')),
-        offline.length && `<span class="state-chip hot">${icon('sensor')}${escapeHTML(T('{n} bez odczytu',{n:offline.length}))}</span>`].filter(Boolean).join('');
+        offline.length && jump('offline','sensor',T('{n} bez odczytu',{n:offline.length}),true)].filter(Boolean).join('');
+      this.secOffline = offline.map(entry=>entry.item.entity);
       body += `<div class="weather-hero sec-hero" data-size="${heroSize}" data-bad="${bad}" data-warn="${warn}"><div class="wx-copy"><span class="date">${escapeHTML(T('Ochrona'))}</span><span class="wx-cond sec-big">${escapeHTML(big)}</span><small class="note-line">${escapeHTML([title,sub].filter(Boolean).join(' · '))}</small><div class="chips">${chips}</div></div>${scene}</div>`;
     }
     const guard = this.row(cfg.guard);
@@ -8812,7 +8824,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.17 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.18 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

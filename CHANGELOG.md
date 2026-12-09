@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.19.18
+
+- PL: **Wyszukiwarka w Ustawieniach:** wpisz słowo, a zostaną tylko pasujące kafelki. Enter przewija do pierwszego, Esc czyści pole.
+- EN: **Search in Settings:** type a word and only the matching tiles stay. Enter jumps to the first one, Esc clears the field.
+- PL: **Kilka kalendarzy koszy:** `bins.calendar` może być listą (np. osobny kalendarz dla każdego koloru kosza), także w Ustawienia → Kalendarze koszy.
+- EN: **Several bin calendars:** `bins.calendar` can be a list (e.g. one calendar per bin colour), also in Settings → Bin calendars.
+- PL: **Ochrona:** chip w banerze przewija do sekcji tak, że pierwszy rząd nie chowa się pod paskiem. Chip „N bez odczytu” prowadzi do czujników bez odczytu i na chwilę je podświetla.
+- EN: **Security:** a banner chip scrolls to its section without hiding the first row under the header. The "N without a reading" chip takes you to those sensors and highlights them for a moment.
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.17
 
 - PL: **Kosze w wielu językach:** nazwy odpadów po norwesku, szwedzku, duńsku, niemiecku, holendersku, francusku, włosku, czesku, słowacku i rumuńsku dostają właściwy kolor. „Glass/Metallemballasje” to szkło.
