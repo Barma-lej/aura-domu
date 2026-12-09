@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.15
+
+- PL: **Karta Kalendarz na Domu (opcjonalna):** najbliższe wydarzenie i kolejne trzy z kolorami kalendarzy. Włączysz ją w Ustawienia → Karty na Domu → Kalendarz albo przez `calendar` w `overview`. Gdy jest włączona, chip wydarzenia znika z nagłówka.
+- EN: **Calendar card on Home (optional):** the next event and three more, with calendar colours. Turn it on in Settings → Home screen cards → Calendar or add `calendar` to `overview`. When it is on, the event chip disappears from the header.
+- PL: **Pogoda, kafelek Słońce:** duża godzina to najbliższe zdarzenie (wschód lub zachód), drugie jest raz pod spodem, a przy każdym widać dzień (dziś, jutro).
+- EN: **Weather, Sun tile:** the big time is the next event (sunrise or sunset), the other one is shown once below, each with its day (today, tomorrow).
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.14
 
 - PL: **Kopia ustawień w pliku:** w Ustawieniach Aura domu możesz zapisać kopię jako plik `.json` i wczytać ją z pliku, np. na tablecie ściennym. Dotychczasowe przyciski to teraz „Kopiuj jako tekst” i „Wczytaj z tekstu”.

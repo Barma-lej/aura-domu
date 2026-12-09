@@ -129,6 +129,11 @@
       "cover-slider.test.mjs",
       "settings-file.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.15 PRs #52 #55": [
+      "sun-tile.test.mjs",
+      "calendar-home.test.mjs",
+      "tablet.test.mjs"
     ]
   },
   "translationKeys": [
