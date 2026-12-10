@@ -1221,7 +1221,9 @@
     "Nie ma takiego ustawienia.": "Ingen matchande inställning.",
     "Szukaj wśród urządzeń": "Sök bland enheter i stället",
     "Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.": "Sensorerna utan mätvärde är dolda. Visa dem under ”Anpassa”.",
-    "Domowy komfort": "Hemkomfort"
+    "Domowy komfort": "Hemkomfort",
+    "Przyciski pozycji na kafelku (najwyżej 4)": "Positionsknappar på brickan (högst 4)",
+    "Domyślne": "Standard"
   },
   "countries": {
     "Australia": "Australien",

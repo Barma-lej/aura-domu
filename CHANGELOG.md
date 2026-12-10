@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.20
+
+- PL: **Nowy język: portugalski** (Português).
+- EN: **New language: Portuguese** (Português).
+- PL: **Rolety: przyciski pozycji dla każdej rolety.** Na kafelku rolety w zakładce Rolety są przyciski, domyślnie 25%, 50% i 75%, które ustawiają tylko tę jedną roletę. Własne wartości (najwyżej 4) albo brak przycisków ustawisz w oknie rolety (Dostosuj → roleta).
+- EN: **Blinds: position buttons for each blind.** The blind tile on the Blinds tab has buttons, by default 25%, 50% and 75%, that move only that blind. Pick your own values (up to 4) or none in the blind's window (Customise → blind).
+- PL: Dziękuję wszystkim za sugestie i zgłoszenia!
+- EN: Thank you all for your suggestions and reports!
+
 ## 0.19.19
 
 - PL: **Nowy język: rosyjski** (Русский).

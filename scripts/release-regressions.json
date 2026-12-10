@@ -157,6 +157,11 @@
       "i18n.test.mjs",
       "picker.test.mjs",
       "fixes-0195.test.mjs"
+    ],
+    "0.19.20 Portuguese #8, blind position buttons #37": [
+      "cover-presets-37.test.mjs",
+      "i18n.test.mjs",
+      "picker.test.mjs"
     ]
   },
   "translationKeys": [

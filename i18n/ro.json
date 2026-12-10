@@ -1248,7 +1248,9 @@
     "Nie ma takiego ustawienia.": "Nicio setare potrivită.",
     "Szukaj wśród urządzeń": "Caută în dispozitive",
     "Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.": "Senzorii fără citire sunt ascunși. Afișați-i din „Personalizează”.",
-    "Domowy komfort": "Confort acasă"
+    "Domowy komfort": "Confort acasă",
+    "Przyciski pozycji na kafelku (najwyżej 4)": "Butoane de poziție pe card (cel mult 4)",
+    "Domyślne": "Implicit"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",
